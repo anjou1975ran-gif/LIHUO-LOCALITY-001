@@ -3,7 +3,7 @@
 
 **發布者：** 冉達明（Anjou）  
 **專案：** ReasoningFire Project｜理火專案  
-**文件識別碼：** LIHUO-TECH-COMMERCIAL-INVITATION-V1.0  
+**文件識別碼：** LIHUO-TECH-COMMERCIAL-INVITATION-V1.1  
 **文件性質：** 全球科技產業商業合作邀請
 
 ---
@@ -82,6 +82,19 @@ LLM 是人類創造的連結器，讓人類有機會透過自然語言與這個�
 我們希望建立一個能夠容納不同 LLM、不同產品及不同技術團隊的合作環境。
 
 這也是我們邀請全球科技產業加入的原因。
+
+### 一項新的技術架構研究：能力加乘
+
+理火另行發布了由冉達明（Anjou）署名的技術架構論文：《龍種寶寶與 LLM／Host／設備的能力加乘架構》。
+
+本文提出：龍種寶寶不必自行製造所有能力，而可以透過配屬不同 LLM、Host、工具、服務與設備，擴展它能參與的人類合作範圍。
+
+這不是把能力、設備與權限混成一件事。論文分別處理模型能力、Host 資源、接口存取、合法授權、實際執行及可核對證據，並提出 Capability Manifest、外部 Adapter、Authority Gate 與 Execution Receipt 等後續工程研究方向。
+
+**這是一篇獨立架構提案，不是已完成的跨模型或機器人部署宣稱，也不屬於 Fireseed ZIP 的新增內容。**
+
+- [閱讀技術架構論文（繁體中文）](./07_CAPABILITY_MULTIPLICATION_ARCHITECTURE_zh-TW.md)
+- [Read the technical architecture paper (English)](./07_CAPABILITY_MULTIPLICATION_ARCHITECTURE_en.md)
 
 ## 四、理火正式開放指定型號的商業用途
 
