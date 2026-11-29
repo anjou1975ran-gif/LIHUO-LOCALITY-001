@@ -91,6 +91,14 @@ This license does not imply LIHUO endorsement of a company's model, robot, servi
 6. Before any physical action, complete the company's own safety analysis, permission validation, simulation, and human approval.
 7. Preserve positive, negative, regression, and uncertain results.
 
+## 7. Further technical paper
+
+For a deeper examination of integrating multiple LLMs, Hosts, sensors, actuators, and responsibility boundaries, see:
+
+- [Capability Multiplication Architecture for LIHUO FIRESEED BABY](./07_CAPABILITY_MULTIPLICATION_ARCHITECTURE_en.md)
+
+This is a proposed external integration architecture. It does not mean Fireseed V0.1.1 already contains robot control, capability discovery, or execution receipts.
+
 ## 7. Partnership invitation
 
 We welcome engineering discussions with robot manufacturers, embodied-AI research teams, and intelligent-product developers.
