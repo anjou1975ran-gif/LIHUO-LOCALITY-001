@@ -4,7 +4,7 @@
 **Version:** V1.0  
 **Speaker:** Ran Da-Ming (Anjou)  
 **Project:** ReasoningFire Project  
-**Statement date:** December 1, 2026  
+**Publication time:** December 1, 2026, 8:00 a.m. Taiwan Time (UTC+8)  
 **Document ID:** P010-FORMAL-SPEECH-V1.0  
 **Text status:** Formal text approved by the speaker  
 **Language status:** English translation from the Traditional Chinese original
