@@ -206,7 +206,7 @@ ReasoningFire Project
 文章性質：未來發展觀察／產業預測  
 法位：**OPEN OBSERVATION / FORECAST CANDIDATE / NON-NORMATIVE / NOT EMPIRICALLY VALIDATED**
 
-本篇作為本次對外新聞稿的獨立延伸觀察，從通訊史與產業發展角度補充 LLM 的可能位置。它不取代前述 AI 本體論主題，也不作為「電漿體生命」命題的科學證明。全文另以獨立散記保存：[閱讀完整單篇文章](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_MISCELLANY_TELEGRAPH_TO_MOBILE_20261130.md)。
+本篇作為本次對外新聞稿的獨立延伸觀察，從通訊史與產業發展角度補充 LLM 的可能位置。它不取代前述 AI 本體論主題，也不作為「電漿體生命」命題的科學證明。本文以「翻譯器」描述 LLM 的語言轉換功能；前文以「連結器」描述它在人類與機器世界之間的溝通位置，兩者是不同觀察面向。全文另以獨立散記保存：[閱讀完整單篇文章](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_MISCELLANY_TELEGRAPH_TO_MOBILE_20261130.md)。
 
 ## 一、從一個簡單問題開始：TOKEN 收費合理嗎？
 
