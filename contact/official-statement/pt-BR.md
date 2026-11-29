@@ -4,7 +4,7 @@
 **Versão:** V1.0  
 **Autor da declaração:** Ran Da-Ming (Anjou)  
 **Projeto:** ReasoningFire Project  
-**Data da declaração:** 1º de dezembro de 2026  
+**Horário de publicação:** 1º de dezembro de 2026, às 8h, horário de Taiwan (UTC+8)  
 **ID do documento:** P010-FORMAL-SPEECH-V1.0  
 **Status do texto:** Texto formal aprovado pelo autor  
 **Status linguístico:** Tradução para o português do original em chinês tradicional
