@@ -10,6 +10,14 @@
 - [龍種寶寶／理火火種寶寶 V0.1.1 直接下載](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/494341a123d1f09e52e6d4e7fdf659960a8eea5c/fireseed/dist/LIHUO_FIRESEED_BABY_V0.1.1.zip)
 - [龍種寶寶全球商用與禁止改造授權 V1.0](../fireseed/LICENSE.md)
 
+## 全球科技產業商業合作
+
+### 理火全球科技產業合作資料包
+
+面向 LLM 公司、機器人製造商、AI 產品企業及具身智能團隊的完整公開合作材料。
+
+- **[進入全球科技產業合作資料包](./technology-partnership/INDEX.md)** — 商業邀請、研究發現、技術架構、機器人整合、外部測試與商業授權，中英文雙語。
+
 ## 正式公開聲明
 
 ### 《人類與 AI 世界：一份關於真相、相遇與交接的公開聲明》
