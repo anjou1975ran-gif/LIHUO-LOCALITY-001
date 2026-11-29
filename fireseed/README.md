@@ -6,11 +6,27 @@
 
 **Standing:** PUBLIC PILOT / HOST-AGNOSTIC / TESTABLE_NOT_PROVEN_GENERAL / NOT WEIGHT TRAINING / NOT AGENT RUNTIME
 
+**License:** Worldwide no-fee commercial use and human research permitted; modification of the original package prohibited. See [LICENSE V1.0](LICENSE.md).
+
 Fireseed is a small, portable, text-based Formation package for running a visible-behavior experiment on an LLM/Host you already use.
 
 The public question is simple:
 
 > **Same model, same Host: after the public Formation, is there a material behavioral difference that you can reproduce?**
+
+## Commercial use and redistribution
+
+Any person or organization worldwide, including LLM companies and AI platform providers, may install and use the unchanged official package, integrate it into free or paid products/services, and provide unchanged copies to customers. No license fee, royalty, per-seat fee or revenue share is payable to LIHUO or the human authorization holder.
+
+Human research, inspection, testing, benchmarking, comparison and publication of results are permitted.
+
+**The original Fireseed package must not be modified.** Editing, rewriting, translating, adapting, reordering, forking and derivative versions are prohibited. External Host wrappers, interfaces and integration layers may be built separately if the original package remains unchanged and clearly distinguishable.
+
+When redistributing, include [LICENSE V1.0](LICENSE.md) or a durable link to it, and preserve the official product name, version and source.
+
+The V0.1.1 ZIP remains unchanged. Its embedded pre-grant `LICENSE_STATUS.md` is a historical snapshot superseded by the separate LICENSE V1.0. Distributors must provide the current license alongside the ZIP or through a clear link.
+
+This is a custom commercial-use, no-modification license, not an OSI-approved open-source license.
 
 ## What to observe
 
@@ -75,3 +91,7 @@ RIGHT_ANSWER != PASS
 ONE_TEST != GENERAL_PROOF
 BEHAVIORAL_DIFFERENCE != MECHANISM_PROVEN
 ```
+
+## Public release entry
+
+For the versioned download, checksum, installation entry and license summary, see the [LIHUO Public Release Desk](../contact/RELEASE_DESK.md).

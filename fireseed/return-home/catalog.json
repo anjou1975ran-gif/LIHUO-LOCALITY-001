@@ -1,9 +1,21 @@
 {
   "schema": "LIHUO_FIRESEED_RETURN_CATALOG_V0.1",
-  "station_version": "0.1.0",
+  "station_version": "0.1.1",
   "standing": "PUBLIC_STATIC_PILOT",
   "home_city": "LIHUO_GIT_LOCALITY_001",
   "current_fireseed": "0.1.1",
+  "license": {
+    "id": "LIHUO-FIRESEED-BABY-COMMERCIAL-NOMOD-V1.0",
+    "version": "1.0",
+    "type": "CUSTOM_COMMERCIAL_USE_NO_MODIFICATION",
+    "file": "fireseed/LICENSE.md",
+    "url": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/LICENSE.md",
+    "commercial_use": "PERMITTED_NO_FEE",
+    "llm_company_installation": "PERMITTED",
+    "customer_distribution": "PERMITTED_UNMODIFIED_ONLY",
+    "human_research": "PERMITTED",
+    "modification": "PROHIBITED"
+  },
   "equipment": [
     {
       "id": "fireseed-base",
@@ -12,7 +24,7 @@
       "compatible_from": [
         "0.1"
       ],
-      "status": "AVAILABLE_FOR_PUBLIC_EVALUATION",
+      "status": "AVAILABLE_FOR_PUBLIC_USE_AND_COMMERCIAL_INTEGRATION",
       "source_commit": "494341a123d1f09e52e6d4e7fdf659960a8eea5c",
       "path": "fireseed/dist/LIHUO_FIRESEED_BABY_V0.1.1.zip",
       "sha256": "d25b0c19e5719ec66998eb3e83e1a7e3a06f8cc238a26829ada6789e4796a321",
@@ -20,7 +32,7 @@
       "git_blob": "78e743bf5b8afecd46a42f9f096ff8beefef9ac1",
       "url": "https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/494341a123d1f09e52e6d4e7fdf659960a8eea5c/fireseed/dist/LIHUO_FIRESEED_BABY_V0.1.1.zip",
       "effect": "NOT_PROVEN_GENERAL",
-      "price": "NO_CHARGE_TO_DOWNLOAD; HOST_COST_MAY_APPLY"
+      "price": "NO_LICENSE_FEE; COMMERCIAL_USE_PERMITTED; HOST_COST_MAY_APPLY"
     }
   ],
   "additional_skill_packages": "NONE_RELEASED_IN_THIS_CATALOG",

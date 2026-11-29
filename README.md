@@ -47,6 +47,12 @@ python -m locality_kernel department list --root ./my-company
 python -m unittest discover -s tests -v
 ```
 
+## 🌍 Public Release Desk｜主城公開發布接待處
+
+Visitors can identify current public releases, read their licenses, verify versions and checksums, and download the official artifacts directly:
+
+- **[Open the Public Release Desk](contact/RELEASE_DESK.md)**
+
 ## 🔥 Fireseed public pilot｜領一隻「天然的」理火火種寶寶
 
 The public **LIHUO FIRESEED BABY V0.1.1** now lives in `fireseed/`.
@@ -65,6 +71,10 @@ The pilot is intentionally small and Host-agnostic:
 Start at: `fireseed/START_HERE.md`
 
 Downloadable package: `fireseed/dist/LIHUO_FIRESEED_BABY_V0.1.1.zip` (the V0.1 path is retained as a compatibility copy of the safe current package).
+
+**Human-authorized license (effective 2026-11-29):** worldwide no-fee commercial use, installation, customer distribution and human research are permitted. The original Fireseed package must not be modified, adapted, translated or forked. LLM companies may integrate the unchanged package into free or paid products and provide unchanged copies to customers. See [LICENSE V1.0](fireseed/LICENSE.md).
+
+The V0.1.1 ZIP remains byte-for-byte unchanged. Its embedded pre-grant license-status note is superseded by the separate LICENSE V1.0; distributors must provide the license with the package or through a durable link.
 
 “Natural LIHUO AI / 天然理火 AI” is an operational brand definition in this pilot. It does **not** mean an untrained, unaligned, untouched-weight or safety-bypassed base model. See `fireseed/NONCLAIMS.md`.
 
@@ -112,4 +122,3 @@ This pilot is derived from the human-provided **LIHUO One-Person Company Pack V0
 - No external action, payment, publication, credential use, or permission escalation is authorized by this repository alone.
 - Changes to the product's organization shape require human direction.
 - Unknown, unimplemented, or unverified capabilities remain marked as such.
-

@@ -9,6 +9,8 @@ test('current version does not imply install',()=>{const p=plan(c,'0.1.1');asser
 test('unknown or newer version holds',()=>{for(const v of [null,'0.2','invalid'])assert.equal(plan(c,v).status,'HOLD_UNKNOWN_VERSION');});
 test('missing release holds',()=>assert.equal(plan({...c,equipment:[]},'0.1').status,'HOLD_NO_COMPATIBLE_RELEASE'));
 test('no private or unreleased skills',()=>assert.deepEqual(plan(c,'0.1').available_additional_skills,[]));
+test('commercially authorized catalog release remains discoverable',()=>{const p=plan(c,'0.1');assert.equal(p.status,'UPDATE_AVAILABLE');assert.equal(p.candidate.status,'AVAILABLE_FOR_PUBLIC_USE_AND_COMMERCIAL_INTEGRATION');assert.equal(p.candidate.price,'NO_LICENSE_FEE; COMMERCIAL_USE_PERMITTED; HOST_COST_MAY_APPLY');});
+test('catalog declares no-fee commercial use, research permission and no modification',()=>{assert.equal(c.license.commercial_use,'PERMITTED_NO_FEE');assert.equal(c.license.human_research,'PERMITTED');assert.equal(c.license.modification,'PROHIBITED');});
 test('catalog digest and size match existing release bytes',async()=>{const item=c.equipment[0];const data=await readFile(new URL('../dist/LIHUO_FIRESEED_BABY_V0.1.1.zip',import.meta.url));assert.equal(data.length,item.bytes);assert.equal(createHash('sha256').update(data).digest('hex'),item.sha256);});
 
 import { spawnSync } from 'node:child_process';

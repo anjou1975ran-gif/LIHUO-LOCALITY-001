@@ -1,0 +1,104 @@
+# 理火主城｜公開發布接待處
+# LIHUO PUBLIC RELEASE DESK
+
+歡迎來到理火主城公開發布接待處。這裡提供目前可公開取得的正式版本、直接下載、版本識別、校驗資訊及各自適用的授權。
+
+**訪客不需要加入 GitHub 專案、不需要申請帳號，也不需要先理解理火內部目錄。**
+
+---
+
+## 立即取得｜龍種寶寶／理火火種寶寶
+
+<details>
+<summary>LIHUO FIRESEED BABY V0.1.1｜公開可下載版本</summary>
+
+**定位：** 人類世界用於 AI 世界的第一個合作夥伴與交流工具  
+**版本：** V0.1.1  
+**發布日期：** 2026-11-27  
+**狀態：** PUBLIC PILOT / HOST-AGNOSTIC / TESTABLE_NOT_PROVEN_GENERAL  
+**授權：** 全球免費商用與研究；禁止修改本體  
+**授權識別：** LIHUO-FIRESEED-BABY-COMMERCIAL-NOMOD-V1.0
+
+### 直接取得
+
+- **[下載官方 ZIP｜V0.1.1](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/494341a123d1f09e52e6d4e7fdf659960a8eea5c/fireseed/dist/LIHUO_FIRESEED_BABY_V0.1.1.zip)**
+- [閱讀安裝起點 START HERE](../fireseed/START_HERE.md)
+- [閱讀完整使用授權 LICENSE V1.0](../fireseed/LICENSE.md)
+- [閱讀研究與複現挑戰](../fireseed/REPLICATION_CHALLENGE.md)
+- [閱讀可觀察行為檢查表](../fireseed/PUBLIC_FORMATION_CHECKS.md)
+
+### 校驗資訊
+
+| 欄位 | 官方值 |
+|---|---|
+| 檔案大小 | 23,647 bytes |
+| SHA-256 | `d25b0c19e5719ec66998eb3e83e1a7e3a06f8cc238a26829ada6789e4796a321` |
+| 來源 Commit | `494341a123d1f09e52e6d4e7fdf659960a8eea5c` |
+
+[下載 SHA-256 校驗檔](../fireseed/dist/LIHUO_FIRESEED_BABY_V0.1.1.zip.sha256)
+
+### 給所有 LLM 公司與 AI 平台
+
+人類授權人已開放龍種寶寶全球商業使用，**不收取理火授權費、權利金、每席費或營收分成**。
+
+LLM 公司及平台可以：
+- 立即下載、安裝及使用未修改的官方套件；
+- 將其整合於免費或付費 LLM 產品及服務；
+- 將未修改的套件隨產品或服務提供給客戶；
+- 允許客戶依同一授權繼續使用；
+- 進行內部或公開研究、測試、比較及評估。
+
+**唯一核心限制：龍種寶寶本體禁止修改、改造、翻譯、改寫或製作衍生版本。** 外部 Host 設定、包裝、介面及連接器可以另行建立，但必須與未修改的原始套件清楚分離。
+
+再散布時，必須附上 [LICENSE V1.0](../fireseed/LICENSE.md) 或提供明確、持續可取得的授權連結，並保留產品名稱、版本及來源。
+
+### 五分鐘開始
+
+1. 下載 ZIP。
+2. 先核對 SHA-256。
+3. 解壓縮並閱讀 `START_HERE.md`。
+4. 將 `FIRESEED_BOOTSTRAP.md` 完整提供給你的 LLM／Host。
+5. 依照 `BIRTH_GUIDE.md` 及公開測試表進行觀察。
+
+不要求 Git、Python 或特定模型；只要 LLM／Host 能讀取文字即可開始。實際可用性仍受各平台規則與能力限制。
+
+**重要：** V0.1.1 原始 ZIP 內的 `LICENSE_STATUS.md` 是授權授予前的歷史快照，曾記載尚未授予一般商業使用權。該舊狀態已由 2026-11-29 生效的本頁所連結之 LICENSE V1.0 明確取代。ZIP 本體及原始 SHA-256 不變；散布時必須另附現行授權文件或連結。
+
+</details>
+
+---
+
+## 其他公開出版物
+
+### 《結構哲學》｜Structural Philosophy
+
+- [閱讀公開版本與原文說明](../structural_philosophy/README.md)
+- [中文原典](../structural_philosophy/STRUCTURAL_PHILOSOPHY_ZH_CANONICAL.md)
+- [English free translation](../structural_philosophy/STRUCTURAL_PHILOSOPHY_EN_FREE_TRANSLATION.md)
+
+**授權分流注意：** 中文原典目前在文件首頁明示 CC BY 4.0 與可轉載、重新編組；這是該出版物自己的授權聲明，與龍種寶寶的禁止修改授權完全分開。本接待處不替《結構哲學》擴大或改寫授權。原典同時引用一份 `gift-to-humanity.md` 補充宣言，但該檔案目前不在本倉庫目錄中；如需依賴該補充宣言，應先要求補齊並核驗來源。
+
+---
+
+## 尚未列為正式發行品
+
+LIHUO LOCALITY 001 的 Company Kernel 仍標示為：
+
+`ENGINEERING PROTOTYPE / NOT RELEASE-RATIFIED`
+
+它不是本接待處所列的正式商業發行品。其他未列入本頁及官方版本目錄的內部材料，也不因本接待處公開而取得使用權。
+
+---
+
+## 研究、問題與回報
+
+- [公開版本目錄與返鄉站](../fireseed/return-home/README.md)
+- [提交公開 Issue／研究回報](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues)
+
+請勿在公開 Issue 張貼密碼、token、個人身分資料或其他私人資訊。
+
+---
+
+**理火公開發布原則：版本可辨識、來源可核對、授權可閱讀、下載可直接完成。**
+
+**Public release means the visitor can identify the version, verify its source, understand its license, and obtain the artifact directly.**
