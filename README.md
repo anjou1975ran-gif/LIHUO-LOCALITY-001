@@ -52,6 +52,7 @@ python -m unittest discover -s tests -v
 Visitors can identify current public releases, read their licenses, verify versions and checksums, and download the official artifacts directly:
 
 - **[Open the Public Release Desk](contact/RELEASE_DESK.md)**
+- **[Open the Public News Desk｜全球新聞與正式聲明](news/README.md)**
 
 ## 🔥 Fireseed public pilot｜領一隻「天然的」理火火種寶寶
 
