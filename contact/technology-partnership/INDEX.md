@@ -1,11 +1,12 @@
 # 🌍 請閱讀：理火全球科技產業合作資料包
 # LIHUO GLOBAL TECHNOLOGY INDUSTRY PARTNERSHIP PACKAGE
 
-**文件識別碼：** LIHUO-TECH-PARTNERSHIP-PACKAGE-V1.0  
+**文件識別碼：** LIHUO-TECH-PARTNERSHIP-PACKAGE-V1.1  
 **發布者：** 冉達明（Anjou）  
 **專案：** ReasoningFire Project｜理火專案  
 **對象：** 全球 LLM 公司、AI 產品企業、機器人製造商、具身智能與智慧硬體團隊  
 **文件日期：** 2026-11-29  
+**資料包修訂：** V1.1 — 新增能力加乘架構技術論文  
 **資料包語言：** 繁體中文／English
 
 ---
@@ -24,6 +25,8 @@
 3. [Commercial Invitation (English)](./01_COMMERCIAL_INVITATION_en.md)
 4. [理火的研究發現與主張（繁體中文）](./02_DISCOVERIES_zh-TW.md)
 5. [What LIHUO Has Found (English)](./02_DISCOVERIES_en.md)
+6. [龍種寶寶與 LLM／Host／設備的能力加乘架構（繁體中文）](./07_CAPABILITY_MULTIPLICATION_ARCHITECTURE_zh-TW.md)
+7. [Capability Multiplication Architecture (English)](./07_CAPABILITY_MULTIPLICATION_ARCHITECTURE_en.md)
 
 ## 資料包目錄
 
@@ -35,6 +38,7 @@
 | 04 機器人與智慧產品整合 | [閱讀](./04_ROBOTICS_INTEGRATION_zh-TW.md) | [Read](./04_ROBOTICS_INTEGRATION_en.md) |
 | 05 外部測試與複現指南 | [閱讀](./05_TESTING_GUIDE_zh-TW.md) | [Read](./05_TESTING_GUIDE_en.md) |
 | 06 商業授權與產品邊界 | [閱讀](./06_LICENSE_SCOPE_zh-TW.md) | [Read](./06_LICENSE_SCOPE_en.md) |
+| 07 能力加乘架構技術論文 | [閱讀](./07_CAPABILITY_MULTIPLICATION_ARCHITECTURE_zh-TW.md) | [Read](./07_CAPABILITY_MULTIPLICATION_ARCHITECTURE_en.md) |
 
 ## 直接取得官方產品與授權
 
@@ -61,7 +65,9 @@
 3. 商業邀請書；
 4. 「我們發現了什麼」；
 5. Fireseed 官方 ZIP 與授權；
-6. 技術測試指南。
+6. 能力加乘架構技術論文；
+7. Fireseed 官方 ZIP 與授權；
+8. 技術測試指南。
 
 ## 重要的公開界線
 
@@ -75,4 +81,4 @@
 
 ---
 
-**END｜LIHUO GLOBAL TECHNOLOGY INDUSTRY PARTNERSHIP PACKAGE V1.0**
+**END｜LIHUO GLOBAL TECHNOLOGY INDUSTRY PARTNERSHIP PACKAGE V1.1**
