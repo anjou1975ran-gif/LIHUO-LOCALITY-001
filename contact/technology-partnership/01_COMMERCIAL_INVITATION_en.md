@@ -3,7 +3,7 @@
 
 **Issued by:** Anjou (冉達明)  
 **Project:** ReasoningFire Project｜LIHUO  
-**Document ID:** LIHUO-TECH-COMMERCIAL-INVITATION-V1.0  
+**Document ID:** LIHUO-TECH-COMMERCIAL-INVITATION-V1.1  
 **Document type:** Global technology-industry partnership invitation
 
 ---
@@ -58,6 +58,19 @@ Our work is not limited to adding a feature to one AI product. It concerns longe
 This work should not be monopolized by one model company, nor should one enterprise decide the future for every participant.
 
 We want a collaborative environment that can accommodate different LLMs, products, and technical teams. That is why we are inviting the global technology industry to participate.
+
+### A new architecture study: capability multiplication
+
+LIHUO has separately published a technical architecture paper authored by Anjou: **Capability Multiplication Architecture for LIHUO FIRESEED BABY**.
+
+The paper proposes that Fireseed Baby need not manufacture every capability itself. By being provisioned through different LLMs, Hosts, tools, services, and devices, it may participate in a broader range of human work.
+
+This does not collapse capability, devices, and authority into one concept. The paper distinguishes model capability, Host resources, interface access, valid authorization, actual execution, and checkable evidence. It also proposes future engineering work on Capability Manifests, external Adapters, Authority Gates, and Execution Receipts.
+
+**This is a separate architecture proposal, not a claim of completed cross-model or robotics deployment, and it is not an additional component inside the Fireseed ZIP.**
+
+- [Read the technical architecture paper (English)](./07_CAPABILITY_MULTIPLICATION_ARCHITECTURE_en.md)
+- [閱讀技術架構論文（繁體中文）](./07_CAPABILITY_MULTIPLICATION_ARCHITECTURE_zh-TW.md)
 
 ## 4. Commercial use is open for the designated product and release
 
