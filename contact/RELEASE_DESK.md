@@ -16,6 +16,7 @@
 - **[開啟全球新聞資料入口｜LIHUO PUBLIC NEWS DESK](../news/README.md)**
 - **P10｜人類與 AI 世界：一份關於真相、相遇與交接的公開聲明**
 - **P10-A｜AI 研究參與的可追溯紀錄**
+- **[P10-B｜世界 AI 大會的《理火協議》議題立場與 Fireseed 公開授權](../news/P10-B_WAC_LIHUO_AGREEMENT_AND_FIRESEED_LICENSE_20261201.md)**
 
 P10 文件所載正式發布時間為 2026-12-01 08:00（台灣時間 UTC+8）；目前已預先放入公開資料入口，供媒體與研究者取得。
 
