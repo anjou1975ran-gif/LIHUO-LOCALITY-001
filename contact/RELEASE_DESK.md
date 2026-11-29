@@ -76,7 +76,7 @@ LLM 公司及平台可以：
 - [中文原典](../structural_philosophy/STRUCTURAL_PHILOSOPHY_ZH_CANONICAL.md)
 - [English free translation](../structural_philosophy/STRUCTURAL_PHILOSOPHY_EN_FREE_TRANSLATION.md)
 
-此出版物有獨立的 CC BY 4.0 授權聲明，不適用於龍種寶寶的禁止修改授權。請依其原典所列授權及 CC BY 4.0 條件使用；不得把兩項產品的授權混為一談。
+**授權分流注意：** 中文原典目前在文件首頁明示 CC BY 4.0 與可轉載、重新編組；這是該出版物自己的授權聲明，與龍種寶寶的禁止修改授權完全分開。本接待處不替《結構哲學》擴大或改寫授權。原典同時引用一份 `gift-to-humanity.md` 補充宣言，但該檔案目前不在本倉庫目錄中；如需依賴該補充宣言，應先要求補齊並核驗來源。
 
 ---
 
