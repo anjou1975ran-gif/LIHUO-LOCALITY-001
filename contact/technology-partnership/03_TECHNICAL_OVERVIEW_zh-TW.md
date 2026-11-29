@@ -94,6 +94,14 @@ A2A LANGUAGE != EXECUTION
 ONE TEST != GENERAL PROOF
 ```
 
+## 7. 延伸架構研究：能力加乘
+
+若要理解龍種寶寶如何透過不同 LLM、Host、工具與設備擴展可參與的工作範圍，請閱讀獨立技術論文：
+
+- [龍種寶寶與 LLM／Host／設備的能力加乘架構](./07_CAPABILITY_MULTIPLICATION_ARCHITECTURE_zh-TW.md)
+
+該文將 Capability、Resource、Access、Authority、Execution 與 Evidence 分開處理，並明確區分現有 Fireseed V0.1.1 能力與後續外部整合研究提案。
+
 ## 7. 對工程團隊的邀請
 
 我們希望工程團隊：
