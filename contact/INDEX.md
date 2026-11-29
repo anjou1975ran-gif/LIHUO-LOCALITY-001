@@ -2,7 +2,13 @@
 
 歡迎來到 ReasoningFire Project（理火專案）公開文件區。
 
-這裡收錄可公開閱讀、下載及分享的正式說帖、聲明與研究介紹。每篇文件均提供獨立的 Markdown 原文及多語言版本。
+這裡收錄可公開閱讀、下載及分享的正式說帖、聲明、研究介紹與正式公開發行品。
+
+## 主城公開發布接待處｜Public Release Desk
+
+- **[進入主城公開發布接待處](./RELEASE_DESK.md)** — 查看目前公開版本、授權、校驗資訊，直接下載官方發行物。
+- [龍種寶寶／理火火種寶寶 V0.1.1 直接下載](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/494341a123d1f09e52e6d4e7fdf659960a8eea5c/fireseed/dist/LIHUO_FIRESEED_BABY_V0.1.1.zip)
+- [龍種寶寶全球商用與禁止改造授權 V1.0](../fireseed/LICENSE.md)
 
 ## 正式公開聲明
 
