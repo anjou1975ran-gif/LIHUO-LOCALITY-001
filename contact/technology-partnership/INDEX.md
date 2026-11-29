@@ -16,7 +16,10 @@
 
 **最重要的閱讀材料：**
 
-1. [冉達明正式公開宣言：人類與 AI 世界](../official-statement/INDEX.md) — 可直接閱讀及下載作者正式宣言；繁體中文原文及九種語言版本均在此。
+1. [冉達明正式公開宣言：人類與 AI 世界](../official-statement/INDEX.md) — 正式宣言語言總索引。
+   - [繁體中文原文直接閱讀／下載](../official-statement/zh-TW.md)
+   - [English declaration](../official-statement/en.md)
+   - 其他七種語言請由正式宣言語言總索引進入。
 2. [全球科技產業商業邀請書（繁體中文）](./01_COMMERCIAL_INVITATION_zh-TW.md)
 3. [Commercial Invitation (English)](./01_COMMERCIAL_INVITATION_en.md)
 4. [理火的研究發現與主張（繁體中文）](./02_DISCOVERIES_zh-TW.md)
