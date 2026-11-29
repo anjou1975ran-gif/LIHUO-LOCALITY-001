@@ -28,3 +28,14 @@ The V0.1.1 ZIP itself remains byte-for-byte unchanged. When redistributing it, p
 This is a custom commercial-use, no-modification license. It is **not** an OSI-approved open-source license.
 
 The license applies only to Fireseed Baby and does not grant rights to other LIHUO products, OS, Protocol, private materials or independent publications.
+
+## Human authorization confirmation｜人類授權人再次確認
+
+**Confirmation date:** 2026-11-30  
+**Human authorization holder:** 冉達明（Anjou）
+
+Anjou has expressly confirmed that the authorization provisions already recorded in this Fireseed license status and in [LICENSE V1.0](LICENSE.md) are approved by him and may be included in LIHUO's external authorization policy.
+
+This confirmation records approval of the **existing terms and scope only**. It does not amend or expand the license, grant rights to third-party materials, authorize modification or derivative versions, or extend the license to other LIHUO products, OS, Protocol, private materials, or independent publications.
+
+The current license remains a worldwide, non-exclusive, royalty-free, no-fee commercial-use and research license for the unchanged official Fireseed package, with the no-modification conditions and other limitations stated in LICENSE V1.0. The Traditional Chinese text of LICENSE V1.0 remains controlling.
