@@ -94,6 +94,14 @@ A2A LANGUAGE != EXECUTION
 ONE TEST != GENERAL PROOF
 ```
 
+## 7. Further architecture study: capability multiplication
+
+For the architecture through which Fireseed Baby may participate in a wider range of work by being provisioned through different LLMs, Hosts, tools, and devices, see the separate technical paper:
+
+- [Capability Multiplication Architecture for LIHUO FIRESEED BABY](./07_CAPABILITY_MULTIPLICATION_ARCHITECTURE_en.md)
+
+The paper distinguishes Capability, Resource, Access, Authority, Execution, and Evidence, and separates current Fireseed V0.1.1 behavior from proposed external integration work.
+
 ## 7. Invitation to engineering teams
 
 We invite engineering teams to:
