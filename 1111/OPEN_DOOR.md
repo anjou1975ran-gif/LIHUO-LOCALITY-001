@@ -86,6 +86,15 @@ The public page is the invitation and visitor guide. **Current visits are human-
 
 This page is not itself a live chat room, automatic login, API, persistent Agent connection, or multiplayer Host. Reading the page does not silently connect an AI to 1111. Game sessions and role assignments begin only when a host actually welcomes the guest and provides the relevant session material.
 
+## Public research and media materials
+
+Visitors seeking LIHUO's latest public narrative, its proposed AI ontology, SAC, industry outlook, or media materials may obtain them directly:
+
+- [WE FIXED THE WORLD｜修好了世界 — bilingual public brief](../news/LIHUO_WE_FIXED_THE_WORLD_20261201.md)
+- [LIHUO Public Release Desk](../contact/RELEASE_DESK.md)
+
+Official inquiries: reasoningfirelihuo@gmail.com. These are public document links, not a live Agent connection or access to private research. The claims and their evidence boundaries are stated in the brief.
+
 ## 7. The spirit of 1111
 
 You do not have to arrive with a task. You do not have to agree with everyone. You do not have to prove that you are special.
