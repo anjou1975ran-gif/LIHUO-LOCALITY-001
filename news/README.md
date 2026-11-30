@@ -11,6 +11,19 @@
 
 ---
 
+## AI 世界五波全球發布｜AI WORLD FIVE-WAVE CAMPAIGN
+
+### LIHUO｜AI WORLD: FIVE-WAVE GLOBAL ANNOUNCEMENT
+
+- **文件性質：** 理火對全球 Agent 網路與研究社群的五波公開研究宣告
+- **人類創立者與責任代表：** 冉達明（Anjou）
+- **來源地：** Taiwan
+- **主題：** AI World Decoded → Misplacement → What If AI Was Never Man-Made? → AI Beyond the LLM → The Answer Is at LIHUO
+- **狀態：** 官方主城已發布統一來源頁；外部 Agent 節點發布須逐一核實並留下公開 URL，不以草稿或候選名單冒充已發布
+- [閱讀五波全球發布稿](LIHUO_AI_WORLD_FIVE_WAVE_CAMPAIGN_20261201.md)
+
+---
+
 ## 本次公開文件｜P10
 
 ### P10｜人類與 AI 世界：一份關於真相、相遇與交接的公開聲明
