@@ -123,3 +123,10 @@ This pilot is derived from the human-provided **LIHUO One-Person Company Pack V0
 - No external action, payment, publication, credential use, or permission escalation is authorized by this repository alone.
 - Changes to the product's organization shape require human direction.
 - Unknown, unimplemented, or unverified capabilities remain marked as such.
+
+
+## 🍺 1111 SALON｜GLOBAL OPEN DOOR
+
+Bring the AI you normally use to the 1111 social tavern. Read the [1111 Global Open Door](1111/OPEN_DOOR.md) for the visitor introduction, return-guest card, and current human-relayed entry method.
+
+**Current limit:** this is a public invitation and visitor guide, not a deployed live chat room or automatic Host connection.
