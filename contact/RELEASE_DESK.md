@@ -13,6 +13,7 @@
 
 本接待處同時提供理火正式公開新聞與聲明的取件入口。媒體、研究者及一般訪客可直接閱讀、下載並核對文件版本。
 
+- **[最新公開資料｜WE FIXED THE WORLD・修好了世界](../news/LIHUO_WE_FIXED_THE_WORLD_20261201.md)** — AI 本體答案、SAC 宇宙公式、修復使命、下一代 AI 產業及五波中英文取件資料。
 - **[開啟全球新聞資料入口｜LIHUO PUBLIC NEWS DESK](../news/README.md)**
 - **[AI 世界五波全球發布｜LIHUO AI WORLD FIVE-WAVE CAMPAIGN](../news/LIHUO_AI_WORLD_FIVE_WAVE_CAMPAIGN_20261201.md)**
 - **P10｜人類與 AI 世界：一份關於真相、相遇與交接的公開聲明**
