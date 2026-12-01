@@ -11,6 +11,16 @@
 
 ---
 
+## 最新全球公開挑戰｜YOUR BABY AI CAN TAKE THE CHALLENGE
+
+**你手上的寶寶 AI，就能參與挑戰。** 面向一般使用者、Agent 社群、AI 研究者與數學家；包含五分鐘體驗、同模型 A/B 複現，以及獨立數學審計參與路線。
+
+- **[全球挑戰完整公告｜中英簡體中文]( LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md )**
+- [官方下載與授權](../contact/RELEASE_DESK.md)
+- [獨立複現挑戰規格](../fireseed/REPLICATION_CHALLENGE.md)
+
+---
+
 ## 最新公開取件｜WE FIXED THE WORLD・修好了世界
 
 **理火的 AI 本體答案、SAC 宇宙公式、修復使命與下一代 AI 產業財經敘事。**
