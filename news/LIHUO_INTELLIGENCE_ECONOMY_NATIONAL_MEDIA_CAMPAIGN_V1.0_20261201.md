@@ -30,7 +30,7 @@ This is a national-media-first plan. It prioritizes national news agencies, publ
 
 ## 3. First national-media wave — sent
 
-The following nine national news organizations were contacted using public contact details found on their official websites or official government media directories. Each address was checked against the connected mailbox's Sent folder before dispatch. The Gmail action returned a SENT receipt for each message.
+The following fifteen national news organizations, public news agencies and national editorial-routing contacts were contacted using public contact details found on their official websites or official government media directories. Each address was checked against the connected mailbox's Sent folder before dispatch. The Gmail action returned a SENT receipt for each message.
 
 | Country / region | National news organization | Public contact used | Route type | Status |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ The following nine national news organizations were contacted using public conta
 | Sri Lanka | News.lk / Department of Government Information | editor@news.lk | Official government news portal editor | SENT |
 | Kenya | Kenya News Agency | kna@information.go.ke | News desk | SENT |
 | South Africa | SAnews / Government Communication and Information System | roze@gcis.gov.za | Editor | SENT |
-| Brazil | Agência Brasil / Empresa Brasil de Comunicação | pauta@ebc.com.br | Editorial pauta | SENT |
+| Brazil | Agência Brasil / Empresa Brasil de Comunicação | pauta@ebc.com.br | Editorial pauta | SENT |\n| Australia | Australian Associated Press (AAP) | editors@aap.com.au | Story ideas / editorial | SENT |\n| Ethiopia | Ethiopian News Agency (ENA) | info@ena.et | Official agency contact; editorial routing requested | SENT |\n| Ghana | Ghana News Agency (GNA) | info@gna.org.gh | National agency contact; editorial routing requested | SENT |\n| Morocco | Maghreb Arabe Press (MAP) | tijani@map.ma | International-relations routing request via news-agency association directory | SENT — ROUTING |\n| Saudi Arabia | Saudi Press Agency (SPA) | pr-dept@spa.gov.sa | Official public-relations department; editorial routing requested | SENT — ROUTING |\n| Türkiye | Anadolu Agency | kurumsaliletisim@aa.com.tr | Official corporate communications; editorial routing requested | SENT — ROUTING |
 
 ### Source verification for first-wave contacts
 
@@ -54,9 +54,9 @@ The following nine national news organizations were contacted using public conta
 - Sri Lanka official news portal contact: https://news.lk/contact
 - Kenya News Agency news desk: https://www.kenyanews.go.ke/contact-2/
 - SAnews editor contact: https://www.sanews.gov.za/content/sa-news
-- Agência Brasil editorial pauta contact: https://www.ebc.com.br/institucional/fale-conosco
+- Agência Brasil editorial pauta contact: https://www.ebc.com.br/institucional/fale-conosco\n- Australian Associated Press story ideas: https://www.aap.com.au/about/contact/\n- Ethiopian News Agency official contact: https://www.ena.et/web/eng/about\n- Ghana News Agency public authority contact listing: https://siga.gov.gh/entity/ghana-news-agency/\n- MAP international-relations contact (news-agency association directory): https://www.aman-alliance.org/Agency/Detail/19\n- Saudi Press Agency public authority contact listing: https://my.gov.sa/en/agencies/17717\n- Anadolu Agency official contact: https://www.aa.com.tr/tr/p/iletisim/
 
-**SENT means the connected mail service accepted the message into the Sent folder. It does not prove recipient-server delivery, opening, editorial acceptance, publication or endorsement.** BERNAMA's address is specifically for opinion submissions; APP is a general contact and the message requests editorial routing.
+**SENT means the connected mail service accepted the message into the Sent folder. It does not prove recipient-server delivery, opening, editorial acceptance, publication or endorsement.** BERNAMA's address is specifically for opinion submissions; APP, ENA, GNA and SPA are general or public-relations contacts and the messages request editorial routing; MAP and Anadolu Agency were contacted through international-relations/corporate communication routes, not a confirmed newsroom inbox. The campaign therefore distinguishes direct editorial submissions from routing requests.
 
 ## 4. National coverage register — 44 countries and regions
 
@@ -108,9 +108,9 @@ Status meanings:
 
 | Country | National-level target | Status |
 |---|---|---|
-| Saudi Arabia | Saudi Press Agency | PENDING |
+| Saudi Arabia | Saudi Press Agency | SENT — routing request to public-relations department |
 | United Arab Emirates | Emirates News Agency (WAM) | PRIOR CONTACT (ZAWYA approached; national agency theme pending) |
-| Türkiye | Anadolu Agency / TRT | PENDING |
+| Türkiye | Anadolu Agency / TRT | SENT — routing request to corporate communications |
 | Egypt | Middle East News Agency (MENA) / Nile TV | PENDING |
 
 ### Africa — 6
@@ -120,9 +120,9 @@ Status meanings:
 | South Africa | SAnews / SABC News | SENT |
 | Nigeria | News Agency of Nigeria / NTA | PENDING — official contact form found; email not inferred |
 | Kenya | Kenya News Agency | SENT |
-| Ghana | Ghana News Agency / GBC | PENDING |
-| Ethiopia | Ethiopian News Agency / EBC | PENDING |
-| Morocco | Maghreb Arabe Press (MAP) / SNRT | PENDING |
+| Ghana | Ghana News Agency / GBC | SENT — national agency contact; routing requested |
+| Ethiopia | Ethiopian News Agency / EBC | SENT — official agency contact; routing requested |
+| Morocco | Maghreb Arabe Press (MAP) / SNRT | SENT — international-relations routing request; directory contact, not newsroom confirmation |
 
 ### Europe — 8
 
@@ -159,7 +159,7 @@ Status meanings:
 
 | Country | National-level target | Status |
 |---|---|---|
-| Australia | AAP / ABC News | PENDING |
+| Australia | AAP / ABC News | SENT — AAP story ideas editor |
 | New Zealand | RNZ / 1News | PENDING |
 
 ## 5. Outreach standards
@@ -179,7 +179,7 @@ Status meanings:
 
 - Main intelligence-economy declaration: **PUBLISHED**
 - Public newsroom, release desk, RSS and Agent JSON: **UPDATED**
-- First national-media wave: **9 emails SENT**
+- First national-media wave: **15 emails SENT** (10 direct editorial/story-idea routes; 5 general, public-relations or routing contacts)
 - Countries/regions in the coverage register: **44**
 - Confirmed recipient-server delivery: **not yet established**
 - Editorial acceptance or independent coverage: **not yet established**
