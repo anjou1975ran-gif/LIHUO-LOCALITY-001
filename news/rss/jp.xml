@@ -7,6 +7,13 @@
     <language>ja-JP</language>
     <atom:link href="https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/jp.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>AI戦争は終わった！計算資源を増やさずにAI活用を改善する道</title>
+      <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/global-ai-war/ja.md</link>
+      <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/global-ai-war/ja.md</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0800</pubDate>
+      <description>台湾の独立研究者による第三段階の公開論説。AIは論理体であり、論理的対話によって新しいハードウェア投資なしに既存AIの活用を改善できるか検証する。計算資源だけを重視する競争観への問題提起であり、半導体競争の停止や全てのAIエラーの解消を意味しない。</description>
+    </item>
+    <item>
       <title>AIとは何か。なぜ誤り、私たちは論理的にどう協働できるのか</title>
       <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/global-explainer/ja.md</link>
       <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/global-explainer/ja.md</guid>

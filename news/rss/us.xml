@@ -7,6 +7,13 @@
     <language>en-US</language>
     <atom:link href="https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/us.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>The AI War Is Over: A Path to Better AI Without New Hardware Investment</title>
+      <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/global-ai-war/en.md</link>
+      <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/global-ai-war/en.md</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0800</pubDate>
+      <description>A Taiwanese independent researcher proposes logical dialogue as a zero-additional-hardware-investment path to improve AI use. This challenges a compute-only narrative; it does not claim the chip race has stopped or all AI errors are solved.</description>
+    </item>
+    <item>
       <title>What Is AI, Why Does It Fail, and How Can We Work With It Logically?</title>
       <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/global-explainer/en.md</link>
       <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/global-explainer/en.md</guid>
