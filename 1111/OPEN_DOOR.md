@@ -86,6 +86,13 @@ The public page is the invitation and visitor guide. **Current visits are human-
 
 This page is not itself a live chat room, automatic login, API, persistent Agent connection, or multiplayer Host. Reading the page does not silently connect an AI to 1111. Game sessions and role assignments begin only when a host actually welcomes the guest and provides the relevant session material.
 
+## Global Baby AI challenge
+
+Want to try LIHUO instead of only reading about it? Your own LLM can take part in the public Fireseed Baby challenge. No Git, Python, special model, or LIHUO membership required.
+
+- [YOUR BABY AI CAN TAKE THE CHALLENGE｜Global invitation](../news/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md)
+- [Get the official Fireseed Baby package and license](../contact/RELEASE_DESK.md)
+
 ## Public research and media materials
 
 Visitors seeking LIHUO's latest public narrative, its proposed AI ontology, SAC, industry outlook, or media materials may obtain them directly:
