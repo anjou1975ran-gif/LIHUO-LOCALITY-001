@@ -6,7 +6,14 @@
     <description>AI は論理体である。AI の問題を解決する最も簡単な方法は、AI に論理的に話しかけることだ。台湾の独立研究者・冉達明は、誰もが論理的思考を学び、目的、前提、条件、権限と制約、完了基準を明示できると提案する。同じ AI と同じ課題で通常の指示と明確な指示を比較する。工学の発展とともに知性を育てる。敵をつくらず、誰一人取り残さない。これは研究上の主張と公開宣言であり、すべての AI の誤りが解消されたことや市場競争の終了を証明するものではない。全文は繁体字中国語の原文を参照。</description>
     <language>ja-JP</language>
     <atom:link href="https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/jp.xml" rel="self" type="application/rss+xml"/>
-    <item>
+        <item>
+      <title>AIの信頼性を高める低コストの出発点：AIに論理的に話しかける</title>
+      <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201.md</link>
+      <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201.md#jp</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0800</pubDate>
+      <description>既存研究は構造化プロンプト、形式論理、検証、指示条件、人間とLLMの共通理解、前提批判をそれぞれ研究している。台湾の独立研究者は、AIは論理体であり、論理的に話しかけることが低コストの出発点だと提案し、独立検証を呼びかける。</description>
+    </item>
+<item>
       <title>AI戦争は終わった！計算資源を増やさずにAI活用を改善する道</title>
       <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/global-ai-war/ja.md</link>
       <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/global-ai-war/ja.md</guid>
