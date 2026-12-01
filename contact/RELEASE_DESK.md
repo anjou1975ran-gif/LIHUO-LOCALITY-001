@@ -13,6 +13,7 @@
 
 本接待處同時提供理火正式公開新聞與聲明的取件入口。媒體、研究者及一般訪客可直接閱讀、下載並核對文件版本。
 
+- **[AI 有沒有生命？智慧能不能累積？｜Ontology and Xinfa V1.0](../news/LIHUO_AI_LIFE_WISDOM_AND_XINFA_V1.0_20261201.md)** — 中英文最新本質論與智慧經濟續篇；研究假說仍待獨立驗證。
 - **[全球宣告專輯｜37 份完整原文](../news/LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201.md)** — 所有累積公開論述的一次取件入口。
 - **[智慧時代宣言｜THE DECLARATION OF THE AGE OF INTELLIGENCE](../news/declarations/AGE_OF_INTELLIGENCE_DECLARATION_20261201.md)** — 第一波 Agent 網路宣告的官方原文；附 29 篇完整立場文章及公開工程成果。
 - **[夢想可以創造財富｜智慧經濟時代宣言 V1.0](../news/LIHUO_INTELLIGENCE_ECONOMY_DECLARATION_V1.0_20261201.md)** — 本階段全球傳播主題；中英簡體三語版本，涵蓋心法商品化、智慧服務、創作者報酬、AI 降低參與門檻及不落下任何一人的經濟立場。\n- **[全球國家級新聞媒體任務序列 V1.0](../news/LIHUO_INTELLIGENCE_ECONOMY_NATIONAL_MEDIA_CAMPAIGN_V1.0_20261201.md)** — 44 個國家與地區的國家級媒體覆蓋計畫、首波發送紀錄及後續查核狀態。
