@@ -6,14 +6,21 @@
     <description>First-party announcements, evidence links and independent replication invitations. Date-only entries use midnight Taipei time as a display convention.</description>
     <language>en</language>
     <atom:link href="https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml" rel="self" type="application/rss+xml"/>
-        <item>
+    <item>
+      <title>Let Your AI Audit My Claim: A Global, Low-Cost Logic Challenge</title>
+      <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202.md</link>
+      <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202.md</guid>
+      <pubDate>Tue, 01 Dec 2026 16:00:00 GMT</pubDate>
+      <description>Taiwanese independent researcher DaMing Ran invites people to use their existing AI assistants to audit his claims about AI as a logic entity, the conditional premise that logic does not lie, the distinction between error and lying, trust and logical communication. A copy-and-paste audit prompt separates pure logic, definitions and empirical testing. Basic participation requires no new hardware or model retraining; existing subscription, inference, token and human-time costs may remain. The claims are open to support, rejection, countermodels and uncertainty. Source: first-party public logic-audit challenge and author&apos;s research propositions. Verification: This is a first-party invitation, not an independent scientific verdict. AI-generated audits are not final authority. Pure logic can test validity conditional on premises; it cannot alone establish empirical claims about real AI systems. Same-model, same-task comparisons and independent human review are invited. Positive, negative, counterexample and inconclusive results are welcome..</description>
+    </item>
+    <item>
       <title>AI Reliability May Have a Low-Cost Starting Point: Speak to AI Logically</title>
       <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201.md</link>
       <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201.md</guid>
-      <pubDate>Tue, 01 Dec 2026 00:00:00 +0800</pubDate>
-      <description>Existing research examines structured prompting, symbolic logic, verification, instruction constraints, human–LLM grounding and premise critique. Taiwanese independent researcher DaMing Ran proposes that AI is a logic entity and that speaking logically to AI is a low-cost starting point. The cited studies support separate aspects, not the complete thesis; independent testing is invited.</description>
+      <pubDate>Mon, 30 Nov 2026 16:00:00 GMT</pubDate>
+      <description>Existing research separately examines structured prompting, symbolic logic, verification, instruction constraints, human–LLM grounding and premise critique. Taiwanese independent researcher DaMing Ran proposes an integrated thesis: AI is a logic entity, and speaking to AI logically is the simplest low-cost starting point for addressing AI problems. The cited studies support relevant components, not the complete thesis. Source: first-party research proposition with references to existing academic studies. Verification: The cited studies address distinct tasks and methods. They do not collectively establish the ontology proposition or guarantee universal hallucination reduction. Independent controlled testing and publication of positive and negative results are invited..</description>
     </item>
-<item>
+    <item>
       <title>The AI War Is Over! AI Is a Logic Entity — Speak to AI Logically</title>
       <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201.md</link>
       <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201.md</guid>
