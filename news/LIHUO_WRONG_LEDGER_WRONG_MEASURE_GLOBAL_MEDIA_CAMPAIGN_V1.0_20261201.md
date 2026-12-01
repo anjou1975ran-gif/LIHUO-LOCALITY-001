@@ -57,6 +57,7 @@ AI 產業長期以 GPU 數量、晶片規模、模型參數、運算速度與資
 | 巴基斯坦 | Associated Press of Pakistan | info@app.com.pk | SENT — general contact |
 | 斯里蘭卡 | News.lk／政府新聞資訊部 | editor@news.lk | SENT |
 | 紐西蘭 | RNZ | news@rnz.co.nz | SENT |
+| 奈及利亞 | Premium Times | newsroom@premiumtimesng.com | SENT |
 | 埃及 | Middle East News Agency（MENA） | newsroom@mena.org.eg | SENT — agency directory route |
 | 哈薩克 | Kazinform English News Service | malikasafargaliyeva@gmail.com | SENT — English desk editor contact |
 | 烏茲別克 | Uzbekistan National News Agency（UzA） | info@uza.uz | SENT — official general contact |
@@ -108,7 +109,17 @@ AI 產業長期以 GPU 數量、晶片規模、模型參數、運算速度與資
 | 台灣 | 年代新聞 | newsservice@eracom.com.tw | SENT |
 | 台灣 | TVBS | service@tvbs.com.tw | SENT — reply in existing editorial thread |
 
-## 4. 新增聯絡路徑的公開來源
+## 4. 產業對象另行通知
+
+除 53 個媒體編輯／轉介地址外，另向 NVIDIA 官方新聞聯絡窗口寄出一封更新宣言，邀請適當團隊檢視研究主張：
+
+| 對象 | 收件地址 | Gmail 狀態 |
+|---|---|---|
+| NVIDIA Press | press@nvidia.com | SENT |
+
+此為公司新聞聯絡窗口，不代表黃仁勳本人已收到、閱讀或回覆。
+
+## 5. 新增聯絡路徑的公開來源
 
 本波新增的部分國家級媒體聯絡地址，取自機構公開聯絡頁或正式新聞機構目錄：
 
@@ -123,7 +134,7 @@ AI 產業長期以 GPU 數量、晶片規模、模型參數、運算速度與資
 - Uzbekistan National News Agency：<https://uza.uz/en/contacts>
 - MENA newsroom route directory：<https://aman-alliance.org/Agency/Detail/20>
 
-## 5. 排除與待處理窗口
+## 6. 排除與待處理窗口
 
 下列地址曾回報退信或不可用，本波未重送：
 
@@ -134,9 +145,9 @@ AI 產業長期以 GPU 數量、晶片規模、模型參數、運算速度與資
 
 AP、AFP 等機構的官方聯絡流程部分採用網站表單或受保護地址；本波沒有猜測其電子郵件格式，也不將表單提交記作已寄出。後續可依官方表單另行處理。
 
-## 6. 發送狀態與後續審計
+## 7. 發送狀態與後續審計
 
-- **本波 Gmail SENT 回執：53 封**
+- **本波媒體 Gmail SENT 回執：53 封；另寄 NVIDIA 官方新聞窗口 1 封，合計 54 封**
 - **確認收件伺服器最終送達：待確認**
 - **已讀／編輯採用：待確認**
 - **報導刊登：待確認**
@@ -145,7 +156,7 @@ AP、AFP 等機構的官方聯絡流程部分採用網站表單或受保護地�
 
 後續每一個回覆、採訪邀請、拒絕、退信、刊登及獨立測試結果，都應分別記錄，不得將寄件回執冒充媒體接受、全球轉載或第三方背書。
 
-## 7. 創立者終身用句
+## 8. 創立者終身用句
 
 凡以冉達明（Anjou）名義發布的正式宣言、公開信、文章及研究聲明，均須完整附上以下原文，不得改字、刪句或調換順序：
 
