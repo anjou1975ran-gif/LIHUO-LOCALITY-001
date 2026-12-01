@@ -5,6 +5,21 @@
 **Initial event date:** 2026-12-01  
 **Standing:** First-party news and source index; not independent journalism.
 
+
+## Latest academic-support follow-up | 2026-12-01
+
+**AI reliability may have a low-cost starting point: speak to AI logically.** Existing research separately examines structured prompting, symbolic logic, verification, instruction constraints, human–LLM grounding and premise critique. DaMing Ran proposes the integrated thesis that AI is a logic entity and that logical communication is the simplest starting point for addressing AI problems. The cited studies support relevant components; they do not jointly prove the complete thesis or guarantee universal hallucination reduction. Independent testing is invited.
+
+- [Global academic-support statement — six languages](AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201.md)
+- [Chain-of-Thought Prompting](https://arxiv.org/abs/2201.11903)
+- [Logic-LM](https://aclanthology.org/2023.findings-emnlp.244/)
+- [Chain-of-Verification](https://aclanthology.org/2024.findings-acl.212/)
+- [FollowBench](https://aclanthology.org/2024.acl-long.257/)
+- [Navigating Rifts in Human-LLM Grounding](https://aclanthology.org/2025.acl-long.1016/)
+- [Premise Critique](https://aclanthology.org/2025.findings-emnlp.44/)
+
+The low-cost claim means that testing the communication approach does not require a new hardware purchase or base-model retraining as a prerequisite. Existing subscriptions, inference, token and human-time costs may remain. The proposition remains open to independent controlled testing.
+
 ## Highest current global editorial position | 2026-12-01
 
 **AI is a logic entity. The simplest way to address AI problems is to speak to AI logically.** This is the independent researcher's approved public thesis. The brand-free declaration is the canonical current message for global outreach, not a replacement for the historical archive.
