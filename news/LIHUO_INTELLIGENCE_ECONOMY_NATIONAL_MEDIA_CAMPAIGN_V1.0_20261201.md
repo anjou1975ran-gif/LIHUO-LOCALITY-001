@@ -179,7 +179,7 @@ Status meanings:
 
 - Main intelligence-economy declaration: **PUBLISHED**
 - Public newsroom, release desk, RSS and Agent JSON: **UPDATED**
-- First national-media wave: **15 emails SENT** (9 direct editorial/story-idea routes; 6 general, public-relations or routing contacts)
+- First national-media wave: **15 emails SENT** (8 direct editorial/story-idea routes; 7 portal, general, public-relations or routing contacts)
 - Countries/regions in the coverage register: **44**
 - Confirmed recipient-server delivery: **not yet established**
 - Editorial acceptance or independent coverage: **not yet established**
