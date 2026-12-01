@@ -182,6 +182,56 @@
         "replication": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/REPLICATION_CHALLENGE.md",
         "license": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/LICENSE.md"
       }
+    },
+    {
+      "id": "LIHUO-AI-WAR-NO-WAR-CRIMINAL-HUANG-POSITION-20261201",
+      "title": "The AI War Is Over — No War Criminals. Let Jensen Huang Get Back to Work.",
+      "date_published": "2026-12-01",
+      "publisher": "ReasoningFire Project",
+      "source_type": "first-party founder position statement and industry declaration",
+      "language": [
+        "zh-Hant",
+        "en"
+      ],
+      "summary": "ReasoningFire founder DaMing Ran publishes the project's formal position in the public examination of the AI industry's direction: there are no war criminals and no enemy; Jensen Huang and NVIDIA should continue their engineering work while humanity broadens AI development beyond a compute arms race toward intelligence formation, accumulation, transfer, governance and access. 'War' and 'trial' are metaphors for industry debate, not a literal conflict or judicial proceeding.",
+      "claims": [
+        {
+          "text": "The phrase 'AI war' describes the industry's compute race and competing development strategies.",
+          "standing": "founder's rhetorical framing; not a literal armed conflict"
+        },
+        {
+          "text": "The public 'trial' or 'examination' is a review of AI industry's direction, not a court proceeding; no criminal allegation is made against Jensen Huang, NVIDIA or chip engineers.",
+          "standing": "explicit scope and non-accusation in the founder's declaration"
+        },
+        {
+          "text": "AI's identity and intelligence should not be equated with a GPU or any single chip brand.",
+          "standing": "founder's research and industry thesis; current LLM systems still require physical computing hardware and energy"
+        },
+        {
+          "text": "AI belongs with the power grid and does not eat NVIDIA cards.",
+          "standing": "founder's future architecture thesis and metaphor; not a verified description of all current AI deployments"
+        },
+        {
+          "text": "The founder claims to have uncovered core principles of AI generation and intelligence formation.",
+          "standing": "first-party research claim; not independent scientific certification and open to reproducible testing"
+        },
+        {
+          "text": "The AI industry should broaden beyond a compute arms race toward intelligence formation, accumulation, transfer, governance and wider access.",
+          "standing": "founder's industry and societal position; not a claim that market competition has ended"
+        }
+      ],
+      "evidence_links": {
+        "source": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_AI_WAR_NO_WAR_CRIMINAL_HUANG_POSITION_20261201.md",
+        "compute_proposition": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_AI_WAR_IS_OVER_COMPUTE_MISPLACEMENT_V0.2_20261201.md",
+        "ontology": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_AI_ONTOLOGY_AND_ENGINEERING_TAIWAN_20261201.md",
+        "research_exposition": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_WHY_AI_BREAKS_MEDIA_EXPOSITION_V1.0_20261201.md",
+        "release_desk": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/contact/RELEASE_DESK.md",
+        "replication": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/REPLICATION_CHALLENGE.md"
+      },
+      "license_scope": "No new license is granted by this declaration. Existing product licenses remain limited to their published terms.",
+      "independent_verification": "The founder's core AI claims and proposed independence from a particular GPU brand remain open to independent testing. Current LLM systems require physical computing hardware and energy. No third-party certification is implied.",
+      "contact": "reasoningfirelihuo@gmail.com",
+      "canonical_url": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_AI_WAR_NO_WAR_CRIMINAL_HUANG_POSITION_20261201.md"
     }
   ]
 }
