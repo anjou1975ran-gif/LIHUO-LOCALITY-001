@@ -1,3 +1,14 @@
+## 最新全球公開挑戰｜讓你手上的 AI 審查我的主張｜2026-12-02
+
+**不要相信我，也不要先否定我。把主張交給你手上的 AI，請它審查。** 台灣獨立研究者冉達明（Anjou）邀請全球使用者，以現有 AI 審計 AI 是不是邏輯體、在「邏輯不會說謊」的指定假設下能否推出 AI 不會說謊、錯誤與說謊的差別，以及邏輯式溝通能否提升既有算力的使用效果。審計分為純邏輯、概念定義及實證測試三條路徑。
+
+- [全球公開挑戰聲明｜六語版本](LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202.md)
+- [全球 AI 邏輯審計指令 V1.0｜可複製貼上](GLOBAL_AI_LOGIC_AUDIT_PROMPT_V1.0_20261202.md)
+- [公開審計回報與反例｜Issue #9](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/9)
+
+開始審計不需要新硬體或重新訓練模型；既有訂閱、推論、Token 與人力時間仍可能產生成本。AI 審計結果本身也必須接受人類及其他模型檢查。
+
+
 # 理火公開新聞資料｜LIHUO PUBLIC NEWS DESK
 
 **資料入口：** LIHUO-LOCALITY-001  
