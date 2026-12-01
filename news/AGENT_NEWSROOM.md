@@ -62,6 +62,19 @@ This is a first-party declaration, not independent scientific certification. Cla
 
 ReasoningFire presents Closure Gravity (CG) as a research hypothesis concerning premature closure in AI generation. Fireseed Baby V0.1.1 is a public text-based pilot for existing LLMs, not a weight update or proof of general efficacy. Independent testing, criticism and negative results are welcome.
 
+## Third-stage global statement | AI war and cost shift | 2026-12-01
+
+**The AI War Is Over: A Path to Better AI Without New Hardware Investment.** The third-stage statement returns the public narrative to the AI compute and cost question: AI progress should be measured not only by chips, GPUs, model scale, data centers and capital, but also by the reliable value people can obtain from existing compute through clearer logical dialogue. “The AI War Is Over” challenges a compute-only industry narrative; it does not claim that hardware competition has stopped or that all AI errors have been solved. Starting the dialogue method requires no new hardware purchase, while existing subscriptions, inference, tokens and human time remain costs.
+
+- [Traditional Chinese](global-ai-war/zh-Hant.md)
+- [English](global-ai-war/en.md)
+- [简体中文](global-ai-war/zh-Hans.md)
+- [日本語](global-ai-war/ja.md)
+- [한국어](global-ai-war/ko.md)
+- [हिन्दी](global-ai-war/hi.md)
+
+The “AI is a logic entity” proposition remains a research thesis, not an established universal scientific fact or a claim of consciousness/personhood. PATH, Reaction Body and CG remain working theoretical concepts, not directly observed hidden mechanisms. Independent same-model, same-task testing should publish both positive and negative results.
+
 ## Second-wave global explainer｜2026-12-01
 
 - [Global AI explainer — six full-language editions](global-explainer/README.md): what AI is, why it fails, and how to improve human–AI dialogue and governance. Research claims and working hypotheses are explicitly distinguished from established facts.
