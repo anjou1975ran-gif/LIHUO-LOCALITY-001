@@ -5,6 +5,18 @@
 **Initial event date:** 2026-12-01  
 **Standing:** First-party news and source index; not independent journalism.
 
+## Taiwan media focus | AI logic dialogue and academic support
+
+**AI's everyday disorder may be addressed by learning to communicate with AI more clearly.** ReasoningFire founder Anjou (DaMing Ran) advances the first-party thesis that “AI is a logic entity; a logic entity needs explicit commands.” The public Taiwan media brief explains how users can specify purpose, premises, conditions, boundaries, completion criteria and unknowns, and invites journalists to compare vague and explicit instructions on the same model and task.
+
+The founder also reports that Professor Hao-Chiang Koong Lin (林豪鏘) of the Department of Digital Learning Technology, National University of Tainan, expressed willingness to endorse ReasoningFire, and that the professor's support and professional perspective deeply influenced the founder during the project's development. This is a founder-reported account of a private exchange; the precise scope and public quotation should be confirmed directly with Professor Lin. It is not an endorsement by the university and does not imply that the professor has certified every ReasoningFire theory or product.
+
+- [Taiwan media brief V1.0 — AI logic dialogue and Professor Lin's support](LIHUO_AI_LOGIC_DIALOGUE_TAIWAN_MEDIA_BRIEF_V1.0_20261201.md)
+- [National University of Tainan faculty profile](https://gaweb.nutn.edu.tw/tpdp/teaCV.aspx?t=koong)
+- [University report on Professor Lin's 2024 Engineering Education Outstanding Research Award](https://epaper.nutn.edu.tw/newsreport-detail/4561)
+
+The claim that AI is a “logic entity” is ReasoningFire's research proposition, not an established universal scientific fact. Dialogue improvements should be tested; prompting does not replace model, data, hardware or safety engineering.
+
 ## Latest historical case | Motto-based AI intervention before technical boundaries were understood
 
 **Anjou's early Grok 4.1 and Gemini 3 dialogue records.** The founder reports that, at the time, he did not understand the models' technical boundaries. He used a personal motto, natural-language logic challenges, correction of topic drift and questions about answer ownership and cost. Screenshots show marked changes in model self-description and response framing. A Facebook post image visibly carries the date 2025-12-28; the Gemini screenshots have no complete date visible and are attributed to Gemini 3 by the founder.
