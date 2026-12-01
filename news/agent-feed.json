@@ -7,6 +7,48 @@
   "rss": "https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml",
   "events": [
     {
+      "id": "AI-LOGICAL-COMMUNICATION-ACADEMIC-SUPPORT-20261201",
+      "title": "AI Reliability May Have a Low-Cost Starting Point: Speak to AI Logically",
+      "date_published": "2026-12-01",
+      "publisher": "DaMing Ran (Anjou), independent researcher in Taiwan",
+      "source_type": "first-party research proposition with references to existing academic studies",
+      "language": [
+        "zh-Hant",
+        "en",
+        "zh-Hans",
+        "ja",
+        "ko",
+        "hi"
+      ],
+      "summary": "Existing research separately examines structured prompting, symbolic logic, verification, instruction constraints, human–LLM grounding and premise critique. Taiwanese independent researcher DaMing Ran proposes an integrated thesis: AI is a logic entity, and speaking to AI logically is the simplest low-cost starting point for addressing AI problems. The cited studies support relevant components, not the complete thesis.",
+      "claims": [
+        {
+          "text": "AI is a logic entity; the simplest starting point for addressing AI problems is to speak to AI logically.",
+          "standing": "author's research thesis and practical proposal; not an established universal scientific fact"
+        },
+        {
+          "text": "Existing research examines mechanisms relevant to structured inputs, logical reasoning, verification, grounding, premise critique and instruction constraints.",
+          "standing": "the cited studies support separate aspects under specific tasks and methods; they do not jointly prove the complete thesis"
+        },
+        {
+          "text": "The proposed dialogue method can be tested without first purchasing new hardware or retraining a base model.",
+          "standing": "low-cost practical proposition; existing subscription, inference, token and human-time costs may remain"
+        }
+      ],
+      "evidence_links": {
+        "statement": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201.md",
+        "chain_of_thought": "https://arxiv.org/abs/2201.11903",
+        "logic_lm": "https://aclanthology.org/2023.findings-emnlp.244/",
+        "chain_of_verification": "https://aclanthology.org/2024.findings-acl.212/",
+        "followbench": "https://aclanthology.org/2024.acl-long.257/",
+        "human_llm_grounding": "https://aclanthology.org/2025.acl-long.1016/",
+        "premise_critique": "https://aclanthology.org/2025.findings-emnlp.44/"
+      },
+      "independent_verification": "The cited studies address distinct tasks and methods. They do not collectively establish the ontology proposition or guarantee universal hallucination reduction. Independent controlled testing and publication of positive and negative results are invited.",
+      "contact": "reasoningfirelihuo@gmail.com",
+      "canonical_url": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201.md"
+    },
+    {
       "id": "AI-WAR-IS-OVER-LOGIC-DIALOGUE-GLOBAL-20261201",
       "title": "The AI War Is Over! AI Is a Logic Entity — Speak to AI Logically",
       "date_published": "2026-12-01",
