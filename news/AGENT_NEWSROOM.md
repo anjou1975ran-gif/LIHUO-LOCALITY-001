@@ -62,6 +62,10 @@ This is a first-party declaration, not independent scientific certification. Cla
 
 ReasoningFire presents Closure Gravity (CG) as a research hypothesis concerning premature closure in AI generation. Fireseed Baby V0.1.1 is a public text-based pilot for existing LLMs, not a weight update or proof of general efficacy. Independent testing, criticism and negative results are welcome.
 
+## Priority regional RSS subscription endpoints
+
+- [United States, China, Japan, India, South Korea and global financial cities](rss/README.md) — localized summaries of the same approved declaration. Public publisher-hosted feeds; external subscriptions or delivery not verified.
+
 ## Machine-readable entry points
 
 - [JSON event feed](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/agent-feed.json)
