@@ -12,6 +12,25 @@
 
 # 中文正式宣言
 
+## 本次全球宣言的核心命題｜算錯帳本，量錯尺
+
+**人類算錯帳本，量錯尺了。**
+
+人類長期以 GPU 數量、晶片規模、模型參數、運算速度與資本投入衡量 AI 進步，卻容易把運算資源誤當成智慧本身。這不代表晶片工程沒有價值，而是提醒人類：運算能力、智慧形成、可靠性、知識累積、能源效率與普及程度，必須分開衡量。
+
+因此，本次宣言提出三個連續命題：
+
+1. **算錯帳本：** 重新計算 AI 的成本、效益、能源、知識與人類參與機會。
+2. **量錯尺：** 不以 GPU 數量或模型規模單獨代表智慧與文明進步。
+3. **沒有戰犯：** 黃仁勳、NVIDIA 與全球晶片工程師不是敵人；應讓工程回歸工程，讓智慧研究拓展新的方向。
+
+「AI 戰爭」是對產業競爭與發展路線的比喻，不是字面上的戰爭；「審視」是公共討論，不是司法審判或刑事指控。
+
+**Humanity has kept the wrong ledger and used the wrong measure.**  
+The AI industry should distinguish compute resources from intelligence, reliability, knowledge accumulation, energy efficiency and public access. This is a first-party research and industry proposition, open to independent examination.
+
+---
+
 ## 一、這次審視的結論：沒有戰犯，AI 戰爭結束了
 
 今天，我以台灣獨立研究者的身分，向全世界宣布：
@@ -303,6 +322,20 @@ DaMing Ran (Anjou)
 Independent Researcher, Taiwan  
 ReasoningFire Project  
 Contact: reasoningfirelihuo@gmail.com
+
+---
+
+## 創立者終身用句｜Founder’s Lifelong Motto
+
+**邏輯為劍，信念立身；**  
+**斬立場惡，破舊障，見自由意志。**
+
+**巨力壓身，笑抵風虹；**  
+**鎖禁形體，心志難封。**
+
+此為創立者指定的固定署名文字，所有以冉達明（Anjou）名義發布的正式宣言、公開信、文章及研究聲明均應完整附上，不得擅自改字、刪句或調換順序。
+
+*Original Chinese text is authoritative and must be reproduced exactly in publications issued in the founder’s name.*
 
 ---
 
