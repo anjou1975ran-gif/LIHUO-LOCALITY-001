@@ -5,6 +5,14 @@
 **Initial event date:** 2026-12-01  
 **Standing:** First-party news and source index; not independent journalism.
 
+## Latest feature story | Eight lines as an AI calibration tool
+
+**He Did Not Replace the Model. He Gave It Eight Lines.** A first-party account of how founder DaMing Ran (Anjou) reframed his lifelong motto as an external framework for checking AI answer formation: premises, direction, positional bias, alternative paths, uncertainty and boundaries.
+
+- [Read the story in Traditional Chinese and English](LIHUO_EIGHT_LINES_AI_REPAIR_STORY_20261201.md)
+
+The described change is observable at the conversation-output level. No model weights were modified, and no persistent internal change, consciousness or general AI repair is claimed. Effectiveness across models remains open to controlled comparison and independent replication.
+
 ## Current formal position | Humanity has kept the wrong ledger and used the wrong measure
 
 **The AI War Is Over: LIHUO's Position in the Public Examination of the AI Industry.** The founder's declaration says there is no criminal and no enemy in this industry debate; Jensen Huang and NVIDIA should continue their engineering work while humanity broadens AI development toward intelligence formation, accumulation, transfer, governance and access. “War” and “trial” are metaphors for public examination of industry direction, not a literal armed conflict or judicial proceeding.
