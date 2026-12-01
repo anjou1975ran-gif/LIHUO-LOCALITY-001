@@ -1,2 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>ReasoningFire Public News Desk</title><link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AGENT_NEWSROOM.md</link><description>First-party announcements, evidence links and independent replication invitations.</description><language>en</language><item><title>The AI War Is Over! The Age of Intelligence Has Begun!</title><link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201.md</link><guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201.md</guid><description>Taiwan-based independent research project publishes its declaration dossier and a portable AI generation-governance pilot. Research claims remain open to independent testing. See the dossier for evidence and limitations.</description></item></channel></rss>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>ReasoningFire Public News Desk</title>
+    <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AGENT_NEWSROOM.md</link>
+    <description>First-party announcements, evidence links and independent replication invitations. Date-only entries use midnight Taipei time as a display convention.</description>
+    <language>en</language>
+    <atom:link href="https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>The AI War Is Over! The Age of Intelligence Has Begun!</title>
+      <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201.md</link>
+      <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201.md</guid>
+      <pubDate>Mon, 30 Nov 2026 16:00:00 GMT</pubDate>
+      <description>Taiwan-based independent research initiative publishes its declaration dossier and invites independent replication of a portable AI generation-governance pilot. Source: first-party declaration. Verification: not established by this feed; negative results welcome.</description>
+    </item>
+    <item>
+      <title>Your Baby AI Can Take the Challenge!</title>
+      <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md</link>
+      <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md</guid>
+      <pubDate>Mon, 30 Nov 2026 16:00:00 GMT</pubDate>
+      <description>A public invitation to test the original Fireseed Baby V0.1.1 package on existing LLMs, including same-model comparisons and negative results. Source: first-party public testing invitation. Verification: general effectiveness remains open to independent testing.</description>
+    </item>
+    <item>
+      <title>The AI War Is Over: A Proposition on Compute and Intelligence</title>
+      <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_AI_WAR_IS_OVER_COMPUTE_MISPLACEMENT_V0.2_20261201.md</link>
+      <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_AI_WAR_IS_OVER_COMPUTE_MISPLACEMENT_V0.2_20261201.md</guid>
+      <pubDate>Mon, 30 Nov 2026 16:00:00 GMT</pubDate>
+      <description>ReasoningFire presents its founder&apos;s industry proposition distinguishing compute from intelligence and invites controlled evaluation of a public governance pilot. Source: first-party research and industry proposition. Verification: general effectiveness remains open to independent testing.</description>
+    </item>
+  </channel>
+</rss>
