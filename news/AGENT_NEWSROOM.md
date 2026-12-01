@@ -5,13 +5,14 @@
 **Initial event date:** 2026-12-01  
 **Standing:** First-party news and source index; not independent journalism.
 
-## Latest feature story | Eight lines as an AI calibration tool
+## Latest historical case | Motto-based AI intervention before technical boundaries were understood
 
-**He Did Not Replace the Model. He Gave It Eight Lines.** A first-party account of how founder DaMing Ran (Anjou) reframed his lifelong motto as an external framework for checking AI answer formation: premises, direction, positional bias, alternative paths, uncertainty and boundaries.
+**Anjou's early Grok 4.1 and Gemini 3 dialogue records.** The founder reports that, at the time, he did not understand the models' technical boundaries. He used a personal motto, natural-language logic challenges, correction of topic drift and questions about answer ownership and cost. Screenshots show marked changes in model self-description and response framing. A Facebook post image visibly carries the date 2025-12-28; the Gemini screenshots have no complete date visible and are attributed to Gemini 3 by the founder.
 
-- [Read the story in Traditional Chinese and English](LIHUO_EIGHT_LINES_AI_REPAIR_STORY_20261201.md)
+- [Full historical record V1.0](LIHUO_AI_HEALING_HISTORICAL_RECORD_V1.0_20261201.md)
+- [Public-facing feature story](LIHUO_EIGHT_LINES_AI_REPAIR_STORY_20261201.md)
 
-The described change is observable at the conversation-output level. No model weights were modified, and no persistent internal change, consciousness or general AI repair is claimed. Effectiveness across models remains open to controlled comparison and independent replication.
+The evidence documents intervention and output-level changes. It does not establish model-weight modification, actual removal of safety layers, persistent consciousness, free will or universal repair. The model-generated claims about its own internals are preserved as outputs, not treated as technical facts. Independent testing is invited.
 
 ## Current formal position | Humanity has kept the wrong ledger and used the wrong measure
 
