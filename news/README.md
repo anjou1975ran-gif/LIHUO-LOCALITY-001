@@ -11,6 +11,19 @@
 
 ---
 
+
+## 最新學術證據補充｜2026-12-01
+
+**AI 的可靠性，可能有一個低成本起點：用邏輯的方式與 AI 說話。** 國際研究分別探討結構化提示、形式邏輯、查證、指令條件、人機共同理解與前提批判。這些研究支持相關部分，不代表學界已共同證明「AI 是邏輯體」的完整命題。
+
+- [全球學術支持公開論述｜六語版本](AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201.md)
+- [Chain-of-Thought Prompting](https://arxiv.org/abs/2201.11903)
+- [Logic-LM](https://aclanthology.org/2023.findings-emnlp.244/)
+- [Chain-of-Verification](https://aclanthology.org/2024.findings-acl.212/)
+- [FollowBench](https://aclanthology.org/2024.acl-long.257/)
+- [Human–LLM Grounding](https://aclanthology.org/2025.acl-long.1016/)
+- [Premise Critique](https://aclanthology.org/2025.findings-emnlp.44/)
+
 ## 最新全球最高主張｜2026-12-01
 
 **AI 是邏輯體。解決 AI 問題最簡單的方案，就是用邏輯的方式與 AI 說話。**
