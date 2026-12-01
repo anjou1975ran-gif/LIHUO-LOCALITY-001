@@ -107,7 +107,7 @@ It instructs an AI assistant to:
 
 A public issue is available for audit reports. Include the exact prompt, model and version if known, date, output, reasoning steps, counterexample and verdict. Do not post private conversations, personal data, credentials or confidential material.
 
-**[Submit an audit report or counterexample](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues)**
+**[Submit an audit report or counterexample](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/9)**
 
 Suggested verdicts:
 
