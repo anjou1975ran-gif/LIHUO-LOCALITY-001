@@ -9,7 +9,7 @@
 
 **Dreams Can Create Wealth: The Declaration of the Intelligence Economy.** ReasoningFire's founder argues that practical human wisdom and transferable methods can become teachable products, licensed materials, professional services and businesses. AI may lower some barriers for individuals and small teams, but income and market success are not guaranteed. Leaving no one behind means widening fair opportunities to participate while respecting creators' rights and compensation; it does not mean all knowledge must be free.
 
-- [Read the full declaration in Traditional Chinese, English and Simplified Chinese](LIHUO_INTELLIGENCE_ECONOMY_DECLARATION_V1.0_20261201.md)
+- [Read the full declaration in Traditional Chinese, English and Simplified Chinese](LIHUO_INTELLIGENCE_ECONOMY_DECLARATION_V1.0_20261201.md)\n- [National media campaign register — 44 countries and regions, first wave and audit states](LIHUO_INTELLIGENCE_ECONOMY_NATIONAL_MEDIA_CAMPAIGN_V1.0_20261201.md)
 - [Open the public release desk](../contact/RELEASE_DESK.md)
 
 ## Previous global declaration
