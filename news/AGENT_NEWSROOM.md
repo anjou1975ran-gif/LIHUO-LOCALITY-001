@@ -5,6 +5,14 @@
 **Initial event date:** 2026-12-01  
 **Standing:** First-party news and source index; not independent journalism.
 
+## Current formal position | No war criminals — let Jensen Huang get back to work
+
+**The AI War Is Over: LIHUO's Position in the Public Examination of the AI Industry.** The founder's declaration says there is no criminal and no enemy in this industry debate; Jensen Huang and NVIDIA should continue their engineering work while humanity broadens AI development toward intelligence formation, accumulation, transfer, governance and access. “War” and “trial” are metaphors for public examination of industry direction, not a literal armed conflict or judicial proceeding.
+
+- [Read the full position statement in Traditional Chinese and English](LIHUO_AI_WAR_NO_WAR_CRIMINAL_HUANG_POSITION_20261201.md)
+
+This is a first-party declaration, not independent scientific certification. Claims about AI's proposed independence from a particular GPU brand and the founder's claimed discovery remain open to independent testing. Current LLM systems still require physical computing hardware and energy.
+
 ## Latest follow-up | AI life, wisdom and xinfa
 
 - [Can AI Become Alive? Can Wisdom Accumulate?](LIHUO_AI_LIFE_WISDOM_AND_XINFA_V1.0_20261201.md) — the founder's ontology hypothesis and conditional industry proposition, in Traditional Chinese and English. Physical and life claims remain unverified.
