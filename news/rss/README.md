@@ -1,3 +1,14 @@
+## Latest global challenge | 2026-12-02
+
+**Let your AI audit my claim. Let humanity examine the result.** A Taiwanese independent researcher invites the public to use existing AI assistants to audit claims about AI, logic, trust, logical communication and compute use. The prompt separates conditional pure-logic reasoning, definitions and empirical testing. The challenge is open to countermodels and negative results; AI-generated audits are not final authority.
+
+- [Global challenge statement — six languages](../LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202.md)
+- [Copy-and-paste audit prompt](../GLOBAL_AI_LOGIC_AUDIT_PROMPT_V1.0_20261202.md)
+- [Public audit reports and counterexamples](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/9)
+
+No new hardware or base-model retraining is required to begin; existing subscriptions, inference, tokens and human time may still cost money.
+
+
 # Priority regional RSS distribution | 2026-12-01
 
 
