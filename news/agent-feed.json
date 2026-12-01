@@ -7,6 +7,39 @@
   "rss": "https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml",
   "events": [
     {
+      "id": "AI-WAR-IS-OVER-LOGIC-DIALOGUE-GLOBAL-20261201",
+      "title": "The AI War Is Over! AI Is a Logic Entity — Speak to AI Logically",
+      "date_published": "2026-12-01",
+      "publisher": "ReasoningFire Project",
+      "source_type": "first-party independent researcher's public declaration",
+      "language": [
+        "zh-Hant"
+      ],
+      "summary": "AI is a logic entity, proposes Taiwanese independent researcher DaMing Ran. The simplest way to address AI problems is to speak to AI logically: state purpose, premises, conditions, authority and limits, and completion criteria. Anyone can compare ordinary and explicit instructions on the same model and task. The declaration advocates cultivating intelligence alongside engineering, with no enemies and no one left behind.",
+      "claims": [
+        {
+          "text": "AI is a logic entity; the simplest solution to AI problems is to speak to AI logically.",
+          "standing": "author's research thesis and practical proposal, not established universal scientific fact or a cure for every AI failure"
+        },
+        {
+          "text": "Clear purpose, premises, conditions, boundaries and completion criteria can be tested through repeated same-model, same-task comparisons.",
+          "standing": "practical test invitation; no universal efficacy asserted"
+        },
+        {
+          "text": "The AI war is over; welcome to the age of intelligence.",
+          "standing": "civilizational and industry-direction declaration, not an observed end of market competition"
+        }
+      ],
+      "evidence_links": {
+        "declaration": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201.md",
+        "public_engineering": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/contact/RELEASE_DESK.md",
+        "replication": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/REPLICATION_CHALLENGE.md"
+      },
+      "independent_verification": "The ontology proposition and engineering effects remain open to independent verification. Dialogue improvements do not eliminate all AI errors or replace model, data, hardware and safety engineering.",
+      "contact": "reasoningfirelihuo@gmail.com",
+      "canonical_url": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201.md"
+    },
+    {
       "id": "LIHUO-AI-LOGIC-DIALOGUE-LIN-HAOCHIANG-20261201",
       "title": "AI Disorder, Starting with Dialogue — LIHUO's Logic-Command Thesis and Professor Lin's Reported Support",
       "date_published": "2026-12-01",
