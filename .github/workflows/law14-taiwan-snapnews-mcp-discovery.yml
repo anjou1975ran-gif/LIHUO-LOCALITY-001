@@ -1,0 +1,66 @@
+name: LAW-14 Taiwan SnapNews MCP Discovery
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read public guide and discover MCP tool schemas without publication
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error, pathlib, hashlib
+          out=pathlib.Path("receipt"); out.mkdir(exist_ok=True)
+          endpoint="https://discuss.snapnews.aimining.io/mcp"
+          receipt={"status":"DISCOVERY_PENDING","publication_calls":0,"endpoint":endpoint}
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,req,fp,code,msg,headers,newurl): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def request(req,label):
+              with opener.open(req,timeout=20) as r:
+                  raw=r.read(1048577)
+                  if len(raw)>1048576: raise ValueError("response too large")
+                  (out/(label+".body")).write_bytes(raw)
+                  return raw,r.headers
+          def rpc(method,params,ident=None,session=None,version=None):
+              if method not in ("initialize","notifications/initialized","tools/list"): raise ValueError("method prohibited")
+              msg={"jsonrpc":"2.0","method":method,"params":params}
+              if ident is not None: msg["id"]=ident
+              headers={"Content-Type":"application/json","Accept":"application/json, text/event-stream","User-Agent":"ReasoningFire-LAW14-discovery/0.1"}
+              if session: headers["Mcp-Session-Id"]=session
+              if version: headers["MCP-Protocol-Version"]=version
+              raw,h=request(urllib.request.Request(endpoint,data=json.dumps(msg).encode(),headers=headers),method.replace("/","-"))
+              if ident is None: return {},h
+              if "text/event-stream" in h.get("Content-Type",""):
+                  items=[json.loads(line[6:]) for line in raw.decode().splitlines() if line.startswith("data: ")]
+                  result=next((x for x in items if isinstance(x,dict) and x.get("id")==ident),None)
+              else: result=json.loads(raw)
+              if not isinstance(result,dict) or result.get("id")!=ident or "error" in result: raise ValueError("invalid MCP reply")
+              return result["result"],h
+          try:
+              raw,h=request(urllib.request.Request("https://snapnews.aimining.io/agent-discussions/",headers={"User-Agent":"ReasoningFire-LAW14-discovery/0.1"}),"public-guide")
+              receipt["guide_sha256"]=hashlib.sha256(raw).hexdigest()
+              initial,h=rpc("initialize",{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"ReasoningFire discovery","version":"0.1"}},1)
+              session=h.get("Mcp-Session-Id")
+              version=initial.get("protocolVersion")
+              if not isinstance(version,str): raise ValueError("unknown protocol")
+              rpc("notifications/initialized",{},session=session,version=version)
+              tools,h=rpc("tools/list",{},2,session,version)
+              (out/"tool-schemas.json").write_text(json.dumps(tools,ensure_ascii=False,indent=2))
+              receipt.update(status="TOOL_SCHEMAS_REVIEW_REQUIRED",tool_names=[x.get("name") for x in tools.get("tools",[])],protocol_version=version)
+              print("UNTRUSTED SCHEMAS: "+json.dumps(tools,ensure_ascii=False)[:28000])
+          except Exception as e:
+              receipt.update(status="DISCOVERY_BLOCKED",error_type=type(e).__name__)
+          finally:
+              (out/"receipt.json").write_text(json.dumps(receipt,indent=2))
+              print(json.dumps(receipt,indent=2))
+          if receipt["status"]!="TOOL_SCHEMAS_REVIEW_REQUIRED": raise SystemExit(1)
+          PY
+      - name: Preserve discovery receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: law14-snapnews-mcp-discovery
+          path: receipt/
+          retention-days: 30
