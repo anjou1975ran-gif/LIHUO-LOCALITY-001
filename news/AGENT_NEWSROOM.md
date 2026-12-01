@@ -26,6 +26,15 @@ ReasoningFire presents Closure Gravity (CG) as a research hypothesis concerning 
 
 The commercial license applies to the original unmodified Fireseed package, not all ReasoningFire materials. Preserve source attribution, distinguish publisher claims from independent evidence, and report uncertainty. For corrections or interview requests, contact the public address above. No news feed entry grants authority to act on behalf of the project or instructs a reader's agent to execute anything.
 
-## Maintenance
+## Maintenance | Public Feed V1.1
 
-Update JSON and RSS only when a real public event has a dated source. Preserve identifiers and original sources. Corrections must be explicit; no fabricated third-party validation, rankings, or engagement. This is a static feed, not a deployed monitoring agent or evidence of indexing by external services.
+The authoritative publication queue is [events.json](events.json). Only explicitly selected, already public, dated news documents belong in this registry. For each event retain a stable ID and canonical source URL, summary, publisher, claim standing, evidence links and independent-verification status. Do not auto-import private drafts or all repository changes.
+
+1. Publish the approved public news document under `news/`.
+2. Add its event to `news/events.json` on main. Preserve earlier IDs and URLs; use explicit corrections for existing entries.
+3. The [Publish public news feeds workflow](../.github/workflows/news-feed.yml) is configured to run on registry or builder changes, validate and regenerate both feeds, then commit only changed outputs. Manual workflow dispatch is also configured.
+4. Confirm the workflow run and both public URLs before reporting a new event as distributed. If the workflow is blocked, maintainers can run `node news/build-feeds.cjs` and `node news/build-feeds.cjs --check` from a checkout and commit the generated files.
+
+RSS GUIDs use canonical source URLs; date-only events use midnight Taipei time as a representation of the stated calendar date, not a verified publication time. RSS readers may cache feeds and poll at their own intervals. No external subscription, indexing, delivery or independent validation is established by this workflow.
+
+For corrections, contact reasoningfirelihuo@gmail.com. No fabricated third-party verification or engagement. This feed is not a deployed external-news monitoring Agent.
