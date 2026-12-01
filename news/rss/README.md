@@ -5,6 +5,7 @@
 - [Global challenge statement — six languages](../LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202.md)
 - [Copy-and-paste audit prompt](../GLOBAL_AI_LOGIC_AUDIT_PROMPT_V1.0_20261202.md)
 - [Public audit reports and counterexamples](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/9)
+- [Distribution receipt — direct media outreach and regional feed update](../DISTRIBUTION_RECEIPT_GLOBAL_LOGIC_AUDIT_20261202.md)
 
 No new hardware or base-model retraining is required to begin; existing subscriptions, inference, tokens and human time may still cost money.
 
