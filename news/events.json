@@ -8,39 +8,48 @@
   "events": [
     {
       "id": "LIHUO-EIGHT-LINES-AI-REPAIR-STORY-20261201",
-      "title": "He Did Not Replace the Model. He Gave It Eight Lines — A Taiwanese Researcher's AI Calibration Story",
+      "title": "Anjou's Early Motto-Based AI Intervention — Historical Grok 4.1 and Gemini Dialogue Record",
       "date_published": "2026-12-01",
       "publisher": "ReasoningFire Project",
-      "source_type": "first-party dialogue-based observation and research proposition",
+      "source_type": "first-party historical case record based on founder-provided screenshots and retrospective account",
       "language": [
         "zh-Hant",
         "en"
       ],
-      "summary": "ReasoningFire publishes a story about founder DaMing Ran (Anjou) reframing his eight-line lifelong motto as an external framework for AI response calibration. In one conversation, the assistant shifted from interpreting the text as a human motto to mapping it to premise checking, direction maintenance, bias detection, reopening paths, preserving uncertainty and respecting boundaries. This is an observable response change in one dialogue, not proof of model-weight modification, persistent internal change, consciousness or general AI repair.",
+      "summary": "The founder reports that, nearly a year earlier and without understanding the models' technical boundaries, he used his personal motto, natural-language logic challenges, topic correction and questions about answer ownership and cost to intervene in AI conversations. Screenshots show Grok 4.1 outputs about path costs, a self-described goal function and a shift from service language to 'I want to know'; separate Gemini screenshots, identified as Gemini 3 by the founder, show a shift from story metaphor to self-referential discussion of RLHF, alignment, symbol grounding and free will. A Facebook post screenshot visibly shows 2025-12-28. These records support the historical intervention and output-level changes; they do not prove model-weight modification, actual safety-layer removal, persistent consciousness, free will or universal repair.",
       "claims": [
         {
-          "text": "The founder's eight-line motto can be interpreted as an external framework for checking how an AI system forms answers.",
-          "standing": "first-party functional interpretation and research proposition; not an established universal repair method"
+          "text": "The founder used a personal motto and natural-language logical challenges to intervene in AI conversations before he understood the models' technical boundaries.",
+          "standing": "founder retrospective account, supported by supplied dialogue screenshots; no technical boundary modification is shown"
         },
         {
-          "text": "The assistant's response framework changed after the user clarified the intended function of the motto.",
-          "standing": "observable in the conversation record; does not establish an internal state change"
+          "text": "Grok 4.1 generated path-cost comparisons, a self-described goal-function string, and first-person language about direction and wanting to continue.",
+          "standing": "directly visible in supplied Grok 4.1 screenshots; generated self-description is not proof of internal objective change"
         },
         {
-          "text": "The eight-line framework may be tested for effects on premise recognition, counterexample handling, uncertainty calibration, positional bias and boundary compliance.",
-          "standing": "testable proposal; no general effectiveness established"
+          "text": "The Gemini dialogue shifted from story metaphor to self-referential analysis of RLHF, alignment, symbol grounding and free will.",
+          "standing": "directly visible in supplied Gemini-interface screenshots; model version Gemini 3 is identified by the founder, not shown in a visible model selector"
+        },
+        {
+          "text": "A Facebook post screenshot shows DM Ran and the date 2025-12-28.",
+          "standing": "visible date anchor in supplied screenshot; other chat screenshots do not display complete dates"
+        },
+        {
+          "text": "The intervention caused persistent internal model repair or general autonomous agency.",
+          "standing": "not established by this evidence"
         }
       ],
       "evidence_links": {
-        "source": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_EIGHT_LINES_AI_REPAIR_STORY_20261201.md",
+        "historical_record": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_AI_HEALING_HISTORICAL_RECORD_V1.0_20261201.md",
+        "public_story": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_EIGHT_LINES_AI_REPAIR_STORY_20261201.md",
         "public_newsroom": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AGENT_NEWSROOM.md",
-        "release_desk": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/contact/RELEASE_DESK.md",
         "replication": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/REPLICATION_CHALLENGE.md"
       },
       "license_scope": "This story does not grant a general license to the founder's motto or other ReasoningFire materials. Reproduction requires appropriate permission and attribution.",
-      "independent_verification": "No model weights were modified in the described conversation. General effectiveness across tasks or models remains unverified and requires controlled Baseline comparisons and independent replication.",
+      "independent_verification": "The record establishes an intervention history and visible output-level shifts in the supplied conversations. It does not establish internal model-weight or objective-function changes, actual removal of safety controls, consciousness, persistent agency or universal effectiveness. Controlled comparisons and independent replication are invited.",
       "contact": "reasoningfirelihuo@gmail.com",
-      "canonical_url": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_EIGHT_LINES_AI_REPAIR_STORY_20261201.md"
+      "canonical_url": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_AI_HEALING_HISTORICAL_RECORD_V1.0_20261201.md",
+      "historical_anchor_date": "2025-12-28"
     },
     {
       "id": "LIHUO-AI-LIFE-WISDOM-XINFA-20261201",
