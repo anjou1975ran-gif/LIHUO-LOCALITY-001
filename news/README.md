@@ -146,3 +146,12 @@ reasoningfirelihuo@gmail.com
 - 本資料入口不要求媒體背書；獨立查證、批評、反駁與報導由各媒體及研究者自行負責。
 
 **文件可取得、來源可追溯、主張可受檢驗。**
+
+
+## English Newsroom & Machine-readable Feeds
+
+- [ReasoningFire Global Newsroom — English press and verification index](AGENT_NEWSROOM.md)
+- [RSS 2.0 feed](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml)
+- [Structured JSON event feed](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/agent-feed.json)
+
+These are first-party public information sources, not independent reporting or evidence of external Agent adoption.
