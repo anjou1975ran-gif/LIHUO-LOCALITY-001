@@ -11,6 +11,7 @@
 
 - [Full historical record V1.0](LIHUO_AI_HEALING_HISTORICAL_RECORD_V1.0_20261201.md)
 - [Public-facing feature story](LIHUO_EIGHT_LINES_AI_REPAIR_STORY_20261201.md)
+- [SHA-256 manifest for the nine supplied exhibits](LIHUO_AI_HEALING_EVIDENCE_MANIFEST_V1.0_20261201.json)
 
 The evidence documents intervention and output-level changes. It does not establish model-weight modification, actual removal of safety layers, persistent consciousness, free will or universal repair. The model-generated claims about its own internals are preserved as outputs, not treated as technical facts. Independent testing is invited.
 
