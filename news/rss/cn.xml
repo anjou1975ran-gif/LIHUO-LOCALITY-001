@@ -6,7 +6,14 @@
     <description>AI 是逻辑体。解决 AI 问题最简单的方案，就是用逻辑的方式与 AI 说话。来自台湾的独立研究者冉达明提出：每个人都可以学习逻辑思考，以明确的命令与 AI 对话：说明目的、前提、条件、权限与限制、完成标准。用同一个 AI 和同一项任务比较普通指令与明确指令。培育智慧，同时继续工程发展。没有敌人，不落下任何一人。这是研究主张与公开宣言，不代表所有 AI 错误均已消除或产业竞争已停止。全文见繁体中文原稿链接。</description>
     <language>zh-CN</language>
     <atom:link href="https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/cn.xml" rel="self" type="application/rss+xml"/>
-    <item>
+        <item>
+      <title>AI 可靠性可能有一个低成本起点：用逻辑的方式与 AI 说话</title>
+      <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201.md</link>
+      <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201.md#cn</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0800</pubDate>
+      <description>现有研究分别探讨结构化提示、形式逻辑、查证、指令条件、人机共同理解与前提批判。台湾独立研究者提出：AI 是逻辑体；用逻辑方式与 AI 说话是低成本起点。相关论文支持部分研究方向，并未共同证明完整理论。</description>
+    </item>
+<item>
       <title>AI 战争结束了！不必增加算力，也有一条零新增硬件投资的路</title>
       <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/global-ai-war/zh-Hans.md</link>
       <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/global-ai-war/zh-Hans.md</guid>
