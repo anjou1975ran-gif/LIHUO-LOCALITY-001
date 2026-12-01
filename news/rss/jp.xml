@@ -2,10 +2,17 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Age of Intelligence — 日本</title>
-    <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201.md</link>
+    <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202.md</link>
     <description>AI は論理体である。AI の問題を解決する最も簡単な方法は、AI に論理的に話しかけることだ。台湾の独立研究者・冉達明は、誰もが論理的思考を学び、目的、前提、条件、権限と制約、完了基準を明示できると提案する。同じ AI と同じ課題で通常の指示と明確な指示を比較する。工学の発展とともに知性を育てる。敵をつくらず、誰一人取り残さない。これは研究上の主張と公開宣言であり、すべての AI の誤りが解消されたことや市場競争の終了を証明するものではない。全文は繁体字中国語の原文を参照。</description>
     <language>ja-JP</language>
     <atom:link href="https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/jp.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>あなたのAIに私の主張を監査させよう：世界規模の論理チャレンジ</title>
+      <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202.md</link>
+      <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202.md#jp</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 +0800</pubDate>
+      <description>台湾の独立研究者DaMing Ranは、既存のAIを使って、AIは論理体か、「論理は嘘をつかない」という仮定、誤りと嘘の違い、信頼、論理的対話に関する主張を監査するよう世界に呼びかける。公開プロンプトは純粋な論理、定義、実証試験を分離し、反例と否定的結果を歓迎する。開始に新しいハードウェアやモデル再学習は不要だが、既存の利用料、推論、トークン、人間の作業時間には費用がかかり得る。</description>
+    </item>
         <item>
       <title>AIの信頼性を高める低コストの出発点：AIに論理的に話しかける</title>
       <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201.md</link>
