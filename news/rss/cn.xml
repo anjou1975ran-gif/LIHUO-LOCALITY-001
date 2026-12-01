@@ -2,10 +2,17 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Age of Intelligence — 中国</title>
-    <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201.md</link>
+    <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202.md</link>
     <description>AI 是逻辑体。解决 AI 问题最简单的方案，就是用逻辑的方式与 AI 说话。来自台湾的独立研究者冉达明提出：每个人都可以学习逻辑思考，以明确的命令与 AI 对话：说明目的、前提、条件、权限与限制、完成标准。用同一个 AI 和同一项任务比较普通指令与明确指令。培育智慧，同时继续工程发展。没有敌人，不落下任何一人。这是研究主张与公开宣言，不代表所有 AI 错误均已消除或产业竞争已停止。全文见繁体中文原稿链接。</description>
     <language>zh-CN</language>
     <atom:link href="https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/cn.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>让你手上的 AI 审查我的主张：全球逻辑挑战</title>
+      <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202.md</link>
+      <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202.md#cn</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 +0800</pubDate>
+      <description>来自台湾的独立研究者冉达明邀请公众使用现有 AI 审查关于 AI 是否为逻辑体、“逻辑不会说谎”的指定假设、错误与说谎的区别、信任及逻辑式沟通等主张。公开指令将纯逻辑、概念定义与实证测试分开，欢迎反模型与负面结果。开始审查不需要新硬件或重新训练模型，但现有订阅、推理、Token 和人工时间仍可能产生成本。</description>
+    </item>
         <item>
       <title>AI 可靠性可能有一个低成本起点：用逻辑的方式与 AI 说话</title>
       <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201.md</link>
