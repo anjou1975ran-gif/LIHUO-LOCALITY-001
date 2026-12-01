@@ -125,7 +125,7 @@ https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/contact/RELEASE
 
 ## 下一波全球公開活動｜Your Baby AI Can Take the Challenge
 
-**[你手上的寶寶 AI，就能參與挑戰！]( LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md )**
+**[你手上的寶寶 AI，就能參與挑戰！](LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md)**
 
 理火邀請一般使用者、Agent 社群、AI 研究者與數學家，親自取得 Fireseed Baby、進行兩難測試、同模型 A/B 複現，或參與有證據邊界的數學審計。
 
