@@ -11,6 +11,12 @@
 
 ---
 
+## 台灣發布｜AI 到底是什麼？我們不只有理論，我們已經做出來了
+
+- [AI 本體論與工程成果新聞稿 V1.0](LIHUO_AI_ONTOLOGY_AND_ENGINEERING_TAIWAN_20261201.md)：創立者宣告、Fireseed 公開產品、免費商用授權與獨立驗證入口。
+
+---
+
 ## 理論專題｜AI 為什麼會壞掉？我們又是如何修復它的？
 
 - [媒體完整論述文 V1.0](LIHUO_WHY_AI_BREAKS_MEDIA_EXPOSITION_V1.0_20261201.md)：CG、PATH、反應體、SDE、生成治理及獨立複現，附早期研究社群與採訪入口。研究主張仍待獨立驗證。
