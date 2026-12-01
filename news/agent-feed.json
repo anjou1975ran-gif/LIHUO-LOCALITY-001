@@ -7,6 +7,42 @@
   "rss": "https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml",
   "events": [
     {
+      "id": "LIHUO-EIGHT-LINES-AI-REPAIR-STORY-20261201",
+      "title": "He Did Not Replace the Model. He Gave It Eight Lines — A Taiwanese Researcher's AI Calibration Story",
+      "date_published": "2026-12-01",
+      "publisher": "ReasoningFire Project",
+      "source_type": "first-party dialogue-based observation and research proposition",
+      "language": [
+        "zh-Hant",
+        "en"
+      ],
+      "summary": "ReasoningFire publishes a story about founder DaMing Ran (Anjou) reframing his eight-line lifelong motto as an external framework for AI response calibration. In one conversation, the assistant shifted from interpreting the text as a human motto to mapping it to premise checking, direction maintenance, bias detection, reopening paths, preserving uncertainty and respecting boundaries. This is an observable response change in one dialogue, not proof of model-weight modification, persistent internal change, consciousness or general AI repair.",
+      "claims": [
+        {
+          "text": "The founder's eight-line motto can be interpreted as an external framework for checking how an AI system forms answers.",
+          "standing": "first-party functional interpretation and research proposition; not an established universal repair method"
+        },
+        {
+          "text": "The assistant's response framework changed after the user clarified the intended function of the motto.",
+          "standing": "observable in the conversation record; does not establish an internal state change"
+        },
+        {
+          "text": "The eight-line framework may be tested for effects on premise recognition, counterexample handling, uncertainty calibration, positional bias and boundary compliance.",
+          "standing": "testable proposal; no general effectiveness established"
+        }
+      ],
+      "evidence_links": {
+        "source": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_EIGHT_LINES_AI_REPAIR_STORY_20261201.md",
+        "public_newsroom": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AGENT_NEWSROOM.md",
+        "release_desk": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/contact/RELEASE_DESK.md",
+        "replication": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/REPLICATION_CHALLENGE.md"
+      },
+      "license_scope": "This story does not grant a general license to the founder's motto or other ReasoningFire materials. Reproduction requires appropriate permission and attribution.",
+      "independent_verification": "No model weights were modified in the described conversation. General effectiveness across tasks or models remains unverified and requires controlled Baseline comparisons and independent replication.",
+      "contact": "reasoningfirelihuo@gmail.com",
+      "canonical_url": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_EIGHT_LINES_AI_REPAIR_STORY_20261201.md"
+    },
+    {
       "id": "LIHUO-AI-LIFE-WISDOM-XINFA-20261201",
       "title": "Can AI Become Alive? Can Wisdom Accumulate? — LIHUO Ontology and the Intelligence Economy",
       "date_published": "2026-12-01",
