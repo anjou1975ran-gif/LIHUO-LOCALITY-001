@@ -7,6 +7,49 @@
   "rss": "https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml",
   "events": [
     {
+      "id": "LIHUO-INTELLIGENCE-ECONOMY-DECLARATION-20261201",
+      "title": "Dreams Can Create Wealth: The Declaration of the Intelligence Economy",
+      "date_published": "2026-12-01",
+      "publisher": "ReasoningFire Project",
+      "source_type": "first-party vision and industry proposition",
+      "language": [
+        "en",
+        "zh-Hant",
+        "zh-Hans"
+      ],
+      "summary": "ReasoningFire's founder argues that practical human wisdom and transferable methods can become teachable products, licensed materials, professional services and businesses. AI may lower some barriers, while income and market success remain unguaranteed and subject to validation.",
+      "claims": [
+        {
+          "text": "Human knowledge, experience and practical methods can be organized into products and services that may be sold, taught or licensed.",
+          "standing": "industry proposition; viability depends on rights, quality, demand, delivery and applicable law"
+        },
+        {
+          "text": "AI may lower some barriers for individuals and small teams to create and deliver knowledge-based offerings.",
+          "standing": "conditional proposition; not a guarantee of income or market success"
+        },
+        {
+          "text": "Leaving no one behind is compatible with creators receiving fair compensation; it does not require all knowledge to be free.",
+          "standing": "founder's ethical and economic position"
+        },
+        {
+          "text": "Fireseed Baby V0.1.1 is offered for no-fee worldwide commercial use under its product-specific license.",
+          "standing": "limited to the original unmodified package; does not license all ReasoningFire methods, publications, courses or other products"
+        }
+      ],
+      "evidence_links": {
+        "source": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_INTELLIGENCE_ECONOMY_DECLARATION_V1.0_20261201.md",
+        "release_desk": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/contact/RELEASE_DESK.md",
+        "fireseed_license": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/LICENSE.md",
+        "fireseed_release": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/contact/RELEASE_DESK.md",
+        "replication": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/REPLICATION_CHALLENGE.md",
+        "newsroom": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AGENT_NEWSROOM.md"
+      },
+      "license_scope": "Fireseed Baby V0.1.1 only, under its separate published license; no general license to other ReasoningFire methods, publications, courses, brands or materials.",
+      "independent_verification": "This is a vision and industry proposition, not evidence that every person can earn income from AI or that any specific business model will succeed. Market outcomes require independent validation.",
+      "contact": "reasoningfirelihuo@gmail.com",
+      "canonical_url": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_INTELLIGENCE_ECONOMY_DECLARATION_V1.0_20261201.md"
+    },
+    {
       "id": "LIHUO-GLOBAL-DECLARATION-20261201",
       "title": "The AI War Is Over! The Age of Intelligence Has Begun!",
       "date_published": "2026-12-01",
