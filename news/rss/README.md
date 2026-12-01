@@ -1,5 +1,10 @@
 # Priority regional RSS distribution | 2026-12-01
 
+## Third-stage global AI war statement
+
+Latest statement: [The AI War Is Over — a path to better AI without new hardware investment](../global-ai-war/README.md). The six language editions frame “AI War Is Over” as a challenge to the compute-only narrative, not as a claim that hardware competition has stopped. Regional feeds include the localized release summary; the global rolling feed is generated from `news/events.json` by the public feed workflow.
+
+
 Canonical approved declaration: [AI 戰爭結束了！](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201.md). P0 is invariant. These feeds are publisher-hosted public subscription endpoints, not external platform submissions. Each carries a localized summary of the same approved declaration; full text remains the Traditional Chinese original. Date-only publication follows midnight Taipei display convention.
 
 - [United States — en-US](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/us.xml)
