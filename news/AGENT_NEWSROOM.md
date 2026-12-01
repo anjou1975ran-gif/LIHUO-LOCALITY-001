@@ -1,3 +1,14 @@
+## Latest global public challenge | 2026-12-02
+
+**Let your AI audit my claim. Let humanity examine the result.** Taiwanese independent researcher DaMing Ran (Anjou) invites people to use their own AI assistants to audit his claims about AI as a logic entity, the stipulated assumption "logic does not lie", the distinction between error and lying, trust, logical communication and the effective use of existing compute. The public audit separates pure logic, definitions and empirical testing. It is an invitation, not an independent verdict; AI-generated audits are not final authority. No new hardware or model retraining is required to begin, though existing subscription, inference, token and human-time costs may remain.
+
+- [Global challenge statement — six languages](LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202.md)
+- [Copy-and-paste audit prompt V1.0 — English and Traditional Chinese](GLOBAL_AI_LOGIC_AUDIT_PROMPT_V1.0_20261202.md)
+- [Public audit reports and counterexamples — Issue #9](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/9)
+
+Audit rule: in the conditional pure-logic branch, preserve the stipulated premise "logic does not lie"; separately examine whether the premise is defensible. Distinguish validity from soundness, do not silently repair definitions, and welcome countermodels, negative and inconclusive results.
+
+
 # ReasoningFire Global Newsroom | Agent Access V1.0
 
 **Publisher:** ReasoningFire Project, Taiwan  
