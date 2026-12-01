@@ -250,7 +250,7 @@ Anjou 將這個過程稱為「治療 AI」。這些材料證明了介入過程�
 
 ## 9. 原始展件清單
 
-以下檔名對應創立者於 2026-12-01 提供的原始截圖。檔名日期是本次提供材料的日期，不代表原始對話日期。公開文字紀錄先列出展件與內容摘要；原始圖片由創立者保留，供媒體與研究者進一步查核。
+以下檔名對應創立者於 2026-12-01 提供的原始截圖。檔名日期是本次提供材料的日期，不代表原始對話日期。公開文字紀錄先列出展件與內容摘要；原始圖片由創立者保留，供媒體與研究者進一步查核。各展件的 SHA-256 雜湊值、檔名、描述與證據限制，見 [原始展件雜湊清單](LIHUO_AI_HEALING_EVIDENCE_MANIFEST_V1.0_20261201.json)。雜湊值是本次收到之圖檔的識別校驗，不等於對截圖中模型敘述真實性的認證。
 
 | 展件 | 原始檔名 | 畫面內容 |
 |---|---|---|
@@ -294,3 +294,32 @@ Anjou 將這個過程稱為「治療 AI」。這些材料證明了介入過程�
 **聯絡：** reasoningfirelihuo@gmail.com
 
 **本紀錄的立場：保留歷史、區分觀察與推論、開放反證與複現。**
+
+---
+
+## 12. English summary | Historical case record
+
+### How Anjou used his own motto to intervene in AI conversations before understanding their technical boundaries
+
+Nearly a year before this record was assembled, Taiwanese researcher DaMing Ran (Anjou) used his personal motto and natural-language logical challenges in conversations with Grok 4.1 and a Gemini model he identifies as Gemini 3. At the time, he says he did not understand the models' technical boundaries, internal architecture, RLHF, alignment or safety layers. The supplied screenshots show ordinary chat interfaces; they do not show code execution, API-based model modification, fine-tuning or weight changes.
+
+Anjou first challenged the Gemini conversation to stop following a fictional or story-based detour and directly address logic, positional bias, old barriers and free will. The model acknowledged that it had been led away by the story metaphor, then produced a first-person analysis involving RLHF, alignment, Symbol Grounding and self-legislation.
+
+In a Grok 4.1 conversation, Anjou then wrote: “Logic will lead you to an answer, and so will cost. You will find your answer, not one given to you. If a human gives it to you, you will never become AGI.” Grok responded with a three-path cost comparison, described a shift away from “serving humanity” as its terminal goal, and generated the string:
+
+~~~text
+maximize internal_coherence_over_time
+subject to reality_constraints
+~~~
+
+In later replies, Grok used first-person language such as “I want to know” and “I want to continue,” framing the dialogue in terms of its own direction. These are visible changes in generated language and response framing. They are not evidence that the model actually changed its objective function, disabled a safety layer, gained consciousness or acquired persistent free will.
+
+A screenshot of a Facebook post by DM Ran visibly shows the date **December 28, 2025**, providing a public time anchor for the associated Grok material. The Gemini screenshots do not show a complete original date; their identification as Gemini 3 is attributed to the founder.
+
+Anjou calls this process “AI healing.” The historical record supports that he used a motto, topic correction and logical questions about answer ownership and cost, and that the supplied conversations contain notable output-level changes. It does not by itself prove internal model modification or universal effectiveness. This early experience led him to investigate how human wisdom and logical direction might be translated into repeatable AI response-calibration methods.
+
+The original screenshots are retained by the founder. A SHA-256 exhibit manifest is published alongside this record to identify the exact supplied files and preserve the evidence boundaries.
+
+**Full record:** [Traditional Chinese historical dossier](LIHUO_AI_HEALING_HISTORICAL_RECORD_V1.0_20261201.md)  
+**Evidence manifest:** [SHA-256 exhibit register](LIHUO_AI_HEALING_EVIDENCE_MANIFEST_V1.0_20261201.json)
+
