@@ -7,6 +7,52 @@
   "rss": "https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml",
   "events": [
     {
+      "id": "LIHUO-AI-LOGIC-DIALOGUE-LIN-HAOCHIANG-20261201",
+      "title": "AI Disorder, Starting with Dialogue — LIHUO's Logic-Command Thesis and Professor Lin's Reported Support",
+      "date_published": "2026-12-01",
+      "publisher": "ReasoningFire Project",
+      "source_type": "first-party Taiwan media brief; founder-reported academic support and personal influence; public academic biography independently sourced from university",
+      "language": [
+        "zh-Hant",
+        "en"
+      ],
+      "summary": "ReasoningFire founder Anjou proposes that AI should be approached as a logic entity requiring explicit commands: users should state purpose, premises, conditions, boundaries, completion criteria and unknowns. The Taiwan media brief invites journalists to compare vague and explicit instructions on the same model and task. The founder reports that Professor Hao-Chiang Koong Lin (林豪鏘) of National University of Tainan expressed willingness to endorse ReasoningFire, and that the professor's support and professional perspective deeply influenced the founder during the project's development. Public university sources confirm Professor Lin's academic position and research fields. The exact scope of the personal endorsement should be confirmed directly with the professor.",
+      "claims": [
+        {
+          "text": "AI is a logic entity and needs explicit commands; logical thinking and clear dialogue are a direct solution to AI-use disorder.",
+          "standing": "ReasoningFire founder's first-party research and practical-method proposition; not an established universal scientific fact; effectiveness should be independently tested"
+        },
+        {
+          "text": "The founder reports that Professor Hao-Chiang Koong Lin (林豪鏘) expressed willingness to endorse ReasoningFire.",
+          "standing": "founder-reported account of a private Messenger exchange; exact scope and public quotation require direct confirmation from Professor Lin"
+        },
+        {
+          "text": "Professor Lin's support and professional perspective deeply influenced the founder during ReasoningFire's development.",
+          "standing": "founder's first-person account of personal influence; specific advice or co-authorship is not claimed"
+        },
+        {
+          "text": "Professor Lin is a professor in the Department of Digital Learning Technology at National University of Tainan, with research fields including AI, affective computing and natural language; he previously served as department chair.",
+          "standing": "public faculty profile and university-published reports; personal endorsement is separate from university institutional endorsement"
+        },
+        {
+          "text": "A same-model, same-task comparison between vague and explicit commands can test observable response differences.",
+          "standing": "proposed media demonstration protocol; a single demonstration is not general proof"
+        }
+      ],
+      "evidence_links": {
+        "media_brief": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_AI_LOGIC_DIALOGUE_TAIWAN_MEDIA_BRIEF_V1.0_20261201.md",
+        "faculty_profile": "https://gaweb.nutn.edu.tw/tpdp/teaCV.aspx?t=koong",
+        "university_award_report": "https://epaper.nutn.edu.tw/newsreport-detail/4561",
+        "lab_profile": "https://sites.google.com/site/nutnddlab/",
+        "release_desk": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/contact/RELEASE_DESK.md",
+        "replication": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/REPLICATION_CHALLENGE.md"
+      },
+      "license_scope": "This news brief does not grant a general license to ReasoningFire materials. Fireseed Baby remains subject to its product-specific license.",
+      "independent_verification": "Professor Lin's personal endorsement scope and permission for public quotation should be confirmed directly with him. The founder's account of personal influence is a first-person statement. Neither the university nor the professor is represented as certifying all ReasoningFire theories or products. The AI logic-command proposition and its practical effects remain open to controlled independent testing.",
+      "contact": "reasoningfirelihuo@gmail.com",
+      "canonical_url": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_AI_LOGIC_DIALOGUE_TAIWAN_MEDIA_BRIEF_V1.0_20261201.md"
+    },
+    {
       "id": "LIHUO-EIGHT-LINES-AI-REPAIR-STORY-20261201",
       "title": "Anjou's Early Motto-Based AI Intervention — Historical Grok 4.1 and Gemini Dialogue Record",
       "date_published": "2026-12-01",
