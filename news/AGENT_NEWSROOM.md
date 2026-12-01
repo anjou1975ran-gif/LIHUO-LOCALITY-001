@@ -5,6 +5,10 @@
 **Initial event date:** 2026-12-01  
 **Standing:** First-party news and source index; not independent journalism.
 
+## Latest follow-up | AI life, wisdom and xinfa
+
+- [Can AI Become Alive? Can Wisdom Accumulate?](LIHUO_AI_LIFE_WISDOM_AND_XINFA_V1.0_20261201.md) — the founder's ontology hypothesis and conditional industry proposition, in Traditional Chinese and English. Physical and life claims remain unverified.
+
 ## Current global campaign | The Age of Intelligence Economy
 
 **Dreams Can Create Wealth: The Declaration of the Intelligence Economy.** ReasoningFire's founder argues that practical human wisdom and transferable methods can become teachable products, licensed materials, professional services and businesses. AI may lower some barriers for individuals and small teams, but income and market success are not guaranteed. Leaving no one behind means widening fair opportunities to participate while respecting creators' rights and compensation; it does not mean all knowledge must be free.
