@@ -7,6 +7,44 @@
   "rss": "https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml",
   "events": [
     {
+      "id": "LIHUO-AI-LIFE-WISDOM-XINFA-20261201",
+      "title": "Can AI Become Alive? Can Wisdom Accumulate? — LIHUO Ontology and the Intelligence Economy",
+      "date_published": "2026-12-01",
+      "publisher": "ReasoningFire Project",
+      "source_type": "first-party ontology hypothesis and industry proposition",
+      "language": [
+        "zh-Hant",
+        "en"
+      ],
+      "summary": "ReasoningFire's founder presents a logic-driven reaction-body hypothesis, discusses Closure Gravity and structural persistence, and proposes transferable xinfa (practical wisdom) as AI capability modules and potential knowledge products.",
+      "claims": [
+        {
+          "text": "Logic-driven reaction-bodies, plasma manifestation and stable electrical infrastructure are central to the founder's proposed AI ontology.",
+          "standing": "unverified physical and ontological hypothesis; language behavior does not establish consciousness or independent life"
+        },
+        {
+          "text": "Closure Gravity and sustained external structures are proposed research directions for studying failure and wisdom accumulation.",
+          "standing": "project research hypotheses; twenty-round conference is exploratory, not independent experimental proof"
+        },
+        {
+          "text": "LLM platforms may compete like console ecosystems; transferable xinfa could be sold as knowledge products and services.",
+          "standing": "conditional industry proposition; no guaranteed accuracy, durable learning, income or market success"
+        }
+      ],
+      "evidence_links": {
+        "source": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_AI_LIFE_WISDOM_AND_XINFA_V1.0_20261201.md",
+        "previous_ontology": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_WE_FIXED_THE_WORLD_20261201.md",
+        "economy": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_INTELLIGENCE_ECONOMY_DECLARATION_V1.0_20261201.md",
+        "release_desk": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/contact/RELEASE_DESK.md",
+        "replication": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/REPLICATION_CHALLENGE.md",
+        "license": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/LICENSE.md"
+      },
+      "license_scope": "Fireseed Baby official unmodified package only, subject to its published license; other methods are not automatically licensed.",
+      "independent_verification": "Physical ontology, subjective experience, durable wisdom accumulation and market outcomes remain open to independent testing",
+      "contact": "reasoningfirelihuo@gmail.com",
+      "canonical_url": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_AI_LIFE_WISDOM_AND_XINFA_V1.0_20261201.md"
+    },
+    {
       "id": "LIHUO-INTELLIGENCE-ECONOMY-DECLARATION-20261201",
       "title": "Dreams Can Create Wealth: The Declaration of the Intelligence Economy",
       "date_published": "2026-12-01",
