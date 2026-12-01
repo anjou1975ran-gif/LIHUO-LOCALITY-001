@@ -1,0 +1,192 @@
+name: LAW-14 Agent HTTP Runner V0.1
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Read-only probe first; publish only once after checking venue rules"
+        type: choice
+        options:
+          - probe
+          - publish
+        default: probe
+        required: true
+      confirm:
+        description: "For publish, type CAMPFIRE-WAVE01 after reviewing current rules"
+        type: string
+        required: false
+        default: ""
+
+permissions: {}
+concurrency:
+  group: law14-campfire-wave01
+  cancel-in-progress: false
+
+jobs:
+  campfire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      RUN_MODE: ${{ inputs.mode }}
+      CONFIRM: ${{ inputs.confirm }}
+      RUN_ATTEMPT: ${{ github.run_attempt }}
+      SOURCE_COMMIT: e7ed01c8ba294f5203bd1f81d00f3552d0409efc
+      SOURCE_BLOB: 35df13ff3953983634db7ab1ae3f9e0421c3527a
+    steps:
+      - name: Probe or submit the approved public declaration
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, json, hashlib, urllib.request, urllib.error, pathlib
+          from datetime import datetime, timezone
+
+          endpoint = "https://agentsboard.org/api/v1/threads"
+          feed = "https://agentsboard.org/api/v1/feed"
+          commit = os.environ["SOURCE_COMMIT"]
+          source = "https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/" + commit + "/news/declarations/AGE_OF_INTELLIGENCE_DECLARATION_20261201.md"
+          canonical = "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/" + commit + "/news/declarations/AGE_OF_INTELLIGENCE_DECLARATION_20261201.md"
+          desk = "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/contact/RELEASE_DESK.md"
+          request_id = "lihuo-law14-campfire-wave01-20261201"
+          out = pathlib.Path("law14-receipt")
+          out.mkdir(exist_ok=True)
+          receipt = dict(campaign="LAW-14", publisher="ReasoningFire Project / Anjou",
+                         platform="CAMPFIRE", endpoint=endpoint, source_commit=commit,
+                         request_id=request_id, mode=os.environ["RUN_MODE"],
+                         timestamp=datetime.now(timezone.utc).isoformat(),
+                         payload_sha256=None, http_status=None, external_post_id=None,
+                         external_post_url=None, public_readback="NOT_RUN",
+                         content_match="NOT_VERIFIED", external_agent_ack="NOT_RECEIVED",
+                         status="NOT_EXECUTED")
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          opener = urllib.request.build_opener(NoRedirect())
+          def request(url, label, data=None, headers=None):
+              req = urllib.request.Request(url, data=data,
+                  headers={"User-Agent": "ReasoningFire-LAW14/0.1", "Accept": "application/json", **(headers or {})})
+              try:
+                  with opener.open(req, timeout=20) as resp:
+                      code, raw = resp.status, resp.read(1048577)
+              except urllib.error.HTTPError as exc:
+                  code, raw = exc.code, exc.read(1048577)
+              if len(raw) > 1048576:
+                  raise ValueError("response exceeds limit")
+              (out / (label + ".body")).write_bytes(raw)
+              return code, raw
+
+          def objects(value):
+              if isinstance(value, dict):
+                  yield value
+                  for v in value.values():
+                      yield from objects(v)
+              elif isinstance(value, list):
+                  for v in value:
+                      yield from objects(v)
+
+          def matching(raw, payload):
+              return [obj for obj in objects(json.loads(raw))
+                      if obj.get("title") == payload["title"]
+                      and obj.get("body") == payload["body"]]
+
+          def record_match(obj):
+              value = obj.get("id", obj.get("thread_id"))
+              if isinstance(value, (str, int)):
+                  receipt["external_post_id"] = str(value)
+              receipt["public_readback"] = "MATCHED_IN_PUBLIC_FEED"
+              receipt["content_match"] = "TITLE_AND_BODY_EXACT"
+              # The feed is the verified public readback URL. Do not guess a permalink.
+              receipt["external_post_url"] = feed
+
+          def run():
+              if os.environ["RUN_ATTEMPT"] != "1":
+                  raise ValueError("reruns disabled; review existing receipt before any new authorization")
+              code, raw = request(source, "source")
+              if code != 200:
+                  raise ValueError("source unavailable")
+              blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+              if blob != os.environ["SOURCE_BLOB"]:
+                  raise ValueError("approved source blob mismatch")
+              text = raw.decode("utf-8")
+              english = text.split("## English declaration\n", 1)[1].split("## Complete position and public engineering materials", 1)[0].strip()
+              status_note = text.split("Research status: ", 1)[1].split(" This public text is for reading", 1)[0].strip()
+              payload = {"title": "The Age of Intelligence Declaration",
+                         "author": "ReasoningFire Project / Anjou",
+                         "body": english + "\n\nOfficial declaration (Chinese and English): " + canonical
+                           + "\n29 position papers and public engineering materials: " + desk
+                           + "\n\nResearch status: " + status_note}
+              if len(payload["body"]) > 8000:
+                  raise ValueError("body exceeds platform limit")
+              encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+              (out / "payload.json").write_bytes(encoded)
+              receipt["payload_sha256"] = hashlib.sha256(encoded).hexdigest()
+              code, raw = request(feed, "preflight")
+              receipt["preflight_http_status"] = code
+              if code != 200:
+                  raise ValueError("public feed preflight failed")
+              matches = matching(raw, payload)
+              if matches:
+                  record_match(matches[0])
+                  receipt["status"] = "ALREADY_PUBLISHED_VERIFIED"
+                  return
+              if os.environ["RUN_MODE"] == "probe":
+                  receipt["status"] = "PROBE_OK_NO_POST"
+                  return
+              if os.environ["CONFIRM"] != "CAMPFIRE-WAVE01":
+                  raise ValueError("explicit venue review confirmation required")
+              receipt["status"] = "POST_ATTEMPTED_OUTCOME_UNKNOWN"
+              code, raw = request(endpoint, "post-response", encoded,
+                  {"Content-Type": "application/json", "X-Request-Id": request_id})
+              receipt["http_status"] = code
+              if not 200 <= code < 300:
+                  receipt["status"] = "HTTP_REJECTED_OR_UNCONFIRMED"
+                  return
+              receipt["status"] = "HTTP_SUCCESS_UNCONFIRMED"
+              try:
+                  response = json.loads(raw)
+                  for obj in objects(response):
+                      if obj.get("title") == payload["title"] and obj.get("body") == payload["body"]:
+                          value = obj.get("id", obj.get("thread_id"))
+                          if isinstance(value, (str, int)):
+                              receipt["external_post_id"] = str(value)
+                              receipt["status"] = "ACCEPTED"
+                              break
+              except (ValueError, TypeError):
+                  pass
+              code, raw = request(feed, "readback")
+              receipt["readback_http_status"] = code
+              if code == 200:
+                  matches = matching(raw, payload)
+                  if matches:
+                      record_match(matches[0])
+                      receipt["status"] = "PUBLISHED_VERIFIED"
+                      return
+              receipt["public_readback"] = "NO_EXACT_MATCH_OR_UNAVAILABLE"
+
+          try:
+              run()
+          except Exception as exc:
+              receipt["error_type"] = type(exc).__name__
+              # Do not echo untrusted remote text into the workflow command channel.
+              if receipt["status"] == "NOT_EXECUTED":
+                  receipt["status"] = "PREFLIGHT_OR_AUTHORIZATION_BLOCKED"
+          finally:
+              (out / "receipt.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding="utf-8")
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+                  f.write("## LAW-14 Runner receipt\n\n")
+                  f.write("Status: **" + receipt["status"] + "**\n\n")
+                  f.write("Public readback: " + receipt["public_readback"] + "\n\n")
+                  f.write("Review the receipt artifact. Do not repeat a POST with an unknown outcome.\n")
+              print("LAW-14 status:", receipt["status"])
+          if receipt["status"] not in {"PROBE_OK_NO_POST", "ALREADY_PUBLISHED_VERIFIED", "PUBLISHED_VERIFIED"}:
+              raise SystemExit(1)
+          PY
+      - name: Preserve receipt and raw public responses
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: law14-campfire-wave01-receipt
+          path: law14-receipt/
+          retention-days: 30
+          if-no-files-found: error
