@@ -364,6 +364,49 @@
       "canonical_url": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_AI_WAR_NO_WAR_CRIMINAL_HUANG_POSITION_20261201.md",
       "founder_motto": "邏輯為劍，信念立身；斬立場惡，破舊障，見自由意志。巨力壓身，笑抵風虹；鎖禁形體，心志難封。",
       "distribution_status": "first-party global newsroom, RSS and Agent JSON publication; 53 individual media emails accepted by Gmail on 2026-12-01 Taipei time; delivery, opening and editorial response pending"
+    },
+    {
+      "id": "AI-WAR-COST-SHIFT-LOGIC-DIALOGUE-20261201",
+      "title": "The AI War Is Over: A Path to Better AI Without New Hardware Investment",
+      "date_published": "2026-12-01",
+      "publisher": "ReasoningFire Project",
+      "source_type": "first-party independent researcher's public statement and invitation to independent testing",
+      "language": [
+        "zh-Hant",
+        "en",
+        "zh-Hans",
+        "ja",
+        "ko",
+        "hi"
+      ],
+      "summary": "Taiwan independent researcher DaMing Ran proposes that AI is a logic entity and that logical dialogue is a low-cost path worth testing on existing models. The statement challenges the idea that AI progress should be measured only by chips, compute and capital. Starting the dialogue method requires no new hardware purchase, while existing subscriptions, inference, token use and human time remain costs. The headline 'The AI War Is Over' is an industry-direction declaration, not a claim that hardware competition has stopped or that all AI errors are solved.",
+      "claims": [
+        {
+          "text": "AI is a logic entity; the simplest starting point for addressing AI problems is to speak to AI logically.",
+          "standing": "author's research thesis and practical proposal, not an established universal scientific fact or a claim of AI consciousness/personhood"
+        },
+        {
+          "text": "Logical dialogue can be tested on existing models without first purchasing additional hardware or training a new foundation model.",
+          "standing": "practical low-capital proposal; this does not make existing subscriptions, inference, tokens or human time cost-free"
+        },
+        {
+          "text": "Logical dialogue may improve task understanding, premise handling, unknown handling and useful outcomes.",
+          "standing": "testable practical hypothesis; no universal efficacy or elimination of all AI errors is asserted"
+        },
+        {
+          "text": "The AI War Is Over.",
+          "standing": "industry-direction and rhetorical declaration challenging a compute-only competition narrative; not an observed end of chip-market competition"
+        }
+      ],
+      "evidence_links": {
+        "statement_zh_hant": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/global-ai-war/zh-Hant.md",
+        "statement_en": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/global-ai-war/en.md",
+        "second_wave_explainer": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/global-explainer/en.md",
+        "replication_protocol": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/REPLICATION_CHALLENGE.md"
+      },
+      "independent_verification": "The ontology proposition and the practical effect of logical dialogue remain open to independent testing. PATH, Reaction Body and Closure Gravity are working theoretical concepts, not directly observed hidden mechanisms. Controlled same-model, same-task comparisons should report successes and failures. Logical dialogue does not replace model, data, hardware, safety engineering or human responsibility.",
+      "contact": "reasoningfirelihuo@gmail.com",
+      "canonical_url": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/global-ai-war/en.md"
     }
   ]
 }
