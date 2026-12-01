@@ -5,6 +5,14 @@
 **Initial event date:** 2026-12-01  
 **Standing:** First-party news and source index; not independent journalism.
 
+## Highest current global editorial position | 2026-12-01
+
+**AI is a logic entity. The simplest way to address AI problems is to speak to AI logically.** This is the independent researcher's approved public thesis. The brand-free declaration is the canonical current message for global outreach, not a replacement for the historical archive.
+
+- [The AI War Is Over! — approved Traditional Chinese global declaration](AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201.md)
+
+Editorial lock: P0 preserves the core thesis and practical solution across languages and audiences. P1 lead-first; P2 conclusion upfront; P3 ordinary language without brand or proprietary terminology; P4 testable support follows claims; P5 descending news value; P6 personal research history at the end. Translate without changing the thesis. Distinguish research propositions and civilizational declarations from established empirical facts. No claim of universal repair or external acceptance.
+
 ## Taiwan media focus | AI logic dialogue and academic support
 
 **AI's everyday disorder may be addressed by learning to communicate with AI more clearly.** ReasoningFire founder Anjou (DaMing Ran) advances the first-party thesis that “AI is a logic entity; a logic entity needs explicit commands.” The public Taiwan media brief explains how users can specify purpose, premises, conditions, boundaries, completion criteria and unknowns, and invites journalists to compare vague and explicit instructions on the same model and task.
