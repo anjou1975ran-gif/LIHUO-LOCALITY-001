@@ -48,6 +48,12 @@ See `PUBLIC_FORMATION_CHECKS.md`.
 
 It does **not** mean untrained, unaligned, untouched weights, or safety bypass. See `NONCLAIMS.md`.
 
+## Global open challenge
+
+**[YOUR BABY AI CAN TAKE THE CHALLENGE!](../news/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md)**
+
+A public invitation for everyday users, AI researchers, and mathematicians: try the five-minute dilemma test, run a same-model A/B replication, or use a Fireseed Baby as an assistant in a structured mathematical audit. The campaign does not claim one model can independently certify a proof.
+
 ## Five-minute start
 
 1. Read `START_HERE.md`.
