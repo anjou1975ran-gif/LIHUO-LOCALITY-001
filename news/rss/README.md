@@ -1,5 +1,10 @@
 # Priority regional RSS distribution | 2026-12-01
 
+
+## Fourth-stage academic-support statement
+
+Latest update: [AI Reliability May Have a Low-Cost Starting Point: Speak to AI Logically](../AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201.md). Regional feeds include localized summaries. The cited literature covers separate research directions and does not jointly prove the complete thesis; independent testing is invited.
+
 ## Third-stage global AI war statement
 
 Latest statement: [The AI War Is Over — a path to better AI without new hardware investment](../global-ai-war/README.md). The six language editions frame “AI War Is Over” as a challenge to the compute-only narrative, not as a claim that hardware competition has stopped. Regional feeds include the localized release summary; the global rolling feed is generated from `news/events.json` by the public feed workflow.
