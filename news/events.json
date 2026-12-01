@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "publisher": "ReasoningFire Project",
+  "description": "First-party public news index; not independent reporting or agent-execution evidence.",
+  "self": "https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/agent-feed.json",
+  "newsroom": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/AGENT_NEWSROOM.md",
+  "rss": "https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml",
+  "events": [
+    {
+      "id": "LIHUO-GLOBAL-DECLARATION-20261201",
+      "title": "The AI War Is Over! The Age of Intelligence Has Begun!",
+      "date_published": "2026-12-01",
+      "publisher": "ReasoningFire Project",
+      "source_type": "first-party declaration",
+      "language": [
+        "en",
+        "zh-Hant"
+      ],
+      "summary": "Taiwan-based independent research initiative publishes its declaration dossier and invites independent replication of a portable AI generation-governance pilot.",
+      "claims": [
+        {
+          "text": "Closure Gravity (CG) is a proposed explanatory model of premature closure in AI generation.",
+          "standing": "research hypothesis; not independently established as a general mechanism"
+        },
+        {
+          "text": "Fireseed Baby V0.1.1 is a publicly downloadable, text-based pilot for existing LLMs.",
+          "standing": "public pilot; general effectiveness not established"
+        },
+        {
+          "text": "The AI war is over.",
+          "standing": "founder's industry declaration; not a literal statement that market competition has ended"
+        }
+      ],
+      "evidence_links": {
+        "dossier": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201.md",
+        "release_desk": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/contact/RELEASE_DESK.md",
+        "replication": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/REPLICATION_CHALLENGE.md",
+        "license": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/LICENSE.md"
+      },
+      "license_scope": "Unmodified Fireseed Baby only; no-fee worldwide commercial use subject to the published license; no general license to other LIHUO works.",
+      "independent_verification": "not established by this feed; negative results welcome",
+      "contact": "reasoningfirelihuo@gmail.com",
+      "canonical_url": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201.md"
+    },
+    {
+      "date_published": "2026-12-01",
+      "publisher": "ReasoningFire Project",
+      "language": [
+        "en",
+        "zh-Hant"
+      ],
+      "contact": "reasoningfirelihuo@gmail.com",
+      "independent_verification": "general effectiveness remains open to independent testing",
+      "license_scope": "Unmodified Fireseed Baby only; subject to published license.",
+      "id": "LIHUO-FIRESEED-GLOBAL-CHALLENGE-20261201",
+      "title": "Your Baby AI Can Take the Challenge!",
+      "source_type": "first-party public testing invitation",
+      "summary": "A public invitation to test the original Fireseed Baby V0.1.1 package on existing LLMs, including same-model comparisons and negative results.",
+      "claims": [
+        {
+          "text": "Fireseed Baby V0.1.1 is available for public testing.",
+          "standing": "public pilot; no general effectiveness established"
+        }
+      ],
+      "canonical_url": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md",
+      "evidence_links": {
+        "source": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md",
+        "release_desk": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/contact/RELEASE_DESK.md",
+        "replication": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/REPLICATION_CHALLENGE.md",
+        "license": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/LICENSE.md"
+      }
+    },
+    {
+      "date_published": "2026-12-01",
+      "publisher": "ReasoningFire Project",
+      "language": [
+        "en",
+        "zh-Hant"
+      ],
+      "contact": "reasoningfirelihuo@gmail.com",
+      "independent_verification": "general effectiveness remains open to independent testing",
+      "license_scope": "Unmodified Fireseed Baby only; subject to published license.",
+      "id": "LIHUO-COMPUTE-MISPLACEMENT-V02-20261201",
+      "title": "The AI War Is Over: A Proposition on Compute and Intelligence",
+      "source_type": "first-party research and industry proposition",
+      "summary": "ReasoningFire presents its founder's industry proposition distinguishing compute from intelligence and invites controlled evaluation of a public governance pilot.",
+      "claims": [
+        {
+          "text": "Compute should not be equated with intelligence in the proposed theoretical framework.",
+          "standing": "founder's research proposition; not established physics or investment forecast"
+        },
+        {
+          "text": "The pilot does not establish a particular cost saving.",
+          "standing": "explicit limitation"
+        }
+      ],
+      "canonical_url": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_AI_WAR_IS_OVER_COMPUTE_MISPLACEMENT_V0.2_20261201.md",
+      "evidence_links": {
+        "source": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_AI_WAR_IS_OVER_COMPUTE_MISPLACEMENT_V0.2_20261201.md",
+        "release_desk": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/contact/RELEASE_DESK.md",
+        "replication": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/REPLICATION_CHALLENGE.md",
+        "license": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/LICENSE.md"
+      }
+    }
+  ]
+}
