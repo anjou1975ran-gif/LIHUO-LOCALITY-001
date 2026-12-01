@@ -26,6 +26,12 @@ P10 文件所載正式發布時間為 2026-12-01 08:00（台灣時間 UTC+8）�
 
 ---
 
+## 全球公開挑戰｜YOUR BABY AI CAN TAKE THE CHALLENGE
+
+**你手上的寶寶 AI，就能參與挑戰！** 先閱讀[全球挑戰公告](../news/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md)，再從下方取得官方 ZIP、核對 SHA-256、閱讀安裝起點及現行授權。一般使用者無須 Git、Python、指定模型或加入理火。
+
+---
+
 ## 立即取得｜龍種寶寶／理火火種寶寶
 
 <details>
