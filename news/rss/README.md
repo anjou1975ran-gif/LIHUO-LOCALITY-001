@@ -1,3 +1,14 @@
+## 全部區域全文發布｜2026-12-03
+
+台灣、中國、美國、日本、韓國、印度、全球金融城市及全球 RSS 均收錄完整論述。日本、韓國、印度採在地語言標題及摘要、英文全文；中國為簡中摘要及繁中全文。全球 Agent JSON 同步收錄英文完整 Markdown。既有極簡聲明與歷史新聞保留。
+
+- [English full statement](../INTELLIGENCE_BLACK_BOX_FULL_STATEMENT_EN_20261203.md)
+- [繁體中文原文](../TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203.md)
+- [Global RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml)
+- [Agent JSON](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/agent-feed.json)
+
+第一方新聞源公開，外部平台收錄、連線與閱讀未經驗證。
+
 ## United States RSS — Full English Statement | 2026-12-03
 
 - [United States RSS (en-US)](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/us.xml): full English translation of the Taiwan special statement, including all thirteen sections, conclusion, research information and sources. Earlier entries remain intact.

@@ -1,3 +1,9 @@
+## Global full statement | 2026-12-03
+
+[The Intelligence Black Box of AI — full English statement](INTELLIGENCE_BLACK_BOX_FULL_STATEMENT_EN_20261203.md) | [繁體中文原文](TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203.md) | [Global RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml) | [Agent JSON](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/agent-feed.json) | [Regional RSS index](rss/README.md)
+
+The full theoretical answers and conditional industrial implications are now available through all existing regional news feeds and the global feed. The [first statement to humanity](FIRST_STATEMENT_TO_HUMANITY_20261203.md) remains preserved. This is first-party publication, not independent scientific verification or external media coverage.
+
 ## 台灣特別版｜2026-12-03
 
 [台灣特別聲明：從算力經濟走向智慧經濟](TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203.md)｜[台灣全文 RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)｜[台灣新聞說帖](TAIWAN_INTELLIGENCE_BLACK_BOX_MEDIA_BRIEF_20261203.md)
