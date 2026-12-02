@@ -1,3 +1,10 @@
+## 中國 RSS 全文更新｜2026-12-03
+
+- [中國 RSS（zh-CN）](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/cn.xml)：新增簡體中文標題及摘要，內嵌台灣特別聲明繁體中文原文全文（十三節、結語、研究資訊及來源），保留原有條目。
+- [完整論述原文](../TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203.md)
+
+本次僅更新中國新聞源及訂閱索引；不代表中國境內平台已收錄或可直接連線。
+
 ## 台灣特別版｜2026-12-03
 
 - [台灣專屬全文 RSS（zh-TW）](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)
