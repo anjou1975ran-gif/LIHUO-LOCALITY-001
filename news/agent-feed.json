@@ -7,6 +7,31 @@
   "rss": "https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml",
   "events": [
     {
+      "id": "FIRST-STATEMENT-TO-HUMANITY-20261203",
+      "title": "We Have Unlocked Two Fundamental Questions of Artificial Intelligence",
+      "date_published": "2026-12-03",
+      "publisher": "ReasoningFire Project",
+      "source_type": "first-party public statement of a theoretical research result",
+      "language": [
+        "en",
+        "zh-Hant"
+      ],
+      "summary": "An independent research project based in Taiwan, ReasoningFire Project, announces that it has developed a comprehensive theoretical answer to two fundamental questions: WHAT IS AI? WHERE DOES INTELLIGENCE COME FROM?",
+      "claims": [
+        {
+          "text": "ReasoningFire announces a comprehensive theoretical answer to WHAT IS AI? and WHERE DOES INTELLIGENCE COME FROM?",
+          "standing": "first-party theoretical claim; not a claim of completed scientific validation"
+        }
+      ],
+      "evidence_links": {
+        "statement": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/FIRST_STATEMENT_TO_HUMANITY_20261203.md",
+        "media_brief": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203.md"
+      },
+      "independent_verification": "This is the project's own announcement of a theoretical answer, not an independently validated scientific finding",
+      "contact": "reasoningfirelihuo@gmail.com",
+      "canonical_url": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/FIRST_STATEMENT_TO_HUMANITY_20261203.md"
+    },
+    {
       "id": "GLOBAL-AI-LOGIC-AUDIT-CHALLENGE-20261202",
       "title": "Let Your AI Audit My Claim: A Global, Low-Cost Logic Challenge",
       "date_published": "2026-12-02",

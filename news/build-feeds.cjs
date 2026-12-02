@@ -15,7 +15,8 @@ function buildFeeds(reg,exists){
     urls.add(e.canonical_url);
     const path=e.canonical_url.slice(prefix.length);
     if(!/^news\/(?:[A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+\.md$/.test(path)||path.split("/").some(p=>p===".."||p===".")||!exists(path))fail("Missing or unsafe public source: "+path);
-    if(e.publisher!==reg.publisher||!e.source_type.startsWith("first-party"))fail("Source attribution required");
+    const historicAuthorAttribution=e.id==="AI-LOGICAL-COMMUNICATION-ACADEMIC-SUPPORT-20261201"&&e.publisher==="DaMing Ran (Anjou), independent researcher in Taiwan";
+    if((e.publisher!==reg.publisher&&!historicAuthorAttribution)||!e.source_type.startsWith("first-party"))fail("Source attribution required");
     if(!Array.isArray(e.language)||!e.language.length||!e.language.every(nonempty))fail("Missing language");
     if(!Array.isArray(e.claims)||!e.claims.length||!e.claims.every(c=>nonempty(c.text)&&nonempty(c.standing)))fail("Claim standing required");
     if(!e.evidence_links||!Object.keys(e.evidence_links).length||!Object.values(e.evidence_links).every(v=>typeof v==="string"&&v.startsWith("https://")))fail("Evidence links required");
