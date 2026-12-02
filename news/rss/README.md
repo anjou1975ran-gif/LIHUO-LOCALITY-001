@@ -1,3 +1,11 @@
+## United States RSS — Full English Statement | 2026-12-03
+
+- [United States RSS (en-US)](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/us.xml): full English translation of the Taiwan special statement, including all thirteen sections, conclusion, research information and sources. Earlier entries remain intact.
+- [Full English statement](../INTELLIGENCE_BLACK_BOX_FULL_STATEMENT_EN_20261203.md)
+- [Traditional Chinese original](../TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203.md)
+
+First-party publication only; external indexing and delivery are unverified. The global and other regional feeds are unchanged.
+
 ## 中國 RSS 全文更新｜2026-12-03
 
 - [中國 RSS（zh-CN）](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/cn.xml)：新增簡體中文標題及摘要，內嵌台灣特別聲明繁體中文原文全文（十三節、結語、研究資訊及來源），保留原有條目。
