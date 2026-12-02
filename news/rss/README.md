@@ -1,3 +1,11 @@
+## 台灣特別版｜2026-12-03
+
+- [台灣專屬全文 RSS（zh-TW）](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)
+- [AI 智慧黑箱論台灣特別聲明](../TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203.md)
+- [台灣新聞說帖](../TAIWAN_INTELLIGENCE_BLACK_BOX_MEDIA_BRIEF_20261203.md)
+
+台灣專屬新聞源提供完整論述與條件式產業影響，全球極簡聲明及其他區域 RSS 保持不變。第一方發布，未驗證外部收錄；日期依既有台北午夜顯示慣例。
+
 ## Latest global challenge | 2026-12-02
 
 **Let your AI audit my claim. Let humanity examine the result.** A Taiwanese independent researcher invites the public to use existing AI assistants to audit claims about AI, logic, trust, logical communication and compute use. The prompt separates conditional pure-logic reasoning, definitions and empirical testing. The challenge is open to countermodels and negative results; AI-generated audits are not final authority.

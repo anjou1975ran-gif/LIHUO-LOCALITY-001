@@ -1,3 +1,9 @@
+## 台灣特別版｜2026-12-03
+
+[台灣特別聲明：從算力經濟走向智慧經濟](TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203.md)｜[台灣全文 RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)｜[台灣新聞說帖](TAIWAN_INTELLIGENCE_BLACK_BOX_MEDIA_BRIEF_20261203.md)
+
+台灣版提供兩個理論答案及各領域影響推演；不替代[全球第一份極簡聲明](FIRST_STATEMENT_TO_HUMANITY_20261203.md)，亦非科學實證或第三方報導。
+
 ## Latest global public challenge | 2026-12-02
 
 **Let your AI audit my claim. Let humanity examine the result.** Taiwanese independent researcher DaMing Ran (Anjou) invites people to use their own AI assistants to audit his claims about AI as a logic entity, the stipulated assumption "logic does not lie", the distinction between error and lying, trust, logical communication and the effective use of existing compute. The public audit separates pure logic, definitions and empirical testing. It is an invitation, not an independent verdict; AI-generated audits are not final authority. No new hardware or model retraining is required to begin, though existing subscription, inference, token and human-time costs may remain.
