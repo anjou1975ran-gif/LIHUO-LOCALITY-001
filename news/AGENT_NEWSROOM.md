@@ -1,3 +1,9 @@
+## Industry news angle | 2026-12-03
+
+[Can AI Get More Intelligent Without a Bigger Model?](AI_NEXT_COMPETITION_INTELLIGENCE_PER_COMPUTE_20261203.md) | [Public comparison and response](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/10)
+
+An invitation to test intelligence per resource on the same model, with comparable budgets; not a new empirical result. Full original statement remains available.
+
 ## Global full statement | 2026-12-03
 
 [The Intelligence Black Box of AI — full English statement](INTELLIGENCE_BLACK_BOX_FULL_STATEMENT_EN_20261203.md) | [繁體中文原文](TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203.md) | [Global RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml) | [Agent JSON](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/agent-feed.json) | [Regional RSS index](rss/README.md)

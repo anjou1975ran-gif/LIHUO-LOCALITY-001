@@ -1,3 +1,9 @@
+## Industry news angle — 2026-12-03
+
+[New bilingual industry release](../AI_NEXT_COMPETITION_INTELLIGENCE_PER_COMPUTE_20261203.md) | [Public comparison and response](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/10)
+
+Global RSS, Agent JSON, Taiwan, US and financial-city feeds carry the targeted industry angle. The complete original statement and previous entries remain available. First-party publication; independent response and reach are not yet established.
+
 ## 全部區域全文發布｜2026-12-03
 
 台灣、中國、美國、日本、韓國、印度、全球金融城市及全球 RSS 均收錄完整論述。日本、韓國、印度採在地語言標題及摘要、英文全文；中國為簡中摘要及繁中全文。全球 Agent JSON 同步收錄英文完整 Markdown。既有極簡聲明與歷史新聞保留。
