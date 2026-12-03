@@ -1,3 +1,9 @@
+## 疊加新聞第二波｜2026-12-03
+
+[AI 為什麼犯低級錯誤？雙語新聞稿及理火介紹](../WHY_AI_CAN_SOUND_RIGHT_AND_BE_WRONG_20261203.md)｜[讀者比較實驗與回應](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/11)
+
+全部既有區域 RSS、全球 RSS 及 Agent JSON 新增民生科技切角，保留第一波產業新聞及歷史條目。日韓印及中國使用在地標題摘要，全文為英文及繁體中文。這是第一方發布，並非第三方採用或已驗證的研究結果。
+
 ## Industry news angle — 2026-12-03
 
 [New bilingual industry release](../AI_NEXT_COMPETITION_INTELLIGENCE_PER_COMPUTE_20261203.md) | [Public comparison and response](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/10)

@@ -1,3 +1,9 @@
+## Public-interest news angle | 2026-12-03
+
+[Why can a brilliant AI make such basic mistakes?](WHY_AI_CAN_SOUND_RIGHT_AND_BE_WRONG_20261203.md) | [Try the comparison and respond](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/11)
+
+One everyday question, a reproducible illustrative comparison, and an introduction to ReasoningFire. Earlier industry coverage and original theory statements remain available. No empirical outcome is asserted.
+
 ## Industry news angle | 2026-12-03
 
 [Can AI Get More Intelligent Without a Bigger Model?](AI_NEXT_COMPETITION_INTELLIGENCE_PER_COMPUTE_20261203.md) | [Public comparison and response](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/10)
