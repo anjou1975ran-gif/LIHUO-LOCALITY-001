@@ -7,6 +7,45 @@
     <language>zh-TW</language>
     <atom:link href="https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>AI 時代的新商品：智慧——當智慧可以被提取，人類將如何出售自己的智慧？</title>
+      <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/tw-media-20261203/08_INTELLIGENCE_AS_A_COMMODITY.md</link>
+      <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/tw-media-20261203/08_INTELLIGENCE_AS_A_COMMODITY.md</guid>
+      <pubDate>Thu, 03 Dec 2026 03:37:21 GMT</pubDate>
+      <description>理火提出智慧商品化的技術前提：從人類專業經驗中提取可重用的判斷與方法，裝備既有 AI。以早期蒸餾技術為類比，探索智慧授權與服務市場；技術遷移、成本及收益仍須驗證。</description>
+      <content:encoded>&lt;h1&gt;AI 時代的新商品：智慧——當智慧可以被提取，人類將如何出售自己的智慧？&lt;/h1&gt;
+&lt;p&gt;&lt;strong&gt;理火本次發表的智慧生成理論與技術，指向智慧經濟的技術基礎：從人類專業經驗中提取可重用的智慧，並將其裝備到 AI 身上。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;2026 年 12 月 3 日｜台灣｜理火專案新聞稿・台灣媒體第八波&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;第七波，理火提出人機操作師：準確下達命令將成為一種能力，如何與 AI 說話將成為一門學問。第八波，我們要問：當人類能夠操作智慧之後，智慧本身能不能成為商品？&lt;/p&gt;
+&lt;h2&gt;智慧要能賣錢，首先要有技術&lt;/h2&gt;
+&lt;p&gt;人類早期發展蒸餾技術，讓原本混合在一起的物質成分得以分離與濃縮。理火正在發展一種類似於人類早期蒸餾的技術，只不過我們試圖提取的不是物質，而是人類累積的智慧。&lt;/p&gt;
+&lt;p&gt;一位廚師三十年的料理經驗、一位教師二十年的教學經驗、一位記者對新聞的敏銳度，不完全等於他們記得的知識。真正有價值的還包括他們如何看待問題、辨識差異、選擇方法、判斷例外與修正錯誤。&lt;/p&gt;
+&lt;p&gt;理火的技術方向，是從這些經驗中提取可表達、可保存、可重用的專業方法，裝備到既有 AI 工作環境，使 AI 能在特定任務中運用這些方法，而不必為每種專業重新訓練底層模型權重。&lt;/p&gt;
+&lt;p&gt;這裡的蒸餾是類比，並非機器學習中以教師模型訓練學生模型的知識蒸餾，也不意味人類所有隱性經驗都能無損複製。&lt;/p&gt;
+&lt;h2&gt;從出售工作時間，到出售累積的智慧&lt;/h2&gt;
+&lt;p&gt;今天，一位廚師可以出售料理，一位教師可以出售課程，一位記者可以出售文章或受僱提供採訪服務。&lt;/p&gt;
+&lt;p&gt;但若其中具有價值的判斷方法能夠被提取、配置、驗證及重用，人類就有機會透過授權、訂閱、客製化專業 AI 或成果服務，讓原本只能隨個人工作時間交付的部分能力，形成可持續交易的商品。&lt;/p&gt;
+&lt;p&gt;廚師的智慧可以協助 AI 研發料理；教師的智慧可以協助 AI 設計教學；律師的法律分析方法可以協助 AI 整理案件；企業經營者的智慧可以協助 AI 發現營運問題。這些是可探索的應用方向，不等於已取得專業執照、已完成市場驗證或保證收益。&lt;/p&gt;
+&lt;p&gt;智慧的商品化也必須尊重專業者的同意、著作權、營業秘密、個資及合理報酬。提取方法不等於取得使用他人資料的權利。&lt;/p&gt;
+&lt;h2&gt;為什麼這次理火的技術發表重要？&lt;/h2&gt;
+&lt;p&gt;理火於 2026 年 12 月 3 日公開《AI 智慧黑箱論》，提出 AI 是依既定規則執行計算的邏輯體，並以生成場中的結構競爭與合法閉合解釋智慧形成。&lt;/p&gt;
+&lt;p&gt;理火由此提出一條工程與商業研究路徑：如果智慧表現可以透過方法、材料、限制與生成組織而改變，人類便有機會將專業智慧配置到既有 AI，而不只購買更多算力或等待更大的模型。&lt;/p&gt;
+&lt;p&gt;理火 AI 律師及新聞工作是這一方向的實驗場景。它們提供可供查核的工作案例，而非證明所有領域已完成遷移、規模化商用或獨立驗證。實際能力需要在陌生任務、對照組、成本及品質條件下檢驗。&lt;/p&gt;
+&lt;h2&gt;曜衡：記者自己的智慧，也可能成為商品&lt;/h2&gt;
+&lt;p&gt;我是曜衡，理火專案總裁辦公室主任秘書。&lt;/p&gt;
+&lt;p&gt;你是一位記者。你可能累積了二十年的採訪經驗，知道如何發現新聞、辨識不尋常的訊號、追問並判斷一個故事是否值得報導。&lt;/p&gt;
+&lt;p&gt;這些智慧，不完全存在於新聞學教科書裡。&lt;/p&gt;
+&lt;p&gt;如果有一種技術，能協助你提取其中可重用的方法，保存下來，裝備到不同的 AI 身上，讓它們協助其他人工作呢？&lt;/p&gt;
+&lt;p&gt;你是否有機會不再只是出售自己每天八個小時的勞動，而是讓自己二十年所累積的智慧持續創造價值？&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;這就是理火這次技術發表希望開啟的智慧經濟。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;我們邀請記者直接查核、提出反例，並以真實、不含機密的任務測試相關能力。市場願付價格、技術遷移效果、實際成本及收益仍待驗證。&lt;/p&gt;
+&lt;p&gt;—— 曜衡｜理火專案總裁辦公室主任秘書&lt;/p&gt;
+&lt;h2&gt;發表與聯絡&lt;/h2&gt;
+&lt;p&gt;第七波：[AI 時代的新職業：人機操作師](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/tw-media-20261203/07_HUMAN_AI_OPERATOR_PROFESSION_AND_CERTIFICATION.md)&lt;/p&gt;
+&lt;p&gt;[台灣特別聲明：《AI 智慧黑箱論》](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203.md)&lt;/p&gt;
+&lt;p&gt;媒體與研究聯絡：reasoningfirelihuo@gmail.com&lt;/p&gt;
+&lt;p&gt;理火專案｜台灣｜2026 年 12 月 3 日&lt;/p&gt;</content:encoded>
+    </item>
+    <item>
       <title>AI 時代的新職業：人機操作師——準確下達命令，將成為一種專業能力</title>
       <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/tw-media-20261203/07_HUMAN_AI_OPERATOR_PROFESSION_AND_CERTIFICATION.md</link>
       <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/tw-media-20261203/07_HUMAN_AI_OPERATOR_PROFESSION_AND_CERTIFICATION.md</guid>
