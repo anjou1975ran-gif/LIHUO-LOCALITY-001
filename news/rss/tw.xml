@@ -7,6 +7,27 @@
     <language>zh-TW</language>
     <atom:link href="https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>AI 投資熱潮下的下一場競爭：誰能用同一筆預算交付更多可靠智慧？</title>
+      <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/tw-media-20261203/02_AI_COMPETITION_RELIABLE_INTELLIGENCE.md</link>
+      <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/tw-media-20261203/02_AI_COMPETITION_RELIABLE_INTELLIGENCE.md</guid>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 +0800</pubDate>
+      <description>AI 伺服器擴產與應用市場的發展速度不同。台灣理火提出另一種 AI 軟體競爭方向：固定基礎模型、任務及可比預算，檢驗生成組織能否提高可靠答案的產出，讓開發商以可用智慧而不只是模型規模競爭。</description>
+      <content:encoded>&lt;h1&gt;AI 投資熱潮下的下一場競爭：誰能用同一筆預算交付更多可靠智慧？&lt;/h1&gt;
+&lt;p&gt;&lt;strong&gt;2026 年 12 月 3 日｜台灣｜理火專案新聞稿・台灣媒體第二波&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;AI 伺服器需求持續帶動台灣供應鏈擴產，但終端應用仍有待開發。TVBS 昨日報導指出，AI 伺服器、AI PC 與實體 AI 市場處在不同發展階段。對 AI 軟體公司而言，下一個問題是：企業付出的每一元預算，究竟能換來多少可靠、可採用的答案？&lt;/p&gt;
+&lt;h2&gt;我們是誰&lt;/h2&gt;
+&lt;p&gt;理火（ReasoningFire Project）是由台灣獨立研究者冉達明主持的人工智慧基礎理論研究專案。今日公開的《AI 智慧黑箱論》提出兩個理論解答：AI 是依既定規則執行計算的邏輯體；智慧源於生成場中的結構競爭與合法閉合。&lt;/p&gt;
+&lt;h2&gt;這項研究可能如何改變 AI 產業競爭&lt;/h2&gt;
+&lt;p&gt;理火提出，AI 軟體開發商除了競爭模型規模及算力，也可以研究如何組織答案形成的過程，使系統辨識錯誤前提、比較替代解釋、查證證據，並在資料不足時避免強行下結論。&lt;/p&gt;
+&lt;p&gt;例如，兩家 AI 軟體公司可以使用相同基礎模型及相同資料，完成同一批客服問題。比較的不只是回答速度，而是正確解決多少問題、產生多少重大錯誤，以及每次有效解決所需的總成本。&lt;/p&gt;
+&lt;p&gt;如果對照測試證實這項方法具有穩定效益，沒有自研巨型模型的台灣軟體團隊，也可能透過專業方法、生成治理及可靠性測試建立產品競爭力。這是可檢驗的研究方向，並非已證明的效率提升或市場預測。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;AI 的智慧黑箱，不在答案，而在答案形成之前的結構競爭。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;歡迎開發者參與公開比較：[測試與回應入口](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/10)&lt;/p&gt;
+&lt;p&gt;新聞背景：[TVBS，2026-12-02，AI兆美元商機背後　台灣供應鏈加速擴產拚交貨](https://news.tvbs.com.tw/tech/4059562)。該報導並非對理火研究的背書。&lt;/p&gt;
+&lt;p&gt;完整理論聲明：https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203.md&lt;/p&gt;
+&lt;p&gt;媒體聯絡：reasoningfirelihuo@gmail.com&lt;/p&gt;</content:encoded>
+    </item>
+    <item>
       <title>台灣半導體下一個商機？不只製造算力，也要研究如何形成智慧</title>
       <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/tw-media-20261203/01_SEMICONDUCTOR_INTELLIGENCE_VALUE_CHAIN.md</link>
       <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/tw-media-20261203/01_SEMICONDUCTOR_INTELLIGENCE_VALUE_CHAIN.md</guid>

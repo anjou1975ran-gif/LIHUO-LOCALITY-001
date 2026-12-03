@@ -1,3 +1,9 @@
+## 台灣媒體集中作戰｜2026-12-03｜第二波
+
+[AI 產業競爭：每一元預算的可靠智慧](../tw-media-20261203/02_AI_COMPETITION_RELIABLE_INTELLIGENCE.md)｜[台灣 RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)
+
+一個主題＋理火介紹＋研究可能帶來的改變。保留第一波及其他歷史條目；外部採用待驗證。
+
 ## 台灣媒體集中作戰｜2026-12-03｜第一波
 
 [半導體產業：台灣半導體下一個商機？](../tw-media-20261203/01_SEMICONDUCTOR_INTELLIGENCE_VALUE_CHAIN.md)｜[台灣 RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)
