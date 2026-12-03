@@ -1,3 +1,9 @@
+## 台灣媒體集中作戰｜2026-12-03｜第三波
+
+[金融投資：AI 資金大潮轉向獲利檢驗](../tw-media-20261203/03_AI_INVESTMENT_VALUE_MEASUREMENT.md)｜[台灣 RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)
+
+一個主題＋理火介紹＋研究可能帶來的改變。投資效益仍屬待驗證研究問題，不構成投資建議。保留前兩波與歷史條目。
+
 ## 台灣媒體集中作戰｜2026-12-03｜第二波
 
 [AI 產業競爭：每一元預算的可靠智慧](../tw-media-20261203/02_AI_COMPETITION_RELIABLE_INTELLIGENCE.md)｜[台灣 RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)
