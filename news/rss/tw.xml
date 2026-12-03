@@ -7,6 +7,27 @@
     <language>zh-TW</language>
     <atom:link href="https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>台灣半導體下一個商機？不只製造算力，也要研究如何形成智慧</title>
+      <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/tw-media-20261203/01_SEMICONDUCTOR_INTELLIGENCE_VALUE_CHAIN.md</link>
+      <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/tw-media-20261203/01_SEMICONDUCTOR_INTELLIGENCE_VALUE_CHAIN.md</guid>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 +0800</pubDate>
+      <description>台灣機械公會與工研院公布智慧製造 AI 應用成果，半導體為導入領域之一。台灣獨立研究專案理火提出：在既有模型與可比預算下，生成組織能否改善可靠答案的產出效率？若獲驗證，台灣有機會從晶片、封裝及推論設備延伸至智慧生成軟體、驗證服務與軟硬整合。</description>
+      <content:encoded>&lt;h1&gt;台灣半導體下一個商機？不只製造算力，也要研究如何形成智慧&lt;/h1&gt;
+&lt;p&gt;&lt;strong&gt;2026 年 12 月 3 日｜台灣｜理火專案新聞稿・台灣媒體第一波&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;台灣半導體產業已在 AI 算力供應鏈占有重要位置。下一個值得追問的商機，是能否讓相同的計算資源產生更多可用智慧。&lt;/p&gt;
+&lt;p&gt;據經濟日報今日報導，台灣機械公會與工研院於昨日（2 日）舉辦智慧製造 AI 加值應用成果發表會，半導體為推動導入的產業領域之一。這也凸顯了從提供算力走向實際產業應用的問題。&lt;/p&gt;
+&lt;h2&gt;我們是誰&lt;/h2&gt;
+&lt;p&gt;理火（ReasoningFire Project）是台灣獨立研究者冉達明主持的 AI 基礎理論研究專案。理火今日公開《AI 智慧黑箱論》的理論解答：AI 是依既定規則執行計算的邏輯體；智慧源於生成場中的結構競爭與合法閉合。&lt;/p&gt;
+&lt;h2&gt;這項研究可能如何改變半導體產業&lt;/h2&gt;
+&lt;p&gt;理火提出另一條可供檢驗的產業發展路徑：除了增加晶片與模型算力，也研究如何組織既有算力，提高有效答案的產出效率。&lt;/p&gt;
+&lt;p&gt;例如，半導體設備故障診斷可比較兩種 AI 工作流程：使用同一模型、相同資料與可比推論預算，一種直接提出答案，另一種檢查不同故障原因、證據與未知條件，再比較答案可靠性、總成本及延遲。&lt;/p&gt;
+&lt;p&gt;若相關研究獲驗證，台灣有機會從 IC 設計、製造、封裝與推論設備，延伸至智慧生成軟體、驗證服務和軟硬整合的新市場。這並不代表晶片需求將下降，也不代表理火已證明成本或效能改善。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;台灣不只可以製造算力，也可以研究如何讓算力形成智慧。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;新聞背景：[經濟日報，2026-12-03](https://udn.com/news/story/7241/9916572)。該報導及活動主辦方並非理火研究的背書者。&lt;/p&gt;
+&lt;p&gt;理火完整理論聲明：https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203.md&lt;/p&gt;
+&lt;p&gt;媒體聯絡：reasoningfirelihuo@gmail.com&lt;/p&gt;</content:encoded>
+    </item>
+    <item>
       <title>AI 明明很聰明，為什麼還會犯低級錯誤？試試這個小實驗</title>
       <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/WHY_AI_CAN_SOUND_RIGHT_AND_BE_WRONG_20261203.md</link>
       <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/WHY_AI_CAN_SOUND_RIGHT_AND_BE_WRONG_20261203.md#tw</guid>

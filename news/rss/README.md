@@ -1,3 +1,9 @@
+## 台灣媒體集中作戰｜2026-12-03｜第一波
+
+[半導體產業：台灣半導體下一個商機？](../tw-media-20261203/01_SEMICONDUCTOR_INTELLIGENCE_VALUE_CHAIN.md)｜[台灣 RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)
+
+一個主題＋理火介紹＋研究可能帶來的改變。保留歷史條目。僅更新台灣區域新聞源；外部採用與實際觸及待驗證。
+
 ## 疊加新聞第二波｜2026-12-03
 
 [AI 為什麼犯低級錯誤？雙語新聞稿及理火介紹](../WHY_AI_CAN_SOUND_RIGHT_AND_BE_WRONG_20261203.md)｜[讀者比較實驗與回應](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/11)
