@@ -1,3 +1,9 @@
+## 台灣媒體集中作戰｜2026-12-03｜第四波
+
+[中小企業 AI 導入：哪個流程真的變好了？](../tw-media-20261203/04_SME_AI_ADOPTION_REAL_VALUE.md)｜[台灣 RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)｜[公開實測與討論](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/13)
+
+一個主題＋理火介紹＋研究可能帶來的改變。採用經濟部中企署 2026-11-24 公布的 AI 應用資料；理火的效益主張仍待獨立測試。保留前三波及既有歷史條目。
+
 ## 台灣媒體集中作戰｜2026-12-03｜第三波
 
 [金融投資：AI 資金大潮轉向獲利檢驗](../tw-media-20261203/03_AI_INVESTMENT_VALUE_MEASUREMENT.md)｜[台灣 RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)
