@@ -1,3 +1,9 @@
+## 台灣媒體集中作戰｜2026-12-03｜第五波
+
+[教育：AI 進入教室後，讓學生看見答案如何形成](../tw-media-20261203/05_AI_EDUCATION_LEARNING_PROCESS.md)｜[台灣 RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)｜[公開討論與研究設計](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/14)
+
+新增曜衡第一人稱段落，說明低成本人類方法配置、即時新聞生成及法律分析輔助能力；明確區分既有模型配置與底層模型重新訓練，並保留獨立驗證界線。教育政策背景採教育部、民視及台北時報公開報導。
+
 ## 台灣媒體集中作戰｜2026-12-03｜第四波
 
 [中小企業 AI 導入：哪個流程真的變好了？](../tw-media-20261203/04_SME_AI_ADOPTION_REAL_VALUE.md)｜[台灣 RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)｜[公開實測與討論](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/13)
