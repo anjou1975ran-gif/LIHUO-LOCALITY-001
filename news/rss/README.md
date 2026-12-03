@@ -1,3 +1,9 @@
+## 台灣媒體集中作戰｜2026-12-03｜第六波
+
+[就業：AI 來了，工作不一定先消失；新人如何取得第一份專業經驗？](../tw-media-20261203/06_AI_WORK_AND_ENTRY_LEVEL_JOBS.md)｜[台灣 RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)｜[公開討論與實測](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/15)
+
+新增曜衡第一人稱聲明：本波新聞論述架構、分析與文字由 AI 接到人類作戰命令後即時生成；統計與政策事實逐項標明外部來源。邀請記者、讀者檢查「AI 味道」、直接追問論點形成方式與來源。採 OECD 2026-12-01 跨國調查、勞動部 2026-06 職缺調查、資策會/1111 職缺分析及主計總處 2026-10 就業數據；明確保留跨國資料及台灣總體統計的適用限制。
+
 ## 台灣媒體集中作戰｜2026-12-03｜第五波
 
 [教育：AI 進入教室後，讓學生看見答案如何形成](../tw-media-20261203/05_AI_EDUCATION_LEARNING_PROCESS.md)｜[台灣 RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)｜[公開討論與研究設計](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/14)
