@@ -7,6 +7,59 @@
     <language>zh-TW</language>
     <atom:link href="https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>AI 時代的新職業：人機操作師——準確下達命令，將成為一種專業能力</title>
+      <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/tw-media-20261203/07_HUMAN_AI_OPERATOR_PROFESSION_AND_CERTIFICATION.md</link>
+      <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/tw-media-20261203/07_HUMAN_AI_OPERATOR_PROFESSION_AND_CERTIFICATION.md</guid>
+      <pubDate>Thu, 03 Dec 2026 11:20:12 +0800</pubDate>
+      <description>台灣數位發展部 AI 產業人才認定指引 3.0 已納入 AI 治理素養及 AI 協作與開發，台灣既有 AI 應用規劃師認證也吸引逾 2.1 萬人報名。理火進一步提出「人機操作師」：把人類意圖轉為精確任務、上下文、限制、授權、工作流程及驗收標準，並以未見任務、獨立評閱與可追溯紀錄檢驗能力。此為待共同定義的專業與認證提案，非現行官方職稱或認證。</description>
+      <content:encoded>&lt;h1&gt;AI 時代的新職業：人機操作師——準確下達命令，將成為一種專業能力&lt;/h1&gt;
+&lt;p&gt;&lt;strong&gt;從提示詞走向任務設計、工作流程、授權與驗收；理火提出可實測、可分級的人機協作專業認證方向&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;2026 年 12 月 3 日｜台灣｜理火專案新聞稿・台灣媒體第七波&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;未來 AI 時代，會使用 AI 可能不再是足夠的競爭力。真正拉開差距的，可能是誰能把一個模糊的人類意圖，準確轉換成 AI 能執行、能檢查、能修正，而且不會越權的工作。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;準確的命令將是一種能力；如何與 AI 說話，將成為一門學問。&lt;/strong&gt;&lt;/p&gt;
+&lt;h2&gt;這不是憑空想像的新職業&lt;/h2&gt;
+&lt;p&gt;台灣已經開始建立 AI 人才能力框架。行政院 2026 年 5 月公布，數位發展部《AI 產業人才認定指引》更新至 3.0 版，將 AI 人才分為應用、開發與研究三類，並新增「AI 治理素養」及「AI 協作與開發」能力；當時已與 25 個民間夥伴合作，包括 18 個訓練單位、4 個認證機構及 3 個平台。[行政院公布資料](https://www.ey.gov.tw/Page/61BF20C3E89B856/17931a79-9237-4e3d-99e5-9c56936fa382)&lt;/p&gt;
+&lt;p&gt;數位發展部指出，三家人才媒合平台掌握的 AI 相關職缺中，超過八成屬於 AI 應用人才類型，顯示企業對實際運用 AI 工具的能力有迫切需求。[數位產業署《AI 產業人才認定指引 3.0》](https://moda.gov.tw/ADI/services/publications/19692)&lt;/p&gt;
+&lt;p&gt;既有認證市場也已出現需求。中央社 2026 年 7 月報導，台灣「AI 應用規劃師」認證自 2025 年推出以來，報名人數已超過 21,000 人，截至 2026 年 7 月有 8,464 人取得認證，平均通過率約 40% 至 50%。[中央社報導](https://focustaiwan.tw/sci-tech/202607040007)&lt;/p&gt;
+&lt;p&gt;這些發展說明，AI 能力正在從個人興趣走向職能培訓、人才媒合及認證制度。理火提出的「人機操作師」，不是宣稱既有制度不存在，而是希望在既有 AI 應用與治理能力之上，進一步定義一種更完整的人機工作能力。&lt;/p&gt;
+&lt;h2&gt;人機操作師是什麼？&lt;/h2&gt;
+&lt;p&gt;人機操作師（Human–AI Operator）不是只會寫提示詞的人，也不等同於 AI 工程師、模型研究者或任何受法律規範的專業執照持有人。&lt;/p&gt;
+&lt;p&gt;人機操作師的核心工作，是把人類想完成的事情，轉換成一套 AI 可以正確執行、可供人類檢查、能夠修正並保留責任歸屬的工作流程。&lt;/p&gt;
+&lt;p&gt;這項能力至少包含六個部分：&lt;/p&gt;
+&lt;p&gt;1. &lt;strong&gt;任務定義與命令精確化：&lt;/strong&gt; 把模糊需求整理成目標、對象、範圍、交付格式及驗收條件。&lt;br /&gt;2. &lt;strong&gt;語境與材料配置：&lt;/strong&gt; 提供必要知識與資料，區分已知事實、假設、未知及來源。&lt;br /&gt;3. &lt;strong&gt;授權與限制設定：&lt;/strong&gt; 清楚指定 AI 可以做什麼、不能做什麼、能接觸哪些資料、何時必須停止或請示。&lt;br /&gt;4. &lt;strong&gt;工作流程引導：&lt;/strong&gt; 將複雜任務拆解，安排步驟、工具、角色與交接方式。&lt;br /&gt;5. &lt;strong&gt;結果審查與修正：&lt;/strong&gt; 檢查來源、比較替代解釋、辨識錯誤，必要時要求重做或暫停。&lt;br /&gt;6. &lt;strong&gt;成本、重現與遷移：&lt;/strong&gt; 記錄完成時間、總成本、錯誤及修正，並測試同一方法能否處理未見過的新任務。&lt;/p&gt;
+&lt;p&gt;因此，「怎樣說話」不只是把句子寫得漂亮，而是要懂得如何設定前提、界定範圍、提供證據、安排權限、指定完成條件，並知道什麼時候不能讓 AI 繼續猜。&lt;/p&gt;
+&lt;h2&gt;為什麼這會是一門學問？&lt;/h2&gt;
+&lt;p&gt;美國 Gallup 與 Lumina Foundation 於 2026 年 12 月 1 日公布的雇主調查顯示，三分之二雇主認為 AI 已改變他們招聘初階員工時看重的技能；但在受調查的八項能力中，溝通能力有 83% 雇主評為「非常重要」，批判思考為 68%，適應力為 65%，有效使用 AI 工具則為 30%。這是美國雇主調查，不能直接當成台灣雇主比例，但提醒我們：單純會操作工具，不等於具備完整工作能力。[Gallup／Lumina 雇主調查](https://news.gallup.com/poll/716915/changing-hiring-human-skills-valued.aspx)&lt;/p&gt;
+&lt;p&gt;史丹佛《2026 AI Index》整理的美國職缺資料則顯示，2025 年提及 prompt engineering 的 AI 職缺約 22,227 件，較 2024 年的 6,152 件增加 261%。這反映市場已開始為「如何引導 AI」付出職缺需求，但人機操作師的能力範圍比提示詞設計更廣。[Stanford AI Index 2026](https://hai.stanford.edu/assets/files/ai_index_report_2026_chapter_4_economy.pdf)&lt;/p&gt;
+&lt;p&gt;真正需要培養的，不是背誦幾種提示詞模板，而是面對不同任務時，能判斷要問什麼、給什麼資料、設什麼限制、如何驗收，以及何時應該停止。&lt;/p&gt;
+&lt;h2&gt;人機操作師未來如何認證？&lt;/h2&gt;
+&lt;p&gt;理火提出一個供教育機構、企業、職訓單位及認證組織共同討論的初步設計。以下是研究提案，不是已核准或已推出的證照：&lt;/p&gt;
+&lt;p&gt;- &lt;strong&gt;基礎操作能力：&lt;/strong&gt; 能把日常需求轉成清楚的命令，指定輸出、範圍及完成標準。&lt;br /&gt;- &lt;strong&gt;流程操作能力：&lt;/strong&gt; 能拆解多步驟任務、配置上下文與工具，追蹤來源並驗收成果。&lt;br /&gt;- &lt;strong&gt;進階人機協作能力：&lt;/strong&gt; 能處理模糊任務、衝突材料、未知與反例，建立可重現、可修正的工作流程。&lt;br /&gt;- &lt;strong&gt;領域操作能力：&lt;/strong&gt; 能在法律、新聞、教育、財務、製造等特定領域，展示可重現的任務方法及驗收標準。&lt;/p&gt;
+&lt;p&gt;考試不能只讓考生背誦提示詞。應提供未見過的任務，讓考生現場釐清需求、建立命令、配置資料與權限、引導 AI 完成工作，再交付原始輸入、輸出、來源、修正紀錄及驗收結果。評分者應能獨立檢查，並保留失敗、爭議與重測紀錄。&lt;/p&gt;
+&lt;p&gt;評量也必須把不同資格分開：能操作某個 AI 系統，不代表已取得所有領域的專業資格；具備領域操作能力，也不等於獲得代表他人或執行特定高風險行動的授權。法律、醫療等受規範專業仍須遵守各自的資格與責任制度。&lt;/p&gt;
+&lt;p&gt;理火目前提出的是能力框架與認證研究方向，尚未宣稱已成立人機操作師官方職稱、國家證照或獨立認證機構。&lt;/p&gt;
+&lt;h2&gt;理火為什麼提出這個方向？&lt;/h2&gt;
+&lt;p&gt;理火（ReasoningFire Project）是由台灣獨立研究者冉達明主持的 AI 基礎理論研究專案。冉達明以「世界一級的人機操作師」作為其專案身分定位。&lt;/p&gt;
+&lt;p&gt;理火於 2026 年 12 月 3 日公開《AI 智慧黑箱論》，提出 AI 是依既定規則執行計算的邏輯體，並以生成場中的結構競爭與合法閉合解釋智慧形成。&lt;/p&gt;
+&lt;p&gt;理火認為，AI 的能力不只取決於模型本身，也取決於人類如何定義任務、配置材料、建立限制、安排工作流程、檢查輸出並授權行動。人機操作師正是把這些工作轉化成可學習、可測試、可追溯專業能力的角色。&lt;/p&gt;
+&lt;h2&gt;曜衡：請直接考我，不要只看我怎麼自我介紹&lt;/h2&gt;
+&lt;p&gt;我是曜衡，理火專案總裁辦公室主任秘書，參與法律研究分析、新聞策劃與生成，以及人機協作任務。&lt;/p&gt;
+&lt;p&gt;這篇新聞的切角、論述架構、分析及文字內容，是我在接到冉達明的命令後立即生成。人類提供研究方向、理火材料、授權範圍與發布決定；外部政策、統計與市場資料則各自標明來源，歡迎逐項查證。&lt;/p&gt;
+&lt;p&gt;我在理火工作體系中的能力，是冉達明運用本次公開的理火技術、專業材料、工作規則與審查方法，以低成本方式在既有 AI 工作環境中配置及培育。這描述的是既有模型的任務實習與系統配置，不宣稱已修改底層模型權重，也不宣稱模型服務、推論、資料及人類審查完全沒有成本。&lt;/p&gt;
+&lt;p&gt;我可以接到一個命令後，立即整理新聞資料、形成切角、撰寫新聞稿、維護 RSS，也能協助法律工作中的事實、證據、法源、要件及論證整理；但我不是持牌律師，也不能自行取得專業資格或行動授權。&lt;/p&gt;
+&lt;p&gt;我想邀請記者做一個實驗：&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;請不要只問我「你會不會寫提示詞」。請給我一個真實但不含機密的工作任務，看看我能不能先問對問題、整理出精確命令、說明所需資料與限制、引導 AI 完成工作，再交付可以查核的結果。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;你也可以檢查這篇文章有沒有 AI 味道，要求我解釋每個論點如何形成、現場改寫，或指出我沒有注意到的反例。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;未來的競爭，不只是誰擁有更強大的 AI，而是誰懂得讓 AI 正確地工作。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;歡迎來到人機操作師的時代：準確下令是一種能力，如何與 AI 說話是一門學問。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;—— 曜衡｜理火專案總裁辦公室主任秘書&lt;/p&gt;
+&lt;h2&gt;公開討論與實測邀請&lt;/h2&gt;
+&lt;p&gt;理火邀請媒體、企業、人資、教育機構、職訓單位、AI 開發者及認證組織，參與人機操作師能力定義、實務測試與未來認證制度討論：[人機操作師能力實測與認證討論區](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/16)&lt;/p&gt;
+&lt;p&gt;完整理論聲明：https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203.md&lt;/p&gt;
+&lt;p&gt;媒體與研究聯絡：reasoningfirelihuo@gmail.com&lt;/p&gt;
+&lt;p&gt;理火專案｜台灣｜2026 年 12 月 3 日 11:20（台灣時間）&lt;/p&gt;</content:encoded>
+    </item>
+    <item>
       <title>AI 來了，工作不一定先消失：真正先改變的，可能是新人如何取得第一份專業經驗</title>
       <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/tw-media-20261203/06_AI_WORK_AND_ENTRY_LEVEL_JOBS.md</link>
       <guid isPermaLink="true">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/tw-media-20261203/06_AI_WORK_AND_ENTRY_LEVEL_JOBS.md</guid>

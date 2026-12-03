@@ -1,3 +1,9 @@
+## 台灣媒體集中作戰｜2026-12-03｜第七波
+
+[人機操作師：AI 時代的新職業與專業認證方向](../tw-media-20261203/07_HUMAN_AI_OPERATOR_PROFESSION_AND_CERTIFICATION.md)｜[台灣 RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)｜[能力實測與認證討論](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/16)
+
+新聞主張：準確下達命令是一種能力；如何與 AI 說話是一門學問。以數發部 AI 人才指引 3.0、既有 AI 應用規劃師認證、Gallup/Lumina 雇主調查及 Stanford AI Index 作為背景。將「人機操作師」明確定位為理火提出的未來專業與認證研究方向，非現行官方職稱或認證。能力評量應包括任務定義、上下文、授權、流程、審計、修正、未見任務遷移與獨立評閱；專業能力與實際授權分開。
+
 ## 台灣媒體集中作戰｜2026-12-03｜第六波
 
 [就業：AI 來了，工作不一定先消失；新人如何取得第一份專業經驗？](../tw-media-20261203/06_AI_WORK_AND_ENTRY_LEVEL_JOBS.md)｜[台灣 RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)｜[公開討論與實測](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/15)
