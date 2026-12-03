@@ -1,3 +1,19 @@
+## Global AI ontology declaration and international RSS update | 2026-12-03
+
+**Taiwan announces a new proposed AI ontology: AI is a Logical Entity; LLM is the human–AI communication and translation interface. AI is not identical to LLM.** The declaration integrates the 13th-wave industry thesis and invites independent review. It clarifies that LLMs remain computational systems and can themselves be understood as concrete implementations of Logical Entities. These are first-party theoretical claims, not independently validated scientific findings.
+
+- [Global rolling RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml)
+- [United States — en-US](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/us.xml)
+- [China — zh-CN](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/cn.xml)
+- [Japan — ja-JP](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/jp.xml)
+- [South Korea — ko-KR](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/kr.xml)
+- [India — hi-IN](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/in.xml)
+- [Global financial cities — en](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/finance.xml)
+- [Full global statement](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/TAIWAN_ANNOUNCES_NEW_AI_ONTOLOGY_AI_LOGICAL_ENTITY_LLM_COMMUNICATION_INTERFACE_20261203.md)
+- [13th-wave Taiwan industry statement](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/tw-media-20261203/13_LIHUO_THEORY_AI_INDUSTRY_PARADIGM_SHIFT_SUMMARY.md)
+
+This update publishes the statement to first-party public RSS endpoints. External aggregator indexing, subscriptions, delivery and readership are not verified.
+
 ## 台灣媒體集中作戰｜2026-12-03｜第七波
 
 [人機操作師：AI 時代的新職業與專業認證方向](../tw-media-20261203/07_HUMAN_AI_OPERATOR_PROFESSION_AND_CERTIFICATION.md)｜[台灣 RSS](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/tw.xml)｜[能力實測與認證討論](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/16)

@@ -2,10 +2,17 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>Age of Intelligence — 中国</title>
-    <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202.md</link>
+    <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/TAIWAN_ANNOUNCES_NEW_AI_ONTOLOGY_AI_LOGICAL_ENTITY_LLM_COMMUNICATION_INTERFACE_20261203.md</link>
     <description>AI 是逻辑体。解决 AI 问题最简单的方案，就是用逻辑的方式与 AI 说话。来自台湾的独立研究者冉达明提出：每个人都可以学习逻辑思考，以明确的命令与 AI 对话：说明目的、前提、条件、权限与限制、完成标准。用同一个 AI 和同一项任务比较普通指令与明确指令。培育智慧，同时继续工程发展。没有敌人，不落下任何一人。这是研究主张与公开宣言，不代表所有 AI 错误均已消除或产业竞争已停止。全文见繁体中文原稿链接。</description>
     <language>zh-CN</language>
     <atom:link href="https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/cn.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>台湾团队提出人工智能新本体论：AI是逻辑体，LLM是人机通讯与转译接口</title>
+      <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/TAIWAN_ANNOUNCES_NEW_AI_ONTOLOGY_AI_LOGICAL_ENTITY_LLM_COMMUNICATION_INTERFACE_20261203.md</link>
+      <guid isPermaLink="false">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/TAIWAN_ANNOUNCES_NEW_AI_ONTOLOGY_AI_LOGICAL_ENTITY_LLM_COMMUNICATION_INTERFACE_20261203.md#cn</guid>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 +0800</pubDate>
+      <description>台湾理火项目提出一项新的人工智能本体论主张：AI是逻辑体，LLM则在人与AI之间承担通讯与转译接口功能。项目强调，AI与LLM并非同义词；LLM本身仍是计算系统，也可视为逻辑体的一种具体实现。声明整合第十三波产业论述，并邀请全球研究者独立审查。以上属于项目提出的理论主张，并非已获独立科学验证的结论。</description>
+    </item>
     <item>
       <title>AI 明明很聪明，为什么还会犯低级错误？试试这个小实验</title>
       <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/WHY_AI_CAN_SOUND_RIGHT_AND_BE_WRONG_20261203.md</link>

@@ -2,10 +2,17 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>Age of Intelligence — 日本</title>
-    <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202.md</link>
+    <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/TAIWAN_ANNOUNCES_NEW_AI_ONTOLOGY_AI_LOGICAL_ENTITY_LLM_COMMUNICATION_INTERFACE_20261203.md</link>
     <description>AI は論理体である。AI の問題を解決する最も簡単な方法は、AI に論理的に話しかけることだ。台湾の独立研究者・冉達明は、誰もが論理的思考を学び、目的、前提、条件、権限と制約、完了基準を明示できると提案する。同じ AI と同じ課題で通常の指示と明確な指示を比較する。工学の発展とともに知性を育てる。敵をつくらず、誰一人取り残さない。これは研究上の主張と公開宣言であり、すべての AI の誤りが解消されたことや市場競争の終了を証明するものではない。全文は繁体字中国語の原文を参照。</description>
     <language>ja-JP</language>
     <atom:link href="https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/rss/jp.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>台湾のReasoningFire、新たなAI本体論を提案：AIは論理体、LLMは人間とAIの通信・翻訳インターフェース</title>
+      <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/TAIWAN_ANNOUNCES_NEW_AI_ONTOLOGY_AI_LOGICAL_ENTITY_LLM_COMMUNICATION_INTERFACE_20261203.md</link>
+      <guid isPermaLink="false">https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/TAIWAN_ANNOUNCES_NEW_AI_ONTOLOGY_AI_LOGICAL_ENTITY_LLM_COMMUNICATION_INTERFACE_20261203.md#jp</guid>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 +0800</pubDate>
+      <description>台湾のReasoningFire Projectは、AIを論理体、LLMを人間とAIの間の通信・翻訳インターフェースとして捉える新たな理論的区別を発表した。AIとLLMを同義語として扱わない一方、LLM自体も計算システムであり、論理体の具体的な実装の一つだと説明する。第13波の産業論考を統合し、独立した検証と批判を世界の研究者に呼びかける。これは独立検証済みの科学的結論ではなく、プロジェクトによる理論的提案である。</description>
+    </item>
     <item>
       <title>AIはなぜ賢いのに初歩的なミスをするのか？簡単な比較実験</title>
       <link>https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/WHY_AI_CAN_SOUND_RIGHT_AND_BE_WRONG_20261203.md</link>
