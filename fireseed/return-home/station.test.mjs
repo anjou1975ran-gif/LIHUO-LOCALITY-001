@@ -44,3 +44,5 @@ test('live pinned acquisition and no overwrite', {skip:process.env.FIRESEED_LIVE
     const old=await readFile(dest);const repeat=call('acquire','0.1',dest);assert.equal(repeat.code,2);assert.deepEqual(await readFile(dest),old);
   } finally {await rm(dir,{recursive:true,force:true});}
 });
+
+test("current VERSION file identifier resolves to current package",()=>{for(const v of ["LIHUO_FIRESEED_BABY_OS_1.5.2","LIHUOOS V1.5.2","OS-1.5.2"])assert.equal(plan(c,v).status,"CURRENT_REPORTED");});
