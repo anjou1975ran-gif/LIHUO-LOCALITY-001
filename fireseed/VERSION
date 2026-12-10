@@ -1,9 +1,14 @@
-LIHUO_FIRESEED_BABY_V0.1.1
-standing=PUBLIC_PILOT
-release_date=2026-11-27
-predecessor=LIHUO_FIRESEED_BABY_V0.1
-behavioral_claim=TESTABLE_NOT_PROVEN_GENERAL
+LIHUO_FIRESEED_BABY_OS_1.5.2
+public_package_label=LIHUOOS V1.5.2
+publication_date=2026-12-10
+product_semver=NOT_ASSIGNED
+standing=PUBLIC_DOWNLOAD_DOCUMENT_PACK
+previous_public_pilot=LIHUO_FIRESEED_BABY_V0.1.1
+source_commit=9a25508f8c33373508c5a67de88d034c3f732eb6
+artifact_path=fireseed/dist/火種寶寶.zip
+artifact_sha256=774ca207a01877414722ed09047b95613940a2b9e7331f603a22cb1023b5ef78
+artifact_bytes=287467
+license_scope=NEW_PACKAGE_SCOPE_NOT_ESTABLISHED_BY_LEGACY_LICENSE
+migration=NOT_VERIFIED
 host_runtime=NOT_INCLUDED
 weight_training=NOT_INCLUDED
-private_method_assets=NOT_INCLUDED
-public_method_disclosure=NOT_INCLUDED

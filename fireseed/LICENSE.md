@@ -6,7 +6,9 @@
 **Human authorization statement:** 冉達明（Anjou）  
 **Controlling language:** 繁體中文  
 **Licensed product:** 龍種寶寶／理火火種寶寶（LIHUO FIRESEED BABY）  
-**Current verified release:** V0.1.1
+**Verified release covered by this license:** V0.1.1
+
+> 2026-12-10 新版下載說明：主城另提供 LIHUOOS V1.5.2 文件套裝。依本授權第九節，OS、Protocol、實習手冊等明列排除之材料不因新下載入口而自動取得本授權；本註記不修改既有授權條款或擴張任何權利。
 
 > **核心授權：全球免費商用、免費安裝、免費向客戶提供、允許人類研究；禁止修改或改造龍種寶寶本體。**
 

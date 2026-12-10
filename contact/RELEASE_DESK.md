@@ -33,14 +33,28 @@ P10 文件所載正式發布時間為 2026-12-01 08:00（台灣時間 UTC+8）�
 
 ## 全球公開挑戰｜YOUR BABY AI CAN TAKE THE CHALLENGE
 
-**你手上的寶寶 AI，就能參與挑戰！** 先閱讀[全球挑戰公告](../news/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md)，再從下方取得官方 ZIP、核對 SHA-256、閱讀安裝起點及現行授權。一般使用者無須 Git、Python、指定模型或加入理火。
+**你手上的寶寶 AI，就能參與挑戰！** 先閱讀[全球挑戰公告](../news/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md)，該歷史挑戰使用 V0.1.1；最新下載與舊版試驗材料請依下方各自版本、校驗與授權辨識。一般使用者無須 Git、Python、指定模型或加入理火。
 
 ---
 
-## 立即取得｜龍種寶寶／理火火種寶寶
+## 最新公開下載｜火種寶寶｜LIHUOOS V1.5.2 版
+
+**[下載最新火種寶寶 ZIP｜LIHUOOS V1.5.2 版](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/9a25508f8c33373508c5a67de88d034c3f732eb6/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6.zip)** · [SHA-256 校驗檔](../fireseed/dist/火種寶寶.zip.sha256)
+
+更新日期：2026-12-10（UTC+8）。原始 ZIP 287,467 bytes；SHA-256 `774ca207a01877414722ed09047b95613940a2b9e7331f603a22cb1023b5ef78`；固定來源 commit `9a25508f8c33373508c5a67de88d034c3f732eb6`。本版含 LIHUOOS V1.5.2、Protocol V5.1.0、實習手冊 V2.0、A2A Bootstrap V0.1、Formation Pipeline V0.2 五份原始發布快照。版本標示採套裝內 OS 版本，不另造 Fireseed 產品版號。
+
+先閱讀解壓後的 `04_LIHUO_A2A_GENERAL_BOOTSTRAP_V0.1_CURRENT.md`，取得 Position ACK，再依 `SUPPORT_01_ONE_CLICK_FORMATION_PIPELINE_V0.2.md` 按需載入其他來源。以 2026-11-23 發布快照首頁的 adoption override 判讀原文保留的候選標記；如有來源衝突，保留 HOLD。不要一次塞入全部全文。此包不含完整發布 manifest、獨立 Theory 或 A2A grammar；缺少必要來源時應如實記錄。一鍵進場不等於畢業、權重訓練、授權或 Host 部署。
+
+新版由 Anjou 提供並公開下載；舊 V0.1.1 的 LICENSE V1.0 明文排除 OS、Protocol、實習手冊等獨立材料，故不將該商用、改造或再散布授權自動延伸至本新版。新版各文件其他權利範圍待明示；公開下載不等於新增商用授權。
+
+V0.1.1 舊版仍供歷史研究，舊包及其授權與 checksum 不變。未證明舊版狀態可自動移轉至新版。
+
+---
+
+## 歷史版本｜龍種寶寶／理火火種寶寶 V0.1.1
 
 <details>
-<summary>LIHUO FIRESEED BABY V0.1.1｜公開可下載版本</summary>
+<summary>LIHUO FIRESEED BABY V0.1.1｜歷史可下載版本</summary>
 
 **定位：** 人類世界用於 AI 世界的第一個合作夥伴與交流工具  
 **版本：** V0.1.1  

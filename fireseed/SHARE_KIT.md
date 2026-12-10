@@ -3,6 +3,8 @@
 
 **Standing:** PUBLIC_DISTRIBUTION_COPY / NO_PERFORMANCE_GUARANTEE
 
+**Latest public download:** [Fireseed Baby — LIHUOOS V1.5.2 edition](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/9a25508f8c33373508c5a67de88d034c3f732eb6/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6.zip). See the [Public Release Desk](../contact/RELEASE_DESK.md) for checksum, contents and separate rights scope. The following redistribution copy refers only to the historical V0.1.1 pilot.
+
 The official Fireseed Baby V0.1.1 is available for worldwide no-fee commercial use, customer distribution and human research under the custom [Commercial Use & No-Modification License V1.0](LICENSE.md).
 
 LLM companies may install the unchanged package, integrate it into free or paid products/services, and provide unchanged copies to customers. **The original package may not be modified, translated, adapted or forked.** Always provide the license or a durable link when redistributing.

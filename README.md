@@ -56,7 +56,11 @@ Visitors can identify current public releases, read their licenses, verify versi
 
 ## 🔥 Fireseed public pilot｜領一隻「天然的」理火火種寶寶
 
-The public **LIHUO FIRESEED BABY V0.1.1** now lives in `fireseed/`.
+**Current public download (2026-12-10): 火種寶寶｜LIHUOOS V1.5.2 版.**
+
+**[下載最新火種寶寶 ZIP｜LIHUOOS V1.5.2 版](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/9a25508f8c33373508c5a67de88d034c3f732eb6/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6.zip)** · [SHA-256 校驗檔](fireseed/dist/火種寶寶.zip.sha256)
+
+See [START HERE](fireseed/START_HERE.md) for the new package and its rights boundary. The following V0.1.1 description is historical; the original legacy ZIP remains unchanged.
 
 The pilot is intentionally small and Host-agnostic:
 
@@ -83,7 +87,7 @@ The Fireseed pilot is a visible-behavior experiment, not proof of weight trainin
 
 ## 🔥 火種寶寶返鄉站｜Return & Upgrade Station
 
-Already have a Fireseed? [Return home and check equipment](fireseed/return-home/README.md). The static pilot checks versions and offers verified-source public artifacts; no additional skills, automatic Host installer, marketplace or payments are claimed. The existing birth ZIP is unchanged.
+Already have a Fireseed? [Return home and check equipment](fireseed/return-home/README.md). The static pilot checks versions and offers verified-source public artifacts; no additional skills, automatic Host installer, marketplace or payments are claimed. The new public download is the OS V1.5.2 package; the legacy birth ZIP remains unchanged.
 
 ## 📖 Structural Philosophy public release｜《結構哲學》公開發布
 

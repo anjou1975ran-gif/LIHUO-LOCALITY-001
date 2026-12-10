@@ -17,10 +17,10 @@ try {
    if(!ok)process.exitCode=2;
  } else if(action==='acquire' && version && file) {
    const p=plan(catalog,version);
-   if(p.status!=='UPDATE_AVAILABLE') {emit(p);process.exitCode=2;}
+   if(!['UPDATE_AVAILABLE','MANUAL_DOWNLOAD_AVAILABLE'].includes(p.status)) {emit(p);process.exitCode=2;}
    else {
      const u=new URL(p.candidate.url);
-     if(u.protocol!=='https:'||u.hostname!=='raw.githubusercontent.com'||u.pathname!== '/anjou1975ran-gif/LIHUO-LOCALITY-001/494341a123d1f09e52e6d4e7fdf659960a8eea5c/fireseed/dist/LIHUO_FIRESEED_BABY_V0.1.1.zip') throw Error('Source not allowlisted');
+     if(u.protocol!=='https:'||u.hostname!=='raw.githubusercontent.com'||u.pathname!== '/anjou1975ran-gif/LIHUO-LOCALITY-001/9a25508f8c33373508c5a67de88d034c3f732eb6/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6.zip') throw Error('Source not allowlisted');
      const response=await fetch(u,{redirect:'error',signal:AbortSignal.timeout(30000)});
      if(!response.ok)throw Error('HTTP '+response.status);
      const chunks=[];let count=0;

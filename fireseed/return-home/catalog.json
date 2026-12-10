@@ -1,10 +1,46 @@
 {
   "schema": "LIHUO_FIRESEED_RETURN_CATALOG_V0.1",
-  "station_version": "0.1.1",
+  "station_version": "0.1.2",
   "standing": "PUBLIC_STATIC_PILOT",
   "home_city": "LIHUO_GIT_LOCALITY_001",
-  "current_fireseed": "0.1.1",
+  "current_fireseed": "OS-1.5.2",
   "license": {
+    "type": "PUBLIC_DOWNLOAD_SCOPE_ONLY",
+    "commercial_use": "NOT_ESTABLISHED",
+    "redistribution": "NOT_ESTABLISHED",
+    "modification": "NOT_ESTABLISHED",
+    "note": "Legacy V0.1.1 license excludes OS, Protocol and training manual; no expanded grant inferred."
+  },
+  "equipment": [
+    {
+      "id": "fireseed-base",
+      "kind": "FORMATION_DOCUMENT_PACKAGE",
+      "version": "OS-1.5.2",
+      "compatible_from": [],
+      "manual_download_from": [
+        "0.1",
+        "0.1.1"
+      ],
+      "status": "AVAILABLE_FOR_PUBLIC_EVALUATION",
+      "source_commit": "9a25508f8c33373508c5a67de88d034c3f732eb6",
+      "path": "fireseed/dist/火種寶寶.zip",
+      "sha256": "774ca207a01877414722ed09047b95613940a2b9e7331f603a22cb1023b5ef78",
+      "bytes": 287467,
+      "git_blob": "39b621c29c96f48937ffa5ce80728a79438f79d1",
+      "url": "https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/9a25508f8c33373508c5a67de88d034c3f732eb6/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6.zip",
+      "effect": "NOT_TESTED",
+      "price": "PUBLIC_DOWNLOAD; HOST_COST_MAY_APPLY",
+      "migration": "NOT_VERIFIED"
+    }
+  ],
+  "additional_skill_packages": "NONE_RELEASED_IN_THIS_CATALOG",
+  "services": {
+    "market": "NOT_DEPLOYED",
+    "payment": "NOT_DEPLOYED",
+    "update_api": "NOT_DEPLOYED",
+    "host_installer": "NOT_DEPLOYED"
+  },
+  "legacy_license": {
     "id": "LIHUO-FIRESEED-BABY-COMMERCIAL-NOMOD-V1.0",
     "version": "1.0",
     "type": "CUSTOM_COMMERCIAL_USE_NO_MODIFICATION",
@@ -16,7 +52,7 @@
     "human_research": "PERMITTED",
     "modification": "PROHIBITED"
   },
-  "equipment": [
+  "legacy_equipment": [
     {
       "id": "fireseed-base",
       "kind": "FORMATION_PACKAGE_UPDATE",
@@ -34,12 +70,5 @@
       "effect": "NOT_PROVEN_GENERAL",
       "price": "NO_LICENSE_FEE; COMMERCIAL_USE_PERMITTED; HOST_COST_MAY_APPLY"
     }
-  ],
-  "additional_skill_packages": "NONE_RELEASED_IN_THIS_CATALOG",
-  "services": {
-    "market": "NOT_DEPLOYED",
-    "payment": "NOT_DEPLOYED",
-    "update_api": "NOT_DEPLOYED",
-    "host_installer": "NOT_DEPLOYED"
-  }
+  ]
 }
