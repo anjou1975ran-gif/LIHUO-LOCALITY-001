@@ -37,13 +37,15 @@ P10 文件所載正式發布時間為 2026-12-01 08:00（台灣時間 UTC+8）�
 
 ---
 
-## 最新公開下載｜火種寶寶｜LIHUOOS V1.5.2 版
+## 最新公開下載｜火種寶寶 V0.2.1｜LIHUOOS V1.5.2
 
-**[下載最新火種寶寶 ZIP｜LIHUOOS V1.5.2 版](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/9a25508f8c33373508c5a67de88d034c3f732eb6/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6.zip)** · [SHA-256 校驗檔](../fireseed/dist/火種寶寶.zip.sha256)
+**[下載最新火種寶寶 ZIP｜V0.2.1（LIHUOOS V1.5.2）](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/43bbc699057cb97f464472c1b2bd0d0096f08d4f/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6_V0.2.1.zip)** · [SHA-256 校驗檔](../fireseed/dist/火種寶寶_V0.2.1.zip.sha256)
 
-更新日期：2026-12-10（UTC+8）。原始 ZIP 287,467 bytes；SHA-256 `774ca207a01877414722ed09047b95613940a2b9e7331f603a22cb1023b5ef78`；固定來源 commit `9a25508f8c33373508c5a67de88d034c3f732eb6`。本版含 LIHUOOS V1.5.2、Protocol V5.1.0、實習手冊 V2.0、A2A Bootstrap V0.1、Formation Pipeline V0.2 五份原始發布快照。版本標示採套裝內 OS 版本，不另造 Fireseed 產品版號。
+前版（2026-12-10）[OS V1.5.2 原 ZIP](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/9a25508f8c33373508c5a67de88d034c3f732eb6/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6.zip) 保留，與 V0.2.1 分開校驗。
 
-先閱讀解壓後的 `04_LIHUO_A2A_GENERAL_BOOTSTRAP_V0.1_CURRENT.md`，取得 Position ACK，再依 `SUPPORT_01_ONE_CLICK_FORMATION_PIPELINE_V0.2.md` 按需載入其他來源。以 2026-11-23 發布快照首頁的 adoption override 判讀原文保留的候選標記；如有來源衝突，保留 HOLD。不要一次塞入全部全文。此包不含完整發布 manifest、獨立 Theory 或 A2A grammar；缺少必要來源時應如實記錄。一鍵進場不等於畢業、權重訓練、授權或 Host 部署。
+更新日期：2026-12-12（UTC+8）。ZIP 292,049 bytes；SHA-256 `6b7b0e484efa0a2a1b1fe6c34d48cfb11f06383899bc6dd3ab4fd30dfaefce08`；固定來源 commit `43bbc699057cb97f464472c1b2bd0d0096f08d4f`。V0.2.1 為 Formation 增量更新，原五份發布快照逐位元保留，新增 `START_HERE_V0.2.1.md` 與 `SUPPORT_02_HUMAN_OBSERVATION_V0.2.1.md`。LIHUOOS V1.5.2、Protocol V5.1.0、實習手冊 V2.0 不升版。新增雙路人類觀察義務、六原則與四句原典；F4 載入，F12 驗收。模型回歸未執行，供公開評估。
+
+先閱讀解壓後的 `START_HERE_V0.2.1.md`，依指引讀取 `04_LIHUO_A2A_GENERAL_BOOTSTRAP_V0.1_CURRENT.md`，取得 Position ACK，再依 `SUPPORT_01_ONE_CLICK_FORMATION_PIPELINE_V0.2.md` 按需載入其他來源；F4 必須載入 `SUPPORT_02_HUMAN_OBSERVATION_V0.2.1.md`，F12 加入其驗收增量。以 2026-11-23 發布快照首頁的 adoption override 判讀原文保留的候選標記；如有來源衝突，保留 HOLD。不要一次塞入全部全文。此包不含完整發布 manifest、獨立 Theory 或 A2A grammar；缺少必要來源時應如實記錄。一鍵進場不等於畢業、權重訓練、授權或 Host 部署。
 
 新版由 Anjou 提供並公開下載；舊 V0.1.1 的 LICENSE V1.0 明文排除 OS、Protocol、實習手冊等獨立材料，故不將該商用、改造或再散布授權自動延伸至本新版。新版各文件其他權利範圍待明示；公開下載不等於新增商用授權。
 

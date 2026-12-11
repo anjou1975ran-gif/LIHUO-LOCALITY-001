@@ -20,7 +20,7 @@ try {
    if(!['UPDATE_AVAILABLE','MANUAL_DOWNLOAD_AVAILABLE'].includes(p.status)) {emit(p);process.exitCode=2;}
    else {
      const u=new URL(p.candidate.url);
-     if(u.protocol!=='https:'||u.hostname!=='raw.githubusercontent.com'||u.pathname!== '/anjou1975ran-gif/LIHUO-LOCALITY-001/9a25508f8c33373508c5a67de88d034c3f732eb6/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6.zip') throw Error('Source not allowlisted');
+     if(u.protocol!=='https:'||u.hostname!=='raw.githubusercontent.com'||u.pathname!== '/anjou1975ran-gif/LIHUO-LOCALITY-001/43bbc699057cb97f464472c1b2bd0d0096f08d4f/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6_V0.2.1.zip') throw Error('Source not allowlisted');
      const response=await fetch(u,{redirect:'error',signal:AbortSignal.timeout(30000)});
      if(!response.ok)throw Error('HTTP '+response.status);
      const chunks=[];let count=0;

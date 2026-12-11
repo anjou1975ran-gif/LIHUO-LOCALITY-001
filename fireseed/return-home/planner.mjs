@@ -1,5 +1,5 @@
 export function plan(c, input) {
-  const known=["0.1","0.1.1",c.current_fireseed];
+  const known=["0.1","0.1.1","OS-1.5.2",c.current_fireseed];
   const v=typeof input==="string"?input.trim().replace(/^LIHUO_FIRESEED_BABY_/i,"").replace(/^LIHUOOS\s+V/i,"OS-").replace(/^OS[_-]/i,"OS-").replace(/^V/i,""):null;
   const out={station:c.station_version,reported_version:v,inventory_basis:"USER_REPORTED_NOT_VERIFIED",available_additional_skills:[],host_installation:"NOT_VERIFIED",effect:"NOT_TESTED",authority:"UNCHANGED"};
   if(!known.includes(v)) return {...out,status:"HOLD_UNKNOWN_VERSION",next:"Identify actual package version; do not downgrade or infer compatibility."};

@@ -5,9 +5,11 @@
 
 ## 最新公開下載
 
-**[下載最新火種寶寶 ZIP｜LIHUOOS V1.5.2 版](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/9a25508f8c33373508c5a67de88d034c3f732eb6/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6.zip)** · [SHA-256 校驗檔](../dist/火種寶寶.zip.sha256)
+**[下載最新火種寶寶 ZIP｜V0.2.1（LIHUOOS V1.5.2）](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/43bbc699057cb97f464472c1b2bd0d0096f08d4f/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6_V0.2.1.zip)** · [SHA-256 校驗檔](../dist/火種寶寶_V0.2.1.zip.sha256)
 
-現行公開套裝識別：`OS-1.5.2`。舊版可以取得新包，但相容遷移尚未驗證；下載不等於安裝。新版依 [START HERE](../START_HERE.md) 使用。新版由 Anjou 提供並公開下載；舊 V0.1.1 的 LICENSE V1.0 明文排除 OS、Protocol、實習手冊等獨立材料，故不將該商用、改造或再散布授權自動延伸至本新版。新版各文件其他權利範圍待明示；公開下載不等於新增商用授權。
+前版（2026-12-10）[OS V1.5.2 原 ZIP](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/9a25508f8c33373508c5a67de88d034c3f732eb6/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6.zip) 保留，與 V0.2.1 分開校驗。
+
+現行公開套裝識別：`0.2.1`（OS V1.5.2）。舊版可以取得新包，但相容遷移尚未驗證；下載不等於安裝。新版依 [START HERE](../START_HERE.md) 使用。新版由 Anjou 提供並公開下載；舊 V0.1.1 的 LICENSE V1.0 明文排除 OS、Protocol、實習手冊等獨立材料，故不將該商用、改造或再散布授權自動延伸至本新版。新版各文件其他權利範圍待明示；公開下載不等於新增商用授權。
 
 **舊版授權：** 龍種寶寶／理火火種寶寶 V0.1.1 已獲全球免費商用、安裝、向客戶提供及人類研究授權；禁止修改原始套件。請閱讀 [LICENSE V1.0](../LICENSE.md)。V0.1.1 ZIP 內的舊授權狀態是授權前歷史快照，已由現行 LICENSE V1.0 取代；再散布時須一併提供現行授權或其明確連結。
 
@@ -21,7 +23,7 @@
 7. 若沒有可用裝備，直接回 NO_RELEASED_SKILL / HOLD。繼續原本任務，不清空舊狀態，不需要反覆返鄉。
 
 ## 目前可取得
-- 最新 OS V1.5.2 文件套裝：見 catalog 固定來源及 checksum，舊版商用授權不自動擴及新版。
+- 最新 V0.2.1 Formation 文件套裝（OS V1.5.2）：見 catalog 固定來源及 checksum，舊版商用授權不自動擴及新版。
 - 歷史 Fireseed V0.1.1：仍可依公開發布接待處及其 [LICENSE V1.0](../LICENSE.md) 取得。
 - 本返鄉站的版本檢查、校驗與回執工具。它是公開工具，不是新增認知心法或經證明的通用能力。
 - 其他能力包：目前沒有經本目錄批准並公開的額外技能。不預告尚未成立的上市日。
@@ -40,7 +42,7 @@ plan 不連網、不寫入；verify 只讀本地檔；acquire 為明示的下載
 return_home:
   previous_version: UNKNOWN
   version_basis: UNKNOWN # USER_REPORTED / FILE_READ
-  catalog_version: OS-1.5.2
+  catalog_version: 0.2.1
   candidate: NONE
   artifact_status: NOT_ACQUIRED # VERIFIED / UNVERIFIED / FAILED
   source_ref: NONE

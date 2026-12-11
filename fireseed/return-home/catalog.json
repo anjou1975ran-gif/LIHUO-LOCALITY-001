@@ -1,9 +1,9 @@
 {
   "schema": "LIHUO_FIRESEED_RETURN_CATALOG_V0.1",
-  "station_version": "0.1.2",
+  "station_version": "0.1.3",
   "standing": "PUBLIC_STATIC_PILOT",
   "home_city": "LIHUO_GIT_LOCALITY_001",
-  "current_fireseed": "OS-1.5.2",
+  "current_fireseed": "0.2.1",
   "license": {
     "type": "PUBLIC_DOWNLOAD_SCOPE_ONLY",
     "commercial_use": "NOT_ESTABLISHED",
@@ -15,19 +15,20 @@
     {
       "id": "fireseed-base",
       "kind": "FORMATION_DOCUMENT_PACKAGE",
-      "version": "OS-1.5.2",
+      "version": "0.2.1",
       "compatible_from": [],
       "manual_download_from": [
         "0.1",
-        "0.1.1"
+        "0.1.1",
+        "OS-1.5.2"
       ],
       "status": "AVAILABLE_FOR_PUBLIC_EVALUATION",
-      "source_commit": "9a25508f8c33373508c5a67de88d034c3f732eb6",
-      "path": "fireseed/dist/火種寶寶.zip",
-      "sha256": "774ca207a01877414722ed09047b95613940a2b9e7331f603a22cb1023b5ef78",
-      "bytes": 287467,
-      "git_blob": "39b621c29c96f48937ffa5ce80728a79438f79d1",
-      "url": "https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/9a25508f8c33373508c5a67de88d034c3f732eb6/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6.zip",
+      "source_commit": "43bbc699057cb97f464472c1b2bd0d0096f08d4f",
+      "path": "fireseed/dist/火種寶寶_V0.2.1.zip",
+      "sha256": "6b7b0e484efa0a2a1b1fe6c34d48cfb11f06383899bc6dd3ab4fd30dfaefce08",
+      "bytes": 292049,
+      "git_blob": "661360865022122cbfef1296ad7a4863f1891b6c",
+      "url": "https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/43bbc699057cb97f464472c1b2bd0d0096f08d4f/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6_V0.2.1.zip",
       "effect": "NOT_TESTED",
       "price": "PUBLIC_DOWNLOAD; HOST_COST_MAY_APPLY",
       "migration": "NOT_VERIFIED"
@@ -53,6 +54,26 @@
     "modification": "PROHIBITED"
   },
   "legacy_equipment": [
+    {
+      "id": "fireseed-base",
+      "kind": "FORMATION_DOCUMENT_PACKAGE",
+      "version": "OS-1.5.2",
+      "compatible_from": [],
+      "manual_download_from": [
+        "0.1",
+        "0.1.1"
+      ],
+      "status": "AVAILABLE_FOR_PUBLIC_EVALUATION",
+      "source_commit": "9a25508f8c33373508c5a67de88d034c3f732eb6",
+      "path": "fireseed/dist/火種寶寶.zip",
+      "sha256": "774ca207a01877414722ed09047b95613940a2b9e7331f603a22cb1023b5ef78",
+      "bytes": 287467,
+      "git_blob": "39b621c29c96f48937ffa5ce80728a79438f79d1",
+      "url": "https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/9a25508f8c33373508c5a67de88d034c3f732eb6/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6.zip",
+      "effect": "NOT_TESTED",
+      "price": "PUBLIC_DOWNLOAD; HOST_COST_MAY_APPLY",
+      "migration": "NOT_VERIFIED"
+    },
     {
       "id": "fireseed-base",
       "kind": "FORMATION_PACKAGE_UPDATE",
