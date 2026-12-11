@@ -114,6 +114,15 @@ LLM 公司及平台可以：
 
 ---
 
+## 日本語研究資料｜理火理論 1.0–5.0・SAC 1.0
+
+- [日本語抄訳・研究概要（第1版）](../research/ja/LIHUO_THEORY_1_0_TO_5_0_AND_SAC_1_0_SELECTED_TEXTS_JA_20261211.md)
+- [日本語資料を直接ダウンロード（Markdown）](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/6aa97e05f77a9490a8b0de33fdece17ba5f014dc/research/ja/LIHUO_THEORY_1_0_TO_5_0_AND_SAC_1_0_SELECTED_TEXTS_JA_20261211.md)
+
+2026年12月11日。創立者の提供指示に基づく日本語資料。全巻の逐語訳ではなく主要命題の抄訳・研究概要。各原典の利用許諾及び研究上の検証状況は変更しない。
+
+---
+
 ## 其他公開出版物
 
 ### 《結構哲學》｜Structural Philosophy
