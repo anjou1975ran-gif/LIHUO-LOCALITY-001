@@ -37,6 +37,18 @@ class InvocationOrchestrator:
                 "authorization_performed": False,
             }
 
+        if any(not isinstance(key, str) or not key.strip() for key in requested_routes):
+            return {
+                "invocation_id": invocation_id,
+                "status": "HOLD",
+                "decision": "INVALID_ROUTE_REQUEST",
+                "started_at_utc": started_at,
+                "completed_at_utc": _utc_now(),
+                "routes": [],
+                "tasks_executed": 0,
+                "authorization_performed": False,
+            }
+
         if len(set(requested_routes)) != len(requested_routes):
             return {
                 "invocation_id": invocation_id,
