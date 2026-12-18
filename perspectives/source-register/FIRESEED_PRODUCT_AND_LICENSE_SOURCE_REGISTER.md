@@ -40,6 +40,10 @@
 
 本分支檔案樹目前只有 structural_philosophy/fireseed/ 路徑，未找到 repository-root fireseed/ 目錄。但若干 news/ 文件仍以 ../fireseed/README.md、../fireseed/LICENSE.md 等相對路徑連結。這些連結在目前樹形中可能失效，須逐一核對並在新聞入口遷移時修正；不可將失效連結當成有效授權送達。
 
+## 重要路徑依賴
+
+目前工作分支樹僅存在 structural_philosophy/fireseed/，未存在 repository-root fireseed/。但 news/README.md、P10-B 及部分新聞稿使用 ../fireseed/ 相對連結；這些路徑可能失效。需逐一回讀引用並在新聞入口重接時修正，不把失效連結當成有效授權送達。
+
 ## 待辦
 
 1. 取得人類授權人對 V0.2.1 產品身分及授權範圍的明確說明；在此之前維持 RIGHTS_SCOPE_UNKNOWN / HOLD。
