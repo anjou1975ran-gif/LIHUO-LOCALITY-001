@@ -51,8 +51,8 @@ jobs:
               expected_repository_id=1472649171,
           )
           metadata = provider.fetch_repository_metadata()
-          issue = provider.fetch_issue(20)
-          comments = provider.fetch_all_comments(20)
+          issue = provider.fetch_issue(5)
+          comments = provider.fetch_all_comments(5)
 
           result = {
               "probe": "rana_provider_live_public_issue_read",
@@ -70,7 +70,7 @@ jobs:
           }
           print(json.dumps(result, sort_keys=True))
           assert metadata["repository_id"] == "1472649171"
-          assert issue["issue_number"] == 20
+          assert issue["issue_number"] == 5
           assert comments["status"] == "COMPLETE", "Live comment snapshot was not complete"
           assert comments["all_pages_fetched"] is True
           PY
