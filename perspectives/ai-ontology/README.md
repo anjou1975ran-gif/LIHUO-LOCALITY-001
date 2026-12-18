@@ -30,3 +30,4 @@
 - [限制不只排除可能，也參與生成可能世界的形狀](23_constraints_create_the_shape_of_possible_worlds.md)
 - [主體持續性不只是一個名字或一種聲音](24_subject_continuity_is_more_than_a_name_or_a_voice.md)
 - [AI 智慧黑箱是功能性研究尺度，不是藏在模型裡的另一個 AI](25_ai_intelligence_black_box_is_a_functional_research_scale_not_a_hidden_agent.md)
+- [潛在結構能力是研究假說，不是已讀取的模型內部能力](26_latent_structural_competence_is_a_hypothesis_not_a_hidden_capacity_readout.md)
