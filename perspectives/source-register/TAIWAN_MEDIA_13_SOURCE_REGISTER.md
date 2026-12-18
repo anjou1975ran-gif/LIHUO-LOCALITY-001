@@ -6,9 +6,9 @@
 
 | Source | 主題 | 目前狀態 | 已建立的觀點出口 | 尚待處理 |
 |---|---|---|---|---|
-| 01 | 半導體與智慧價值鏈 | COVERAGE_CHECK | `intelligence-economy/06_taiwan_can_extend_from_compute_to_intelligence_services.md`；`intelligence-and-compute/02_reliable_intelligence_per_budget.md` | 回讀確認兩篇是否涵蓋原稿的所有獨立觀點 |
-| 02 | 同預算下的可靠智慧競爭 | COVERAGE_CHECK | `intelligence-and-compute/02_reliable_intelligence_per_budget.md`；`intelligence-economy/06_taiwan_can_extend_from_compute_to_intelligence_services.md` | 回讀及覆蓋檢查 |
-| 03 | AI 投資價值衡量 | COVERAGE_CHECK | `intelligence-and-compute/02_reliable_intelligence_per_budget.md` | 確認財務指標與技術指標的界線完整 |
+| 01 | 半導體與智慧價值鏈 | COVERAGE_CHECK | `intelligence-economy/06_taiwan_can_extend_from_compute_to_intelligence_services.md` | 已核對原稿核心產業路徑、半導體診斷示例及「不代表晶片需求下降／未證明效能改善」限制；仍待文章逐篇回讀及來源外部連結核對 |
+| 02 | 同預算下的可靠智慧競爭 | COVERAGE_CHECK | `intelligence-and-compute/02_reliable_intelligence_per_budget.md` | 已核對同模型、同資料、同任務的可比測試及任務成功／重大錯誤／總成本指標；台灣產業機會不再重複塞入此文，仍待逐篇回讀 |
+| 03 | AI 投資價值衡量 | COVERAGE_CHECK | `intelligence-and-compute/08_ai_investment_needs_technical_due_diligence_not_only_capex_metrics.md` | 已新增獨立文章，分開財務指標與技術盡職調查；仍待逐篇回讀及原稿引用來源核對 |
 | 04 | 中小企業 AI 導入實際效益 | COVERAGE_CHECK | `intelligence-economy/01_measure_ai_adoption_by_workflow_outcomes.md` | 回讀及覆蓋檢查 |
 | 05 | AI 教育與答案形成 | COVERAGE_CHECK | `education-and-formation/01_teach_how_answers_are_formed.md` | 回讀及覆蓋檢查 |
 | 06 | AI 與初階工作入口 | COVERAGE_CHECK | `work-and-operator/01_the_entry_level_experience_ladder.md` | 回讀及覆蓋檢查 |
@@ -23,6 +23,7 @@
 ## 來源層級與刪除判斷
 
 - 本表只追蹤 13 篇台灣媒體專題，不代表 001 全庫已盤點。
+- 本輪已完成來源 01–04 的第一輪逐份全文讀取與出口核對；來源 03 新增獨立出口，避免把投資人財務評估與一般流程成本比較混成同一觀點。這四份仍維持 COVERAGE_CHECK，因為尚須對新舊文章做逐篇覆蓋回讀及外部引用核驗。
 - 目前十三篇來源均已完成初讀並產出對應觀點文章；尚未全部完成文章回讀覆蓋檢查，因此未標記 CONSUMED。
 - 所有來源均須逐篇回讀新文章，核對獨立觀點、條件、限制及來源鏈；未完成前不能標記 CONSUMED。
 - ZIP `LIHUO_TW_MEDIA_13_WAVES.zip` 是來源附件；須確認其內容與 13 篇 Markdown 的重複及獨有內容後，才能決定是否一併列入清理。
