@@ -36,8 +36,10 @@ jobs:
           python -m py_compile experiments/rana/P001/rana_github_provider.py
           python -m py_compile experiments/rana/P001/issue_reader.py
           python -m py_compile experiments/rana/P001/invocation_orchestrator.py
+          python -m py_compile experiments/rana/P001/reentry_core.py
           python -m py_compile tests/test_rana_github_provider.py
           python -m py_compile tests/test_rana_issue_reader.py
+          python -m py_compile tests/test_rana_reentry_core.py
       - name: Run deterministic RANA P001 tests
         run: python -m unittest discover -s tests -p 'test_rana_*.py' -v
       - name: Live three-route invocation read through Provider, Reader and Orchestrator
