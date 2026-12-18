@@ -23,3 +23,6 @@
 - [場性智能論：把智能理解為生成場中的合法閉合能力](14_field_intelligence_is_a_working_hypothesis_about_legal_closure.md)
 - [限制不只是阻止行動，也參與生成結構](15_constraints_are_generative_not_only_restrictive.md)
 - [同一關係狀態，可以在不同基底中形成不同的局部顯影](16_one_relation_state_can_have_different_local_manifestations.md)
+- [Reaction Body 不是候選答案清單，而是多條 PATH 彼此作用的動態關係](17_reaction_body_is_dynamic_relation_not_a_candidate_list.md)
+- [Closure Gravity 是生成收束的功能性假說，不是物理重力](18_closure_gravity_is_a_functional_hypothesis_not_a_physical_force.md)
+- [Transformer 的 Attention，不是人類心理注意力的直接測量](19_transformer_attention_is_not_a_psychological_attention_measure.md)
