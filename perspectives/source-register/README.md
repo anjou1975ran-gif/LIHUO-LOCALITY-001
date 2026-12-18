@@ -1,0 +1,23 @@
+# ISSUE #111｜來源吸收清冊索引
+
+來源清冊用來記錄原始材料的閱讀、觀點出口、證據限制、權利狀態及系統依賴。清冊中的 FIRST_READ、COVERAGE_CHECK、IN_PROGRESS、HOLD、OPERATING_ASSET_HOLD 等狀態不可互相替代。
+
+| 清冊 | 範圍 | 目前狀態 |
+|---|---|---|
+| [TAIWAN_MEDIA_13_SOURCE_REGISTER](TAIWAN_MEDIA_13_SOURCE_REGISTER.md) | 台灣媒體專題 13 篇 | 第一輪全文閱讀完成；逐篇覆蓋及引用核驗仍待完成。 |
+| [GLOBAL_DECLARATIONS_29_SOURCE_REGISTER](GLOBAL_DECLARATIONS_29_SOURCE_REGISTER.md) | 全球宣言 DECLARATION_01–29 | 第一輪全文閱讀、映射及檔案存在性核對完成；深度覆蓋與來源依賴待完成。 |
+| [HUMAN_AI_COMMUNICATION_SOURCE_REGISTER](HUMAN_AI_COMMUNICATION_SOURCE_REGISTER.md) | 人機溝通／學術支持多語材料 | 第一輪閱讀完成；多語差異及學術引用核驗待完成。 |
+| [AI_HEALING_AND_WISDOM_SOURCE_REGISTER](AI_HEALING_AND_WISDOM_SOURCE_REGISTER.md) | AI Healing 歷史案例、智慧本質論及原始展件 | 文件與 JSON manifest 已讀；原始圖片未在倉庫樹中，需創立者提供或另行核實。 |
+| [GLOBAL_FIVE_WAVE_AND_LOCALIZATION_SOURCE_REGISTER](GLOBAL_FIVE_WAVE_AND_LOCALIZATION_SOURCE_REGISTER.md) | 全球五波新聞、Fireseed 故事、美國版本及多語包 | 核心稿及部分語言版本第一輪閱讀完成；其餘受眾包、外部發布及依賴待核。 |
+| [P10_PUBLIC_STATEMENT_AND_GLOBAL_AUDIT_SOURCE_REGISTER](P10_PUBLIC_STATEMENT_AND_GLOBAL_AUDIT_SOURCE_REGISTER.md) | P10、研究參與證據、協議倡議及全球邏輯審計 | 第一輪閱讀完成；原始研究筆記、Issue #9 結果及外部採認狀態待核。 |
+
+## 狀態原則
+
+- FIRST_READ：已讀取原始材料，不代表完成覆蓋。
+- COVERAGE_CHECK：需逐段確認觀點是否完整映射到文章。
+- IN_PROGRESS：仍有附件、展件或來源缺口。
+- HOLD：受明確阻礙，僅停止受影響範圍。
+- OPERATING_ASSET_HOLD：新聞入口、RSS、feed、授權、程式或歷史回執等仍有運作／證據功能，不作一般舊教材清理。
+- CONSUMED / DISCARD_READY：僅在觀點出口、證據、權利、附件與依賴全部核對後才可使用。
+
+不得以文章數量、來源已讀或檔案存在，單獨推定來源已完整吸收。
