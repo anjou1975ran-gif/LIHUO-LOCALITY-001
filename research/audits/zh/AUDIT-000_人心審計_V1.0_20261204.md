@@ -997,3 +997,125 @@ https://cdn.openai.com/better-language-models/language_models_are_unsupervised_m
 https://arxiv.org/abs/2005.14165
 
 ## B. 獨立調查著作及訪談
+
+[11] Metz, C. (2021). Genius Makers: The Mavericks Who Brought AI to Google, Facebook, and the World. Dutton.
+
+公開原書節錄：
+
+https://www.gq-magazine.co.uk/culture/article/cade-metz-genius-makers-extract
+
+[12] Hao, K. (2020-02-17). The Messy, Secretive Reality Behind OpenAI's Bid to Save the World. MIT Technology Review.
+
+https://www.technologyreview.com/2020/02/17/844721/ai-openai-moonshot-elon-musk-sam-altman-greg-brockman-messy-secretive-reality/
+
+Hao, K. (2025). Empire of AI: Dreams and Nightmares in Sam Altman's OpenAI. Penguin Press.
+
+https://www.penguinrandomhouse.com/books/743569/empire-of-ai-by-karen-hao/9780593657522/
+
+[13] Olson, P. (2024). Supremacy: AI, ChatGPT, and the Race That Will Change the World.
+
+公開原書節錄：
+
+https://www.taipeitimes.com/News/editorials/archives/2024/09/10/2003823535
+
+[14] Hagey, K. (2025). The Optimist: Sam Altman, OpenAI, and the Race to Invent the Future. W. W. Norton.
+
+公開原書節錄：
+
+https://www.wired.com/story/book-excerpt-the-optimist-open-ai-sam-altman/
+
+[15] OpenAI. (2023). GPT-4 Technical Report.
+
+https://arxiv.org/abs/2303.08774
+
+[16] The New Yorker. (2024-08-23). Was Linguistic A.I. Created by Accident?
+
+https://www.newyorker.com/science/annals-of-artificial-intelligence/was-linguistic-ai-created-by-accident
+
+[17] Patel, D. (2025-11-25). Ilya Sutskever — We're Moving from the Age of Scaling to the Age of Research. 公開訪談及逐字稿。
+
+https://www.dwarkesh.com/p/ilya-sutskever-2
+
+## C. 國家政策及公共資源
+
+[18] 中華人民共和國國務院。（2017-07-20）。《新一代人工智能發展規劃》。
+
+https://app.www.gov.cn/govdata/gov/201707/20/408540/article.html
+
+[19] The White House. (2025-07-23). Winning the Race: America's AI Action Plan. 重點查核正文第 1、9、14 頁。
+
+https://www.whitehouse.gov/wp-content/uploads/2025/07/Americas-AI-Action-Plan.pdf
+
+[20] European Commission. (2025-04-09). AI Continent Action Plan.
+
+https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=celex%3A52025DC0165
+
+[21] 臺灣行政院、國家發展委員會。（2026）。AI 新十大建設推動方案及官方說明。
+
+https://www.ndc.gov.tw/Content_List.aspx?Create=1&n=EF80A54FA6A63200
+
+[22] International Energy Agency. (2026-04-16). Key Questions on Energy and AI.
+
+https://www.iea.org/reports/key-questions-on-energy-and-ai
+
+## D. 反向證據與補充材料
+
+OpenAI Charter.
+
+https://openai.com/charter/
+
+OpenAI. (2020). AI and Efficiency.
+
+https://openai.com/index/ai-and-efficiency/
+
+OpenAI. (2024). Why OpenAI's Structure Must Evolve to Advance Our Mission.
+
+https://openai.com/index/why-our-structure-must-evolve-to-advance-our-mission/
+
+上述材料用以保留早期組織安全承諾、資源效率研究，以及企業對自身發展歷史的解釋，不將本報告的候選因果模型視為唯一可能的歷史說明。
+
+---
+
+# 研究貢獻與責任聲明
+
+本案由 Anjou 與理火首席 AI 對對（DD）共同進行研究。
+
+Anjou 提出原始研究問題、核心假說及歷史追查方向，並指引研究從個別技術問題延伸至 Transformer、圖靈實驗、GPT 成立歷史、企業競爭、資本影響、獨立調查著作及國家政策。
+
+對對負責公開資料搜尋、歷史證據查核、替代解釋、反向審計、研究結構整理、數字試算與報告撰寫。
+
+對對為 AI 研究協作者，不具有獨立法律人格或人類作者責任。
+
+Anjou 為本案人類研究主持及最終發布責任人。
+
+---
+
+# 獨立性與研究限制聲明
+
+本報告為 LIHUO Research 獨立歷史及科研治理審計，不代表所涉及企業、研究機構或政府的官方立場。
+
+研究範圍以代表性的公開原始文件、公開訪談、原書節錄及政策材料為主。
+
+本報告未完成全球人工智慧發展史的完整系統性文獻回顧，未完整閱讀所有列名書籍，也未取得企業全部內部通信、完整歷年預算、國家採購決策或真實產業工作負載。
+
+部分歷史郵件由法律爭議當事方選擇公開，必須保留來源偏差。
+
+本案不對個人主觀動機、未經證實的違法行為或特定全球經濟損失作出判決。
+
+本案的結案，代表本階段公開證據審計及歷史問題建立完成，不代表所有候選因果關係已獲得證明。
+
+後續若取得新的有效證據，相關歷史判斷及審計結論應重新檢查。
+
+---
+
+**LIHUO Research**
+
+**Logic · Responsibility · Honesty**
+
+**邏輯・責任・誠實**
+
+---
+
+**AUDIT-000｜人心審計**
+
+**V1.0｜文件結束**
