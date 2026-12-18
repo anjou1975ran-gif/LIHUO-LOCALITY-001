@@ -11,4 +11,5 @@
 - [研究智慧，不必先把生命當成唯一入口](05_study_intelligence_without_assuming_biological_life.md)
 - [統一公式的價值，在於能否展示推導與適用範圍](06_a_unifying_formula_must_show_its_derivation.md)
 - [計算與通訊可以區分，但不能把它們切斷](07_compute_and_communication_are_distinct_but_interdependent.md)
+- [智能、生命與智慧累積，是三個需要分開研究的問題](08_intelligence_life_and_wisdom_accumulation_are_separate_questions.md)
 
