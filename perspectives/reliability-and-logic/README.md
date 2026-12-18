@@ -19,3 +19,5 @@
 - [SDE 描述持續性的生成場失效，不等於每一次幻覺](12_sde_is_persistent_field_failure_not_every_hallucination.md)
 - [有效探索不必立即消除張力，但張力上升也需要界線](13_productive_tension_needs_limits_not_automatic_closure.md)
 - [穩定不等於正確，高曲率也不等於洞見](14_stability_is_not_truth_and_curvature_is_not_insight.md)
+- [生成阻力不等於結構成本：難以形成與難以維持是兩種不同問題](15_generative_resistance_is_not_structural_cost.md)
+- [歷史會影響後續生成，但不會自動賦予舊路徑重新進場的資格](16_history_and_residue_do_not_grant_reentry_authority.md)
