@@ -31,3 +31,4 @@
 - [世界理解必須標記未知類型，也必須說清楚尺度](24_world_understanding_must_keep_unknowns_typed_and_scale_bound.md)
 - [穩定、吸引子與真理不是同一件事](25_stability_attractors_and_truth_are_not_the_same.md)
 - [因果主張不能只靠時序或相關性成立](26_causal_claims_need_more_than_sequence_or_correlation.md)
+- [公式不會因為出現等號，就自動成為數值定律](27_a_formula_is_not_a_numeric_law_until_its_operations_are_defined.md)
