@@ -7,7 +7,7 @@
 
 已讀取 press/README、ABOUT_LIHUO、CONTACT、theory/V3/README；已讀取 V3 中文原典的入口、導航、來源清冊、主要章節結構與尾端法位聲明，檔案約 294,780 字元、23,988 行、1,294 個標題，內含 V2.0、V4.0、量子態哲學、SAC 2.0 與 V5.0 等多層原典及歷史快照；不是單一線性文章。已抽讀 PART E 第十至十二章及 PART G 的研究法位／反證設計，仍未逐段全文覆蓋。英文工作譯稿約 63,337 字元、日文工作稿亦已讀取其標記及章節結構；兩者均未取得正式批准法位。
 
-已讀取 structural_philosophy/README、LAUNCH_COPY、PRESS_KIT、中文結構哲學原典、英文自由翻譯及 gift-to-humanity.md。新增十三篇與本批原典相關的觀點文章：
+已讀取 structural_philosophy/README、LAUNCH_COPY、PRESS_KIT、中文結構哲學原典、英文自由翻譯及 gift-to-humanity.md。新增二十篇與本批原典相關的觀點文章：
 - ai-ontology/10_stability_is_identity_preserved_through_change.md
 - ai-ontology/11_relation_precedes_object_as_an_explanatory_order.md
 - society-and-governance/14_one_open_license_does_not_open_every_work_in_a_project.md
@@ -21,6 +21,13 @@
 - ai-ontology/14_field_intelligence_is_a_working_hypothesis_about_legal_closure.md
 - ai-ontology/15_constraints_are_generative_not_only_restrictive.md
 - ai-ontology/16_one_relation_state_can_have_different_local_manifestations.md
+- reliability-and-logic/11_proto_structures_form_and_dissipate_before_a_path_exists.md
+- human-ai-communication/06_a_narrow_problem_frame_can_suppress_entire_path_families.md
+- ai-ontology/17_reaction_body_is_dynamic_relation_not_a_candidate_list.md
+- ai-ontology/18_closure_gravity_is_a_functional_hypothesis_not_a_physical_force.md
+- reliability-and-logic/12_sde_is_persistent_field_failure_not_every_hallucination.md
+- intelligence-and-compute/11_probability_and_generation_dynamics_answer_different_questions.md
+- ai-ontology/19_transformer_attention_is_not_a_psychological_attention_measure.md
 
 ## A｜Press Office 與 V3 理火理論
 
