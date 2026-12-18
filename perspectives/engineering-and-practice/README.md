@@ -17,3 +17,5 @@
 - [能力加乘不等於權限加乘：AI 系統必須分開計算六種狀態](10_capability_multiplication_does_not_multiply_authority.md)
 - [檔案型 Kernel 原型，不等於安全的 Agent Runtime 或完整公司系統](11_a_file_based_kernel_is_not_a_secure_agent_runtime.md)
 - [能讀取 Repository，不代表已部署 Runtime 或取得執行權限](12_repository_access_does_not_imply_runtime_or_permission.md)
+- [路徑多樣性還不夠：必須審查問題前提族，並依任務切換模式](13_path_diversity_is_not_enough_without_premise_family_review_and_adaptive_routing.md)
+- [AI 生成理論需要同模型、可比預算、消融與反證](14_ai_generation_theory_needs_same_model_budget_matched_ablation_and_falsification.md)
