@@ -522,6 +522,64 @@ DOI／Anthology ID：`2026.findings-acl.644`
 
 **目前最精確的研究問題：** QPF 不是「多生成幾個假說」，而是把「問題本身的解讀框架」與「該框架內的事實假設／答案假說」分型，並要求在既定框架內競爭後，另行審查是否存在 materially plausible 的替代問題框架，再依結果跨框架重新招募候選路徑。這一操作性區別是否能穩定標註、是否已被 SHELDON assumptions axes 等方法實現、以及是否提升答案品質，全部仍待盲標與 matched-budget 實驗。
 
+
+### 7.12 Zhou et al. (2024)｜Hypothesis Generation with Large Language Models（HypoGeniC）
+
+ACL Anthology full paper: `https://aclanthology.org/2024.nlp4science-1.10/`  
+Full PDF: `https://aclanthology.org/2024.nlp4science-1.10.pdf`
+
+**方法與先行技術：**
+
+- 研究從帶標籤資料生成可解釋假說；假說描述 input 與 label 間的關係。
+- 以 UCB multi-armed bandit 概念為基礎，把每個 hypothesis 當 arm、每個 training example 當 pull；reward 結合已觀察 accuracy 與 exploration bonus。
+- 維持 wrong-example bank：若多個高 reward hypotheses 對某例預測錯誤，將其放入 bank；累積到門檻後由錯誤案例生成新 hypotheses，補足現有假說池的解釋缺口。
+- 推論時可採 best hypothesis、filter + weighted vote、single-step adaptive inference、two-step adaptive inference；並用 hypothesis prediction similarity 去除重疊／近義假說。
+- 論文強調生成假說需要 proposition + verification；其方法在一個合成任務與三個社會科學資料集測試，並報告部分任務相對 few-shot／監督式基線的改善。
+
+**對理火的影響：**
+
+1. 「由既有候選無法解釋的案例／證據，觸發新假說生成」不是理火獨有；HypoGeniC 已把 wrong examples 作為 hypothesis gap，並以 exploration–exploitation 更新假說池。
+2. 多個假說可以分工覆蓋不同樣本子集，並在推論時做動態選擇／加權整合；不能把多假說並存或依樣本選擇單一假說當成新穎性。
+3. HypoGeniC 的問題設定是固定資料與標籤關係下找出解釋性假說，不是重新分類原始研究問題的語義框架，也未明示 Question Premise Family。
+4. 其限制包括：實驗主要是社會科學／分類任務；作者指出高延遲與成本、超參數搜索不足，且存在 stereotype／privacy 風險。它可作為「錯誤樣本驅動新假說」baseline，但不是 QPF 等價系統。
+
+### 7.13 Xiong et al. (2025)｜TruthHypo 與 KnowHD：假說真實性及原子主張 groundedness
+
+IJCAI-25 official full paper: `https://www.ijcai.org/proceedings/2025/0873.pdf`  
+DOI：`10.24963/ijcai.2025/873`  
+Extended version：`https://arxiv.org/abs/2505.14599`
+
+**方法與結果：**
+
+- TruthHypo 以 PubTator 3.0 biomedical knowledge graph 建立時間切分的已知／未知關係資料，測試 Chemical–Gene、Disease–Gene、Gene–Gene 三類假說關係。
+- 提供 parametric-only、KG augmentation、literature RAG、KG+literature 四種設定；測量 link-level precision／recall／F1 與 relation-level accuracy。
+- KnowHD 將 hypothesis 與 reasoning chain 拆成 atomic claims，對每個 claim 從文獻、知識圖譜或兩者檢索上下文，判斷 context 是否 entail claim；整體 groundedness 是獲支持原子主張比例。
+- 作者報告多數模型在 truthfulness 上仍有困難；在其設定中，較高 groundedness 與較高 hypothesis truthfulness 有正相關。
+- 在開放式 hypothesis generation 人類研究中，兩位專家對 54 組高／低 groundedness 候選進行判斷，報告 80% agreement；較高 groundedness 的假說更常被選為較可能真實。
+
+**對理火的影響：**
+
+1. 原子主張拆分、來源檢索、逐主張 groundedness、以證據檢查假說推理鏈，均有先行實作。理火不得只以「factual premise 需要來源支持」主張新穎性。
+2. QPF 與 factual premise 必須嚴格分離：KnowHD 檢查一個候選假說中的原子主張是否被知識來源支持；它不等於檢查問題本身是否被理解成錯誤／狹窄／多種可競爭的問題框架。
+3. TruthHypo 的 query 由兩個 biomedical entities 固定，沒有把 alternative question framing 作為獨立搜尋空間；其 groundedness 也不等於新假說真實性或因果驗證。
+4. 理火可把 KnowHD 類方法列入 factual-premise／evidence-grounding baseline；但須另外測量來源缺漏、反證、時間切分、knowledge graph incompleteness 與 open-world uncertainty。
+5. 對未被現有知識庫收錄的新穎假說，缺乏 entailment 不能自動視為 false；應分開 SUPPORTED、REFUTED、NOT FOUND、CONFLICTING、UNKNOWN，而非把未檢索到證據直接降為錯誤。
+
+**研究邊界：** TruthHypo 聚焦 biomedical relation hypotheses 與已知／未來知識關係的可評估真實性；不能直接推論開放式社會／法律／制度問題的 QPF 判斷。
+
+### 7.14 假說生成與證據資格對 QPF 的補充定位
+
+HypoGeniC 已涵蓋 error-driven hypothesis expansion；MOOSE-Chem2 已涵蓋 coarse-to-fine hypothesis refinement；ResearchBench 已涵蓋 inspiration retrieval／composition／ranking；TruthHypo／KnowHD 已涵蓋 atomic-claim groundedness；SHELDON 已涵蓋 dual hypothesis-observation search。
+
+因此，理火最可能的研究差異若存在，必須同時滿足：
+
+- **問題框架層**：明確辨認「問題究竟在問哪一類事情」，而不是只在同一問題下增加答案假說。
+- **事實前提層**：每個 QPF 內的 factual premises 可獨立拆分、溯源、標記支持／反駁／未知。
+- **跨框架層**：在 R2 後檢查 QPF 是否唯一；若存在實質可行的替代問題框架，必須招募而非只在原框架內 refine。
+- **反證層**：不可把未找到支持證據當成反證；不可把高 novelty 當成 truth；不可把低 groundedness 直接等同 false。
+- **終止層**：允許多個框架並存、條件性結論、不可比較或 structured non-closure，而非強迫單一最高分答案。
+- **實驗層**：必須證明這些層級區分相對 SHELDON、MOOSE-Chem2、ResearchBench、HypoGeniC、TruthHypo/KnowHD 有額外增益，且成本可接受。
+
 ## 6. 權利及附件：本輪只登記、不擴張
 
 依 Fireseed 專項來源清冊，目前可確認的工作界線為：
