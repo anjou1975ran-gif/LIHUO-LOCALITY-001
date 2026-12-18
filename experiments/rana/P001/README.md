@@ -1,7 +1,7 @@
 # RANA P001｜原型測試區
 
 **位置：** LIHUO-LOCALITY-001 / Public Research City  
-**狀態：** PROVIDER + EXACT-ROUTE READER + INVOCATION ORCHESTRATOR IMPLEMENTED / 27 TESTS PASS / LIVE THREE-ROUTE READ PASS / NOT ACCEPTANCE-RATIFIED  
+**狀態：** PROVIDER + READER + ORCHESTRATOR + PURE RE-ENTRY CORE IMPLEMENTED / 50 TESTS PASS / LIVE THREE-ROUTE READ PASS / NOT ACCEPTANCE-RATIFIED  
 **建立日期：** 2026-12-18  
 **實驗分支：** `rana-p001-test-area-20261218`
 
@@ -27,8 +27,11 @@
 - [Provider implementation](rana_github_provider.py) — stdlib-only GitHub REST GET adapter。
 - [Issue Reader](issue_reader.py) — exact configured Issue route reader; validates source identity and completeness.
 - [Invocation Orchestrator](invocation_orchestrator.py) — invocation-scoped evidence collection; never authorizes or executes tasks.
+- [Pure Re-entry Core](reentry_core.py) — deterministic evaluation of normalized events, explicit authority registry, freshness and capability evidence.
+- [Re-entry Core Contract](REENTRY_CORE_CONTRACT_V0.1.md) — event semantics, invariants, acceptance and non-claims.
 - [Provider tests](../../../tests/test_rana_github_provider.py) — fake transport、pagination、failure injection tests。
 - [Reader / Orchestrator tests](../../../tests/test_rana_issue_reader.py) — exact route, evidence integrity, fail-closed HOLD and invocation isolation.
+- [Re-entry Core tests](../../../tests/test_rana_reentry_core.py) — ACK/acceptance separation, atomic retirement, task-local HOLD, freshness and decision reconstruction.
 - [Provider CI](../../../.github/workflows/rana-p001-provider.yml) — compile、unit tests、live public read probe。
 - [Experiment Protocol](EXPERIMENT_PROTOCOL_V0.1.md) — 測試階段、測試案例與通過門檻。
 - [Experiment Log](EXPERIMENT_LOG.md) — 每次實驗的實際執行紀錄。
