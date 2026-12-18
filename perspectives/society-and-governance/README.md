@@ -24,3 +24,4 @@
 - [修正結論，不代表可以抹除它曾經如何形成](17_revising_a_conclusion_does_not_erase_its_history.md)
 - [社交 Guest Card 是可攜式情境筆記，不是身份憑證或系統登入](18_social_guest_cards_are_context_notes_not_identity_credentials.md)
 - [AI 可以協助外化思考，但不等於心理治療師](19_ai_can_help_externalize_thought_but_is_not_a_therapist.md)
+- [觀察、選擇、授權與真理，是四件不同的事](20_observation_selection_authorization_and_truth_are_separate.md)
