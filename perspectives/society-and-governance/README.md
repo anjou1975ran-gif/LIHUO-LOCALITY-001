@@ -20,3 +20,5 @@
 - [可以審計公開決策，不必假裝知道決策者的私人動機](13_audit_public_decisions_without_claiming_private_motives.md)
 - [一份作品採用開放授權，不代表整個專案的所有作品都自動開放](14_one_open_license_does_not_open_every_work_in_a_project.md)
 - [一份作品採用開放授權，不代表整個專案的所有作品都自動開放](14_one_open_license_does_not_open_every_work_in_a_project.md)
+- [答案更好，不代表 AI 自動取得改變世界的權力](15_a_better_answer_does_not_grant_authority_to_change_the_world.md)
+- [責任分布在整條決策鏈，不應全部推給最後按下按鈕的人](16_responsibility_is_distributed_across_the_decision_chain.md)
