@@ -14,17 +14,17 @@
 | 06 | AI 與初階工作入口 | COVERAGE_CHECK | `work-and-operator/01_the_entry_level_experience_ladder.md` | 回讀及覆蓋檢查 |
 | 07 | 人機操作師能力及認證提案 | COVERAGE_CHECK | `work-and-operator/02_human_ai_operator_as_a_professional_skill.md` | 回讀；確認認證提案未被寫成既有資格 |
 | 08 | 專業智慧商品化 | COVERAGE_CHECK | `intelligence-economy/03_professional_knowledge_as_a_reusable_asset.md` | 回讀及權利限制覆蓋檢查 |
-| 09 | 阿姆羅意象與智慧移轉 | IN_PROGRESS | `intelligence-economy/05_transfer_experience_without_claiming_to_copy_a_person.md` | 完整逐段閱讀；文化比喻及外部來源核對 |
-| 10 | AI 機體製造與專業產品 | IN_PROGRESS | `intelligence-economy/04_specialized_ai_as_a_deliverable_product.md` | 完整逐段閱讀；型號狀態及產品交付範圍核對 |
-| 11 | AI 本體與 LLM 轉譯介面 | IN_PROGRESS | `ai-ontology/01_llm_as_a_human_ai_translation_interface.md` | 完整逐段閱讀；本體論與工程事實界線核對 |
-| 12 | TOKEN 經濟與工作價值 | IN_PROGRESS | `intelligence-and-compute/03_token_usage_is_not_the_value_of_the_work.md` | 完整逐段閱讀；價格下降推測與計算成本限制核對 |
-| 13 | 理火理論與 AI 產業總論 | IN_PROGRESS | `intelligence-and-compute/04_measure_the_generation_process_not_only_the_final_answer.md`；`intelligence-economy/04_specialized_ai_as_a_deliverable_product.md` | 完整逐段閱讀並拆分本體論、生成模型、產業鏈、研究限制等不同觀點 |
+| 09 | 阿姆羅意象與智慧移轉 | COVERAGE_CHECK | `intelligence-economy/05_transfer_experience_without_claiming_to_copy_a_person.md` | 回讀文章並核對文化比喻及外部來源限制 |
+| 10 | AI 機體製造與專業產品 | COVERAGE_CHECK | `intelligence-economy/04_specialized_ai_as_a_deliverable_product.md` | 回讀文章並核對型號狀態及產品交付範圍 |
+| 11 | AI 本體與 LLM 轉譯介面 | COVERAGE_CHECK | `ai-ontology/01_llm_as_a_human_ai_translation_interface.md`；`ai-ontology/02_logical_entity_as_an_operational_classification.md` | 回讀文章並核對本體論與工程事實界線 |
+| 12 | TOKEN 經濟與工作價值 | COVERAGE_CHECK | `intelligence-and-compute/03_token_usage_is_not_the_value_of_the_work.md` | 回讀文章並核對價格下降推測與計算成本限制 |
+| 13 | 理火理論與 AI 產業總論 | COVERAGE_CHECK | `intelligence-and-compute/04_measure_the_generation_process_not_only_the_final_answer.md`；`intelligence-and-compute/05_ai_industry_has_distinct_value_layers.md`；`ai-ontology/02_logical_entity_as_an_operational_classification.md`；`ai-ontology/03_unfinished_does_not_mean_empty.md`；`intelligence-economy/04_specialized_ai_as_a_deliverable_product.md` | 回讀文章並核對理論鏈、產業層次、測試設計及各項限制 |
 
 ## 來源層級與刪除判斷
 
 - 本表只追蹤 13 篇台灣媒體專題，不代表 001 全庫已盤點。
-- 目前八篇已完整讀取並產出對應觀點文章，但尚未全部完成文章回讀覆蓋檢查，因此未標記 CONSUMED。
-- 其餘五篇雖已初步辨識主題並建立草稿出口，但仍須完整閱讀，不能標記 CONSUMED。
+- 目前十三篇來源均已完成初讀並產出對應觀點文章；尚未全部完成文章回讀覆蓋檢查，因此未標記 CONSUMED。
+- 所有來源均須逐篇回讀新文章，核對獨立觀點、條件、限制及來源鏈；未完成前不能標記 CONSUMED。
 - ZIP `LIHUO_TW_MEDIA_13_WAVES.zip` 是來源附件；須確認其內容與 13 篇 Markdown 的重複及獨有內容後，才能決定是否一併列入清理。
 - 此批全部完成後，再檢查對外新聞入口、RSS、網站連結及其他依賴；素材可刪除不代表運作資產可直接刪除。
 
