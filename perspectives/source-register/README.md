@@ -22,3 +22,4 @@
 - CONSUMED / DISCARD_READY：僅在觀點出口、證據、權利、附件與依賴全部核對後才可使用。
 
 不得以文章數量、來源已讀或檔案存在，單獨推定來源已完整吸收。| [AI_INTELLIGENCE_BLACK_BOX_AND_MEDIA_SOURCE_REGISTER](AI_INTELLIGENCE_BLACK_BOX_AND_MEDIA_SOURCE_REGISTER.md) | AI 智慧黑箱、邏輯溝通、生成治理及媒體資料包 | 六份核心來源第一輪閱讀完成，其餘媒體聲明待讀；學術支持與 CG 等假說保留證據界線。 |
+| [RESEARCH_AUDITS_AND_LONGFORM_SOURCE_REGISTER](RESEARCH_AUDITS_AND_LONGFORM_SOURCE_REGISTER.md) | AUDIT-000–011、原始封包、學術邀請、IF TRUE 長篇稿及日文理論摘要 | 第一輪部分閱讀完成；001–010 ZIP 與 78 項概念封包未解壓，內部法位文件維持 INTERNAL_HOLD。 |
