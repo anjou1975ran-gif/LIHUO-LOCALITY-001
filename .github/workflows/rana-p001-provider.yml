@@ -40,7 +40,7 @@ jobs:
           python -m py_compile tests/test_rana_issue_reader.py
       - name: Run deterministic RANA P001 tests
         run: python -m unittest discover -s tests -p 'test_rana_*.py' -v
-      - name: Live public read through Provider, Reader and Orchestrator
+      - name: Live three-route invocation read through Provider, Reader and Orchestrator
         env:
           RANA_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -55,25 +55,38 @@ jobs:
               "LIHUO-LOCALITY-001",
               expected_repository_id=1472649171,
           )
-          reader = GitHubIssueReader(provider, {"PUBLIC_TEST_ISSUE": 5})
-          result = InvocationOrchestrator(reader).run(["PUBLIC_TEST_ISSUE"])
-          route = result["routes"][0]
+          # These are three public test fixtures, not operational INPUT/TASK/OUTPUT routes.
+          reader = GitHubIssueReader(
+              provider,
+              {"FIXTURE_A": 3, "FIXTURE_B": 4, "FIXTURE_C": 5},
+          )
+          result = InvocationOrchestrator(reader).run(
+              ["FIXTURE_A", "FIXTURE_B", "FIXTURE_C"]
+          )
           output = {
-              "probe": "rana_provider_reader_orchestrator_live_read",
+              "probe": "rana_three_route_invocation_live_read",
               "invocation_id": result["invocation_id"],
               "status": result["status"],
               "decision": result["decision"],
+              "route_count": len(result["routes"]),
+              "routes": [
+                  {
+                      "route_key": route["route_key"],
+                      "issue_number": route["issue_number"],
+                      "status": route["status"],
+                      "evidence_summary": route["evidence_summary"],
+                  }
+                  for route in result["routes"]
+              ],
               "tasks_executed": result["tasks_executed"],
               "authorization_performed": result["authorization_performed"],
-              "route_key": route["route_key"],
-              "issue_number": route["issue_number"],
-              "route_status": route["status"],
-              "evidence_summary": route["evidence_summary"],
           }
           print(json.dumps(output, sort_keys=True))
           assert result["status"] == "EVIDENCE_COMPLETE"
           assert result["decision"] == "EVIDENCE_READY_FOR_CORE_REVIEW"
+          assert len(result["routes"]) == 3
+          assert all(route["status"] == "EVIDENCE_COMPLETE" for route in result["routes"])
+          assert len({route["evidence_summary"]["issue_node_id"] for route in result["routes"]}) == 3
           assert result["tasks_executed"] == 0
           assert result["authorization_performed"] is False
-          assert route["status"] == "EVIDENCE_COMPLETE"
           PY
