@@ -5,7 +5,7 @@
 
 ## 第一輪閱讀狀態
 
-2026-12-18 已初讀新聞入口、全球五波主稿、第一波 Fireseed Baby Story、第二波、第三波、第四波、第五波及 WE FIXED THE WORLD 追補敘事。另已回讀部分美國英文版本及多語包索引。
+2026-12-18 已初讀新聞入口、全球五波主稿、第一波 Fireseed Baby Story、第二波、第三波、第四波、第五波及 WE FIXED THE WORLD 追補敘事。已讀全球 AI War 六語版及 global explainer 六語版的完整章節結構；繁中、簡中、英、日、韓、印地文版本均有相應章節，仍待逐段語義校對。已讀美國 Wave 1–5 中 Wave 1（兩稿）、Wave 2、Wave 3、Wave 4、Wave 5；另已讀 Amit、Roland、Letizia 三份受眾包。
 
 本輪新增三個獨立出口：
 - ai-ontology/09_plasma_and_grid_claims_require_physical_evidence.md：將電網／電漿體／反應體的物理本體論主張獨立拆出，標記為待驗證假說。
@@ -31,16 +31,16 @@
 
 | Source group | 範圍 | 狀態 | 處理原則 |
 |---|---|---|---|
-| news/global-ai-war/ | README、en、hi、ja、ko、zh-Hans、zh-Hant | INDEX_READ / COVERAGE_CHECK | 同一主題多語版本；需核對標題、五步驟、證據界線、零新增硬體成本語義及翻譯差異。不得把語言版本當成七篇新觀點。 |
+| news/global-ai-war/ | README、en、hi、ja、ko、zh-Hans、zh-Hant | FIRST_READ / COVERAGE_CHECK | 同一主題多語版本；需核對標題、五步驟、證據界線、零新增硬體成本語義及翻譯差異。不得把語言版本當成七篇新觀點。 |
 | news/global-explainer/ | README、en、hi、ja、ko、zh-Hans、zh-Hant | FIRST_READ / COVERAGE_CHECK | 六語版本第一輪閱讀完成；章節結構大致對齊，涵蓋六類失效模式、治理／責任、A/B 測試及未知保留。仍需逐段核對翻譯語義及差異。 |
-| news/US_WAVE_1_LIHUO_FIRESEED_BABY_INTRODUCTION.md | 美國受眾第一波英文版本 | FIRST_READ / COVERAGE_CHECK | 對照 Fireseed 故事及授權邊界；外聯與寄送狀態不由稿件存在推定。 |
+| news/US_WAVE_1_LIHUO_FIRESEED_BABY_INTRODUCTION.md | 美國受眾第一波英文版本 | FIRST_READ / COVERAGE_CHECK | 已讀；短版產品介紹，明確不要求股票提及、推薦或背書；外聯與寄送狀態不由稿件存在推定。 |
 | news/US_WAVE_1_TAIWAN_BUILT_FIRESEED_BABY.md | 美國受眾第一波英文版本（另一稿） | FIRST_READ / COVERAGE_CHECK | 已讀；較完整介紹 Birth ACK、Formation、無永久記憶及零幻覺主張，須逐項對照中文故事與授權。 |
 | news/US_WAVE_2_WHATS_NEXT_AI_MARKET.md | 美國受眾第二波 | FIRST_READ / COVERAGE_CHECK | 已讀；市場觀點及電報／手機通訊類比，須保留非投資建議界線。 |
 | news/US_WAVE_3_WHY_AI_LEADS_TO_COMMUNICATION_REVOLUTION.md | 美國受眾第三波 | FIRST_READ / COVERAGE_CHECK | 已讀；與繁中第三波主稿主旨一致，需核對是否有獨有內容及模型版本／市場主張。 |
 | news/US_WAVE_4_WHAT_IS_AI_LLM_AS_RADIO.md | 美國受眾第四波 | FIRST_READ / COVERAGE_CHECK | 已讀；需對照繁中版本並核對電漿體與 radio 類比的假說限定語。 |
 | news/US_WAVE_5_LIHUO_NEW_AI_ERA.md | 美國受眾第五波 | FIRST_READ / COVERAGE_CHECK | 已讀；包含 AI 輔助生物醫學研究進行中之第一方敘述，已另設臨床證據界線文章，不推論為已完成藥物或臨床成果。 |
-| news/AMIT_KUKREJA_COMPLETE_FIVE_STORY_PACK_EN.md | 受眾／創作者專用英文五故事包 | NOT_REVIEWED | 檢查是否包含不同授權、合作或背書敘述。 |
-| news/ROLAND_VOGL_FIVE_PART_LIHUO_ARGUMENT_EN.md | 受眾專用英文五部分論述 | NOT_REVIEWED | 檢查獨有論點、引用與人物／機構表述。 |
+| news/AMIT_KUKREJA_COMPLETE_FIVE_STORY_PACK_EN.md | 受眾／創作者專用英文五故事包 | FIRST_READ / COVERAGE_CHECK | 已讀；明確區分公開試點、零幻覺主張、授權、無底層權重改變及非投資推介。 |
+| news/ROLAND_VOGL_FIVE_PART_LIHUO_ARGUMENT_EN.md | 受眾專用英文五部分論述 | FIRST_READ / COVERAGE_CHECK | 已讀；含學術審查邀請與代表理火向學界介紹之倡議，但明示非 Stanford／CodeX 背書、非已接受角色；任何合作需另行同意與書面約定。 |
 | news/LETIZIA_FIVE_WAVE_COMPLETE_PACKET.md | 受眾專用五故事入口包 | FIRST_READ / COVERAGE_CHECK | 已讀；尊重收件人創作邊界，不推定發布或背書。 |
 | news/LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201.md | 37 份宣言專輯總入口 | NOT_REVIEWED | 對照 29 篇宣言及七篇早期論述，檢查未映射來源。 |
 
