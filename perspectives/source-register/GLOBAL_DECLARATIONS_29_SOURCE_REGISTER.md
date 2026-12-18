@@ -31,10 +31,10 @@
 | DECLARATION_23 | 教育 AI | COVERAGE_CHECK | `education-and-formation/04_teaching_ai_is_not_the_same_as_human_learning.md` |
 | DECLARATION_24 | 人機智慧合作 | COVERAGE_CHECK | `society-and-governance/04_human_ai_cooperation_does_not_transfer_human_responsibility.md` |
 | DECLARATION_25 | 智慧普及 | COVERAGE_CHECK | `society-and-governance/05_open_access_can_lower_barriers_without_erasing_costs.md` |
-| DECLARATION_26 | 個人研究與事業體系 | UNREAD | — |
-| DECLARATION_27 | 個人行動與改變 | UNREAD | — |
-| DECLARATION_28 | 智慧時代倡議 | UNREAD | — |
-| DECLARATION_29 | 台灣來源敘事 | UNREAD | — |
+| DECLARATION_26 | 個人研究與事業體系 | COVERAGE_CHECK | `work-and-operator/03_one_person_can_build_a_research_workflow_with_ai.md` |
+| DECLARATION_27 | 個人行動與改變 | COVERAGE_CHECK | `society-and-governance/06_individual_initiative_does_not_require_prior_authority.md` |
+| DECLARATION_28 | 智慧時代倡議 | COVERAGE_CHECK | `society-and-governance/07_an_age_of_intelligence_is_a_direction_not_a_completed_fact.md` |
+| DECLARATION_29 | 台灣來源敘事 | COVERAGE_CHECK | `society-and-governance/08_taiwan_origin_is_not_government_or_public_endorsement.md` |
 
 ## 附屬來源
 
