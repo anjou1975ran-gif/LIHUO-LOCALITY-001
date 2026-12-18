@@ -13,3 +13,4 @@
 - [「智慧時代」是一個發展方向，不是已經完成的歷史事實](07_an_age_of_intelligence_is_a_direction_not_a_completed_fact.md)
 - [研究來自台灣，不等於代表台灣政府或全體台灣人](08_taiwan_origin_is_not_government_or_public_endorsement.md)
 
+- [AI 協議提案必須經過公開審議，不能預設為全球共識](09_ai_agreement_proposals_require_open_deliberation_and_consent.md)
