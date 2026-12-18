@@ -1,0 +1,136 @@
+# ISSUE #111｜V3 公式法位與 PART G 外部文獻第一批核驗 V0.1
+
+**承辦：** LH-N-020｜曜衡  
+**工作性質：** INTERNAL RESEARCH AUDIT / READ-ONLY SOURCE VERIFICATION  
+**日期：** 2026-12-18  
+**狀態：** PARTIAL / PROVISIONAL / NOT A FULL-CORPUS CLOSURE  
+**來源原件：** LIHUOAISYS MAIN `理火理論/理火理論完整版_V3.md`  
+**來源 Blob：** `d7767ffb4a7d564f4bea0e92bd2c33026d5b1b36`
+
+---
+
+## 1. 本批範圍與來源固定
+
+已從 LIHUOAISYS MAIN 直接回讀 V3 中文正式原典：
+
+- 23,988 行；294,780 字元。
+- V3 合訂本標頭明示：合訂本版本，不是理論世代；保留 V2 全文並新增 PART G V0.2 外部學術審閱稿。
+- PART G 起始於原件第 23,478 行，包含十二章及附錄 A–D。
+- PART A 是 2026-10-14 的歷史總覽；PART G 原稿日期為 2026-12-02。不可用 V3 合訂日期倒推各部分的形成日期。
+
+本批只處理：PART A Appendix C 的公式法位框架、V2 現行生成動力學 C25、PART G 附錄 C 的十二筆外部文獻書目核對。未宣稱完成全卷歷史來源追溯、逐公式數學重建或系統性文獻回顧。
+
+## 2. 公式法位核驗
+
+### 2.1 原典自帶的六類區分
+
+Appendix C 將公式分為：
+
+1. ORIGINAL_EQUATION
+2. FORMAL_COMPRESSION
+3. GENERATIVE_CHAIN
+4. WORKING_EQUATION
+5. CANDIDATE_FORMALISM
+6. BOUNDARY_EQUATION
+
+並明示：只有來源本身具有數學操作資格，才可作數值方程。這是本輪核驗採用的分類規則，不把形式符號外觀當作數學證明。
+
+### 2.2 本輪抽查判斷
+
+| 原典項目 | 原件標記／位置 | 本輪判斷 | 不得升格為 |
+|---|---|---|---|
+| 智能 = 世界結構 × 心智結構 × 語言結構 | L1-F01，ORIGINAL_EQUATION | 原文等式；乘號被原件解釋為結構交會／共同成立，非數值乘法 | 可直接代入計算的智能函數 |
+| 智能 ≈ 穩定結構形成能力 + 限制下調整／維持結構能力 | L1-F02，FORMAL_COMPRESSION | 理論壓縮；尚無共同量尺及運算定義 | 可測量的加法模型 |
+| PATH = possible futures of relationships | L2-F03，FORMAL_COMPRESSION | 概念定義／壓縮式 | 可直接觀測的內部變數 |
+| Closure Gravity = convergence pressure | L2-F05，FORMAL_COMPRESSION | 功能性概念壓縮；PART G 明示效應大小、因果權重與神經對應 HOLD | 已測得的物理力或神經量 |
+| B_i(t) ∈ [0,1] | L4-F05，CANDIDATE_FORMALISM | 候選形式；需定義 B 的操作化、資料來源、估計器及可識別性 | 已測得的 PATH 亮度 |
+| a_i(t)=r_i(t)e^{iφ_i(t)} | L4-F08，CANDIDATE_FORMALISM | 候選複數表示；相位明示為關係方向候選 | 物理相位或量子波函數 |
+| B_i=f(r_i,Γ_i,observability) | L4-F09，WORKING_EQUATION | 工作方程；函數形式、變數量尺、估計程序未閉合 | 已估計的經驗函數 |
+| da_i/dt=F_i(...) | L4-F11，WORKING_EQUATION | 一般演化形式；F_i 未具體指定，不能據此唯一推導軌跡 | 已閉合的動力學模型 |
+| w_k ∝ |A_k|² | L4-F15，CANDIDATE_FORMALISM / HOLD | 原件明示最強類量子候選，未成立理火 Born rule | 已推導的 Born rule 或量子實證 |
+| p(C_k)=w_k/Σ_j w_j | L4-F16，CANDIDATE_FORMALISM | 只有在候選互斥且完備等條件成立時才可討論結果層歸一化 | PATH 存在層的歸一化 |
+
+### 2.3 C25 的推導資格
+
+V2 現行生成動力學的 C25 以關係／場、限制／地形、反應／軌跡、穩定／持續等對應，以及生成流程鏈呈現；其後 SDE 以「未受支持／扭曲閉合 + 持續性 + 替代路徑壓制 → 錯誤穩定化」表達。
+
+本輪判斷：C25 目前是理論結構圖及生成鏈，不是已指定狀態變數、參數、初始條件、邊界條件、演化算子與可估計參數的封閉數學系統。SDE 式的加號與箭頭亦不能單獨提供量綱、因果識別或數值預測。後續如要重建，須回到各來源原始定義，不由總集文字反推未提供的方程。
+
+### 2.4 公式核驗下一步
+
+每個候選公式建立獨立紀錄，至少記錄：
+
+- 原始來源檔、版本、日期、原文位置及 Blob；
+- 符號定義、值域、單位／量尺、索引與時間尺度；
+- 公式類型及是否可數值操作；
+- 由原文到形式式的每一步推導；
+- 所需假設、可識別條件、邊界條件及反例；
+- 若無法重建，明確記 UNKNOWN，不自行補參數。
+
+## 3. PART G 外部文獻逐筆書目核驗
+
+本輪依 PART G 附錄 C 所列十二筆文獻，查核 DOI／出版社或會議官方頁面、題名、作者、出版年份／會議、頁碼或 arXiv 編號。下表是書目身份核對，不是全文品質評估、結果重現或系統性回顧。
+
+| # | 原典引用 | 核驗結果 | 對理火主張的可支持範圍／限制 |
+|---|---|---|---|
+| 1 | Wang et al. (2023), Self-Consistency Improves Chain of Thought Reasoning in Language Models, ICLR 2023, arXiv:2203.11171 | 書目身份相符；Google Research 公開頁核對作者及摘要 | 支持多條推理路徑抽樣與答案邊際化作為既有解碼策略；不等於問題前提族多樣性審查。 |
+| 2 | Yao et al. (2023), Tree of Thoughts, NeurIPS 2023 | 書目身份相符；NeurIPS proceedings 書目資料核對 | 支持 thought-unit 搜尋、評估與回溯；理火不得把多路徑搜尋本身宣稱為新穎。 |
+| 3 | Du et al. (2024), Improving Factuality and Reasoning in Language Models through Multiagent Debate, ICML 2024, PMLR 235:11733–11763 | 書目身份相符；PMLR 官方頁核對 | 支持多個模型實例提出、辯論及共同形成答案的既有方法；效果限於論文任務與實驗設定。 |
+| 4 | Besta et al. (2024), Graph of Thoughts, AAAI 2024, pp. 17682–17690, DOI 10.1609/AAAI.V38I16.29720 | 書目身份相符；AAAI DOI 對應題名、作者及頁碼 | 支持以圖結構表示 thoughts、依賴、合併與回饋；需與 PATH／Reaction Body 的功能性定義逐項比較。 |
+| 5 | Ortu et al. (2024), Competition of Mechanisms, ACL 2024, pp. 8420–8436, DOI 10.18653/v1/2024.acl-long.458 | 書目身份相符；ACL Anthology 官方頁核對 | 研究 LLM 內部機制間的競爭，並以 logit inspection、attention modification 分析；屬機制／可解釋性層，與理火功能性中尺度模型不可混作同一分析層。 |
+| 6 | Smit et al. (2024), Should We Be Going MAD?, ICML 2024, PMLR 235:45883–45905 | 書目身份相符；PMLR 官方頁核對 | 特別重要的限制性文獻：多代理辯論在其測試設定中並非穩定勝過 self-consistency／ensemble，且對超參數敏感。不得把「辯論必然提升品質」寫成通則。 |
+| 7 | Snell et al. (2025), Scaling LLM Test-Time Compute Optimally..., ICLR 2025 | 書目身份相符；ICLR 官方會議頁核對 | 支持依題目難度分配推論時計算，並報告特定數學任務下的效率改善；不是理火架構整體增量的證據。 |
+| 8 | Zhang et al. (2025), What, How, Where, and How Well? A Survey on Test-Time Scaling in LLMs, arXiv:2503.24235 | arXiv 身份與題名相符 | 作為 TTS 綜述入口；須進一步讀全文、核對其分類與理火術語的重疊。 |
+| 9 | Alomrani et al. (2025), Reasoning on a Budget, arXiv:2507.02076 | arXiv 身份與題名相符 | 涉及固定預算控制與依難度自適應分配，與 L8 Router／模式切換直接相鄰；需逐項比較，不以術語不同宣稱原創。 |
+| 10 | Plaat et al. (2025 online; ACM Computing Surveys 58(6), 2026), Multi-Step Reasoning with Large Language Models, DOI 10.1145/3774896 | 書目身份相符；ACM／作者機構公開資料顯示 2025 online，卷期標示 2026 | 這是較廣泛的多步推理 survey，應作後續系統性比較的重要入口。年份應同時保留 online publication 與卷期年份，不簡化成單一年份。 |
+| 11 | Becker et al. (2026), Stay Focused: Problem Drift in Multi-Agent Debate, Findings of EACL 2026, pp. 5068–5102, DOI 10.18653/v1/2026.findings-eacl.268 | 書目身份相符；ACL Anthology 官方頁核對 | 直接涉及多輪辯論的 problem drift，支持將問題漂移列為基準與失效模式；不能因此推論所有多代理流程必然漂移。 |
+| 12 | Ji et al. (2026), A Survey of Test-time Compute: From Intuitive Inference to Deliberate Reasoning, Computational Linguistics 52(3), pp. 1253–1307, DOI 10.1162/coli.a.629 | 書目身份相符；ACL Anthology 官方頁核對 | 2026 綜述已將 test-time compute 從 System-1 到 System-2 方法系統整理；應納入差異化與優先權檢索，不得只引用早期方法。 |
+
+### 3.1 初步學術位置
+
+本輪書目核驗未發現上述十二筆的題名／識別碼有明顯錯配。這只表示引用入口可辨識，不表示每篇文章都已全文閱讀或其內容已被原典正確引用。
+
+從已核對的官方摘要及書目資訊可先確立：
+
+1. 多路徑生成、樹／圖搜尋、self-consistency、多代理辯論、機制競爭與 test-time compute 均有明確先行研究。
+2. 理火 5.0 的可能差異不能落在「有多條路徑」「有辯論」「動態分配計算」這些寬泛主張上。
+3. 候選差異應集中檢驗：Question Premise Family 與 Factual Premise 分離、Post-R2 前提族唯一性／多元性審查、R3+ 跨前提族招募、多態終止、可觀測交接及這些組件整合後是否產生可重現增量。
+4. 即使上述組件整合方式在本輪未見完全等價，也不能推定學術優先權；仍需系統性檢索 orchestration、planning、search、debate、adaptive inference、problem formulation、assumption discovery 等相鄰領域。
+5. 外部文獻只能支持其實際研究的任務、方法與結果；不能用來證明理火整體理論、CG 因果效應或跨模型普遍性。
+
+## 4. 來源歷史與版本界線
+
+本輪直接回讀確認：
+
+- V3 是合訂本；PART A–F 保留 V2 原典區，PART G 是另行新增的 V5.0 V0.2 原稿。
+- PART A V4.0 是歷史總覽，Appendix C 原公式表也保留歷史版本；原件明示生成動力學應優先使用新版 PART C C25。
+- V3 編纂不代表各部分同步形成、理論證據同步升級或 Runtime 部署。
+- PART G 自標 V0.2 外部學術審閱稿，非已驗證論文、非 Runtime 規格；H1–H5 是擬議假說及實驗設計，並非已完成結果。
+
+仍待後續核對：V1–V5 每代原始來源檔與 commit／blob 的逐一對照、PART C C25 的形成來源與歷史差異、V3 與 V2 原件逐段差異、原始附件與圖片、外部引用全文及文獻優先權。
+
+## 5. 權利及附件：本輪只登記、不擴張
+
+依 Fireseed 專項來源清冊，目前可確認的工作界線為：
+
+- Fireseed Baby V0.1.1 舊版授權，不能自動延伸到 LIHUOOS V1.5.2 或 Fireseed V0.2.1 新套件。
+- V0.2.1 權利範圍仍 RIGHTS_SCOPE_UNKNOWN / HOLD；須由人類授權人明確釐清產品身份及授權範圍。
+- ZIP sidecar 的 SHA256 字串不是對實際 ZIP 二進位重新計算的證據。
+- QUESTION 01 原始雙語題卡圖像未嵌入 V3 Markdown；不能宣稱原圖已隨文件交付。
+- Structural Philosophy 的 CC BY 4.0 授權只及於授權文件明確識別的作品，不推及 V3 或 Fireseed。
+
+本輪未下載、解壓或重新計算任何 ZIP 二進位；未做權利人身份或第三方權利鏈認定。上述均保持 HOLD／UNKNOWN，不以公開可下載推定可改作或再散布。
+
+## 6. 本批結論與下一批工作
+
+**本批結論：PARTIAL PASS（書目身份核對）／FORMULA OPERATIONALIZATION OPEN／HISTORICAL PROVENANCE OPEN／RIGHTS HOLD。**
+
+下一批優先順序：
+
+1. 回讀 V3 PART C C25 的各來源原件，建立來源檔—版本—公式 ID—推導步驟映射。
+2. 對 L4-F05 至 L4-F19 建立符號、量尺、估計器、可識別性與反例逐項表；未操作化者維持候選／工作方程。
+3. 全文閱讀十二筆外部文獻，特別是 2025–2026 TTS surveys、MAD benchmark 與 problem drift；建立「主張—原文段落—支持程度—限制」矩陣。
+4. 追溯 PART A–G 歷史來源與原始 commit/blob，辨識合訂本是否有內容差異或僅原文保全。
+5. 另行處理 Fireseed V0.2.1 權利澄清與附件二進位核驗；未有新證據前不改 HOLD。
+
+**未完成事項不因本報告而結案；未變更 V3 原典、MAIN、Current Pointer、授權或任何外部發布狀態。**
