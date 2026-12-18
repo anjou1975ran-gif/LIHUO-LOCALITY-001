@@ -348,6 +348,72 @@ Journal: *Computational Linguistics* 52(3), September 2026, pp. 1253–1307.
 
 The current official ACL record confirms the 2026 journal publication metadata. Its abstract classifies System-1 test-time compute around parameter updates, input modification, representation editing and output calibration; System-2 methods around repeated sampling, self-correction and tree search. The official full-text PDF endpoint was not accessible in this retrieval pass, so this item remains **ABSTRACT / METADATA VERIFIED; FULL TEXT OPEN**. A 2025 arXiv preprint is discoverable, but it is not substituted for the 2026 published version without a version-to-version comparison.
 
+
+### 7.8 Joshi, Shethia & Lam (2026)｜SHELDON：雙重搜尋假說空間與觀察空間（高優先級相鄰先行研究）
+
+**公開來源：**
+- arXiv preprint：`https://arxiv.org/abs/2610.18025`（2026-10-13 首版）
+- 專案／論文入口：`https://sheldon.genie.stanford.edu/`
+- 開源實作：`https://github.com/stanford-oval/sheldon`
+- README Blob：`7b34bf803c2e9a8bb272a42da153caef9fb3c4e2`
+- 核心程式 Blob：
+  - `state.py`：`6b7ed9136eecc7e12440ae9645314996c341d0e6`
+  - `schemas.py`：`508aca1670815b9d7115eb0c90dcad84cbde25de`
+  - `stages.py`：`5175934c6c4d7209bcbdc05c246ed69d2a32e9f2`
+  - `explore.prompt`：`d036bb86765c006f221fd8601d48244ae689f0a9`
+  - `plan.prompt`：`801825bfe355ef5b0585f81d95d7d8ad63845d30`
+  - `comparative_analysis.prompt`：`ac7b92025bcdfe0c3a39fe7e16fbbabcaf989c10`
+  - `exploit.prompt`：`8d71ea4de69db6bef44ace2926cad9360fc8f5a3`
+  - `candidate_analysis.py`：`01393860df0f0016a2e75425675867c1d4a6c8a0`
+  - `loop.py`：`59beced28ac80b41a7ed01a70c1ba4460b530977`
+
+**先行技術實際重疊：**
+
+SHELDON 不只是一般多代理辯論。它明確把 hypothesis space 與 observation space 作為兩個一級搜尋空間，主張 observation 不應只是附掛在現有 hypothesis 上的證據；新觀察可以暴露現有假說無法解釋的缺口，進而產生未曾提出的新假說。
+
+從公開 README 與程式碼可確認：
+
+1. **Plan**：把任務拆成 situation（問題／環境／可用調查方式）與 deliverable（答案形式／要求）；這是問題與答案規格分離，但不是已知的 Question Premise Family taxonomy。
+2. **Explore**：分別建立 hypothesis regions（答案種類，依軸分組）與 observation regions（證據種類，依尋找方式／來源分組）；要求提出不同區域、不同機制的競爭假說。
+3. **Candidate Analysis**：每個假說獨立建立／測試候選 artifact，支援局部修正、迭代評估及相對父假說的改進要求。
+4. **Comparative Analysis**：收集能區分假說的證據；每個 observation 可附來源 retrieval IDs，並對相關假說標記 supports／refutes／neutral 及理由。
+5. **Exploit**：每個假說可 keep、repair、refine 或 shelve；被 shelve 的假說可在冷卻期或停滯後復活。refinement 以子假說保存，原始假說不被覆寫。
+6. **Region governance**：兩個 map 各有 region cap；滿額後可合併區域，保留 merge lineage 與 aliases。
+7. **Budget / control**：具 max rounds、max calls、max USD、max seconds、每階段 probe call cap 等限制；有 token/API cost accounting 及可重播 trace。
+
+這些能力與理火所稱的多路徑競爭、跨假說比較、證據帳、替代方案保留、重新招募及動態停止存在高度功能相鄰。不能再將「假說與證據分離」「多種答案區域」「新證據產生新假說」「保留失敗假說並復活」「跨假說證據比較」單獨描述成理火獨有。
+
+**與 LIHUO Question Premise Family 的初步差異：**
+
+| 比較面向 | SHELDON 公開程式碼／README | LIHUO V5.0 V0.2 主張 | 初步判斷 |
+|---|---|---|---|
+| 任務拆解 | situation / deliverable 分離 | Question Premise Family 與 Factual Premise 分離 | 有概念接近，但分類對象不同 |
+| 假說分類 | hypothesis regions = kinds of answer，依 axes 分組 | QPF = 問題究竟在問哪一類事情的理解框架 | 這是目前最可能的區別，但必須證明不是把 answer region 改名 |
+| 證據空間 | observation regions 獨立成圖；觀察可連結多個假說 | PATH 及前提族競爭需有來源、證據資格及跨族反作用 | SHELDON 已具獨立 observation space，理火不能只主張證據一級化 |
+| 競爭週期 | Explore → Candidate Analysis → Comparative Analysis → Exploit | R1 → R2 → Post-R2 premise uniqueness/plurality audit → R3+ cross-premise-family competition | SHELDON 公開 schema／prompt 未見明確的 Post-R2 前提唯一性審查階段 |
+| 替代假說 | 不同 answer regions／mechanisms；可新提、修正、暫置及復活 | 替代 QPF 若 materially plausible，必須跨族招募 PATH | 需驗證 QPF 是否為高於假說區域的獨立分類層 |
+| 關係與狀態 | 假說／觀察各有區域；觀察有 supports/refutes/neutral；有 parent、status、source refs | QPF 與 factual premises、PATH、evidence status 的型別分離 | SHELDON 的公開資料模型較接近可操作 schema；理火需提出嚴格且可機器審計的區別型別 |
+| 多態結論 | 假說可 keep／refine／shelve；由 objective benchmark 比較 | 可單勝、多共存、條件分立、不可比較、structured non-closure／HOLD | 理火的非唯一終止狀態可能較明確，但仍須比對 SHELDON 完整論文與實作 |
+
+**重大風險判斷：**
+
+SHELDON 是目前發現與理火 V5.0 QPF／R3+ 最接近的外部系統之一。它已公開實作雙空間搜尋、跨假說比較、證據支持／反駁標記、候選修正及可恢復暫置。這使理火的「整體架構創新」主張面臨實質先行技術挑戰。
+
+但本輪公開 README／程式碼檢查未發現明確的 `question_premise_family`、`factual_premise` 或 `post_r2_premise_plurality_audit` typed field/stage。其 hypothesis regions 目前定義為「答案種類」，而不是明示的「問題解讀／提問前提族」。**這只能支持「目前公開 schema 未見同名明確型別」，不能證明系統行為上不會隱含完成相似功能。**
+
+SHELDON README 公開的 benchmark 結果包括 DiagnosisArena、ORCA-Bench、ARC-AGI-2、QNN topology、molecular optimization 及 system optimization；報告其 ablation 中移除 observation space 對部分任務有明顯下降。此為作者／專案自報結果，本輪未獨立重跑、未核驗所有 benchmark split 或計算成本，也未把 README 表格當成獨立實驗複現。
+
+**後續強制工作：**
+
+1. 取得並全文閱讀 arXiv 2610.18025 正文及附錄，確認 README 是否完整反映論文、方法、限制與成本。
+2. 逐項比較 SHELDON hypothesis region／axis 與 LIHUO QPF 的操作定義；用同一批問題盲標，測試兩套分類是否能產生不同且可重現的結果。
+3. 把 SHELDON 加入最低 baseline 組，不只比較 ToT／MAD；若可執行，使用相同基礎模型、證據工具、token／API budget、資料集與任務。
+4. 做關鍵 ablation：移除 QPF taxonomy、移除 Post-R2 audit、移除 R3+ cross-family recruitment、移除 factual-premise separation，逐一測量效應。
+5. 檢驗 SHELDON 的 hypothesis-region map 是否能透過不同 axes 表達替代問題框架；若能，理火須重新界定差異，不能以缺少專用欄位當作方法學不存在。
+6. 若同預算比較未顯示 QPF／Post-R2／R3+ 帶來額外前提族覆蓋、錯誤檢出或答案校準增益，則收窄或撤回新穎性主張。
+
+**本項法位：HIGH-PRIORITY PRIOR-ART / CLOSE FUNCTIONAL OVERLAP / FULL PAPER REVIEW OPEN / INDEPENDENT REPRODUCTION NOT PERFORMED。**
+
 ### 7.7 TTS survey synthesis and benchmark consequence
 
 Across the three full-text method papers and the 2025 TTS survey, the field already has extensive coverage of:
