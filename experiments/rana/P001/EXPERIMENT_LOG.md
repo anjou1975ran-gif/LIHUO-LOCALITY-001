@@ -99,3 +99,26 @@ This establishes a working public read/evidence pipeline, not the RANA re-entry 
 ### Evidence boundary
 
 This verifies one invocation can independently request and collect evidence for three exact configured Issue routes. It does not yet parse an INPUT command to derive TASK/OUTPUT references, determine issuer authority, validate ACK or retirement semantics, reconstruct prior command state, or authorize resumed work. No persistent state or cross-invocation recovery is implemented. Live multi-page comment data remains unverified; each live fixture currently returned one terminal page.
+
+
+## Run 004｜Pure Re-entry Core V0.1｜2026-12-18
+
+- Core implementation commit: `0d9be846dafe27f1ed7b5a659a271aa0d5acc0be`
+- Contract commit: `a8a8ae3d0aa3e5d084f04b22fe4cf20b9dae6bcc`
+- Test implementation commit: `c14bd23a89101d3d28faf3c6e9ee3fd7b748331f`
+- Corrected fixture commit: `0bedb3e9207c7dfc149e3531ec30bb1cd711f756`
+- CI wiring commit: `d7507d61935b983bc7eed0782caa0d66beb8d58c`
+- Final verification commit: `0bedb3e9207c7dfc149e3531ec30bb1cd711f756`
+- Workflow: [Run 50271528492](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50271528492)
+- Python: 3.11
+- Compile: PASS.
+- Deterministic suite: **50 / 50 PASS** (Provider + Reader + Orchestrator + Re-entry Core).
+- Live three-route public Provider → Reader → Orchestrator probe: PASS.
+- Core is pure and deterministic: no network, file I/O, persistence, scheduler, Host bridge or task execution.
+- Covered: incomplete evidence, incomplete authority registry, unknown actor, missing permission/scope, ACK versus task acceptance, atomic multi-target retirement, cross-issuer retirement rejection, multiple active commands, task-local HOLD, freshness, event chronology, duplicate IDs, completion/closure SKIP, and deterministic replay.
+- A first CI run failed one test because the test fixture interleaved two tasks in a non-monotonic global event order. This was a fixture defect, not a Core defect. The fixture was corrected to preserve source chronology and the complete suite then passed. The failed run remains visible in Actions history.
+- No private repository access, operational INPUT/TASK/OUTPUT routing, or task execution was performed.
+
+### Evidence boundary
+
+The Core evaluates normalized structured events against a caller-supplied authority registry, freshness policy and capability evidence. It does not parse GitHub comment prose, authenticate real-world identities, establish the completeness or legitimacy of the authority registry, verify signatures, or enforce permissions at a Host. The three live Issues remain public test fixtures. `RESUME_ALLOWED` is only the Core's decision output for supplied evidence; it is not proof of deployment, actual work resumption, or execution.
