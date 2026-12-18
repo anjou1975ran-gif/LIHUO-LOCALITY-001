@@ -12,3 +12,4 @@
 
 - [配置既有 AI 執行專業工作，不等於重新訓練底層模型](06_configuring_existing_ai_is_not_retraining_the_base_model.md)
 - [「零幻覺」是可以測試的產品主張，不是未經驗證的保證](07_zero_hallucination_is_a_testable_claim_not_a_guarantee.md)
+- [正在進行 AI 輔助研究，不等於已取得藥物或臨床成果](08_ongoing_ai_assisted_research_is_not_a_clinical_result.md)
