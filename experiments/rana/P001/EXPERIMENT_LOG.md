@@ -122,3 +122,23 @@ This verifies one invocation can independently request and collect evidence for 
 ### Evidence boundary
 
 The Core evaluates normalized structured events against a caller-supplied authority registry, freshness policy and capability evidence. It does not parse GitHub comment prose, authenticate real-world identities, establish the completeness or legitimacy of the authority registry, verify signatures, or enforce permissions at a Host. The three live Issues remain public test fixtures. `RESUME_ALLOWED` is only the Core's decision output for supplied evidence; it is not proof of deployment, actual work resumption, or execution.
+
+
+## Run 005｜Ordered HOLD / Resume transition refinement｜2026-12-18
+
+- Core refinement commit: `6bb2ff2144fc71626006cb962ba9c147953a0c40`
+- Added paired transition tests commit: `13725b15a18446ca73959178e05d762def94d46e`
+- Contract clarification commit: `cde6465f1b3056711a524a9f35a47f6c5b5480e1`
+- Verification workflow: [Run 50271743253](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50271743253)
+- Python 3.11; compile PASS; **52 / 52 deterministic tests PASS**; live three-route read PASS.
+- Added temporal semantics: a task HOLD blocks when later than the active resume command; a subsequent authorized resume command can supersede an earlier HOLD.
+- Paired tests confirm an earlier HOLD does not permanently poison a later valid command, while a later HOLD blocks the current command.
+- The event stream must remain chronologically ordered across tasks; interleaved task events are accepted when source chronology is preserved.
+- No task execution, persistence or Host action.
+
+### Remaining Core gaps
+
+- The structured event stream is still an upstream trusted input; parser provenance and command grammar are not implemented.
+- Authority registry provenance and cryptographic identity proof remain unverified.
+- Replay protection across invocations and durable command-state reconstruction are not implemented.
+- Explicit release of a task HOLD without a new resume command is not implemented; V0.1 currently uses a later authorized resume request as the only tested clearing transition.
