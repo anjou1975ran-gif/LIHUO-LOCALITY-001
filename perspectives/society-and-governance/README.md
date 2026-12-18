@@ -18,3 +18,4 @@
 - [個別學者的支持意願，不等於學校或學術機構背書](11_individual_academic_support_is_not_institutional_endorsement.md)
 - [過去投入多少資源，不能證明未來仍必須沿著同一條技術路線前進](12_sunk_costs_do_not_prove_future_technical_necessity.md)
 - [可以審計公開決策，不必假裝知道決策者的私人動機](13_audit_public_decisions_without_claiming_private_motives.md)
+- [一份作品採用開放授權，不代表整個專案的所有作品都自動開放](14_one_open_license_does_not_open_every_work_in_a_project.md)
