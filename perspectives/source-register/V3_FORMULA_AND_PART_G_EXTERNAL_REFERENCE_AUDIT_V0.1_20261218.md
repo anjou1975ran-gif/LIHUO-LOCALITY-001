@@ -349,6 +349,34 @@ Journal: *Computational Linguistics* 52(3), September 2026, pp. 1253–1307.
 The current official ACL record confirms the 2026 journal publication metadata. Its abstract classifies System-1 test-time compute around parameter updates, input modification, representation editing and output calibration; System-2 methods around repeated sampling, self-correction and tree search. The official full-text PDF endpoint was not accessible in this retrieval pass, so this item remains **ABSTRACT / METADATA VERIFIED; FULL TEXT OPEN**. A 2025 arXiv preprint is discoverable, but it is not substituted for the 2026 published version without a version-to-version comparison.
 
 
+### 7.7 TTS survey synthesis and benchmark consequence
+
+Across the three full-text method papers, the 2025 TTS survey and the high-priority SHELDON implementation review, the field already has extensive coverage of:
+- Parallel / sequential / hybrid inference scaling;
+- candidate generation and state evaluation;
+- tree / graph search, pruning, backtracking and voting;
+- multi-agent roles, debate, consensus and agreement modulation;
+- verifiers, process reward and outcome reward;
+- adaptive compute, early stopping and budget control;
+- open-ended evaluation, pairwise preference, accuracy, efficiency and controllability.
+
+Accordingly, the most defensible remaining LIHUO research question is narrower:
+
+**Does explicit Question Premise Family modeling add measurable value beyond candidate-state / thought-tree / hypothesis-diversity methods and dual hypothesis-observation search (including SHELDON) when the task is open-ended and gold answers are unavailable?**
+
+A minimum falsifiable benchmark should include:
+
+1. Premise-family annotation protocol with inter-annotator agreement and disagreement retention.
+2. Distinction between answer diversity, persona diversity, reasoning-path diversity and premise-family diversity.
+3. Independent labels for factual premise, question premise family, assumptions, premise relations (compatible / incompatible / dependent / unknown), and evidence status.
+4. Baselines: single-pass, self-consistency, ToT/GoT-style search, standard MAD, SHELDON dual hypothesis-observation search, and a premise-family-aware variant.
+5. Matched token/API budgets and identical base model, input, tools and evidence access.
+6. Metrics: premise-family coverage, genuinely new family rate, duplicate-family rate, evidence-groundedness, contradiction detection, false-positive rate, answer quality, calibrated abstention, token cost, latency and compute.
+7. Ablations removing premise-family labels, cross-family recruitment, challenger generation, and multi-state termination/reopening independently.
+8. Preregistered success/failure thresholds and held-out tasks. If the premise-family-aware system does not outperform matched baselines or only increases cost, the claimed contribution must be narrowed or retired.
+
+This is a proposed validation contract, not a claim that the experiment has already been performed.
+
 ### 7.8 Joshi, Shethia & Lam (2026)｜SHELDON：雙重搜尋假說空間與觀察空間（高優先級相鄰先行研究）
 
 **公開來源：**
@@ -414,33 +442,6 @@ SHELDON README 公開的 benchmark 結果包括 DiagnosisArena、ORCA-Bench、AR
 
 **本項法位：HIGH-PRIORITY PRIOR-ART / CLOSE FUNCTIONAL OVERLAP / FULL PAPER REVIEW OPEN / INDEPENDENT REPRODUCTION NOT PERFORMED。**
 
-### 7.7 TTS survey synthesis and benchmark consequence
-
-Across the three full-text method papers and the 2025 TTS survey, the field already has extensive coverage of:
-- Parallel / sequential / hybrid inference scaling;
-- candidate generation and state evaluation;
-- tree / graph search, pruning, backtracking and voting;
-- multi-agent roles, debate, consensus and agreement modulation;
-- verifiers, process reward and outcome reward;
-- adaptive compute, early stopping and budget control;
-- open-ended evaluation, pairwise preference, accuracy, efficiency and controllability.
-
-Accordingly, the most defensible remaining LIHUO research question is narrower:
-
-**Does explicit Question Premise Family modeling add measurable value beyond ordinary candidate-state / thought-tree / hypothesis-diversity methods when the task is open-ended and gold answers are unavailable?**
-
-A minimum falsifiable benchmark should include:
-
-1. Premise-family annotation protocol with inter-annotator agreement and disagreement retention.
-2. Distinction between answer diversity, persona diversity, reasoning-path diversity and premise-family diversity.
-3. Independent labels for factual premise, question premise family, assumptions, premise relations (compatible / incompatible / dependent / unknown), and evidence status.
-4. Baselines: single-pass, self-consistency, ToT/GoT-style search, standard MAD, and a premise-family-aware variant.
-5. Matched token/API budgets and identical base model, input, tools and evidence access.
-6. Metrics: premise-family coverage, genuinely new family rate, duplicate-family rate, evidence-groundedness, contradiction detection, false-positive rate, answer quality, calibrated abstention, token cost, latency and compute.
-7. Ablations removing premise-family labels, cross-family recruitment, challenger generation, and multi-state termination/reopening independently.
-8. Preregistered success/failure thresholds and held-out tasks. If the premise-family-aware system does not outperform matched baselines or only increases cost, the claimed contribution must be narrowed or retired.
-
-This is a proposed validation contract, not a claim that the experiment has already been performed.
 ## 6. 權利及附件：本輪只登記、不擴張
 
 依 Fireseed 專項來源清冊，目前可確認的工作界線為：
@@ -455,14 +456,17 @@ This is a proposed validation contract, not a claim that the experiment has alre
 
 ## 7. 本批結論與下一批工作
 
-**本批結論：PARTIAL PASS（書目身份核對）／FORMULA OPERATIONALIZATION OPEN／HISTORICAL PROVENANCE OPEN／RIGHTS HOLD。**
+**本批結論：PARTIAL PASS（書目身份核對）／FORMULA OPERATIONALIZATION OPEN／HISTORICAL PROVENANCE OPEN／HIGH-PRIORITY SHELDON PRIOR-ART OVERLAP／RIGHTS HOLD。**
+
+本輪外部研究覆蓋：三篇方法論全文（Problem Drift、MAD Strategy、ToT）、一篇 2025 TTS survey 全文、SHELDON 公開 README／核心程式碼審查，以及一篇 2026 TTS survey 的正式書目／摘要核對（全文仍 OPEN）。
 
 下一批優先順序：
 
-1. 回讀 V3 PART C C25 的各來源原件，建立來源檔—版本—公式 ID—推導步驟映射。
-2. 對 L4-F05 至 L4-F19 建立符號、量尺、估計器、可識別性與反例逐項表；未操作化者維持候選／工作方程。
-3. 全文閱讀十二筆外部文獻，特別是 2025–2026 TTS surveys、MAD benchmark 與 problem drift；建立「主張—原文段落—支持程度—限制」矩陣。
-4. 追溯 PART A–G 歷史來源與原始 commit/blob，辨識合訂本是否有內容差異或僅原文保全。
-5. 另行處理 Fireseed V0.2.1 權利澄清與附件二進位核驗；未有新證據前不改 HOLD。
+1. **SHELDON 正文與附錄全文核驗**，把 hypothesis regions、observation regions、evidence verdicts、explore／comparative analysis／exploit 與 LIHUO QPF、Post-R2、R3+ 做同一問題集盲標對照。
+2. 對照 MOOSE-Chem2、ResearchBench、HypoGeniC、TruthHypo 等科學假說生成／發現研究，查明「假說族」與「問題前提族」的實質邊界。
+3. 對 L4-F05 至 L4-F19 建立符號、量尺、估計器、可識別性與反例逐項表；未操作化者維持候選／工作方程。
+4. 全文閱讀尚餘外部文獻，特別是 2025–2026 TTS surveys、MAD benchmark 與 problem drift；建立「主張—原文段落—支持程度—限制」矩陣。
+5. 追溯 PART A–G 歷史來源與原始 commit/blob，辨識合訂本是否有內容差異或僅原文保全。
+6. 另行處理 Fireseed V0.2.1 權利澄清與附件二進位核驗；未有新證據前不改 HOLD。
 
 **未完成事項不因本報告而結案；未變更 V3 原典、MAIN、Current Pointer、授權或任何外部發布狀態。**
