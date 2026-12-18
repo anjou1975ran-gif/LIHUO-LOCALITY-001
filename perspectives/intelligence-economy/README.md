@@ -2,6 +2,12 @@
 
 收錄智慧服務、TOKEN 經濟、商業模式、產業分工及個人／企業參與機會等不同觀點。
 
-本分類允許不同作者、不同時期及相互衝突的觀點並存。各篇文章獨立標示立場屬性、證據界線及原始來源；不以本分類索引代替原件。
+## 觀點文章
 
-**狀態：** 工作分支，內容持續盤點中。
+- [AI 導入的成果，不是多了一個工具，而是工作流程真的改善](01_measure_ai_adoption_by_workflow_outcomes.md)
+- [專業經驗能否成為可重用的智慧資產？](03_professional_knowledge_as_a_reusable_asset.md)
+- [專業 AI 不只是模型介面，而是一套可交付的工作配置](04_specialized_ai_as_a_deliverable_product.md)
+- [智慧移轉不是複製一個人，而是整理可重用的專業方法](05_transfer_experience_without_claiming_to_copy_a_person.md)
+- [台灣的 AI 產業機會，不只在算力供應，也在智慧服務](06_taiwan_can_extend_from_compute_to_intelligence_services.md)
+
+來源稿及更多拆解文章持續補入中。
