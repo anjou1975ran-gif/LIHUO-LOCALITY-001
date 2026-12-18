@@ -205,7 +205,7 @@ SDE 的現行描述為：
 | C25 單向箭頭順序 | NOT A RUNTIME ORDER | 僅為概念關係／形成順序表述，不能直接推定每次執行序列 |
 
 
-## 5. 外部研究全文審查｜第一批深讀（七篇研究全文＋一篇 TTS survey 全文；SHELDON 公開頁／程式碼；一篇 2026 survey 摘要／書目核對）
+## 5. 外部研究全文審查｜第一批深讀（九篇研究全文＋一篇 TTS survey 全文；SHELDON 公開頁／程式碼；一篇 2026 survey 摘要／書目核對）
 
 本節新增對兩篇論文全文及一篇 NeurIPS 官方摘要的閱讀。以下只歸納論文實際測試範圍，不將其結果外推為所有多代理系統的一般定律。
 
@@ -351,7 +351,7 @@ The current official ACL record confirms the 2026 journal publication metadata. 
 
 ### 7.7 TTS survey synthesis and benchmark consequence
 
-Across seven full-text research papers, the 2025 TTS survey and the high-priority SHELDON implementation review, the field already has extensive coverage of:
+Across nine full-text research papers, the 2025 TTS survey and the high-priority SHELDON implementation review, the field already has extensive coverage of:
 - Parallel / sequential / hybrid inference scaling;
 - candidate generation and state evaluation;
 - tree / graph search, pruning, backtracking and voting;
@@ -369,7 +369,7 @@ A minimum falsifiable benchmark should include:
 1. Premise-family annotation protocol with inter-annotator agreement and disagreement retention.
 2. Distinction between answer diversity, persona diversity, reasoning-path diversity and premise-family diversity.
 3. Independent labels for factual premise, question premise family, assumptions, premise relations (compatible / incompatible / dependent / unknown), and evidence status.
-4. Baselines: single-pass, self-consistency, ToT/GoT-style search, standard MAD, MOOSE-Chem2 hierarchical hypothesis search, ResearchBench inspiration/composition/ranking, HypoGeniC error-driven hypothesis bank, TruthHypo/KnowHD groundedness filtering, SHELDON dual hypothesis-observation search, and a premise-family-aware variant.
+4. Baselines: single-pass, self-consistency, ToT/GoT-style search, standard MAD, MOOSE-Chem2 hierarchical hypothesis search, ResearchBench inspiration/composition/ranking, HypoGeniC error-driven hypothesis bank, TruthHypo/KnowHD groundedness filtering, ResearchAgent problem generation/review, Nova iterative scientific-idea search, SHELDON dual hypothesis-observation search, and a premise-family-aware variant.
 5. Matched token/API budgets and identical base model, input, tools and evidence access.
 6. Metrics: premise-family coverage, genuinely new family rate, duplicate-family rate, evidence-groundedness, contradiction detection, false-positive rate, answer quality, calibrated abstention, token cost, latency and compute.
 7. Ablations removing premise-family labels, cross-family recruitment, challenger generation, and multi-state termination/reopening independently.
@@ -520,6 +520,7 @@ DOI／Anthology ID：`2026.findings-acl.644`
 | Hypothesis generation/ranking | ResearchBench、HypoGeniC、MOOSE-Chem2 | 從研究背景與靈感產生／排序候選假說；由錯誤案例擴展假說池 | 是否將不同問題解讀當成獨立候選族 |
 | Dual hypothesis-observation search | SHELDON | 假說與證據雙空間、觀察可生成新假說、跨假說比較 | assumptions axis 是否已能隱含表示替代 QPF；是否有強制 Post-R2 uniqueness audit |
 | Factual grounding | TruthHypo／KnowHD | 原子主張拆分、文獻／KG entailment、groundedness 分數 | QPF 的替代問題框架是否與單一假說的事實資格不同 |
+| Problem framing / idea generation | ResearchAgent、Nova | 自動提出新研究問題、重訪假設、理論異常、替代解釋框架及多輪 idea refinement | 是否對同一既定問題進行 typed QPF 分解及 Post-R2 uniqueness/plurality audit |
 
 **目前最精確的研究問題：** QPF 不是「多生成幾個假說」，而是把「問題本身的解讀框架」與「該框架內的事實假設／答案假說」分型，並要求在既定框架內競爭後，另行審查是否存在 materially plausible 的替代問題框架，再依結果跨框架重新招募候選路徑。這一操作性區別是否能穩定標註、是否已被 SHELDON assumptions axes 等方法實現、以及是否提升答案品質，全部仍待盲標與 matched-budget 實驗。
 
@@ -660,7 +661,7 @@ PDF: `https://arxiv.org/pdf/2410.14255`
 
 **本批結論：PARTIAL PASS（書目身份核對）／FORMULA OPERATIONALIZATION OPEN／HISTORICAL PROVENANCE OPEN／HIGH-PRIORITY SHELDON PRIOR-ART OVERLAP／RIGHTS HOLD。**
 
-本輪外部研究覆蓋：七篇研究全文（Problem Drift、MAD Strategy、ToT、MOOSE-Chem2、ResearchBench、HypoGeniC、TruthHypo）、一篇 2025 TTS survey 全文、SHELDON 公開頁／README／核心程式碼審查，以及一篇 2026 TTS survey 的正式書目／摘要核對（全文仍 OPEN）。
+本輪外部研究覆蓋：九篇研究全文（Problem Drift、MAD Strategy、ToT、MOOSE-Chem2、ResearchBench、HypoGeniC、TruthHypo、ResearchAgent、Nova）、一篇 2025 TTS survey 全文、SHELDON 公開頁／README／核心程式碼審查，以及一篇 2026 TTS survey 的正式書目／摘要核對（全文仍 OPEN）。
 
 下一批優先順序：
 
