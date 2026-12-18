@@ -32,7 +32,7 @@ The Chinese source explicitly states that the chapter is completely open for rep
 
 ## Two public ReasoningFire entry lines
 
-- **Fireseed Baby** — a practical public Formation experiment in `../fireseed/`.
+- **Fireseed Baby** — a practical public Formation experiment in `./fireseed/`.
 - **Structural Philosophy** — the origin text / AI textbook for humanity in this directory.
 
 ## Project links
