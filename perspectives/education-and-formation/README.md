@@ -5,5 +5,5 @@
 ## 觀點文章
 
 - [教育不只教學生取得答案，也要教他們檢查答案如何形成](01_teach_how_answers_are_formed.md)
+- [AI 培育可以成為研究與服務領域](02_ai_formation_is_a_service_and_research_domain.md)
 
-來源稿及更多拆解文章持續補入中。
