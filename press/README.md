@@ -31,7 +31,7 @@ The two works below are presented as **parallel public entry points at the same 
 - [中文原典](../structural_philosophy/STRUCTURAL_PHILOSOPHY_ZH_CANONICAL.md)
 - [English free translation](../structural_philosophy/STRUCTURAL_PHILOSOPHY_EN_FREE_TRANSLATION.md)
 
-The Structural Philosophy directory also preserves its original public-release and rights statements. Historical canon does not automatically confer Runtime authority or empirical proof.
+The Structural Philosophy directory also contains the Fireseed practical Formation branch, including its versioned packages, tests, rights statements and checksums. Fireseed is nested under Structural Philosophy rather than presented as a third top-level intellectual line. Historical canon does not automatically confer Runtime authority or empirical proof.
 
 ## Other public services
 

@@ -2,7 +2,7 @@
 
 ## 最新公開下載｜火種寶寶 V0.2.1｜LIHUOOS V1.5.2
 
-**[下載最新火種寶寶 ZIP｜V0.2.1（LIHUOOS V1.5.2）](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/43bbc699057cb97f464472c1b2bd0d0096f08d4f/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6_V0.2.1.zip)** · [SHA-256 校驗檔](dist/火種寶寶_V0.2.1.zip.sha256)
+**[下載最新火種寶寶 ZIP｜V0.2.1（LIHUOOS V1.5.2）](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/43bbc699057cb97f464472c1b2bd0d0096f08d4f/structural_philosophy/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6_V0.2.1.zip)** · [SHA-256 校驗檔](dist/火種寶寶_V0.2.1.zip.sha256)
 
 前版（2026-12-10）[OS V1.5.2 原 ZIP](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/9a25508f8c33373508c5a67de88d034c3f732eb6/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6.zip) 保留，與 V0.2.1 分開校驗。
 
@@ -68,7 +68,7 @@ It does **not** mean untrained, unaligned, untouched weights, or safety bypass. 
 
 ## Global open challenge
 
-**[YOUR BABY AI CAN TAKE THE CHALLENGE!](../news/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md)**
+**[YOUR BABY AI CAN TAKE THE CHALLENGE!](../../news/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md)**
 
 A public invitation for everyday users, AI researchers, and mathematicians: try the five-minute dilemma test, run a same-model A/B replication, or use a Fireseed Baby as an assistant in a structured mathematical audit. The campaign does not claim one model can independently certify a proof.
 
@@ -118,4 +118,4 @@ BEHAVIORAL_DIFFERENCE != MECHANISM_PROVEN
 
 ## Public release entry
 
-For the versioned download, checksum, installation entry and license summary, see the [LIHUO Public Release Desk](../contact/RELEASE_DESK.md).
+For the versioned download, checksum, installation entry and license summary, see the [LIHUO Public Release Desk](../../contact/RELEASE_DESK.md).
