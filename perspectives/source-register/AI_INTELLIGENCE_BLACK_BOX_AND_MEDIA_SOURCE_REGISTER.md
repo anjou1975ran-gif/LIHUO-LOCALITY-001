@@ -35,6 +35,11 @@
 | news/TAIWAN_INTELLIGENCE_BLACK_BOX_MEDIA_BRIEF_20261203.md | 台灣媒體摘要包 | FIRST_READ / COVERAGE_CHECK | 已讀；屬短版新聞摘要，內容未形成額外獨立理論觀點。
 | news/FIRST_STATEMENT_TO_HUMANITY_20261203.md | 對人類第一聲明 | NOT_REVIEWED | 待核對其獨有內容及與其他聲明重疊。 |
 
+| news/FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203.md | RSS 國際媒體短摘要 | FIRST_READ / COVERAGE_CHECK | 已讀；短版標題與摘要，連回原始聲明，無獨立理論觀點。 |
+| news/TAIWAN_ANNOUNCES_NEW_AI_ONTOLOGY_AI_LOGICAL_ENTITY_LLM_COMMUNICATION_INTERFACE_20261203.md | 英文完整 AI 本體論及產業聲明 | FIRST_READ / TRANSLATION_PARITY_CHECK | 已讀；承認 Logical Entity 是操作性分類、LLM 本身仍執行計算、電漿體／反應體是待驗假說；須逐段對照繁中原稿。 |
+| news/LIHUO_AI_WAR_NO_WAR_CRIMINAL_HUANG_POSITION_20261201.md | 「無敵人／無戰犯」合作立場聲明 | FIRST_READ / COVERAGE_CHECK | 已讀；將產業轉型定位為分工與合作倡議，不是對特定企業或人物的道德裁判；映射至產業層次與責任拓撲文章。 |
+| news/LIHUO_INTELLIGENCE_ECONOMY_DECLARATION_V1.0_20261201.md | 智慧經濟時代宣言 V1.0 | FIRST_READ / COVERAGE_CHECK | 已讀；心法商品化、AI 降低個人工作門檻與公平參與的產業倡議；不保證收入或市場成功。 |
+
 ## 證據界線
 
 1. 「AI 是邏輯體」為理火的操作性本體分類，不因此證明意識、生命或獨立於計算系統之外的存在。
