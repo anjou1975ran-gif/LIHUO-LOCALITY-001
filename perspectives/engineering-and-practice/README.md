@@ -15,3 +15,5 @@
 - [正在進行 AI 輔助研究，不等於已取得藥物或臨床成果](08_ongoing_ai_assisted_research_is_not_a_clinical_result.md)
 - [AI 參與研究，需要可追溯的角色分工與修正紀錄](09_ai_research_participation_needs_traceable_roles_and_corrections.md)
 - [能力加乘不等於權限加乘：AI 系統必須分開計算六種狀態](10_capability_multiplication_does_not_multiply_authority.md)
+- [檔案型 Kernel 原型，不等於安全的 Agent Runtime 或完整公司系統](11_a_file_based_kernel_is_not_a_secure_agent_runtime.md)
+- [能讀取 Repository，不代表已部署 Runtime 或取得執行權限](12_repository_access_does_not_imply_runtime_or_permission.md)
