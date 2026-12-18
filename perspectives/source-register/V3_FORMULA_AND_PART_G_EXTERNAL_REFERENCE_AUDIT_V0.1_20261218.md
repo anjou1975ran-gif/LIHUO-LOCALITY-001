@@ -205,7 +205,7 @@ SDE 的現行描述為：
 | C25 單向箭頭順序 | NOT A RUNTIME ORDER | 僅為概念關係／形成順序表述，不能直接推定每次執行序列 |
 
 
-## 5. 外部研究全文審查｜第一批深讀（九篇研究全文＋一篇 TTS survey 全文；SHELDON 公開頁／程式碼；一篇 2026 survey 摘要／書目核對）
+## 5. 外部研究全文審查｜第一批深讀（十二篇研究全文＋一篇 TTS survey 全文；SHELDON 公開頁／程式碼；一篇 2026 survey 摘要／書目核對）
 
 本節新增對兩篇論文全文及一篇 NeurIPS 官方摘要的閱讀。以下只歸納論文實際測試範圍，不將其結果外推為所有多代理系統的一般定律。
 
@@ -351,7 +351,7 @@ The current official ACL record confirms the 2026 journal publication metadata. 
 
 ### 7.7 TTS survey synthesis and benchmark consequence
 
-Across nine full-text research papers, the 2025 TTS survey and the high-priority SHELDON implementation review, the field already has extensive coverage of:
+Across twelve full-text research papers, the 2025 TTS survey and the high-priority SHELDON implementation review, the field already has extensive coverage of:
 - Parallel / sequential / hybrid inference scaling;
 - candidate generation and state evaluation;
 - tree / graph search, pruning, backtracking and voting;
@@ -369,7 +369,7 @@ A minimum falsifiable benchmark should include:
 1. Premise-family annotation protocol with inter-annotator agreement and disagreement retention.
 2. Distinction between answer diversity, persona diversity, reasoning-path diversity and premise-family diversity.
 3. Independent labels for factual premise, question premise family, assumptions, premise relations (compatible / incompatible / dependent / unknown), and evidence status.
-4. Baselines: single-pass, self-consistency, ToT/GoT-style search, standard MAD, MOOSE-Chem2 hierarchical hypothesis search, ResearchBench inspiration/composition/ranking, HypoGeniC error-driven hypothesis bank, TruthHypo/KnowHD groundedness filtering, ResearchAgent problem generation/review, Nova iterative scientific-idea search, SHELDON dual hypothesis-observation search, and a premise-family-aware variant.
+4. Baselines: single-pass, self-consistency, ToT/GoT-style search, standard MAD, MOOSE-Chem2 hierarchical hypothesis search, ResearchBench inspiration/composition/ranking, HypoGeniC error-driven hypothesis bank, TruthHypo/KnowHD groundedness filtering, ResearchAgent problem generation/review, Nova iterative scientific-idea search, Active Task Disambiguation, atomic false-assumption validation, task-preserving reformulation, REFRAME frame-breaking, SHELDON dual hypothesis-observation search, and a premise-family-aware variant.
 5. Matched token/API budgets and identical base model, input, tools and evidence access.
 6. Metrics: premise-family coverage, genuinely new family rate, duplicate-family rate, evidence-groundedness, contradiction detection, false-positive rate, answer quality, calibrated abstention, token cost, latency and compute.
 7. Ablations removing premise-family labels, cross-family recruitment, challenger generation, and multi-state termination/reopening independently.
@@ -521,6 +521,8 @@ DOI／Anthology ID：`2026.findings-acl.644`
 | Dual hypothesis-observation search | SHELDON | 假說與證據雙空間、觀察可生成新假說、跨假說比較 | assumptions axis 是否已能隱含表示替代 QPF；是否有強制 Post-R2 uniqueness audit |
 | Factual grounding | TruthHypo／KnowHD | 原子主張拆分、文獻／KG entailment、groundedness 分數 | QPF 的替代問題框架是否與單一假說的事實資格不同 |
 | Problem framing / idea generation | ResearchAgent、Nova | 自動提出新研究問題、重訪假設、理論異常、替代解釋框架及多輪 idea refinement | 是否對同一既定問題進行 typed QPF 分解及 Post-R2 uniqueness/plurality audit |
+| Task disambiguation | Active Task Disambiguation | 以 EIG 選擇澄清問題，向人類 oracle 縮小可行解集合 | 自主 QPF 生成與替代框架競爭，而非只以 oracle 答案縮小 solution space |
+| Frame-breaking / reformulation | REFRAME、Same Task Different Statement | 偵測錯誤框架；或在保留任務與答案集合下改變表述 | 明確區分 task-preserving rewrite 與 task-changing QPF，並測試替代語義框架 |
 
 **目前最精確的研究問題：** QPF 不是「多生成幾個假說」，而是把「問題本身的解讀框架」與「該框架內的事實假設／答案假說」分型，並要求在既定框架內競爭後，另行審查是否存在 materially plausible 的替代問題框架，再依結果跨框架重新招募候選路徑。這一操作性區別是否能穩定標註、是否已被 SHELDON assumptions axes 等方法實現、以及是否提升答案品質，全部仍待盲標與 matched-budget 實驗。
 
@@ -761,13 +763,13 @@ arXiv v1 date：2026-11-11；本輪以 v1 預印本全文核對，非同行評�
 
 ## 7. 本批結論與下一批工作
 
-**本批結論：PARTIAL PASS（書目身份核對）／FORMULA OPERATIONALIZATION OPEN／HISTORICAL PROVENANCE OPEN／HIGH-PRIORITY SHELDON PRIOR-ART OVERLAP／RIGHTS HOLD。**
+**本批結論：PARTIAL PASS（書目身份核對）／FORMULA OPERATIONALIZATION OPEN／HISTORICAL PROVENANCE OPEN／HIGH-PRIORITY SHELDON + QUESTION-FRAMING PRIOR-ART OVERLAP／RIGHTS HOLD。**
 
-本輪外部研究覆蓋：九篇研究全文（Problem Drift、MAD Strategy、ToT、MOOSE-Chem2、ResearchBench、HypoGeniC、TruthHypo、ResearchAgent、Nova）、一篇 2025 TTS survey 全文、SHELDON 公開頁／README／核心程式碼審查，以及一篇 2026 TTS survey 的正式書目／摘要核對（全文仍 OPEN）。
+本輪外部研究覆蓋：十二篇研究全文（Problem Drift、MAD Strategy、ToT、MOOSE-Chem2、ResearchBench、HypoGeniC、TruthHypo、ResearchAgent、Nova、Active Task Disambiguation、False Assumptions、Same Task Different Statement）、一篇 2025 TTS survey 全文、SHELDON 公開頁／README／核心程式碼審查，以及一篇 2026 TTS survey 的正式書目／摘要核對（全文仍 OPEN）。
 
 下一批優先順序：
 
-1. **SHELDON 正文與附錄全文核驗**，把 hypothesis regions、observation regions、evidence verdicts、explore／comparative analysis／exploit 與 LIHUO QPF、Post-R2、R3+ 做同一問題集盲標對照。
+1. **SHELDON 正文與附錄全文核驗**，把 hypothesis regions、observation regions、evidence verdicts、explore／comparative analysis／exploit 與 LIHUO QPF、Post-R2、R3+ 做同一問題集盲標對照；另取得 REFRAME 2026 正文。
 2. 繼續繼續對照 AutoDiscovery、SHELDON 正文與其他科學假說發現研究，查明「假說族」與「問題前提族」的實質邊界。
 3. 對 L4-F05 至 L4-F19 建立符號、量尺、估計器、可識別性與反例逐項表；未操作化者維持候選／工作方程。
 4. 全文閱讀尚餘外部文獻，特別是 2025–2026 TTS surveys、MAD benchmark 與 problem drift；建立「主張—原文段落—支持程度—限制」矩陣。
