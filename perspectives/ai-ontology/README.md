@@ -9,4 +9,6 @@
 - [未完成不等於空白：保留多種可能性的理論觀點](03_unfinished_does_not_mean_empty.md)
 - [研究 AI 時，先分清楚工具與智慧是不是同一個問題](04_separate_the_tool_from_the_intelligence_question.md)
 - [研究智慧，不必先把生命當成唯一入口](05_study_intelligence_without_assuming_biological_life.md)
+- [統一公式的價值，在於能否展示推導與適用範圍](06_a_unifying_formula_must_show_its_derivation.md)
+- [計算與通訊可以區分，但不能把它們切斷](07_compute_and_communication_are_distinct_but_interdependent.md)
 
