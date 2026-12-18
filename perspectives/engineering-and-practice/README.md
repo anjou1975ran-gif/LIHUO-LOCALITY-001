@@ -11,3 +11,4 @@
 - [免費商業使用，不等於可以任意修改或轉授權](05_free_commercial_use_is_not_unrestricted_open_source.md)
 
 - [配置既有 AI 執行專業工作，不等於重新訓練底層模型](06_configuring_existing_ai_is_not_retraining_the_base_model.md)
+- [「零幻覺」是可以測試的產品主張，不是未經驗證的保證](07_zero_hallucination_is_a_testable_claim_not_a_guarantee.md)
