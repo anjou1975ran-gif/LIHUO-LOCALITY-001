@@ -26,11 +26,11 @@
 | DECLARATION_18 | 智慧服務 | COVERAGE_CHECK | `intelligence-economy/07_sell_the_work_outcome_not_only_access_to_the_tool.md` |
 | DECLARATION_19 | 智慧培育產業 | COVERAGE_CHECK | `education-and-formation/02_ai_formation_is_a_service_and_research_domain.md` |
 | DECLARATION_20 | 產業合作與黃仁勳倡議 | COVERAGE_CHECK | `society-and-governance/02_public_invitations_are_not_external_endorsements.md` |
-| DECLARATION_21 | 智慧取得 | UNREAD | — |
-| DECLARATION_22 | 個人培育 AI | UNREAD | — |
-| DECLARATION_23 | 教育 AI | UNREAD | — |
-| DECLARATION_24 | 人機智慧合作 | UNREAD | — |
-| DECLARATION_25 | 智慧普及 | UNREAD | — |
+| DECLARATION_21 | 智慧取得 | COVERAGE_CHECK | `society-and-governance/03_work_with_existing_ai_instead_of_waiting_for_the_next_model.md` |
+| DECLARATION_22 | 個人培育 AI | COVERAGE_CHECK | `education-and-formation/03_start_ai_formation_with_a_real_task_and_a_comparison.md` |
+| DECLARATION_23 | 教育 AI | COVERAGE_CHECK | `education-and-formation/04_teaching_ai_is_not_the_same_as_human_learning.md` |
+| DECLARATION_24 | 人機智慧合作 | COVERAGE_CHECK | `society-and-governance/04_human_ai_cooperation_does_not_transfer_human_responsibility.md` |
+| DECLARATION_25 | 智慧普及 | COVERAGE_CHECK | `society-and-governance/05_open_access_can_lower_barriers_without_erasing_costs.md` |
 | DECLARATION_26 | 個人研究與事業體系 | UNREAD | — |
 | DECLARATION_27 | 個人行動與改變 | UNREAD | — |
 | DECLARATION_28 | 智慧時代倡議 | UNREAD | — |
