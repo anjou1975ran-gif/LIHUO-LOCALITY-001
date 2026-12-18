@@ -13,3 +13,5 @@
 - [修復 AI，不是移除安全邊界](07_repair_is_not_disabling_safety_boundaries.md)
 
 - [AI 輔助的數學證明，需要可審計的形式化材料](08_ai_assisted_mathematical_proofs_need_auditable_formal_artifacts.md)
+- [HOLD 可以是完整結果，但必須有責任人與重新進入條件](09_a_valid_hold_needs_an_owner_and_reentry_conditions.md)
+- [一套理論必須說明什麼情況會使自己崩塌](10_a_theory_must_publish_its_collapse_conditions.md)
