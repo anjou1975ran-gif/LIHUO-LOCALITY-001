@@ -26,3 +26,31 @@
 ### Evidence boundary
 
 This setup commit proves only that the public experiment area and its documents were created. It does not prove GitHub Provider functionality, complete pagination, live P001 execution, or RANA re-entry capability.
+
+
+## Run 001｜GitHub Provider V0.1｜2026-12-18
+
+- Branch: `rana-p001-test-area-20261218`
+- Final test commit: `81190e1d959508e609a0a0f3f2cfdaf674c1f31a`
+- Workflow: [Run 50268833352](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50268833352)
+- Python: 3.11.18
+- Compile: PASS (`py_compile` for provider and test module)
+- Deterministic tests: **13 / 13 PASS**
+- Live provider probe: PASS against public Issue #5
+- Repository identity: `anjou1975ran-gif/LIHUO-LOCALITY-001`, immutable ID `1472649171`
+- Issue: #5, OPEN, node ID captured
+- Comments: 1 comment, 1 page, `all_pages_fetched=true`
+- Snapshot consistency: CONSISTENT
+- Public probe output excludes comment body and all credentials.
+- Read-only: Provider exposes GET-only transport; no issue/comment write operation.
+- Redirect boundary: implicit HTTP redirects are rejected by the stdlib transport.
+- No private headquarters access attempted.
+- Acceptance: Provider unit and public non-empty single-page read cases PASS; complete multi-page live data remains unverified (multi-page behavior is currently synthetic-fixture verified).
+
+### Earlier live probe retained
+
+Run 001-A, workflow [50268643913](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50268643913), read PR #20's Issue endpoint: 0 comments, 1 terminal page, COMPLETE / CONSISTENT. This is retained as an empty-set live probe, not a pagination test.
+
+### Evidence boundary
+
+These results establish the Provider prototype's tested GET path and one live non-empty public Issue snapshot. They do not establish private cross-repository access, full multi-page live pagination, Issue Reader integration, RANA re-entry correctness, persistence, or production readiness.
