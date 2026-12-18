@@ -55,10 +55,11 @@ Every retirement command is atomic: every target must exist, still be active, be
 7. Multiple active resume commands → task HOLD.
 8. Invalid multi-target retirement cannot retire any target.
 9. A valid task HOLD is task-local; unrelated tasks remain independently evaluated.
-10. Valid completion/closure → SKIP.
-11. Capability must be explicitly READY; otherwise HOLD.
-12. Freshness is evaluated from supplied timestamps and fixed policy; the Core does not read the system clock.
-13. The Core performs no network, file, persistence, scheduling, Host or task action.
+10. A task HOLD blocks only that task when it is later than the active resume command; a later authorized resume command may supersede an earlier HOLD.
+11. Valid completion/closure → SKIP.
+12. Capability must be explicitly READY; otherwise HOLD.
+13. Freshness is evaluated from supplied timestamps and fixed policy; the Core does not read the system clock.
+14. The Core performs no network, file, persistence, scheduling, Host or task action.
 
 ## 5. Explicit non-claims
 
