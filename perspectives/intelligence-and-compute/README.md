@@ -14,3 +14,4 @@
 - [評估 AI 投資，除了資本支出，也要檢查技術成果](08_ai_investment_needs_technical_due_diligence_not_only_capex_metrics.md)
 
 - [TOKEN 單價下降，不代表每項 AI 工作的總成本都會下降](09_lower_token_prices_do_not_guarantee_lower_total_work_cost.md)
+- [算力需求應分成必要、可最佳化與待審計三本帳](10_separate_compute_demand_into_necessary_optimizable_and_pending_audit.md)
