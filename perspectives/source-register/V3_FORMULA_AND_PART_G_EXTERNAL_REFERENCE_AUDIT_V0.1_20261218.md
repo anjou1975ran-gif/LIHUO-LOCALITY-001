@@ -749,6 +749,99 @@ arXiv v1 date：2026-11-11；本輪以 v1 預印本全文核對，非同行評�
 
 **因此，QPF 的操作定義必須回答：它究竟是在「同一任務內換一種表示」，還是在「對原始問題提出另一種語義解讀」？** 兩者不可混用；它們需要不同的合法性審查、資料標註、基準答案與成功指標。
 
+
+### 7.23 Zhao et al. (2024)｜I Could've Asked That：COULDASK 問題重構基準
+
+EMNLP 2024 official full paper: `https://aclanthology.org/2024.emnlp-main.242/`  
+Full PDF: `https://aclanthology.org/2024.emnlp-main.242.pdf`
+
+**任務與標註：**
+
+- 給定文件與使用者問題，先判斷問題是否可由文件回答；若不可回答，重構成仍與原問題相關、且文件可回答的新問題。
+- 作者以 presupposition errors 描述問題中的假設與文件矛盾或無法驗證的情形。
+- 從 100 個人類重構例子歸納四種策略：Correct（修正矛盾前提）、Generalize（退回較一般事件）、Nearest Match（尋找最接近且可回答的問題）、Specify（補足可驗證限定）。
+- COULDASK 六個資料集合計 4,332 題（SQuADv2、QA²、BanditQA、BBC、Reddit、Yelp），含多種自然／合成問題來源與文件領域。
+- 成功重構須同時符合 answerability 與 relevance；沒有單一 gold rewrite，採 reference-free 評估。
+- 作者報告 GPT-4 reformulation success 約 26%，Llama2-7B 約 12%；失敗案例中 62% 只是重述或重複原問題。global edits 比 local edits 更難。
+
+**對理火的影響：**
+
+1. 問題中 presupposition errors 的修正、一般化、nearest-match 與 specify 已有清楚策略分類；理火不能把這些策略單獨宣稱為 QPF 原創。
+2. COULDASK 的目標是找一個仍與使用者意圖相關、又可由指定文件回答的 reformulation；它不是對同一問題產生多個長期並存的語義框架，也不是跨框架比較其真實性。
+3. 其 reference-free evaluation 認知到同一問題可能有多個 equally good rewrites；理火若以單一 canonical answer／gold frame 作唯一標準，可能錯誤壓扁合法替代框架。
+4. COULDASK 可作「問題前提錯誤／文件不可回答」的基準集，但必須另加 QPF 標註層，區分修正原框架、退回一般問題、nearest match、真正替代問題框架。
+
+### 7.24 Li et al. (2025)｜DRS：Deep Question Reformulation with Structured Output
+
+ACL Findings 2025 full paper: `https://aclanthology.org/2025.findings-acl.666/`  
+Full PDF: `https://aclanthology.org/2025.findings-acl.666.pdf`
+
+**方法：**
+
+- 針對文件中不可回答但使用者原意可推測的問題，先抽取 entity，再分類 subject／predicate／object。
+- 用 DFS 搜尋 entity combinations，生成 statement，再由 statement 生成候選問題。
+- 候選問題經兩階段重評：先判斷文件 answerability，再按 entity overlap score 排序，以兼顧可回答性與原始意圖保留。
+- 六個資料集、四種模型；作者報告 GPT-3.5 reformulation accuracy 由 23.03% 提升至 70.42%，Gemma2-9B 由 26.35% 提升至 56.75%。
+- 作者指出仍需多次文件掃描，成本較高；六個資料集未涵蓋特定專業領域。
+
+**對理火的影響：**
+
+1. 多候選問題生成、結構化 entity combinations、DFS 搜尋、answerability 評估與 candidate selection 已有明確先行方法。
+2. DRS 保留原問題核心 entities／intent，主要把不可回答問題改寫成文件可回答問題；它不是對「原始問題本身的多種語義理解」作完整 taxonomy。
+3. QPF 如要區別，不能只是 DFS 產生更多候選問句；必須區分哪些候選仍是同一問題的 intent-preserving reformulation，哪些已構成 task-changing frame alternative。
+4. DRS 的 entity-overlap 作為意圖保留 proxy 可能不適用於真正替代框架；QPF benchmark 應同時測 semantic relation、task identity、answerability 與 user-intent fit，而非只看詞面 entity overlap。
+
+### 7.25 Shi et al. (2025)｜Ambiguity Detection and Uncertainty Calibration
+
+TrustNLP 2025 official full paper: `https://aclanthology.org/2025.trustnlp-main.4/`  
+Full PDF: `https://aclanthology.org/2025.trustnlp-main.4.pdf`
+
+**方法與發現：**
+
+- 先讓 LLM 在 context 下對同一問題產生多個答案，再由 interpreter model 分析回答分布；使用 bootstrapped／shuffled few-shot examples 訓練 Random Forest 判斷問題是否有歧義。
+- 在 ASQA、PACIFIC、ABG-CoQA 三個 context-enhanced QA 資料集測試，最高 ambiguity detection accuracy 70.8%。
+- 明確區分 denotational uncertainty（問題本身多種指稱／解讀）與 epistemic uncertainty（模型自己不知道、答錯或 hallucinate）。
+- 只用 answer entropy 會把模型知識不足／錯誤回答誤判成問題歧義；作者報告 entropy heuristic false-positive rate 32.1%，其方法降至 25.4%。
+- 作者明示目前工作不處理 ambiguity disambiguation，只負責偵測；方法依賴較強 LLM 並可能增加 latency。
+
+**對理火的影響：**
+
+1. 多個答案／多路徑的分歧不能直接視為多個 QPF；分歧可能來自模型無知、幻覺或能力不足。
+2. QPF 必須有獨立判準判斷「問題本身存在不同解讀」與「模型在同一解讀下不確定」，不能用 output entropy 代替前提族識別。
+3. 該研究只做 ambiguity detection，不做 disambiguation；QPF 若做主動框架生成、比較、證據核對及終止選擇，仍可能是不同研究任務，但必須用同一資料集測試 detection baseline。
+4. 若系統沒有足夠證據判斷是否為真正的語義歧義，應輸出 UNKNOWN，而非把多樣答案硬分類為多個 QPF。
+
+### 7.26 Li et al. (2025)｜Situation Puzzles with External Reformulation
+
+arXiv full paper: `https://arxiv.org/abs/2503.18394`  
+PDF: `https://arxiv.org/pdf/2503.18394`  
+版本：v1，2025-03-24，預印本。
+
+**方法與實驗：**
+
+- 針對 situation puzzles 多輪問答後，LLM 容易問過細、重複或相似問題的現象。
+- 每五個問題，或模型猜錯後，終止舊 chat session；挑選 Yes > No > Irrelevant 的高優先 Q&A，將其轉成 hints 加回 puzzle description，開啟新 session。
+- 五個 puzzle 的小型實驗中，baseline win/loss 2/3，加入 external reformulation 後 4/1；平均提問數 28.6 降至 22.6，猜測次數 2.8 降至 2.4。
+- 研究限制：僅五個 puzzle，且是單一類型的 lateral-thinking 任務；結果不能外推到一般法律、科學或開放式研究問題。
+
+**對理火的影響：**
+
+1. 多輪停滯後把既有 Q&A 整理成 hints、重新描述問題並重開對話，已有先行方法。
+2. 這與 R3+ 重新招募有功能相鄰，但它主要保存已獲得的 Q&A，並沒有顯式生成／比較多個替代 QPF。
+3. 若理火只宣稱「遇到停滯就重述問題、重開一輪」，不具新穎性；若主張「重開前先審查替代問題前提族並建立不同證據路徑」，才有待驗證的差異。
+
+### 7.27 問題重構研究新增分類
+
+| 類型 | 代表研究 | 已有能力 | QPF 必須額外證明 |
+|---|---|---|---|
+| Presupposition correction / relevant rewrite | COULDASK | Correct、Generalize、Nearest Match、Specify；answerability + relevance | 多個不同問題框架作為獨立候選，而非只輸出一個相關改寫 |
+| Entity-constrained reformulation | DRS | DFS entity combinations、statement-to-question、候選排序 | 不只是更多候選問句；須辨認 task-changing frame |
+| Ambiguity detection | Shi et al. 2025 | 多答案分布＋分類器辨識歧義，分開 denotational／epistemic uncertainty | 從偵測進一步建立可審計 QPF taxonomy 與 disambiguation／multi-frame output |
+| Interactive reformulation | Active Task Disambiguation | 以 EIG 提問，向 oracle 縮小解集合 | 自主建立替代框架、保留多框架並明確處理 oracle 不確定 |
+| External reformulation after stagnation | Situation Puzzles 2025 | 利用既有 Q&A hints 重述情境並重開 session | 在重開前識別並比較新的問題前提族，而非只摘要已知 hints |
+
+**關鍵結論：** 現有研究已分別覆蓋 false presupposition correction、unanswerable question reformulation、entity-constrained candidate search、ambiguity detection、active clarification、task-preserving reformulation 及 post-stagnation external reformulation。理火 QPF 的可檢驗差異不能以其中任一通用功能定義；必須精確落在「task-changing alternative frames 作為獨立 typed objects，並在 R2 後接受唯一性／多元性審查，按證據資格跨框架招募與保留多態結論」的完整流程。
+
 ## 6. 權利及附件：本輪只登記、不擴張
 
 依 Fireseed 專項來源清冊，目前可確認的工作界線為：
