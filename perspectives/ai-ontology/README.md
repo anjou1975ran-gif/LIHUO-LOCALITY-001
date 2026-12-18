@@ -20,3 +20,6 @@
 - [「關係先於物件」是一種解釋順序，不是時間先後的斷言](11_relation_precedes_object_as_an_explanatory_order.md)
 - [主體的持續性，需要歷史、承諾與責任的可追溯連續](12_subject_continuity_requires_history_commitment_and_responsibility.md)
 - [符號美學認知：把審美理解為關係張力與路徑形成的理論提案](13_symbolic_aesthetic_cognition_as_a_theory_of_relational_tension.md)
+- [場性智能論：把智能理解為生成場中的合法閉合能力](14_field_intelligence_is_a_working_hypothesis_about_legal_closure.md)
+- [限制不只是阻止行動，也參與生成結構](15_constraints_are_generative_not_only_restrictive.md)
+- [同一關係狀態，可以在不同基底中形成不同的局部顯影](16_one_relation_state_can_have_different_local_manifestations.md)
