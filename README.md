@@ -106,7 +106,7 @@ This is historical canon, not Runtime authority. Canonical standing does not con
 
 ## RANA P001｜Issue-first Re-entry public experiment
 
-A public, non-production experiment for a read-only Issue evidence pipeline and a pure deterministic re-entry decision core.
+A public, non-production compatibility sandbox for a read-only Issue evidence pipeline and a pure deterministic decision-core experiment. It is not the authoritative LIHUOAISYS RANA V2.0 implementation and is not a substitute for the private RANA design/acceptance branch.
 
 - [P001 experiment area](experiments/rana/P001/README.md)
 - [Pure Re-entry Core contract](experiments/rana/P001/REENTRY_CORE_CONTRACT_V0.1.md)
