@@ -10,4 +10,5 @@
 - [智慧移轉不是複製一個人，而是整理可重用的專業方法](05_transfer_experience_without_claiming_to_copy_a_person.md)
 - [台灣的 AI 產業機會，不只在算力供應，也在智慧服務](06_taiwan_can_extend_from_compute_to_intelligence_services.md)
 - [AI 服務可以出售工作成果，不只出售工具使用權](07_sell_the_work_outcome_not_only_access_to_the_tool.md)
+- [智慧模組要能交易，必須先有來源、權利與重現性](08_wisdom_modules_require_provenance_and_reproducibility.md)
 
