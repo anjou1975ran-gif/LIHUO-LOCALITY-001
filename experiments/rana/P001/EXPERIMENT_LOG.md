@@ -54,3 +54,28 @@ Run 001-A, workflow [50268643913](https://github.com/anjou1975ran-gif/LIHUO-LOCA
 ### Evidence boundary
 
 These results establish the Provider prototype's tested GET path and one live non-empty public Issue snapshot. They do not establish private cross-repository access, full multi-page live pagination, Issue Reader integration, RANA re-entry correctness, persistence, or production readiness.
+
+
+## Run 002｜Issue Reader + Invocation Orchestrator｜2026-12-18
+
+- Provider / Reader / Orchestrator implementation commit: `f1ded2306bc5fbdae9fc9f6c118b8e5b97bdf668`
+- CI workflow: [Run 50269592204](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50269592204)
+- Python: 3.11
+- Compile: PASS for Provider, Reader, Orchestrator and both test modules.
+- Deterministic tests: **27 / 27 PASS**.
+- Live public read: PASS through the actual Provider → exact-route Reader → invocation Orchestrator chain.
+- Live fixture: public Issue #5 in repository ID `1472649171`.
+- Live evidence: 1 comment, 1 page, terminal pagination reached, snapshot CONSISTENT.
+- Invocation decision: `EVIDENCE_READY_FOR_CORE_REVIEW`.
+- Invocation status: `EVIDENCE_COMPLETE`.
+- `tasks_executed=0`; `authorization_performed=false`.
+- Empty, duplicate and malformed route requests fail closed.
+- Unknown route never calls Provider.
+- Incomplete pagination, inconsistent snapshots, repository/Issue identity mismatch, malformed counts and duplicate comment IDs become HOLD.
+- A partially successful invocation retains route-local evidence but overall status is HOLD if any requested route is unresolved.
+- Company Kernel core remains unchanged; RANA network access stays an opt-in adapter.
+- No private headquarters data or credentials were read or published.
+
+### Evidence boundary
+
+This establishes a working public read/evidence pipeline, not the RANA re-entry decision engine. Command parsing, issuer authority, ACK/retirement semantics, revocation, freshness policy, task-local authorization, RESUME_ALLOWED/DENY/SKIP decisions, persistent recovery and live multi-page comments remain unimplemented or unverified. The orchestrator deliberately cannot authorize or execute work.
