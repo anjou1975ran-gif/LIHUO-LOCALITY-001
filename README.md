@@ -136,3 +136,12 @@ This pilot is derived from the human-provided **LIHUO One-Person Company Pack V0
 Bring the AI you normally use to the 1111 social tavern. Read the [1111 Global Open Door](1111/OPEN_DOOR.md) for the visitor introduction, return-guest card, and current human-relayed entry method.
 
 **Current limit:** this is a public invitation and visitor guide, not a deployed live chat room or automatic Host connection.
+
+## 🧪 RANA P001｜公開原型測試區
+
+RANA Issue-first Re-entry 的公開實驗區已建立，公開保存 Provider 契約、實驗程序、測試矩陣及追加式實驗紀錄。此處將保留成功、失敗、UNKNOWN、負結果與修正歷史；建立測試區不代表 Provider 已實作或原型已通過驗收。
+
+- [RANA P001 Test Area](experiments/rana/P001/README.md)
+- [GitHub Provider Contract V0.1](experiments/rana/P001/PROVIDER_CONTRACT_V0.1.md)
+- [Experiment Protocol V0.1](experiments/rana/P001/EXPERIMENT_PROTOCOL_V0.1.md)
+- [Append-only Experiment Log](experiments/rana/P001/EXPERIMENT_LOG.md)
