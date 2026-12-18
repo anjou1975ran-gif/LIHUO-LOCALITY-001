@@ -204,6 +204,90 @@ SDE 的現行描述為：
 | SDE 的 persistence／reuse／alternative suppression | TEMPORAL QUALIFICATION CONDITIONS | 需要可觀測時間序列及判準；單次事件不足 |
 | C25 單向箭頭順序 | NOT A RUNTIME ORDER | 僅為概念關係／形成順序表述，不能直接推定每次執行序列 |
 
+
+## 7. 外部研究全文審查｜第一批深讀（兩篇全文＋一篇摘要）
+
+本節新增對兩篇論文全文及一篇 NeurIPS 官方摘要的閱讀。以下只歸納論文實際測試範圍，不將其結果外推為所有多代理系統的一般定律。
+
+### 7.1 Becker et al. (2026)｜Stay Focused: Problem Drift in Multi-Agent Debate
+
+官方原文：`https://aclanthology.org/2026.findings-eacl.268/`  
+全文 PDF：`https://aclanthology.org/2026.findings-eacl.268.pdf`  
+DOI：`10.18653/v1/2026.findings-eacl.268`
+
+**研究問題與操作化：**
+
+- 將 problem drift 定義為多代理輪次討論逐步偏離初始任務，並造成任務表現下降。
+- FOCUS 以每輪答案相對 gold label 的任務表現差值衡量：`FOCUS_r = M(y_hat_r,y)-M(y_hat_(r-1),y)`。
+- 將多輪 FOCUS 加總作為 drift 強度；另定義後續表現回升至漂移前水準為 recovery。
+- 實驗採三個 persona agent、七輪討論、memory paradigm；比較 voting 與 consensus，模型包含 Llama 3.1 70B 與 Qwen2 7B。
+- 十項資料集涵蓋生成、推理、知識及 instruction following 任務。
+
+**主要發現：**
+
+- 漂移發生率高度依任務類型變動：生成任務常見，客觀／高複雜度任務較少但可能更嚴重。
+- 八名人類專家分析 170 個漂移案例，常見問題包括缺乏進展、低品質回饋、低清晰度、任務不遵從、知識缺口及邏輯錯誤。
+- DRIFTJudge 在 MMLU-Pro 報告 specificity 0.92、recall 0.57、precision 0.15；高 accuracy 不等於可安全觸發干預。
+- DRIFTPolicy 對較弱模型有一定緩解效果；作者也測試回滾並重生成漂移輪次。改善幅度有限，應做成本效益比較。
+
+**對理火研究的直接影響：**
+
+1. 「多輪討論會漂移」及「漂移可被偵測／緩解」已是外部研究明確主題；理火不得把一般 problem drift detection 當成新主張。
+2. FOCUS 依賴 gold answer／task metric，適合有可評分結果的 benchmark；它不能直接取代開放式研究中對 Question Premise Family 的結構審查。
+3. 論文嘗試的 semantic FOCUS 以語義嵌入相似度衡量與任務指令的距離，但作者指出它與 outcome-based FOCUS 幾乎不相關（Spearman ρ=0.024），且可能把合理的子問題探索誤判為漂移。故「語義離題」與「答案品質下降」必須分開。
+4. DRIFTJudge precision 0.15，表示即使有高 specificity／accuracy，誤觸發風險仍高；理火如提出 premise-family monitor，必須獨立驗證 precision、recall、false-positive cost 及 abstention，不可只報 accuracy。
+5. 此研究主要評估討論過程中答案品質的輪次變化，未直接建立「前提族」本體、前提互斥性、前提依賴圖或跨前提族招募的效益。因此這些可作差異化研究候選，但目前不能宣稱優先權或已證實增量。
+
+**限制：** 人類專家只標註漂移輪及其前一輪，未檢查完整討論歷史；作者亦指出標註成本與 context 範圍限制。FOCUS 對特定 benchmark 的結果指標依賴，跨任務可比性須另行建立。
+
+### 7.2 Smit et al. (2024)｜Should We Be Going MAD? A Look at Multi-Agent Debate Strategies for LLMs
+
+官方原文：`https://proceedings.mlr.press/v235/smit24a.html`  
+全文 PDF：`https://raw.githubusercontent.com/mlresearch/v235/main/assets/smit24a/smit24a.pdf`
+
+**已確認的先行技術範圍：**
+
+- Society of Minds：多 agent 互看答案協作，可選擇摘要歷史。
+- Multi-Persona：肯定／否定 persona 加 judge，judge 可提前結束。
+- ChatEval：輪流互動、同步互動及同步加 summarizer。
+- Self-consistency：多條獨立 reasoning path 抽樣後選多數答案。
+- Ensemble Refinement：多路徑後再迭代聚合。
+- 研究另以 prompt 調節 agent agreement intensity，顯示同意程度對不同資料集的效能影響方向不一。
+
+**主要結果與限制：**
+
+- 研究以 GPT-3.5 Turbo 為主，七個資料集，並補充有限 GPT-4／Mixtral MedQA 實驗。
+- 基本配置下，MAD 並不穩定勝過 self-consistency、ensemble 或 single-agent；超參數最佳化後，不同策略排名會改變，且最佳設定有資料集依賴性。
+- 提示調節 agreement intensity 對不同任務效果不同；反對越多不必然越好，初始同意程度是重要超參數。
+- 研究同時評估 accuracy、cost、API calls、consensus、agent answer changes 及 initial answer diversity；因此「有多代理」「有角色分工」「有異議／共識控制」「有 judge／summarizer／early stop」均不能單獨當作理火新穎性。
+
+**對理火研究的直接影響：**
+
+1. 理火的差異化不得只宣稱採用多角色、多席辯論、獨立生成、投票、judge 或動態終止。
+2. 應把前提族分離與答案／方案多樣性區分；persona disagreement 不等於真正的 premise diversity。
+3. 應設計同模型、同 token／API budget、同資料、同初始生成數的 matched baseline，避免把額外計算量誤當架構增益。
+4. agreement／disagreement 應視為需調參與按任務條件控制的變數，不得預設反方越強越好或共識越高越正確。
+
+### 7.3 Yao et al. (2023)｜Tree of Thoughts：摘要層核對
+
+NeurIPS 官方頁：`https://proceedings.neurips.cc/paper_files/paper/2023/hash/271db9922b8d1f4dd7aaef84ed5ac703-Abstract-Conference.html`  
+DOI：`10.52202/075280-0517`
+
+官方摘要明示 ToT 已提供 coherent thought units、多條 reasoning paths、自我評估、lookahead 與 backtracking。這足以排除「多條路徑搜尋／回溯本身是理火獨有」的寬泛主張。本輪尚未逐節閱讀 ToT 全文，故其演算法細節與理火 PATH 型別的差異仍 OPEN，不做更強結論。
+
+### 7.4 第一批全文對照矩陣
+
+| 理火候選主張 | 已見外部先行技術 | 目前可守的差異化問題 | 證據狀態 |
+|---|---|---|---|
+| 多條 PATH／候選路徑 | ToT、self-consistency、ensemble | PATH 是否具明確型別、來源、持續狀態與關係拓撲，並有超越 thought/path search 的可測增量？ | OPEN |
+| 多角色／多席辯論 | MAD、Multi-Persona、SoM、ChatEval | 是否按前提族而非人格角色組織，且能證明新增前提族而非重述同一前提？ | OPEN |
+| 異議與共識調節 | agreement intensity、voting、consensus | 是否有可審計的前提相容／互斥／依賴判準，而非只調整 agent agreement？ | OPEN |
+| 漂移監測與恢復 | FOCUS、DRIFTJudge、DRIFTPolicy、regenerate | 能否在沒有 gold answer 的開放式任務下識別「前提族漂移」且維持可接受 precision？ | OPEN |
+| 動態路由／多態終止 | MAD judge、early stopping、ToT backtracking | 是否以可觀測條件區分繼續探索、局部閉合、結構化未閉合、重開，而非普通 stop rule？ | OPEN |
+| 成本效率 | MAD cost／API calls 比較 | 同 token／API budget 下，前提族競爭是否提高品質、校準或錯誤可檢出性？ | OPEN |
+
+**暫定研究結論：** 目前外部研究已覆蓋多路徑搜尋、多代理協作、角色差異、同意度調節、投票／共識、早停、漂移偵測及漂移緩解。理火的潛在貢獻不能靠這些組件的重新命名來主張；真正待證的是「前提族作為獨立研究單位」及其分離、競爭、招募、終止／重開規則的整合，是否在 matched baseline 下帶來可重現、可解釋的增量。
+
 ## 5. 權利及附件：本輪只登記、不擴張
 
 依 Fireseed 專項來源清冊，目前可確認的工作界線為：
