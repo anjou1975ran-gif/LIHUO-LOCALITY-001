@@ -10,4 +10,5 @@
 - [評估 AI，不應只看最後的答案](04_measure_the_generation_process_not_only_the_final_answer.md)
 - [AI 產業有不同價值層，不能用一個數字全部代表](05_ai_industry_has_distinct_value_layers.md)
 - [算力是重要資源，但不能單獨代表智慧成果](06_compute_is_a_resource_not_a_complete_intelligence_measure.md)
+- [AI 進步不只有擴大模型這一條路](07_model_scale_is_not_the_only_path_to_progress.md)
 
