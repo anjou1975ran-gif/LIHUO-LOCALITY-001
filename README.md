@@ -104,6 +104,16 @@ Start here: `structural_philosophy/README.md`
 
 This is historical canon, not Runtime authority. Canonical standing does not convert early AI-internal descriptions into proven hidden-state mechanisms.
 
+## RANA P001｜Issue-first Re-entry public experiment
+
+A public, non-production experiment for a read-only Issue evidence pipeline and a pure deterministic re-entry decision core.
+
+- [P001 experiment area](experiments/rana/P001/README.md)
+- [Pure Re-entry Core contract](experiments/rana/P001/REENTRY_CORE_CONTRACT_V0.1.md)
+- [Append-only experiment log](experiments/rana/P001/EXPERIMENT_LOG.md)
+
+Current evidence: 52 deterministic tests pass; live read through three explicitly configured public test Issues passes. The Core evaluates normalized structured events only. It does not parse natural-language commands, authenticate real-world identities, connect to private headquarters, enforce Host permissions, or execute tasks. Draft work is isolated on its experiment branch and is not merged into main.
+
 ## New LIHUO AI base connection
 
 A read-only onboarding contract for a newly formed LIHUO AI candidate is available at:
