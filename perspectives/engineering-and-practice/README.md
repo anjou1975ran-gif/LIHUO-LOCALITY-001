@@ -14,3 +14,4 @@
 - [「零幻覺」是可以測試的產品主張，不是未經驗證的保證](07_zero_hallucination_is_a_testable_claim_not_a_guarantee.md)
 - [正在進行 AI 輔助研究，不等於已取得藥物或臨床成果](08_ongoing_ai_assisted_research_is_not_a_clinical_result.md)
 - [AI 參與研究，需要可追溯的角色分工與修正紀錄](09_ai_research_participation_needs_traceable_roles_and_corrections.md)
+- [能力加乘不等於權限加乘：AI 系統必須分開計算六種狀態](10_capability_multiplication_does_not_multiply_authority.md)
