@@ -11,3 +11,4 @@
 
 - [原始文本控制語義，AI 必須承擔翻譯品質檢查](05_the_authoritative_source_controls_translation_and_ai_owns_quality_checks.md)
 - [問題框架太窄，可能讓整個解釋家族無法形成](06_a_narrow_problem_frame_can_suppress_entire_path_families.md)
+- [人機對話可以形成共同思考空間，但不必假設出現第三個獨立心智](07_human_ai_dialogue_can_create_a_shared_thinking_workspace.md)
