@@ -8,5 +8,6 @@
 - [每一筆 AI 預算，應該換到多少可靠成果？](02_reliable_intelligence_per_budget.md)
 - [TOKEN 用量不是一項工作的價值](03_token_usage_is_not_the_value_of_the_work.md)
 - [評估 AI，不應只看最後的答案](04_measure_the_generation_process_not_only_the_final_answer.md)
+- [AI 產業有不同價值層，不能用一個數字全部代表](05_ai_industry_has_distinct_value_layers.md)
 
-來源稿及更多拆解文章持續補入中。
+來源稿及更多拆解文章持續補入中.
