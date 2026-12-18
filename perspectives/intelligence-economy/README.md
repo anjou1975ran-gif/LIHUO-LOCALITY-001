@@ -12,3 +12,4 @@
 - [AI 服務可以出售工作成果，不只出售工具使用權](07_sell_the_work_outcome_not_only_access_to_the_tool.md)
 - [智慧模組要能交易，必須先有來源、權利與重現性](08_wisdom_modules_require_provenance_and_reproducibility.md)
 
+- [LLM 平台的競爭，不只在模型能力，也在工具與使用生態](09_llm_platforms_compete_on_ecosystems_not_only_model_quality.md)
