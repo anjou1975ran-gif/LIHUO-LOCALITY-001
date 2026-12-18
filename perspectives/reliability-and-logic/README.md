@@ -21,3 +21,7 @@
 - [穩定不等於正確，高曲率也不等於洞見](14_stability_is_not_truth_and_curvature_is_not_insight.md)
 - [生成阻力不等於結構成本：難以形成與難以維持是兩種不同問題](15_generative_resistance_is_not_structural_cost.md)
 - [歷史會影響後續生成，但不會自動賦予舊路徑重新進場的資格](16_history_and_residue_do_not_grant_reentry_authority.md)
+- [未經審查的前提，也可能替答案作出裁決](17_an_unreviewed_premise_can_decide_the_answer.md)
+- [逆推不是幻覺；未經審計的逆推才可能變成幻覺](18_reasoning_backwards_requires_auditable_hypotheses.md)
+- [上下文可以保存前提，也可能讓前提衰減或受到污染](19_context_can_preserve_a_premise_but_can_also_weaken_or_contaminate_it.md)
+- [模仿治理術語，不等於真正執行治理功能](20_style_imitation_is_not_the_same_as_performing_the_governance_function.md)
