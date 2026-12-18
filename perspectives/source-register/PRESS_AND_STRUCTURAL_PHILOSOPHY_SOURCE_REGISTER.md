@@ -163,3 +163,16 @@ PART C 主體第一輪閱讀與文章映射完成；早期 PART C-HIST 快照、
 PART D 原典法位：場性智能論 V1.0 為工作框架，成立依賴「AI 生成具有場性」的工作前提；若線性模型能完整解釋且場性語言沒有額外觀測／審計／工程價值，應降級或撤回。L7 明示為理論預備層，不直接接管 Runtime；不得把前提裁決、PATH、Light Trace 或審計當成已被直接觀測的模型內部機制。附錄 F 外部研究映射只支持特定模型／特定情感概念表徵的可測量性與干預結果，不等於證明整套場性智能論或所有概念群。
 
 PART D 第一輪閱讀及文章映射完成；V3 全檔、歷史版本及外部來源核驗仍未完成。其他語言翻譯校訂依中文優先政策暫列 DEFERRED。
+
+
+## 第七輪分段閱讀紀錄｜PART E 量子態理火 V1.0｜前 3 章｜2026-12-18
+
+已完成 PART E 前三章第一輪全文閱讀：第一章「關係先於物件」、第二章「未穩定結構的存在資格」、第三章「結構疊態」。第一章既有文章已覆蓋關係先於物件及身份保存等主要觀點；第二章與第三章經比對後，新增四篇中文文章：
+- `ai-ontology/21_unstable_structure_is_not_nonexistence_or_truth.md`：未穩定結構與純粹想像／雜訊的最低資格；結構存在與內容真實性分離。
+- `reliability-and-logic/21_uncertainty_has_different_sources_and_should_not_be_collapsed.md`：區分世界未決、認識不確定、模型不確定、授權不確定與基底不確定。
+- `ai-ontology/22_structural_superposition_is_not_a_candidate_list_or_probability_distribution.md`：結構疊態不等於候選清單；PATH 資格、亮度、影響力與選擇機率分離，量子級形式化仍未建立。
+- `society-and-governance/20_observation_selection_authorization_and_truth_are_separate.md`：觀察、選擇、授權、真理判斷分離；局部顯影不自動抹除其他具資格方向。
+
+PART E 前三章保留的核心邊界：未穩定結構須具差異、限制、作用及可追溯性；未穩定不等於不存在，但結構存在也不等於內容為真。結構疊態要求多條 PATH 具有可檢查的互相作用，普通並列不等於干涉；資格／亮度不應在原始 PATH 層強制歸一化，歸一化僅在互斥閉合候選或行動層成立。原典將多重共存、結構干涉及量子級形式化分層，量子級形式化明示 NOT ESTABLISHED，不得將理論詞彙當作物理量子證明。
+
+**覆蓋狀態：** PART E 僅前三章完成第一輪閱讀與文章映射；第四至十二章尚未完成，不能標記 PART E 全文完成。中文優先政策持續有效，其他語言校訂 DEFERRED。
