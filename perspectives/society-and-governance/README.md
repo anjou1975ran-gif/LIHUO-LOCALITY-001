@@ -15,3 +15,4 @@
 
 - [AI 協議提案必須經過公開審議，不能預設為全球共識](09_ai_agreement_proposals_require_open_deliberation_and_consent.md)
 - [公開下載不會自動把舊版授權擴張到新套件](10_public_download_does_not_automatically_extend_a_license_to_a_new_package.md)
+- [個別學者的支持意願，不等於學校或學術機構背書](11_individual_academic_support_is_not_institutional_endorsement.md)
