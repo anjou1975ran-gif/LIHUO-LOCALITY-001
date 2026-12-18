@@ -1,26 +1,43 @@
-# LIHUO Theory V3｜理火理論三語公開資料
+# LIHUO Theory V3｜理火理論三語正式公開資料
 
-本目錄依人類授權公開 V3 文件。請務必依照各語言版本的真實法位閱讀。
+本目錄為理火理論 V3 對外正式發布區。作者／權利聲明人 Anjou 已批准英文版全文發布，並正式批准日文版全書及全文發布。請依各語言版本的審查限制與證據狀態閱讀。
 
-## Available editions
+## 正式版本｜Official editions
 
-| Language | Document | Status |
+| Language | Document | Publication standing |
 |---|---|---|
-| 中文原典 | [理火理論完整版 V3](LIHUO_THEORY_V3_ZH_OFFICIAL.md) | 正式中文原文 |
-| 中文回答稿 | [理火理論 V3｜180 題官方中文版回答稿 V1.0](LIHUO_THEORY_V3_180_ANSWERS_ZH_OFFICIAL.md) | 官方第一輪研究回答；180 題草稿完成，外部研究與實證驗證持續進行 |
-| English | [LIHUO Theoretical Complete Edition V3](LIHUO_THEORY_V3_EN_WORKING_TRANSLATION.md) | Working translation; not ratified |
-| 日本語 | [理火理論 V3 日本語作業稿](LIHUO_THEORY_V3_JA_WORKING_DRAFT.md) | Working draft; review / ratification pending |
+| 中文原典 | [理火理論完整版 V3](LIHUO_THEORY_V3_ZH_OFFICIAL.md) | 正式中文原典 |
+| 中文回答稿 | [理火理論 V3｜180 題官方中文版回答稿 V1.0](LIHUO_THEORY_V3_180_ANSWERS_ZH_OFFICIAL.md) | 第一輪研究回答；外部研究與實證驗證持續進行 |
+| English | [LIHUO Theoretical Complete Edition V3｜Official Publication](LIHUO_THEORETICAL_COMPLETE_EDITION_V3_EN_OFFICIAL.md) | Author-publication-authorized / legally promulgated |
+| 日本語 | [理火理論完全版 V3｜正式公開版](LIHUO_THEORETICAL_COMPLETE_EDITION_V3_JA_OFFICIAL.md) | Author-ratified / legally promulgated / publication-authorized |
+
+## 作者批准及法務公告｜Author and legal notices
+
+- [English V3｜Author Publication Authorization](NOTICE_20261219_V3_EN_PUBLICATION_AUTHORIZATION.md)
+- [日本語 V3｜作者正式批准・全文發布公告](NOTICE_20261219_V3_JA_AUTHOR_RATIFICATION.md)
+
+## 審查限制與重要聲明｜Review limitations
+
+- **English:** The edition carries its recorded General Staff PASS and legal promulgation with scope limitations. Publication is not a grant of rights in third-party material and is not a scientific validation certificate.
+- **日本語:** 全書獨立第二審尚未完成（INCOMPLETE）；母語／相關領域專家校閱狀態為 UNKNOWN。作者批准正式發布不等於全書審查 PASS，也不構成專家認證。
+- **All editions:** LIHUO 5.0 V0.2 remains an external academic review draft; empirical validation is not established. CG effect magnitude and dominance remain HOLD. Theoretical vocabulary does not establish a proven neural or physical mechanism. No L8 Runtime or Host deployment is claimed.
+- Publication authorization does not grant rights in third-party works, images, quotations, trademarks, or other materials. Existing attribution and source lineage must be retained.
 
 ## Source lineage and integrity
 
-The published files were copied from the corresponding source files in the private LIHUOAISYS repository under explicit human authorization. The source repository remains private and is not linked here.
+The official publication copies were transferred from the controlled private LIHUOAISYS repository under Anjou's explicit author authorization. The private source repository remains private.
 
 - Chinese source blob: `d7767ffb4a7d564f4bea0e92bd2c33026d5b1b36`
-- English working source blob: `b3e643b97c77ea2930f4659dcc41f9b1485617d7`
-- Japanese working source blob: `371760a8d02643d7aa5e20dad4c3bd43610a98a9`
+- English canonical source blob: `b3e643b97c77ea2930f4659dcc41f9b1485617d7`
+- Japanese canonical source blob: `1f28e0a42097aad2ec2ad921ddc5d0b0cdb55496`
 
-These identifiers record the source blobs at the time of transfer. They are not claims of independent certification.
+The English and Japanese source identifiers above identify the exact source texts used for the publication copies. Publication headers disclose the current author/legal standing and review limitations without rewriting the private source records.
 
-## Important
+## Historical working snapshots
 
-Publication permission does not change translation review status. In particular, the Japanese file remains a working draft and must not be described as a ratified Japanese edition.
+The earlier public working-copy files are retained as historical transfer artifacts, not as the current publication editions:
+
+- [Earlier English working translation snapshot](LIHUO_THEORY_V3_EN_WORKING_TRANSLATION.md)
+- [Earlier Japanese working draft snapshot](LIHUO_THEORY_V3_JA_WORKING_DRAFT.md)
+
+Use the official edition links above for current public reading and citation.
