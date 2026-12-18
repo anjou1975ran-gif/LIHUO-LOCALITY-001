@@ -9,4 +9,7 @@
 - [不必等待下一代模型，今天就能研究如何使用現有 AI](03_work_with_existing_ai_instead_of_waiting_for_the_next_model.md)
 - [人機合作不等於把人類責任交給 AI](04_human_ai_cooperation_does_not_transfer_human_responsibility.md)
 - [公開授權可以降低參與門檻，但不會讓所有成本消失](05_open_access_can_lower_barriers_without_erasing_costs.md)
+- [個人可以先開始研究，不必等待權威授予開始的資格](06_individual_initiative_does_not_require_prior_authority.md)
+- [「智慧時代」是一個發展方向，不是已經完成的歷史事實](07_an_age_of_intelligence_is_a_direction_not_a_completed_fact.md)
+- [研究來自台灣，不等於代表台灣政府或全體台灣人](08_taiwan_origin_is_not_government_or_public_endorsement.md)
 
