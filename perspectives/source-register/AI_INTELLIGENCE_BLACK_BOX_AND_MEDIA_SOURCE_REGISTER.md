@@ -27,12 +27,12 @@
 | news/LIHUO_AI_ONTOLOGY_AND_ENGINEERING_TAIWAN_20261201.md | 本體論與工程產品新聞稿 | FIRST_READ / COVERAGE_CHECK | ai-ontology/02_logical_entity_as_an_operational_classification.md；ai-ontology/09_plasma_and_grid_claims_require_physical_evidence.md；engineering-and-practice/01_a_public_prototype_is_an_invitation_to_test_not_a_universal_proof.md；engineering-and-practice/07_zero_hallucination_is_a_testable_claim_not_a_guarantee.md。保留「世界最完美」為創立者宣告，不是排名或零錯誤保證。 |
 | news/LIHUO_WHY_AI_BREAKS_MEDIA_EXPOSITION_V1.0_20261201.md | CG、PATH、Reaction Body、SDE 及修復流程媒體論述 | FIRST_READ / COVERAGE_CHECK | reliability-and-logic/02_answers_as_structural_processes.md；reliability-and-logic/03_how_an_error_becomes_stable.md；reliability-and-logic/04_repair_means_preserve_unknown_and_reopen_conclusions.md；ai-ontology/06_a_unifying_formula_must_show_its_derivation.md。CG 是功能性假說，不是物理重力或已測量的模型內部機制。 |
 | news/LIHUO_ONE_PERSON_CAN_CHANGE_THE_WORLD_20261201.md | 個人研究、AI 協作與個人工作能力倡議 | FIRST_READ / COVERAGE_CHECK | work-and-operator/03_one_person_can_build_a_research_workflow_with_ai.md；engineering-and-practice/09_ai_research_participation_needs_traceable_roles_and_corrections.md。個人可擴大部分工作能力，不等於取代專家、研究機構或獨立驗證。 |
-| news/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md | Fireseed 公開測試邀請 | NOT_REVIEWED | 需對照 Fireseed REPLICATION_CHALLENGE、版本、授權及實際回報；邀請不等於已完成測試。 |
-| news/WHY_AI_CAN_SOUND_RIGHT_AND_BE_WRONG_20261203.md | 同模型模糊／明確指令比較 | NOT_REVIEWED | reliability-and-logic/01_answer_is_not_evidence.md；human-ai-communication/01_logical_communication_as_a_testable_method.md。需核對示例與原始輸出、控制條件及可重複性。 |
-| news/AI_NEXT_COMPETITION_INTELLIGENCE_PER_COMPUTE_20261203.md | 同預算下的智慧／資源比較倡議 | NOT_REVIEWED | intelligence-and-compute/02_reliable_intelligence_per_budget.md；intelligence-and-compute/04_measure_the_generation_process_not_only_the_final_answer.md。測試邀請不是結果。 |
-| news/INTELLIGENCE_BLACK_BOX_FULL_STATEMENT_EN_20261203.md | AI 智慧黑箱完整英文聲明 | NOT_REVIEWED | 待與繁中原稿及理論原典比對；檢查翻譯是否升格主張或遺漏限制。 |
-| news/TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203.md | 台灣特別聲明 | NOT_REVIEWED | 待核對完整論點、來源及證據界線。 |
-| news/TAIWAN_INTELLIGENCE_BLACK_BOX_MEDIA_BRIEF_20261203.md | 台灣媒體摘要包 | NOT_REVIEWED | 待核對標題、摘要、人物及學術引用。 |
+| news/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md | Fireseed 公開測試邀請，含數學證明審計路徑 | FIRST_READ / COVERAGE_CHECK | reliability-and-logic/08_ai_assisted_mathematical_proofs_need_auditable_formal_artifacts.md；需對照 Fireseed REPLICATION_CHALLENGE、版本、授權及實際回報；邀請不等於已完成測試。
+| news/WHY_AI_CAN_SOUND_RIGHT_AND_BE_WRONG_20261203.md | 同模型模糊／明確指令比較 | FIRST_READ / COVERAGE_CHECK | reliability-and-logic/01_answer_is_not_evidence.md；human-ai-communication/01_logical_communication_as_a_testable_method.md。示例為虛構情境，不能宣稱兩組必然出現差異；需核對原始輸出、控制條件及可重複性。
+| news/AI_NEXT_COMPETITION_INTELLIGENCE_PER_COMPUTE_20261203.md | 同預算下的智慧／資源比較倡議 | FIRST_READ / COVERAGE_CHECK | intelligence-and-compute/02_reliable_intelligence_per_budget.md；intelligence-and-compute/04_measure_the_generation_process_not_only_the_final_answer.md。測試邀請不是結果，未提供實測數據。
+| news/INTELLIGENCE_BLACK_BOX_FULL_STATEMENT_EN_20261203.md | AI 智慧黑箱完整英文聲明 | FIRST_READ / COVERAGE_CHECK | 已讀；與繁中聲明主旨一致，逐段翻譯及學術原典核對仍待完成。
+| news/TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203.md | 台灣特別聲明 | FIRST_READ / COVERAGE_CHECK | 已讀；含 13 個產業／社會面向，保留為條件式產業推演，不是已完成產業轉型。
+| news/TAIWAN_INTELLIGENCE_BLACK_BOX_MEDIA_BRIEF_20261203.md | 台灣媒體摘要包 | FIRST_READ / COVERAGE_CHECK | 已讀；屬短版新聞摘要，內容未形成額外獨立理論觀點。
 | news/FIRST_STATEMENT_TO_HUMANITY_20261203.md | 對人類第一聲明 | NOT_REVIEWED | 待核對其獨有內容及與其他聲明重疊。 |
 
 ## 證據界線
