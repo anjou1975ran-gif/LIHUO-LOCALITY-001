@@ -310,6 +310,71 @@ DOI：`10.52202/075280-0517`
 
 **暫定研究結論：** 目前外部研究已覆蓋多路徑搜尋、多代理協作、角色差異、同意度調節、投票／共識、早停、漂移偵測及漂移緩解。理火的潛在貢獻不能靠這些組件的重新命名來主張；真正待證的是「前提族作為獨立研究單位」及其分離、競爭、招募、終止／重開規則的整合，是否在 matched baseline 下帶來可重現、可解釋的增量。
 
+
+### 7.5 Zhang et al. (2025)｜What, How, Where, and How Well? A Survey on Test-Time Scaling in Large Language Models
+
+Paper page: `https://testtimescaling.github.io/`  
+Full text: `https://haolun-wu.github.io/assets/pdf/arxiv/arxiv_TTS_survey.pdf`  
+arXiv: `2503.24235`
+
+**Survey scope and taxonomy:**
+
+The paper proposes a four-axis taxonomy: what to scale, how to scale, where to scale, and how well to scale. Its method map explicitly includes:
+
+- Parallel scaling: repeated sampling, self-consistency, multi-agent sampling.
+- Sequential scaling: self-refinement, sequential revision, ReAct and other iterative methods.
+- Hybrid scaling: ToT, GoT, MCTS, beam search, multi-agent reasoning, and combinations of parallel and sequential methods.
+- Verification: outcome and process verification, state evaluators, reward/process models and tools.
+- Search: tree search, graph search, MCTS and other search methods.
+- Aggregation: majority voting, best-of-N, selection and fusion.
+- Evaluation: performance, controllability, scalability and efficiency.
+
+**Important prior-art implications:**
+
+1. The TTS field already systematically covers multi-agent sampling, tree/graph search, process/outcome verification, state evaluation, selection/fusion and adaptive computation. A generic architecture combining these is not enough to establish novelty.
+2. The survey explicitly lists open-ended task evaluation, but notes the absence of centralized objective benchmarks and the resulting difficulty of drawing conclusive quantitative claims. This reinforces the need to distinguish objective factual/logic tests from human-judged open-ended research tasks.
+3. Evaluation should not stop at answer accuracy. The survey separates performance, controllability, scalability and efficiency; efficiency includes token cost, FLOPs, latency, throughput, memory and reasoning-process waste.
+4. The survey formalizes reasoning efficiency as expected solution quality divided by computational cost. It also discusses redundancy, underthinking and overthinking; therefore any claim that additional premise-family competition improves reasoning must show quality gains relative to added cost and avoid rewarding unnecessary exploration.
+5. It discusses controllability metrics and fixed token budgets. A LIHUO benchmark should report budget adherence and actual consumed resources, not just the configured budget.
+6. The survey emphasizes there is no single scaling solution for every task; optimal compute depends on question difficulty and openness. Routing and stopping rules must be task-aware and empirically justified.
+
+**Difference boundary:** This survey is a broad TTS taxonomy, not a dedicated premise-family ontology review. It does not by itself establish whether the LIHUO Question Premise Family construct is novel or already equivalent to a method in its cited literature. The correct next action is to trace cited work around hypothesis diversity, planning, problem formulation, verifier feedback, and open-ended task evaluation.
+
+### 7.6 Ji et al. (2026)｜A Survey of Test-time Compute: bibliographic and abstract-level update
+
+Official ACL record: `https://aclanthology.org/2026.cl-3.10/`  
+DOI: `10.1162/coli.a.629`  
+Journal: *Computational Linguistics* 52(3), September 2026, pp. 1253–1307.
+
+The current official ACL record confirms the 2026 journal publication metadata. Its abstract classifies System-1 test-time compute around parameter updates, input modification, representation editing and output calibration; System-2 methods around repeated sampling, self-correction and tree search. The official full-text PDF endpoint was not accessible in this retrieval pass, so this item remains **ABSTRACT / METADATA VERIFIED; FULL TEXT OPEN**. A 2025 arXiv preprint is discoverable, but it is not substituted for the 2026 published version without a version-to-version comparison.
+
+### 7.7 TTS survey synthesis and benchmark consequence
+
+Across the three full-text method papers and the 2025 TTS survey, the field already has extensive coverage of:
+- Parallel / sequential / hybrid inference scaling;
+- candidate generation and state evaluation;
+- tree / graph search, pruning, backtracking and voting;
+- multi-agent roles, debate, consensus and agreement modulation;
+- verifiers, process reward and outcome reward;
+- adaptive compute, early stopping and budget control;
+- open-ended evaluation, pairwise preference, accuracy, efficiency and controllability.
+
+Accordingly, the most defensible remaining LIHUO research question is narrower:
+
+**Does explicit Question Premise Family modeling add measurable value beyond ordinary candidate-state / thought-tree / hypothesis-diversity methods when the task is open-ended and gold answers are unavailable?**
+
+A minimum falsifiable benchmark should include:
+
+1. Premise-family annotation protocol with inter-annotator agreement and disagreement retention.
+2. Distinction between answer diversity, persona diversity, reasoning-path diversity and premise-family diversity.
+3. Independent labels for factual premise, question premise family, assumptions, premise relations (compatible / incompatible / dependent / unknown), and evidence status.
+4. Baselines: single-pass, self-consistency, ToT/GoT-style search, standard MAD, and a premise-family-aware variant.
+5. Matched token/API budgets and identical base model, input, tools and evidence access.
+6. Metrics: premise-family coverage, genuinely new family rate, duplicate-family rate, evidence-groundedness, contradiction detection, false-positive rate, answer quality, calibrated abstention, token cost, latency and compute.
+7. Ablations removing premise-family labels, cross-family recruitment, challenger generation, and multi-state termination/reopening independently.
+8. Preregistered success/failure thresholds and held-out tasks. If the premise-family-aware system does not outperform matched baselines or only increases cost, the claimed contribution must be narrowed or retired.
+
+This is a proposed validation contract, not a claim that the experiment has already been performed.
 ## 6. 權利及附件：本輪只登記、不擴張
 
 依 Fireseed 專項來源清冊，目前可確認的工作界線為：
