@@ -79,3 +79,23 @@ These results establish the Provider prototype's tested GET path and one live no
 ### Evidence boundary
 
 This establishes a working public read/evidence pipeline, not the RANA re-entry decision engine. Command parsing, issuer authority, ACK/retirement semantics, revocation, freshness policy, task-local authorization, RESUME_ALLOWED/DENY/SKIP decisions, persistent recovery and live multi-page comments remain unimplemented or unverified. The orchestrator deliberately cannot authorize or execute work.
+
+
+## Run 003｜Three-route live invocation reconstruction｜2026-12-18
+
+- Workflow commit: `3ca69a2dd76c42777ad5bcde325f996107df38ca`
+- Workflow: [Run 50269874974](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50269874974)
+- Python: 3.11
+- Compile: PASS.
+- Deterministic regression: **27 / 27 PASS**.
+- Live probe: PASS through Provider → exact-route Reader → invocation Orchestrator.
+- Explicit public fixture routes: `FIXTURE_A → Issue #3`, `FIXTURE_B → Issue #4`, `FIXTURE_C → Issue #5`.
+- All three returned exact repository ID `1472649171`, unique Issue node IDs, terminal pagination, and CONSISTENT snapshots.
+- Observed comments: Issue #3 = 0; Issue #4 = 1; Issue #5 = 1.
+- Invocation status: `EVIDENCE_COMPLETE`; decision: `EVIDENCE_READY_FOR_CORE_REVIEW`.
+- `tasks_executed=0`; `authorization_performed=false`.
+- These are three public test fixtures, not the operational INPUT/TASK/OUTPUT routes. No Issue title, label or body was used to infer a route role.
+
+### Evidence boundary
+
+This verifies one invocation can independently request and collect evidence for three exact configured Issue routes. It does not yet parse an INPUT command to derive TASK/OUTPUT references, determine issuer authority, validate ACK or retirement semantics, reconstruct prior command state, or authorize resumed work. No persistent state or cross-invocation recovery is implemented. Live multi-page comment data remains unverified; each live fixture currently returned one terminal page.
