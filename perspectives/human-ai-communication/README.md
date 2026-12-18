@@ -5,5 +5,5 @@
 ## 觀點文章
 
 - [把人機溝通當成可以檢驗的方法](01_logical_communication_as_a_testable_method.md)
+- [人機溝通品質，也可以成為 AI 產業競爭能力](02_communication_quality_is_an_industry_capability.md)
 
-來源稿及更多拆解文章持續補入中。
