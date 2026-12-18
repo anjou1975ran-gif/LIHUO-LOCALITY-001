@@ -1,7 +1,7 @@
 # RANA P001｜原型測試區
 
 **位置：** LIHUO-LOCALITY-001 / Public Research City  
-**狀態：** TEST AREA OPEN / PROVIDER NOT YET IMPLEMENTED / NO ACCEPTANCE CLAIM  
+**狀態：** PROVIDER PROTOTYPE IMPLEMENTED / UNIT TESTS PASS / LIVE PUBLIC READ PARTIALLY VERIFIED / NOT ACCEPTANCE-RATIFIED  
 **建立日期：** 2026-12-18  
 **實驗分支：** `rana-p001-test-area-20261218`
 
@@ -24,6 +24,9 @@
 ## 目錄
 
 - [Provider Contract](PROVIDER_CONTRACT_V0.1.md) — GitHub 唯讀 Provider 的介面及安全要求。
+- [Provider implementation](rana_github_provider.py) — stdlib-only GitHub REST GET adapter。
+- [Provider tests](../../../tests/test_rana_github_provider.py) — fake transport、pagination、failure injection tests。
+- [Provider CI](../../../.github/workflows/rana-p001-provider.yml) — compile、unit tests、live public read probe。
 - [Experiment Protocol](EXPERIMENT_PROTOCOL_V0.1.md) — 測試階段、測試案例與通過門檻。
 - [Experiment Log](EXPERIMENT_LOG.md) — 每次實驗的實際執行紀錄。
 
