@@ -581,6 +581,69 @@ HypoGeniC 已涵蓋 error-driven hypothesis expansion；MOOSE-Chem2 已涵蓋 co
 - **終止層**：允許多個框架並存、條件性結論、不可比較或 structured non-closure，而非強迫單一最高分答案。
 - **實驗層**：必須證明這些層級區分相對 SHELDON、MOOSE-Chem2、ResearchBench、HypoGeniC、TruthHypo/KnowHD 有額外增益，且成本可接受。
 
+
+### 7.15 Baek et al. (2025)｜ResearchAgent：自動問題定義、方法設計與多代理迭代審查
+
+ACL NAACL-HLT 2025 official full paper: `https://aclanthology.org/2025.naacl-long.342/`  
+Full PDF: `https://aclanthology.org/2025.naacl-long.342.pdf`  
+DOI：`10.18653/v1/2025.naacl-long.342`
+
+**方法與先行技術：**
+
+- ResearchAgent 明確將 research idea 定義為 problem (p)、method (m)、experiment design (d) 三部分，依序執行 problem identification → method development → experiment design。
+- 從 core scientific paper 開始，沿 citation graph 讀取相關文獻，並以跨論文 entity-centric knowledge store 尋找概念交叉點。
+- Problem Identification prompt 要求基於 target paper、related papers、entities，提出一個 original、clear、feasible、relevant、significant 的新 research problem。
+- 將 problem、method、experiment design 分別交由五項評估標準，使用多個 ReviewingAgents 迭代回饋；標準由人類研究者的評分樣本誘導。
+- 以 300 篇 core papers、多學科研究資料，使用 10 名有至少三篇論文的研究者進行人類評估；並比較 entity／reference retrieval 消融。
+- 研究報告迭代 refinement 約三輪後提升趨於飽和；作者指出其知識庫只從有限論文標題／摘要抽取 entities，且 15 個 ReviewingAgents 的五項標準仍不能涵蓋所有學科的全部評估視角；研究想法仍需實驗驗證。
+
+**對理火的影響：**
+
+1. 「先定義新問題，再設計方法與實驗，並以多個 AI reviewer 迭代修正」已有同行評審先行系統；理火不得把 problem identification + multi-agent review + iterative refinement 整體當作新穎性。
+2. ResearchAgent 的 problem identification 以一篇 core paper 為焦點，輸出一個新 research problem；其公開 prompt 未明示將同一輸入拆成多個互斥／替代的 question-framing families，也未明示 Post-R2 uniqueness/plurality audit。
+3. 但它確實能跨領域引入新 entities，並透過問題生成與 reviewer feedback 改變研究方向；理火若宣稱跨框架重構問題，必須證明不是 ResearchAgent 的 problem generation／review refinement 的另一種實例。
+4. ResearchAgent 的評估標準包括 problem originality、relevance、feasibility、significance；這些是問題品質評估，不等於對問題前提族做分類、相容性審查及跨族招募。
+5. 後續 benchmark 應將 ResearchAgent 加入問題生成 baseline，並將「問題品質提升」與「問題框架多元覆蓋」分開測量。
+
+### 7.16 Hu et al. (2024)｜Nova：迭代規劃與搜尋以提高研究想法新穎性／多樣性
+
+arXiv full paper: `https://arxiv.org/abs/2410.14255`  
+PDF: `https://arxiv.org/pdf/2410.14255`  
+版本：arXiv preprint v2（2024-10-27）；本輪以全文預印本核對，非同行評審發表狀態聲明。
+
+**方法與先行技術：**
+
+- 從 seed paper 產生 15 個初始 idea，結合 10 種科學發現理論／方法。
+- 其中明確包含 Define New Scientific Problems：識別理論異常、探索理論邊界與適用範圍、跨學科整合、重訪被忽略的歷史問題。
+- 另含 Propose New Hypotheses、Explore Limitations、Abstract General Laws、Construct/Modify Theoretical Models、Design Critical Experiments、Explain Anomalies、Evaluate Competing Theories、Scientific Paradigm Shift。
+- 其中第 8 項要求 revisiting basic assumptions、developing auxiliary hypotheses、exploring new explanatory frameworks、integrating multidisciplinary perspectives；第 9 項要求比較競爭理論的解釋力、預測力、簡潔性及經驗適切性。
+- 每輪由 LLM 規劃新知識檢索，再產生新 idea；每個 idea 每輪產生 10 個候選，self-reflection 後保留 3 個；三輪後由 405 個 seed ideas 聚類成 100 個 final ideas。
+- 以 170 篇 seed papers 比較 AI-Researcher、AI-Scientist、ResearchAgent；使用 Swiss Tournament ranking、embedding-based novelty／duplicate 指標及 10 名專家的人類評估。
+- 作者報告 unique novel ideas 為無 iterative planning baseline 的 3.4 倍，top-rated ideas 至少 2.5 倍；human evaluation 中 Nova 產生 37.5% top-four overall-quality ideas。
+
+**對理火的影響：**
+
+1. 這是直接涉及「重新定義問題、探索理論邊界、重訪假設、提出新解釋框架、評估競爭理論」的先行研究；QPF 不得把上述一般方法本身宣稱為原創。
+2. Nova 以科學發現理論提示生成多個 research ideas，並透過規劃搜尋外部知識提高 novelty／diversity；它不只是普通多路徑 CoT。這比一般 idea generation baseline 更接近理火跨框架探索。
+3. 但其目標是從 seed paper 提出新 research ideas，未明示將一個既定 user question 的替代語義框架作為獨立型別，也未明示區分 Question Premise Family 與該框架內 factual premises。
+4. 其迭代在三輪後新 idea 增量趨緩，且沒有 reward function 來評估 planning/search quality；作者也指出這些限制。理火如採更複雜的 Post-R2／R3+ 競爭，必須證明其邊際效益與成本優於簡單迭代規劃。
+5. Nova 的 novelty／diversity 以 embedding similarity 與 Swiss Tournament 等指標衡量，不能直接證明「不同問題前提族」的語義正交性或實質差異；理火應避免以文字差異當作 QPF 多樣性。
+
+**對 QPF 的關鍵風險：** Nova 的科學發現方法表已包括「新問題定義」「基本假設重訪」「新解釋框架」「競爭理論評估」；這些在概念層與 QPF 的目的高度相鄰。理火只有在提出可操作的分類層級、同題多框架審查、與 factual premises 分型，以及可重現的跨框架招募規則後，才可能形成可檢驗的差異。
+
+### 7.17 ResearchAgent／Nova 與 QPF 的邊界整理
+
+| 面向 | ResearchAgent | Nova | LIHUO QPF 候選差異 |
+|---|---|---|---|
+| 問題生成 | 從 core paper 產生新 research problem | 依科學發現理論提出新問題與 idea | 對同一既定問題生成多個不同 question framings |
+| 前提重審 | 以文獻與跨域 entities 啟發新問題 | 明確重訪假設、異常與新解釋框架 | 把問題框架本身作為獨立型別，與框架內 factual premises 分開 |
+| 多樣性 | 多 reviewer 迭代 refinement | 15 seed ideas、多輪規劃搜尋、聚類 | 不是只增加 idea 數量，而是辨識不同的問題語義家族 |
+| 競爭 | reviewer criteria 評估 problem/method/experiment | novelty/quality tournament、idea selection | R2 後強制審查初始框架是否唯一，對替代框架跨族招募 |
+| 證據 | citation graph、entity store、references | iterative retrieval of recent papers | 每個 factual premise 的支持／反駁／未知與來源品質獨立追溯 |
+| 終止 | refinement 約三輪趨於飽和 | 三輪後新 idea 增量趨緩 | 以 premise-family coverage／marginal value 決定閉合、重開或 structured non-closure |
+
+**目前差異定位應由「提出新問題」收斂為「對一個既定問題的解讀本身做明確、可審計的多框架分解與唯一性審查」。** 這仍是待證研究假說，不是已成立原創性結論。
+
 ## 6. 權利及附件：本輪只登記、不擴張
 
 依 Fireseed 專項來源清冊，目前可確認的工作界線為：
