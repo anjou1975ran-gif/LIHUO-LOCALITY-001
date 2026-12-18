@@ -26,3 +26,4 @@
 - [Reaction Body 不是候選答案清單，而是多條 PATH 彼此作用的動態關係](17_reaction_body_is_dynamic_relation_not_a_candidate_list.md)
 - [Closure Gravity 是生成收束的功能性假說，不是物理重力](18_closure_gravity_is_a_functional_hypothesis_not_a_physical_force.md)
 - [Transformer 的 Attention，不是人類心理注意力的直接測量](19_transformer_attention_is_not_a_psychological_attention_measure.md)
+- [四代理論是累積的研究層次，不是四套互相淘汰的本體](20_four_theory_generations_are_cumulative_not_mutually_replacing.md)
