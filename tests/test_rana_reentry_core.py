@@ -171,9 +171,12 @@ class ReentryCoreTests(unittest.TestCase):
         self.assertIn("MULTIPLE_ACTIVE_RESUME_COMMANDS", task_result(result)["reasons"])
 
     def test_task_local_hold_does_not_hold_unrelated_task(self):
-        events = ready_events("T1") + [
+        events = [
+            event("e1", "RESUME_REQUEST", "issuer", "T1", "09:50", command_id="C1"),
             event("e4", "RESUME_REQUEST", "issuer", "T2", "09:50", command_id="C2"),
+            event("e2", "ACK", "worker", "T1", "09:51", command_id="C1"),
             event("e5", "ACK", "worker", "T2", "09:51", command_id="C2"),
+            event("e3", "TASK_ACCEPTED", "worker", "T1", "09:52", command_id="C1"),
             event("e6", "TASK_ACCEPTED", "worker", "T2", "09:52", command_id="C2"),
             event("e7", "HOLD", "issuer", "T2", "09:53"),
         ]
