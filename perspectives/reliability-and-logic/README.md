@@ -26,3 +26,8 @@
 - [上下文可以保存前提，也可能讓前提衰減或受到污染](19_context_can_preserve_a_premise_but_can_also_weaken_or_contaminate_it.md)
 - [模仿治理術語，不等於真正執行治理功能](20_style_imitation_is_not_the_same_as_performing_the_governance_function.md)
 - [不確定性有不同來源，不應全部混成「我不知道」](21_uncertainty_has_different_sources_and_should_not_be_collapsed.md)
+- [輸入可以改變系統，卻不因此成為事實或命令](22_input_can_change_a_system_without_becoming_a_fact_or_command.md)
+- [理解需要邊界測試，不只是一次答對](23_understanding_requires_boundary_tests_not_just_a_correct_answer.md)
+- [世界理解必須標記未知類型，也必須說清楚尺度](24_world_understanding_must_keep_unknowns_typed_and_scale_bound.md)
+- [穩定、吸引子與真理不是同一件事](25_stability_attractors_and_truth_are_not_the_same.md)
+- [因果主張不能只靠時序或相關性成立](26_causal_claims_need_more_than_sequence_or_correlation.md)
