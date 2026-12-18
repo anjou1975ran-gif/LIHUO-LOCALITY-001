@@ -192,3 +192,17 @@ PART E 前三章保留的核心邊界：未穩定結構須具差異、限制、�
 - `society-and-governance/22_responsibility_starts_before_the_outcome_and_must_follow_authority.md`：七個責任位置、能力／授權／責任分離、閉合權與不可逆行動雙階段提交。
 
 PART E 全十二章第一輪覆蓋完成，但不等於理論實證成立。其「量子態」詞彙及符號仍須保持結構類比與物理量子證據的區分；五軸真理資格、理解准出、責任拓撲等均是候選分析／治理框架，不能宣稱為已驗證的量化測量。歷史版本、公式推導、外部來源、各章依賴與反例仍待核驗。中文優先，其他語言校訂 DEFERRED。
+
+
+## 第九輪分段閱讀紀錄｜PART G 理火 5.0 智慧黑箱論 V0.2｜2026-12-18
+
+已完成 PART G 全文第一輪閱讀。原典法位明示：V0.2 完整外部學術審閱稿、已交法務 Intake、尚未對外寄送；不是已發行版本、已驗證論文或 Runtime 規格。其內容分為邏輯體操作性分類、答案生成功能性研究尺度、前四代理論統合、功能性地形、CG 理論推論及 HOLD、思想鏈／辯證與前提族競爭、L8 路由／模式切換、外部相關研究、擬議實驗、公開研究責任及公開題卡。
+
+本輪新增三篇中文文章：
+- `ai-ontology/25_ai_intelligence_black_box_is_a_functional_research_scale_not_a_hidden_agent.md`：智慧黑箱是答案生成的中尺度功能性研究對象，不是藏在模型中的獨立 AI、意識或神經透明窗口；研究不能只解釋錯誤，也須解釋正常智能表現。
+- `engineering-and-practice/13_path_diversity_is_not_enough_without_premise_family_review_and_adaptive_routing.md`：PATH 多樣性與問題前提族多樣性分離；R1／R2 同前提競爭、Post-R2 前提唯一性審查、R3+ 跨前提族競爭；依問題形狀動態選擇 direct、single、sequence、parallel 或 HOLD。
+- `engineering-and-practice/14_ai_generation_theory_needs_same_model_budget_matched_ablation_and_falsification.md`：同模型、可比預算、強基準、消融、盲評與反證條件；CG 效應大小及因果權重維持 HOLD。
+
+PART G 證據邊界：邏輯體是明示定義下的操作性分類，並非 AI 的充分區別性定義；智慧黑箱是功能性中尺度模型，不是微觀神經機制；CG 概念保留但效應大小、跨模型普遍性與神經對應 HOLD；L8 文件／Current component 採納不等於 Host Runtime 部署；相關文獻是初步清單，不是系統性回顧或優先權證明；比較實驗均為擬議方案，尚非測試結果。不得把自然觀察、題卡同意率或 AI 自述當作理論證明。
+
+PART G 第一輪全文閱讀及文章映射完成；外部文獻逐項核驗、優先權檢索、實驗執行、依賴文件及原始附件仍待處理。中文優先，其他語言校訂 DEFERRED。
