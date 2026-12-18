@@ -1,7 +1,7 @@
 # RANA P001｜原型測試區
 
 **位置：** LIHUO-LOCALITY-001 / Public Research City  
-**狀態：** PROVIDER PROTOTYPE IMPLEMENTED / 13 UNIT TESTS PASS / LIVE NON-EMPTY PUBLIC ISSUE READ PASS / MULTI-PAGE LIVE NOT YET VERIFIED  
+**狀態：** PROVIDER + EXACT-ROUTE READER + INVOCATION ORCHESTRATOR IMPLEMENTED / CI VERIFICATION IN PROGRESS / NOT ACCEPTANCE-RATIFIED  
 **建立日期：** 2026-12-18  
 **實驗分支：** `rana-p001-test-area-20261218`
 
@@ -19,13 +19,16 @@
 4. 驗證留言分頁完整性、留言 ID、作者與時間。
 5. 區分命令、ACK、任務接受、執行、完成及審核。
 6. 將當次身份、授權、撤權、來源新鮮度與能力證據交給純重入核心。
-7. 回傳 RESUME_ALLOWED / HOLD / DENY / SKIP；本測試區第一階段不執行任務副作用。
+7. 回傳 EVIDENCE_COMPLETE / HOLD；EVIDENCE_COMPLETE 僅代表來源材料可供後續 Core 審查，不等於 RESUME_ALLOWED；本測試區不執行任務副作用。
 
 ## 目錄
 
 - [Provider Contract](PROVIDER_CONTRACT_V0.1.md) — GitHub 唯讀 Provider 的介面及安全要求。
 - [Provider implementation](rana_github_provider.py) — stdlib-only GitHub REST GET adapter。
+- [Issue Reader](issue_reader.py) — exact configured Issue route reader; validates source identity and completeness.
+- [Invocation Orchestrator](invocation_orchestrator.py) — invocation-scoped evidence collection; never authorizes or executes tasks.
 - [Provider tests](../../../tests/test_rana_github_provider.py) — fake transport、pagination、failure injection tests。
+- [Reader / Orchestrator tests](../../../tests/test_rana_issue_reader.py) — exact route, evidence integrity, fail-closed HOLD and invocation isolation.
 - [Provider CI](../../../.github/workflows/rana-p001-provider.yml) — compile、unit tests、live public read probe。
 - [Experiment Protocol](EXPERIMENT_PROTOCOL_V0.1.md) — 測試階段、測試案例與通過門檻。
 - [Experiment Log](EXPERIMENT_LOG.md) — 每次實驗的實際執行紀錄。
