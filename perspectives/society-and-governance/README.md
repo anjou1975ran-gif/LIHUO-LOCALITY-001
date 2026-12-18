@@ -14,3 +14,4 @@
 - [研究來自台灣，不等於代表台灣政府或全體台灣人](08_taiwan_origin_is_not_government_or_public_endorsement.md)
 
 - [AI 協議提案必須經過公開審議，不能預設為全球共識](09_ai_agreement_proposals_require_open_deliberation_and_consent.md)
+- [公開下載不會自動把舊版授權擴張到新套件](10_public_download_does_not_automatically_extend_a_license_to_a_new_package.md)
