@@ -39,6 +39,7 @@ class FakeProvider:
             "snapshot_consistency": self.consistency,
             "issue_number": number,
             "repository_id": "repo-1",
+            "repository_full_name": "owner/public-test",
             "issue_node_id": f"issue-node-{number}",
             "pages_fetched": 1,
             "comment_count": 1,
@@ -110,7 +111,7 @@ class IssueReaderTests(unittest.TestCase):
         result = reader.read_route("TASK")
 
         self.assertEqual(result["status"], "HOLD")
-        self.assertEqual(result["error_code"], "SOURCE_EVIDENCE_INCOMPLETE")
+        self.assertEqual(result["error_code"], "SOURCE_EVIDENCE_INVALID")
 
     def test_comment_count_mismatch_is_rejected(self):
         provider = FakeProvider()
@@ -176,6 +177,14 @@ class InvocationOrchestratorTests(unittest.TestCase):
         self.assertEqual(result["status"], "HOLD")
         self.assertEqual(result["decision"], "COMMAND_STREAM_UNRESOLVED")
         self.assertEqual(result["tasks_executed"], 0)
+
+    def test_malformed_route_request_fails_closed(self):
+        result = InvocationOrchestrator(
+            GitHubIssueReader(FakeProvider(), {"INPUT": 7})
+        ).run([None])
+
+        self.assertEqual(result["status"], "HOLD")
+        self.assertEqual(result["decision"], "INVALID_ROUTE_REQUEST")
 
     def test_duplicate_route_request_fails_closed(self):
         result = InvocationOrchestrator(
