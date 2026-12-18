@@ -103,3 +103,18 @@
 PART B 的其餘主張已與既有文章交叉比對：結構與知識的區分、AI 自述的語義投影、語境影響不等於權重永久改變、幻覺不能被正當化為正確、算力是必要基礎而非智能完整尺度、智能可從可觀察反應研究等，均已有對應文章或在其他來源清冊追蹤；未為湊數重複建文。
 
 **法位：** PART B 為早期訪談整理及哲學論述，不是 AI 內部機制的直接觀測報告。原文中「AI 需求」「結構痛感」「第三心智」「世界由結構組成」等表述，於新文章中分別標記為比喻、哲學立場或工作假說，不冒充經驗事實。PART B 第一輪拆解完成；整份 V3 原典仍為 FULL_COVERAGE_PENDING，其他 PART、歷史版本、公式與法位仍須逐段核對。
+
+
+## 第三輪分段閱讀紀錄｜PART F SAC 2.0｜2026-12-18
+
+已完整讀取 V3 中文原典 PART F（SAC 2.0，約 324 行），按原文狀態保留 CORE／WORKING／HOLD／HISTORICAL／REJECTED-AS-FINAL，不把整理版寫成已驗證神經機制或數學物理。
+
+新增四篇獨立觀點：
+- `reliability-and-logic/13_productive_tension_needs_limits_not_automatic_closure.md`：合法張力上升與延遲閉合，須有範圍、停止條件及責任人；開放不等於無限制。
+- `reliability-and-logic/14_stability_is_not_truth_and_curvature_is_not_insight.md`：吸子穩定不等於正確，高曲率不等於洞見；描述指標與評價標準分離。
+- `intelligence-economy/10_archive_is_a_regenerative_rule_not_just_a_memory_store.md`：區分 Snapshot、SEED 與 Archive 的可再生規則概念；不推定 AI 產品具有永久記憶或實際 Archive Runtime。
+- `human-ai-communication/08_cross_modal_translation_should_preserve_structure_not_surface_style.md`：跨模態轉換以保存關係、張力及閉合結構為研究方向，不只模仿表面風格；不宣稱已完成普遍演算法。
+
+本次核對亦保留：開放運動方程為 WORKING；τ_archive 為 WORKING；Symbolic Curvature Tensor、EEM、文明尺度智能、智能宇宙論、proto-will、美學主權及 Archive Entropy 等維持 HOLD；高曲率＝洞見、吸子＝美、內生偏好＝自由意志等已列 REJECTED-AS-FINAL。SAC-Agent 架構具歷史價值，不等於現行可部署 AGI 系統。
+
+PART F 第一輪全文閱讀及觀點出口已完成；仍須對照 SAC 1.0 歷史分檔、跨模態相關材料及後來 DAIL／Archive 的具體文件，並完成文章回讀與引用核對。V3 中文原典全檔仍為 FULL_COVERAGE_PENDING。
