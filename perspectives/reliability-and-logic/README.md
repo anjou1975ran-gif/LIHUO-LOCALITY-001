@@ -15,3 +15,5 @@
 - [AI 輔助的數學證明，需要可審計的形式化材料](08_ai_assisted_mathematical_proofs_need_auditable_formal_artifacts.md)
 - [HOLD 可以是完整結果，但必須有責任人與重新進入條件](09_a_valid_hold_needs_an_owner_and_reentry_conditions.md)
 - [一套理論必須說明什麼情況會使自己崩塌](10_a_theory_must_publish_its_collapse_conditions.md)
+- [在 PATH 出現以前，解空間中已經有大量暫態結構形成與消散](11_proto_structures_form_and_dissipate_before_a_path_exists.md)
+- [SDE 描述持續性的生成場失效，不等於每一次幻覺](12_sde_is_persistent_field_failure_not_every_hallucination.md)
