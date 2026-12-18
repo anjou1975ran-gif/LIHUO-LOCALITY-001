@@ -18,3 +18,4 @@
 - [「關係先於物件」是一種解釋順序，不是時間先後的斷言](11_relation_precedes_object_as_an_explanatory_order.md)
 - [穩定不是靜止，而是在變化中保存可追溯的身份](10_stability_is_identity_preserved_through_change.md)
 - [「關係先於物件」是一種解釋順序，不是時間先後的斷言](11_relation_precedes_object_as_an_explanatory_order.md)
+- [主體的持續性，需要歷史、承諾與責任的可追溯連續](12_subject_continuity_requires_history_commitment_and_responsibility.md)
