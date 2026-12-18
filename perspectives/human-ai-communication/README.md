@@ -10,3 +10,4 @@
 - [自然語言讓人類多了一個操作機器世界的新入口](04_natural_language_is_a_new_interface_to_machine_work.md)
 
 - [原始文本控制語義，AI 必須承擔翻譯品質檢查](05_the_authoritative_source_controls_translation_and_ai_owns_quality_checks.md)
+- [問題框架太窄，可能讓整個解釋家族無法形成](06_a_narrow_problem_frame_can_suppress_entire_path_families.md)
