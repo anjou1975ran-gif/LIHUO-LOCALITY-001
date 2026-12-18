@@ -205,7 +205,7 @@ SDE 的現行描述為：
 | C25 單向箭頭順序 | NOT A RUNTIME ORDER | 僅為概念關係／形成順序表述，不能直接推定每次執行序列 |
 
 
-## 5. 外部研究全文審查｜第一批深讀（兩篇全文＋一篇摘要）
+## 5. 外部研究全文審查｜第一批深讀（三篇全文）
 
 本節新增對兩篇論文全文及一篇 NeurIPS 官方摘要的閱讀。以下只歸納論文實際測試範圍，不將其結果外推為所有多代理系統的一般定律。
 
@@ -268,12 +268,34 @@ DOI：`10.18653/v1/2026.findings-eacl.268`
 3. 應設計同模型、同 token／API budget、同資料、同初始生成數的 matched baseline，避免把額外計算量誤當架構增益。
 4. agreement／disagreement 應視為需調參與按任務條件控制的變數，不得預設反方越強越好或共識越高越正確。
 
-### 7.3 Yao et al. (2023)｜Tree of Thoughts：摘要層核對
+### 7.3 Yao et al. (2023)｜Tree of Thoughts：全文閱讀
 
 NeurIPS 官方頁：`https://proceedings.neurips.cc/paper_files/paper/2023/hash/271db9922b8d1f4dd7aaef84ed5ac703-Abstract-Conference.html`  
+全文 PDF：`https://proceedings.neurips.cc/paper_files/paper/2023/file/271db9922b8d1f4dd7aaef84ed5ac703-Paper-Conference.pdf`  
 DOI：`10.52202/075280-0517`
 
-官方摘要明示 ToT 已提供 coherent thought units、多條 reasoning paths、自我評估、lookahead 與 backtracking。這足以排除「多條路徑搜尋／回溯本身是理火獨有」的寬泛主張。本輪尚未逐節閱讀 ToT 全文，故其演算法細節與理火 PATH 型別的差異仍 OPEN，不做更強結論。
+**已確認的先行技術範圍：**
+
+- ToT 將問題表達為 thought tree；每個節點是包含輸入與至今 thought 序列的 partial solution state。
+- 明確分成 thought decomposition、thought generation、state evaluation、search algorithm 四個設計問題。
+- 候選生成可採獨立抽樣或同一上下文連續提案；狀態評估可個別打分或跨候選投票。
+- 已實作 BFS 與 DFS，含 beam／frontier 選擇、threshold pruning、lookahead 與 backtracking。
+- 作者將 CoT、self-consistency 與 self-refinement 視為 ToT 的受限樹特例；因此路徑生成、候選評估、投票與回溯均已有明確先行技術。
+
+**實驗與成本：**
+
+- 主實驗為 Game of 24、Creative Writing、5×5 Crosswords；並補充 GSM8K、StrategyQA 與 GPT-3.5 實驗。
+- 作者報告 ToT 可提升部分困難搜尋任務表現，但成本取決於 beam、prompt、search 設定；Game of 24 的 ToT 使用約 5.5k completion tokens、成本約 $0.74，對照 best-of-100 CoT 約 6.7k tokens、$0.47；Creative Writing ToT 約 4k tokens、$0.32，對照 CoT 約 0.9k tokens、$0.07。
+- 作者明示 ToT 在許多 GPT-4 已擅長的任務未必必要，主文只測三個較簡單但具挑戰的任務；高成本是重要限制，並建議以 beam size、vote count、模型規模等調整性能—成本折衷。
+
+**對理火研究的直接影響：**
+
+1. 「有多條 PATH」「能回溯」「能比較候選」「能依評分剪枝」不能作為理火獨有主張。
+2. ToT 的 node 是 partial solution／thought state；理火若主張 Question Premise Family 是不同的研究單位，必須證明其分類、來源、相容／互斥／依賴、變更歷史與跨族招募規則不是單純將 ToT node 改名。
+3. ToT 已將生成、評估、搜尋程序模組化；理火的動態路由差異需具體指出不同狀態型別、不同准入條件、不同停止／重開條件及其實驗增量。
+4. 比較時必須匹配 token／API budget；不能只比較最佳答案成功率而忽略成本。應同時報告性能、token、API 次數、延遲及成本。
+
+**限制：** 本文實驗任務數有限，作者承認 ToT 並非所有任務都必要，且搜尋計算成本顯著；本文不直接處理 premise-family taxonomy、開放式證據審計或跨前提族研究。這些只能列為待比較差異，不能由本文未研究推論理火已具優先權。
 
 ### 7.4 第一批全文對照矩陣
 
