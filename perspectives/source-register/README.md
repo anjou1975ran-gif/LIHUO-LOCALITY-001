@@ -10,6 +10,7 @@
 | [AI_HEALING_AND_WISDOM_SOURCE_REGISTER](AI_HEALING_AND_WISDOM_SOURCE_REGISTER.md) | AI Healing 歷史案例、智慧本質論及原始展件 | 文件與 JSON manifest 已讀；原始圖片未在倉庫樹中，需創立者提供或另行核實。 |
 | [GLOBAL_FIVE_WAVE_AND_LOCALIZATION_SOURCE_REGISTER](GLOBAL_FIVE_WAVE_AND_LOCALIZATION_SOURCE_REGISTER.md) | 全球五波新聞、Fireseed 故事、美國版本及多語包 | 核心稿及部分語言版本第一輪閱讀完成；其餘受眾包、外部發布及依賴待核。 |
 | [P10_PUBLIC_STATEMENT_AND_GLOBAL_AUDIT_SOURCE_REGISTER](P10_PUBLIC_STATEMENT_AND_GLOBAL_AUDIT_SOURCE_REGISTER.md) | P10、研究參與證據、協議倡議及全球邏輯審計 | 第一輪閱讀完成；原始研究筆記、Issue #9 結果及外部採認狀態待核。 |
+| [FIRESEED_PRODUCT_AND_LICENSE_SOURCE_REGISTER](FIRESEED_PRODUCT_AND_LICENSE_SOURCE_REGISTER.md) | Fireseed 版本、產品文件、授權、測試與 ZIP 校驗 | V0.1.1 授權範圍已核；V0.2.1 權利範圍 UNKNOWN / HOLD，二進位雜湊未重算。 |
 
 ## 狀態原則
 
