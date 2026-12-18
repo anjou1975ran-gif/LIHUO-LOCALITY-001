@@ -6,4 +6,6 @@
 
 - [把人機溝通當成可以檢驗的方法](01_logical_communication_as_a_testable_method.md)
 - [人機溝通品質，也可以成為 AI 產業競爭能力](02_communication_quality_is_an_industry_capability.md)
+- [相關研究支持部分溝通方法，不等於證明整套 AI 本體論](03_related_research_supports_methods_not_the_entire_ontology.md)
+- [自然語言讓人類多了一個操作機器世界的新入口](04_natural_language_is_a_new_interface_to_machine_work.md)
 
