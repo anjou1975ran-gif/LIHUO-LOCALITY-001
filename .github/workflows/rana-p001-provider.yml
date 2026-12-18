@@ -6,13 +6,13 @@ on:
       - rana-p001-test-area-20261218
     paths:
       - "experiments/rana/P001/**"
-      - "tests/test_rana_github_provider.py"
+      - "tests/test_rana_*.py"
       - ".github/workflows/rana-p001-provider.yml"
   pull_request:
     branches: [main]
     paths:
       - "experiments/rana/P001/**"
-      - "tests/test_rana_github_provider.py"
+      - "tests/test_rana_*.py"
       - ".github/workflows/rana-p001-provider.yml"
   workflow_dispatch:
 
@@ -31,46 +31,49 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Compile provider and tests
+      - name: Compile Provider, Reader, Orchestrator and tests
         run: |
           python -m py_compile experiments/rana/P001/rana_github_provider.py
+          python -m py_compile experiments/rana/P001/issue_reader.py
+          python -m py_compile experiments/rana/P001/invocation_orchestrator.py
           python -m py_compile tests/test_rana_github_provider.py
-      - name: Run deterministic provider tests
-        run: python -m unittest discover -s tests -p 'test_rana_github_provider.py' -v
-      - name: Live public repository read through RANA Provider
+          python -m py_compile tests/test_rana_issue_reader.py
+      - name: Run deterministic RANA P001 tests
+        run: python -m unittest discover -s tests -p 'test_rana_*.py' -v
+      - name: Live public read through Provider, Reader and Orchestrator
         env:
           RANA_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python - <<'PY'
           import json
           from experiments.rana.P001.rana_github_provider import GitHubReadOnlyProvider
+          from experiments.rana.P001.issue_reader import GitHubIssueReader
+          from experiments.rana.P001.invocation_orchestrator import InvocationOrchestrator
 
           provider = GitHubReadOnlyProvider(
               "anjou1975ran-gif",
               "LIHUO-LOCALITY-001",
               expected_repository_id=1472649171,
           )
-          metadata = provider.fetch_repository_metadata()
-          issue = provider.fetch_issue(5)
-          comments = provider.fetch_all_comments(5)
-
-          result = {
-              "probe": "rana_provider_live_public_issue_read",
-              "repository_id": metadata["repository_id"],
-              "repository_full_name": metadata["repository_full_name"],
-              "issue_number": issue["issue_number"],
-              "issue_node_id": issue["issue_node_id"],
-              "issue_state": issue["state"],
-              "comments_status": comments["status"],
-              "pages_fetched": comments["pages_fetched"],
-              "comment_count": comments["comment_count"],
-              "all_pages_fetched": comments["all_pages_fetched"],
-              "snapshot_consistency": comments["snapshot_consistency"],
-              "error_code": comments["error_code"],
+          reader = GitHubIssueReader(provider, {"PUBLIC_TEST_ISSUE": 5})
+          result = InvocationOrchestrator(reader).run(["PUBLIC_TEST_ISSUE"])
+          route = result["routes"][0]
+          output = {
+              "probe": "rana_provider_reader_orchestrator_live_read",
+              "invocation_id": result["invocation_id"],
+              "status": result["status"],
+              "decision": result["decision"],
+              "tasks_executed": result["tasks_executed"],
+              "authorization_performed": result["authorization_performed"],
+              "route_key": route["route_key"],
+              "issue_number": route["issue_number"],
+              "route_status": route["status"],
+              "evidence_summary": route["evidence_summary"],
           }
-          print(json.dumps(result, sort_keys=True))
-          assert metadata["repository_id"] == "1472649171"
-          assert issue["issue_number"] == 5
-          assert comments["status"] == "COMPLETE", "Live comment snapshot was not complete"
-          assert comments["all_pages_fetched"] is True
+          print(json.dumps(output, sort_keys=True))
+          assert result["status"] == "EVIDENCE_COMPLETE"
+          assert result["decision"] == "EVIDENCE_READY_FOR_CORE_REVIEW"
+          assert result["tasks_executed"] == 0
+          assert result["authorization_performed"] is False
+          assert route["status"] == "EVIDENCE_COMPLETE"
           PY
