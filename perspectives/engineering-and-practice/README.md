@@ -10,3 +10,4 @@
 - [超越 AGI 的主張，必須回到具體任務比較](04_beyond_agi_claims_need_task_specific_comparisons.md)
 - [免費商業使用，不等於可以任意修改或轉授權](05_free_commercial_use_is_not_unrestricted_open_source.md)
 
+- [配置既有 AI 執行專業工作，不等於重新訓練底層模型](06_configuring_existing_ai_is_not_retraining_the_base_model.md)
