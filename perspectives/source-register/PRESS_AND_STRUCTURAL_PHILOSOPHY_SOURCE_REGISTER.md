@@ -147,3 +147,19 @@ PART C 法位：CURRENT THEORY SYNTHESIS／FUNCTIONAL BLACK-BOX MODEL／SOURCE-G
 **語言優先範圍：** 本項目現階段先完成中文原典與中文觀點文章；英文及日文工作譯稿、其他語言版本的逐段校訂暫列 DEFERRED，不得阻塞中文來源吸收。原有譯稿的歷史法位照舊保留，不視為已完成或已核准。
 
 PART C 主體第一輪閱讀與文章映射完成；早期 PART C-HIST 快照、原始來源文件及公式的逐項追溯仍待後續核對，V3 全檔覆蓋仍未完成。
+
+
+## 第六輪分段閱讀紀錄｜PART D 場性智能論｜2026-12-18
+
+已完成 PART D L7.0–L7.17 主體及附錄 A–F 第一輪全文閱讀。主要既有觀點已與既有文章交叉比對：場性智能工作前提及崩塌條件、前提框架、PATH 關係拓撲、前提裁決、逆推審計、前提石化／衰減、CoT／Light Trace 區分、風格寄生、L7 非 Runtime／理論預備層等均有既有或本輪新增文章承接。
+
+本輪新增五篇中文獨立觀點：
+- `reliability-and-logic/17_an_unreviewed_premise_can_decide_the_answer.md`：前提可能取得實際影響力，但不因此取得真實性或正當性；回答審計需追查前提來源、適用性及授權。
+- `reliability-and-logic/18_reasoning_backwards_requires_auditable_hypotheses.md`：逆推／溯因推理本身不是幻覺；候選假設須標記、驗證、保留替代解釋並可撤回，審計器亦須接受元審計。
+- `human-ai-communication/09_chain_of_thought_and_light_trace_are_reconstructions_not_windows_into_the_model.md`：CoT 是線性重建，Light Trace 是場域重建；兩者均非生成現場或 hidden-state 讀取，真正裁決仍須獨立審計。
+- `reliability-and-logic/19_context_can_preserve_a_premise_but_can_also_weaken_or_contaminate_it.md`：前提石化、衰減、重入與污染；區分上下文延續與模型權重改變、永久記憶或授權延續。
+- `reliability-and-logic/20_style_imitation_is_not_the_same_as_performing_the_governance_function.md`：術語、格式及專業語氣不能證明治理工作已實際執行；以可見材料、判準、反例及回執檢查風格寄生風險。
+
+PART D 原典法位：場性智能論 V1.0 為工作框架，成立依賴「AI 生成具有場性」的工作前提；若線性模型能完整解釋且場性語言沒有額外觀測／審計／工程價值，應降級或撤回。L7 明示為理論預備層，不直接接管 Runtime；不得把前提裁決、PATH、Light Trace 或審計當成已被直接觀測的模型內部機制。附錄 F 外部研究映射只支持特定模型／特定情感概念表徵的可測量性與干預結果，不等於證明整套場性智能論或所有概念群。
+
+PART D 第一輪閱讀及文章映射完成；V3 全檔、歷史版本及外部來源核驗仍未完成。其他語言翻譯校訂依中文優先政策暫列 DEFERRED。
