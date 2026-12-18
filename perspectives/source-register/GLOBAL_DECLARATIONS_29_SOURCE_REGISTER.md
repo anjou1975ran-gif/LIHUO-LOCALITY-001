@@ -21,11 +21,11 @@
 | DECLARATION_13 | AI 戰爭宣言 | COVERAGE_CHECK | `society-and-governance/01_ai_war_is_over_as_an_industry_transition_statement.md` |
 | DECLARATION_14 | 算力價值 | COVERAGE_CHECK | `intelligence-and-compute/06_compute_is_a_resource_not_a_complete_intelligence_measure.md` |
 | DECLARATION_15 | 算力與智慧區分 | COVERAGE_CHECK | `ai-ontology/07_compute_and_communication_are_distinct_but_interdependent.md` |
-| DECLARATION_16 | 大模型以外的道路 | UNREAD | — |
-| DECLARATION_17 | 通訊競爭 | UNREAD | — |
-| DECLARATION_18 | 智慧服務 | UNREAD | — |
-| DECLARATION_19 | 智慧培育產業 | UNREAD | — |
-| DECLARATION_20 | 產業合作與黃仁勳倡議 | UNREAD | — |
+| DECLARATION_16 | 大模型以外的道路 | COVERAGE_CHECK | `intelligence-and-compute/07_model_scale_is_not_the_only_path_to_progress.md` |
+| DECLARATION_17 | 通訊競爭 | COVERAGE_CHECK | `human-ai-communication/02_communication_quality_is_an_industry_capability.md` |
+| DECLARATION_18 | 智慧服務 | COVERAGE_CHECK | `intelligence-economy/07_sell_the_work_outcome_not_only_access_to_the_tool.md` |
+| DECLARATION_19 | 智慧培育產業 | COVERAGE_CHECK | `education-and-formation/02_ai_formation_is_a_service_and_research_domain.md` |
+| DECLARATION_20 | 產業合作與黃仁勳倡議 | COVERAGE_CHECK | `society-and-governance/02_public_invitations_are_not_external_endorsements.md` |
 | DECLARATION_21 | 智慧取得 | UNREAD | — |
 | DECLARATION_22 | 個人培育 AI | UNREAD | — |
 | DECLARATION_23 | 教育 AI | UNREAD | — |
