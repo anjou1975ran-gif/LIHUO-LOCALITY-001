@@ -645,6 +645,108 @@ PDF: `https://arxiv.org/pdf/2410.14255`
 
 **目前差異定位應由「提出新問題」收斂為「對一個既定問題的解讀本身做明確、可審計的多框架分解與唯一性審查」。** 這仍是待證研究假說，不是已成立原創性結論。
 
+
+### 7.18 Kobalczyk et al. (2025)｜Active Task Disambiguation with LLMs
+
+ICLR 2025 official paper: `https://proceedings.iclr.cc/paper_files/paper/2025/hash/5e07476b6bd2497e1fbd11b8f0b2de3c-Abstract-Conference.html`  
+Full paper PDF: `https://openreview.net/pdf?id=JAMxRSXLFz`  
+arXiv: `2502.04485`
+
+**方法與正式定義：**
+
+- 把問題規格 (S=(R,C)) 分成要求集合 R 與上下文 C；若滿足 R 的解集合 H 大於真正可接受解集合 H*，則定義 task ambiguity。
+- 代理透過向人類／oracle 提問 (q^t)，取得回答 (a^t)，更新 (S^{t+1}=S^t\cup(q^t,a^t))，逐步縮小相容解集合。
+- 用 Bayesian Experimental Design 的 Expected Information Gain (EIG) 選擇最有資訊量的澄清問題。
+- 不直接在 question wording space 裡猜最好的問題，而是先取樣 solution space，再看哪些問題能最好區分候選解。
+- 實驗涵蓋 20 Questions 動物猜謎及 code generation；比較 implicit question generation、implicit-ToT、EIG-uniform、EIG-logprobs；使用 GPT-3.5-turbo、GPT-4o-mini、Llama 3 8B／70B 等模型。
+
+**對理火的影響：**
+
+1. 「辨認問題存在多個可行解／多種意圖，並主動消除歧義」已有形式化理論與 ICLR 2025 方法。
+2. 它把 task ambiguity 定義為 solution set 過大，透過人類回答逐步縮小；QPF 若是對問題語義框架的自主分類及替代框架探索，層級不同，但需證明不是同一 ambiguity／task elicitation 問題的另一種實作。
+3. Active Task Disambiguation 明確區分 model uncertainty 與 task ambiguity；這一點理火必須繼承，不能把模型自己產生多種答案的熵直接當成問題本身有多義。
+4. 它假設 oracle 回答可信且能提供資訊；作者承認人類可能答錯或回答 I don't know，並把此視為未建模雜訊。理火若使用使用者澄清，須把人類回答的來源、可靠度及衝突保留。
+5. 其目標是用澄清問題縮小解集合，不是讓不同問題框架長期並存；若理火主張多態終止／structured non-closure，應與其單一目標解集合收斂設計作對照。
+
+### 7.19 Wang & Blanco (2025)｜Identifying and Answering Questions with False Assumptions
+
+EMNLP 2025 official page: `https://aclanthology.org/2025.emnlp-main.1228/`  
+Full PDF: `https://aclanthology.org/2025.emnlp-main.1228.pdf`  
+DOI：`10.18653/v1/2025.emnlp-main.1228`
+
+**方法與先行技術：**
+
+- 將問題轉成 statement，再從問題生成明示／隱含 atomic assumptions。
+- 以外部 evidence 驗證每個 assumption，最後用 conjunction 判斷是否存在 false assumption；逐項指出錯誤前提，提供可解釋回答。
+- 三個資料集：(QA)² 602 題、CREPE 8,444 題、FalseQA 4,730 題；五個 LLM 評估。
+- 作者指出 false assumption identification 不能簡化為普通 fact verification：問題可能含有真實事實，但其隱含關係／概念假設錯誤。
+- 平均每題生成 4.7 個 atomic assumptions；其生成 precision 接近 0.95–0.98，但作者無法計算 recall，因為完整 assumption 清單不易界定。
+- 錯誤分析顯示 evidence retrieval 不相關、label ambiguity、commonsense／domain knowledge 等都會造成 false positives／false negatives；額外檢索及 atomic generation／validation 會增加 tokens 與 queries。
+
+**對理火的影響：**
+
+1. 把問題中的隱含假設拆成 atomic assumptions、逐項驗證並指出 false assumptions，已是明確先行技術。
+2. 本文把 false assumptions 定義為提問者的主觀意見／信念／誤解，並與 objective false facts 區分；理火須再分開「提問者的主觀框架」「客觀事實命題」「概念關係錯誤」三者。
+3. QPF 若只是將一個問題拆成多個原子前提並做支持／反駁驗證，將與本方法高度重疊；真正候選差異應是生成多個不同的問題解讀框架，且每個框架內再做 atomic factual premise validation。
+4. 未找到 evidence 不能直接判為 false；本研究也顯示 retrieval relevance 與 domain knowledge 會影響錯誤率。理火應保留 NOT FOUND／UNKNOWN，不把 evidence absence 當反證。
+
+### 7.20 Rahimi et al. (2026)｜REFRAME：Frame-Breaking Benchmark（摘要／書目核對）
+
+EMNLP 2026 official record: `https://aclanthology.org/2026.emnlp-main.2520/`  
+Anthology ID：`2026.emnlp-main.2520`，pp. 57310–57325。
+
+**官方摘要確認：**
+
+- 定義 frame-breaking：問題本身可回答，但正確答案位於候選選項所設的無效框架之外；模型不能只選一個框架內答案，而必須重新框定任務。
+- 建立 150 個 scenarios，每個 scenario 配對同一 frame-breaking constraint 的 direct knowledge probe，用以區分模型「知道」與「實際部署」。
+- 評估九個 frontier LLM；zero-shot 下存在顯著 knowledge-deployment gap，針對性 reasoning prompt 只能部分縮小差距；人類標註者較容易發現 constraint 並重構問題。
+
+**對理火的影響：**
+
+1. 「正確答案在既有 framing 之外，模型必須 frame-break」已成為獨立研究問題及 benchmark；理火不得把 frame-breaking 本身當成新發現。
+2. REFRAME 主要測模型能否在給定場景中識別限制並跳出錯誤候選框架；它不是一套完整的多 QPF 生成、分類、競爭與證據審計系統。
+3. 理火若主張 Post-R2 QPF plurality audit，應將 REFRAME 類 frame-breaking 情境納入測試，測量系統能否主動產生可行的框架外解，而不只是拒絕錯誤選項。
+4. 本輪 ACL 官方全文端點無法讀取，故只記摘要／書目核對；不虛稱全文審查。
+
+### 7.21 Zhang et al. (2026)｜Same Task, Different Statement：任務保持的表述重構
+
+arXiv full text: `https://arxiv.org/abs/2611.14997`  
+PDF mirror used for full-text reading: `https://borowiecki.dev/pdf/2611.14997`  
+arXiv v1 date：2026-11-11；本輪以 v1 預印本全文核對，非同行評審發表狀態聲明。
+
+**方法與結果：**
+
+- 明確定義 legal reformulation：必須保留語義、事實、假設、約束、目標、答案介面與正確答案集合，不可洩漏答案。
+- 三類 reformulation：Decomposition（顯化子目標）、Typed Reformulation（轉換解題框架）、Concept Reduction（刪除表面敘事、凸顯結構）。
+- 1,064 train + 1,064 held-out test，八個 math／logic／code benchmarks，八個 LLM；所有變體使用同一 zero-shot CoT solver prompt。
+- 三階段 task-preservation audit：規則檢查、獨立 LLM 語義漂移審查、人類審查；240 個 train 候選雙標 raw agreement 95%、Cohen's κ=0.72。
+- 作者報告 oracle selection 平均 +27.6%；held-out active selection 對選擇改寫的子集 +11.0%，盲目改寫在相近覆蓋率下 -5.6%。無單一 reformulation family 對所有任務都有效。
+- 研究指出不同 problem type 對不同 reformulation family 的適配不同；其 selection rule 在部分任務上轉移成功，但跨新領域泛化仍未證明。
+
+**對理火的影響：**
+
+1. 「同一問題可以用不同解題框架重新表述」及「依任務類型選擇 reformulation」已有 2026 研究；理火不能把 typed reformulation 或 problem representation change 單獨主張為新穎。
+2. 本文刻意保持原任務及答案集合不變；QPF 若要代表 materially different question interpretations，必須明示它不是合法等價改寫，而是多個語義上不同、各自需要事實前提及證據判斷的候選問題框架。
+3. 這產生一條重要治理界線：
+   - TASK-PRESERVING REFORMULATION：同一任務、同一正確答案集合，只改表述／解題框架。
+   - TASK-CHANGING / FRAME-ALTERNATIVE：改變問題所指的對象、關係、目的或假設，形成不同但可競爭的問題解讀。
+   理火 QPF 只有在第二類有明確、可審計的語義差異時，才可能超出一般 reformulation。
+4. 若系統把 task-changing frame 偽裝成同一任務的 rewrite，會造成 task drift；若把 task-preserving reformulation 誤判成另一 QPF，會人為放大 premise diversity。必須分開評估。
+5. 本文的 task-preservation audit 可直接作為理火 benchmark 的一條 control：對每個候選變體判斷是 equivalent rewrite、materially different QPF、unsupported/invalid frame，並保留不確定標籤。
+
+### 7.22 問題框架相關先行研究的總體定位
+
+目前已確認至少四種不同問題，不能混稱為同一個「前提多元」：
+
+| 問題類型 | 代表研究 | 實際目標 | QPF 的候選差異 |
+|---|---|---|---|
+| Task ambiguity / elicitation | Active Task Disambiguation | 提問以縮小相容解集合，對齊人類意圖 | 自主產生多個語義框架並做 Post-R2 唯一性審查 |
+| False assumptions / atomic premises | Wang & Blanco 2025 | 拆解並驗證提問中的原子隱含假設 | 將不同 question framing 與每個 framing 內的 factual premises 分型 |
+| Frame-breaking | REFRAME 2026 | 跳出候選答案所設的錯誤框架 | 生成、比較多個可行替代 QPF，而非只偵測單一 invalid frame |
+| Task-preserving reformulation | Zhang et al. 2026 | 保持同一任務及答案集合，改寫表述／解題框架 | 明確標記 task-preserving rewrite 與 task-changing QPF 的差別 |
+
+**因此，QPF 的操作定義必須回答：它究竟是在「同一任務內換一種表示」，還是在「對原始問題提出另一種語義解讀」？** 兩者不可混用；它們需要不同的合法性審查、資料標註、基準答案與成功指標。
+
 ## 6. 權利及附件：本輪只登記、不擴張
 
 依 Fireseed 專項來源清冊，目前可確認的工作界線為：
