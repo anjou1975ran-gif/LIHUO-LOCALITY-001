@@ -5,7 +5,8 @@
 **唯一原典：** [理火理論完整版 V3](LIHUO_THEORY_V3_ZH_OFFICIAL.md)
 **原典 Blob：** `d7767ffb4a7d564f4bea0e92bd2c33026d5b1b36`
 **題目狀態：** FIXED FOR RESEARCH / 不因答案結果回改原題
-**公開法位：** OFFICIAL CHINESE ANSWER MANUSCRIPT V1.0\n**研究狀態：** FIRST-PASS DRAFT COMPLETE / 180 題均已完成第一輪草稿；系統性外部研究與實證驗證尚未完成
+**公開法位：** OFFICIAL CHINESE ANSWER MANUSCRIPT V1.0
+**研究狀態：** FIRST-PASS DRAFT COMPLETE / 180 題均已完成第一輪草稿；系統性外部研究與實證驗證尚未完成
 
 ## 公開目標與讀者定位
 
