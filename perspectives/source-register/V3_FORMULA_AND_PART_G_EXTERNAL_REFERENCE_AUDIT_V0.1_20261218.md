@@ -109,6 +109,29 @@ V2 現行生成動力學的 C25 以關係／場、限制／地形、反應／軌
 
 仍待後續核對：V1–V5 每代原始來源檔與 commit／blob 的逐一對照、PART C C25 的形成來源與歷史差異、V3 與 V2 原件逐段差異、原始附件與圖片、外部引用全文及文獻優先權。
 
+
+### 4.1｜V2／V3 合訂來源與生成動力學 lineage 的實際 Blob 核對
+
+進一步直接讀取 LIHUOAISYS MAIN 的 V2、V3 與 V2 內所列來源 Blob：
+
+| 材料 | Blob／識別 | 本輪結果 |
+|---|---|---|
+| V2 完整原典 | `e900d92a04737a7edc79c0a92ae7730ba1956b0c` | 直接讀取成功；272,382 字元（API 內容含尾端換行） |
+| V3 合訂本 | `d7767ffb4a7d564f4bea0e92bd2c33026d5b1b36` | 直接讀取成功；V2 嵌入段與 V2 獨立檔逐字比對，唯一差異為嵌入段末端多一個換行字元；正文內容相同 |
+| PART G V5.0 V0.2 獨立原稿 | `52726bd057f0fdf1ac0d5734ed97b21b4f901fcc` | 直接讀取成功；與 V3 的 BEGIN_V5_SOURCE／END_V5_SOURCE 內嵌段逐字相同 |
+| 生成動力學前段補充 V1.0-RECONSTRUCTED | `5ab7ee8e84dfea671fe6c823f7b11247d25b9f83` | 透過 Git Blob 讀取成功；文件自標只補前段，後段 CG／Reaction Body／SDE 不在本文件範圍 |
+| CG 二十輪 Phase Report v1 | `14555229b630aee9bbf563db23b52cc87516e5c9` | 透過 Git Blob 讀取成功；明示 PRE-EXPERIMENTAL FRAMEWORK STABILIZED，並曾使用「CG 基本成立」及「低熵收斂吸引」等早期措辭 |
+| LIHUOOS L4 V0.3 | `6d6970c538a0b7fd995a145824a32d77aadc0cb7` | 透過 Git Blob 讀取成功；文件自標 2026-10-28 RATIFIED CURRENT / NON-RUNTIME / FUNCTIONAL_BLACK_BOX_MODEL；明確將 CG 列為 directional dynamic term，並排除物理場、能量場、量子場及完整 hidden-state access |
+| AI 黑箱論 V0.7 歷史展開 | `84b1f5c9a587c4e10aad2dc3ef39d46cd5f54d22` | 透過 Git Blob 讀取成功；屬歷史黑箱／反應體／CG 展開材料，不可直接視為 V3 PART G 的同版文本 |
+
+**重要版本差異：CG 的法位演化不能被一句「已成立」或「完全未成立」抹平。**
+
+- 20 輪 Phase Report 的「CG 基本成立」位於 PRE-EXPERIMENTAL FRAMEWORK STABILIZED 的歷史階段，並提出低熵收斂、提前總結／閉環等可觀察現象及後續實驗方向。
+- L4 V0.3 後續將 CG 類型化為方向性動態項，並明示它不是智能、真理、資格或全部反應體動力，也不是物理場或 hidden-state oracle。
+- PART G V0.2 再把 CG 的效應大小、因果權重、跨模型普遍性及神經層對應明確保留 HOLD，要求與 token budget、提示、訓練偏差、解碼策略及問題歧義等替代解釋比較。
+
+**暫定處理：** 這些文字首先記錄為不同形成階段的主張強度及研究層次差異。不能把早期「基本成立」直接當成已完成受控實驗，也不能把後期效應大小 HOLD 解讀成所有相關自然觀察不存在。是否構成正式法位衝突，仍須逐項核對實驗原始紀錄、L4 修訂事件與後續批准／Current pointer。
+
 ## 5. 權利及附件：本輪只登記、不擴張
 
 依 Fireseed 專項來源清冊，目前可確認的工作界線為：
