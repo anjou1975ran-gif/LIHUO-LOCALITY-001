@@ -25,3 +25,4 @@
 - [逆推不是幻覺；未經審計的逆推才可能變成幻覺](18_reasoning_backwards_requires_auditable_hypotheses.md)
 - [上下文可以保存前提，也可能讓前提衰減或受到污染](19_context_can_preserve_a_premise_but_can_also_weaken_or_contaminate_it.md)
 - [模仿治理術語，不等於真正執行治理功能](20_style_imitation_is_not_the_same_as_performing_the_governance_function.md)
+- [不確定性有不同來源，不應全部混成「我不知道」](21_uncertainty_has_different_sources_and_should_not_be_collapsed.md)
