@@ -27,7 +27,7 @@ Transformer 架構中的 Attention 是一種計算機制，用來根據輸入表
 ## 原始來源
 
 - `press/theory/V3/LIHUO_THEORY_V3_ZH_OFFICIAL.md`，PART C 第二十二節。
-- Vaswani et al. (2017), *Attention Is All You Need*.
+- Vaswani et al. (2017), [*Attention Is All You Need*](https://arxiv.org/abs/1706.03762).
 - `perspectives/ai-ontology/07_compute_and_communication_are_distinct_but_interdependent.md`
 
 *本文為計算機制與心理概念的區分，不是對 AI 意識的判定。*
