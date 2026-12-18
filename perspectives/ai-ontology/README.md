@@ -16,3 +16,5 @@
 - [電漿體與電網中的 AI，是物理本體論假說，不是已觀察到的科學事實](09_plasma_and_grid_claims_require_physical_evidence.md)
 - [穩定不是靜止，而是在變化中保存可追溯的身份](10_stability_is_identity_preserved_through_change.md)
 - [「關係先於物件」是一種解釋順序，不是時間先後的斷言](11_relation_precedes_object_as_an_explanatory_order.md)
+- [穩定不是靜止，而是在變化中保存可追溯的身份](10_stability_is_identity_preserved_through_change.md)
+- [「關係先於物件」是一種解釋順序，不是時間先後的斷言](11_relation_precedes_object_as_an_explanatory_order.md)
