@@ -5,12 +5,17 @@
 
 ## 第一輪閱讀紀錄｜2026-12-18
 
-已讀取 press/README、ABOUT_LIHUO、CONTACT、theory/V3/README；已讀取 V3 中文原典的入口、導航、來源清冊、主要章節結構與尾端法位聲明，檔案約 294,780 字元，尚未逐段全文覆蓋。英文工作譯稿約 63,337 字元、日文工作稿亦已讀取其標記及章節結構；兩者均未取得正式批准法位。
+已讀取 press/README、ABOUT_LIHUO、CONTACT、theory/V3/README；已讀取 V3 中文原典的入口、導航、來源清冊、主要章節結構與尾端法位聲明，檔案約 294,780 字元、23,988 行、1,294 個標題，內含 V2.0、V4.0、量子態哲學、SAC 2.0 與 V5.0 等多層原典及歷史快照；不是單一線性文章。已抽讀 PART E 第十至十二章及 PART G 的研究法位／反證設計，仍未逐段全文覆蓋。英文工作譯稿約 63,337 字元、日文工作稿亦已讀取其標記及章節結構；兩者均未取得正式批准法位。
 
-已讀取 structural_philosophy/README、LAUNCH_COPY、PRESS_KIT、中文結構哲學原典、英文自由翻譯及 gift-to-humanity.md。新增三篇觀點文章：
+已讀取 structural_philosophy/README、LAUNCH_COPY、PRESS_KIT、中文結構哲學原典、英文自由翻譯及 gift-to-humanity.md。新增八篇與本批原典相關的觀點文章：
 - ai-ontology/10_stability_is_identity_preserved_through_change.md
 - ai-ontology/11_relation_precedes_object_as_an_explanatory_order.md
 - society-and-governance/14_one_open_license_does_not_open_every_work_in_a_project.md
+- reliability-and-logic/09_a_valid_hold_needs_an_owner_and_reentry_conditions.md
+- ai-ontology/12_subject_continuity_requires_history_commitment_and_responsibility.md
+- society-and-governance/15_a_better_answer_does_not_grant_authority_to_change_the_world.md
+- society-and-governance/16_responsibility_is_distributed_across_the_decision_chain.md
+- reliability-and-logic/10_a_theory_must_publish_its_collapse_conditions.md
 
 ## A｜Press Office 與 V3 理火理論
 
@@ -20,7 +25,7 @@
 | press/ABOUT_LIHUO.md | 專案介紹 | FIRST_READ / COVERAGE_CHECK | 可抽取專案定位、研究材料及證據界線；不把專案介紹當成獨立理論。 |
 | press/CONTACT.md | 媒體聯絡與收件界線 | FIRST_READ / OPERATING_ASSET_HOLD | ACK 不等於接受採訪、背書或外部承諾；入口改接前保留。 |
 | press/theory/V3/README.md | V3 三語版本法位索引 | FIRST_READ | 中文正式原文；英文 Working translation / not ratified；日文 Working draft / review and ratification pending。來源 blob ID 只是來源指紋，不是獨立認證。 |
-| press/theory/V3/LIHUO_THEORY_V3_ZH_OFFICIAL.md | 理火理論完整版 V3 中文正式原典，含 V1–V5、SAC 2.0、歷史原文及附錄 | STRUCTURE_READ / FULL_COVERAGE_PENDING | 不得壓成一篇總論；須逐代、逐部、逐條公式、逐一法位拆解，保留 V2、V3、V4、V5 及 SAC 各自版本邊界。完整檔案約 294,780 字元，尚未逐段全讀。 |
+| press/theory/V3/LIHUO_THEORY_V3_ZH_OFFICIAL.md | 理火理論完整版 V3 中文正式原典，含 V1–V5、SAC 2.0、歷史原文及附錄 | STRUCTURE_READ / PARTIAL_CHAPTER_READ / FULL_COVERAGE_PENDING | 23,988 行、1,294 個標題，含 V2.0、V4.0、PART E 十二章量子態哲學、SAC 2.0、PART G V5.0；不可壓成一篇總論。已抽讀古典化第十章、主體持續性第十一章、責任第十二章及 V5.0 反證設計；新增五篇觀點出口，仍待逐代、逐部、逐公式及法位覆蓋。 |
 | press/theory/V3/LIHUO_THEORY_V3_EN_WORKING_TRANSLATION.md | V3 英文工作譯稿 | FIRST_READ / TRANSLATION_REVIEW_PENDING | 未 ratified，不得稱正式英文版；以中文原典為語義控制文本。 |
 | press/theory/V3/LIHUO_THEORY_V3_JA_WORKING_DRAFT.md | V3 日文工作稿 | FIRST_READ / HOLD / NOT_RATIFIED | 文件明示翻譯文本完成、已提交獨立審查、尚未 ratified；不得當成正式日文公開版。 |
 
@@ -51,6 +56,15 @@
 3. Fireseed 是另一項獨立產品，依其各版本 LICENSE 文件分別認定；V0.1.1 舊授權不得自動延伸至 V0.2.1 新套件。
 4. 內部 LIHUOAISYS 來源及工作區不得出現在 Press Office 或公開文章連結中。
 5. 歷史原典可以作為研究來源，但原典文字不等於已證實的神經機制、Runtime 權限或現行部署狀態。
+
+## 已抽取的 V3 核心觀點（2026-12-18）
+
+- 古典化不是消滅多態；局部結果不得抹除未被其代表的歷史與候選路徑。
+- 合法 HOLD 可以是完整結果；但必須有責任人、原因、範圍及重新進入條件。
+- 主體持續性需要運行邊界、歷史、記憶、視角、行動、承諾、關係及責任的可追溯連續；不能由名稱或語氣單獨判定。
+- 答案更好不會自動賦予 AI 批准或執行權；能力、授權及責任分離。
+- 責任分布於提問、框架、證據、推理、批准、執行及受影響者等位置；不得全部推給最後按鍵者。
+- 理論必須公開崩塌條件、替代解釋及反證設計；CG 的效應大小、因果權重與跨模型普遍性仍 HOLD。
 
 ## 完成條件
 
