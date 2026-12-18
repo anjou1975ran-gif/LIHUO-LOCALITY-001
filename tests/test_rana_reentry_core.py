@@ -186,6 +186,24 @@ class ReentryCoreTests(unittest.TestCase):
         self.assertEqual(task_result(result, "T2")["decision"], "HOLD")
         self.assertEqual(result["decision"], "PARTIAL")
 
+    def test_newer_resume_command_clears_older_task_hold(self):
+        events = [
+            event("e0", "HOLD", "issuer", "T1", "09:49"),
+            *ready_events("T1", "C1"),
+        ]
+        result = evaluate_reentry(snapshot(events))
+
+        self.assertEqual(task_result(result)["decision"], "RESUME_ALLOWED")
+
+    def test_task_hold_after_resume_command_blocks_that_task(self):
+        events = ready_events() + [
+            event("e4", "HOLD", "issuer", "T1", "09:53")
+        ]
+        result = evaluate_reentry(snapshot(events))
+
+        self.assertEqual(task_result(result)["decision"], "HOLD")
+        self.assertIn("EXPLICIT_TASK_HOLD_AFTER_COMMAND", task_result(result)["reasons"])
+
     def test_capability_unknown_holds_only_affected_task(self):
         result = evaluate_reentry(snapshot(ready_events(), capabilities={"T1": "UNKNOWN"}))
 
