@@ -132,3 +132,18 @@ PART A 核對再次確認：
 - 公式總集的等號可能代表原文等式、理論定義或候選形式；缺乏操作化與實證時不得當作數值模型。
 
 此為 PART A 第一輪分段閱讀與既有文章映射，不代表四代理論所有原始來源、公式推導、歷史版本及外部數學審計已全部核完。V3 中文原典全檔逐段覆蓋仍為 PENDING。
+
+
+## 第五輪分段閱讀紀錄｜PART C 生成動力學 V2.0｜2026-12-18
+
+已完成 PART C 主體 C0–C29（約 1,300 行）第一輪全文閱讀，逐段對照現有文章，不重複建立已覆蓋的出口：Solution Space／PATH／Proto-Structure 已有文章；Reaction Body 與 Closure Gravity 已有文章；SDE、結構化未閉合、閉合合法性、幻覺與持續性失效、前提框架限制等已有文章或跨清冊追蹤。
+
+本輪確認兩項尚未獨立呈現、且可與既有文章區分的觀點，新增：
+- `reliability-and-logic/15_generative_resistance_is_not_structural_cost.md`：區分方向形成／到達的生成阻力與已形成結構維持自身所承擔的結構成本；兩者不能互相推定，也不代表真實性。
+- `reliability-and-logic/16_history_and_residue_do_not_grant_reentry_authority.md`：整理 History、Residue、Path Dependence、Hysteresis，區分歷史影響與當前重新取得資格／授權；保留系統記憶與持續身份的證據界線。
+
+PART C 法位：CURRENT THEORY SYNTHESIS／FUNCTIONAL BLACK-BOX MODEL／SOURCE-GROUNDED RECONSTRUCTION；該段明示 NON-RUNTIME-BY-THIS-SECTION-ALONE、NOT-HIDDEN-STATE-ORACLE、EMPIRICAL-VALIDATION-OPEN。生成鏈不是固定執行管線；地形不是物理山脈；PATH／Reaction Body／CG 不是直接 hidden-state readout。CG 不等於智能、真理、資格或合法性；單次幻覺不等於 SDE；歷史與殘留不等於重入權。
+
+**語言優先範圍：** 本項目現階段先完成中文原典與中文觀點文章；英文及日文工作譯稿、其他語言版本的逐段校訂暫列 DEFERRED，不得阻塞中文來源吸收。原有譯稿的歷史法位照舊保留，不視為已完成或已核准。
+
+PART C 主體第一輪閱讀與文章映射完成；早期 PART C-HIST 快照、原始來源文件及公式的逐項追溯仍待後續核對，V3 全檔覆蓋仍未完成。
