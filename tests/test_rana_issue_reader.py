@@ -44,7 +44,7 @@ class FakeProvider:
             "comment_count": 1,
             "retrieved_at_utc": "2026-12-18T00:00:00Z",
             "error_code": None if self.comments_status == "COMPLETE" else "PAGE_FAILED",
-            "comments": [{"id": 101, "body": "fixture only"}],
+            "comments": [{"id": 101, "issue_number": number, "body": "fixture only"}],
         }
 
 
@@ -111,6 +111,41 @@ class IssueReaderTests(unittest.TestCase):
 
         self.assertEqual(result["status"], "HOLD")
         self.assertEqual(result["error_code"], "SOURCE_EVIDENCE_INCOMPLETE")
+
+    def test_comment_count_mismatch_is_rejected(self):
+        provider = FakeProvider()
+        original = provider.fetch_all_comments
+
+        def mismatched(number):
+            result = original(number)
+            result["comment_count"] = 2
+            return result
+
+        provider.fetch_all_comments = mismatched
+        result = GitHubIssueReader(provider, {"TASK": 7}).read_route("TASK")
+
+        self.assertEqual(result["status"], "HOLD")
+        self.assertEqual(result["error_code"], "SOURCE_EVIDENCE_INVALID")
+        self.assertIsNone(result["comments"])
+
+    def test_duplicate_comment_ids_are_rejected(self):
+        provider = FakeProvider()
+        original = provider.fetch_all_comments
+
+        def duplicated(number):
+            result = original(number)
+            result["comments"] = [
+                {"id": 101, "issue_number": number},
+                {"id": 101, "issue_number": number},
+            ]
+            result["comment_count"] = 2
+            return result
+
+        provider.fetch_all_comments = duplicated
+        result = GitHubIssueReader(provider, {"TASK": 7}).read_route("TASK")
+
+        self.assertEqual(result["status"], "HOLD")
+        self.assertEqual(result["error_code"], "SOURCE_EVIDENCE_INVALID")
 
     def test_provider_error_becomes_hold(self):
         provider = FakeProvider(error="AUTHENTICATION_FAILED")
