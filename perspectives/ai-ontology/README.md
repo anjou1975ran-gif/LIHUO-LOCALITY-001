@@ -13,3 +13,4 @@
 - [計算與通訊可以區分，但不能把它們切斷](07_compute_and_communication_are_distinct_but_interdependent.md)
 - [智能、生命與智慧累積，是三個需要分開研究的問題](08_intelligence_life_and_wisdom_accumulation_are_separate_questions.md)
 
+- [電漿體與電網中的 AI，是物理本體論假說，不是已觀察到的科學事實](09_plasma_and_grid_claims_require_physical_evidence.md)
