@@ -66,20 +66,48 @@ class GitHubIssueReader:
                 "evidence_summary": None,
             }
 
+        issue_identity_valid = (
+            issue.get("issue_number") == issue_number
+            and bool(issue.get("repository_id"))
+            and bool(issue.get("repository_full_name"))
+            and bool(issue.get("issue_node_id"))
+        )
+        comment_items = comments.get("comments")
+        comment_ids = [
+            item.get("id") for item in comment_items
+            if isinstance(item, dict)
+        ] if isinstance(comment_items, list) else []
+        comments_valid = (
+            isinstance(comment_items, list)
+            and len(comment_items) == comments.get("comment_count")
+            and all(isinstance(item, dict) for item in comment_items)
+            and all(isinstance(item.get("id"), int) and not isinstance(item.get("id"), bool)
+                    for item in comment_items)
+            and len(comment_ids) == len(set(comment_ids))
+            and all(item.get("issue_number") == issue_number for item in comment_items)
+        )
         complete = (
-            comments.get("status") == "COMPLETE"
+            issue_identity_valid
+            and comments.get("status") == "COMPLETE"
             and comments.get("all_pages_fetched") is True
             and comments.get("snapshot_consistency") == "CONSISTENT"
             and comments.get("issue_number") == issue_number
             and comments.get("repository_id") == issue.get("repository_id")
+            and comments.get("repository_full_name") == issue.get("repository_full_name")
             and comments.get("issue_node_id") == issue.get("issue_node_id")
+            and isinstance(comments.get("pages_fetched"), int)
+            and comments.get("pages_fetched", 0) > 0
+            and comments_valid
         )
         if not complete:
             return {
                 "route_key": route_key,
                 "issue_number": issue_number,
                 "status": "HOLD",
-                "error_code": comments.get("error_code") or "SOURCE_EVIDENCE_INCOMPLETE",
+                "error_code": comments.get("error_code") or (
+                    "SOURCE_EVIDENCE_INVALID" if not issue_identity_valid or not comments_valid
+                    else "SOURCE_EVIDENCE_INCOMPLETE"
+                ),
                 "issue": issue,
                 "comments": None,
                 "evidence_summary": {
