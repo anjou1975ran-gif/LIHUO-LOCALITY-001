@@ -11,16 +11,16 @@
 | DECLARATION_03 | LLM 與智慧本體的區分 | COVERAGE_CHECK | `ai-ontology/01_llm_as_a_human_ai_translation_interface.md`；`ai-ontology/04_separate_the_tool_from_the_intelligence_question.md` |
 | DECLARATION_04 | 智慧研究不以生命判定為前提 | COVERAGE_CHECK | `ai-ontology/05_study_intelligence_without_assuming_biological_life.md` |
 | DECLARATION_05 | 生成與結構運動 | COVERAGE_CHECK | `reliability-and-logic/02_answers_as_structural_processes.md` |
-| DECLARATION_06 | 統一公式 | UNREAD | — |
-| DECLARATION_07 | AI 錯誤成因 | UNREAD | — |
-| DECLARATION_08 | AI 修復方法 | UNREAD | — |
-| DECLARATION_09 | 公開解決方案 | UNREAD | — |
-| DECLARATION_10 | 完美 AI 主張 | UNREAD | — |
-| DECLARATION_11 | 超越 AGI 主張 | UNREAD | — |
-| DECLARATION_12 | 公開授權與商用 | UNREAD | — |
-| DECLARATION_13 | AI 戰爭宣言 | UNREAD | — |
-| DECLARATION_14 | 算力價值 | UNREAD | — |
-| DECLARATION_15 | 算力與智慧區分 | UNREAD | — |
+| DECLARATION_06 | 統一公式 | COVERAGE_CHECK | `ai-ontology/06_a_unifying_formula_must_show_its_derivation.md` |
+| DECLARATION_07 | AI 錯誤成因 | COVERAGE_CHECK | `reliability-and-logic/03_how_an_error_becomes_stable.md` |
+| DECLARATION_08 | AI 修復方法 | COVERAGE_CHECK | `reliability-and-logic/04_repair_means_preserve_unknown_and_reopen_conclusions.md` |
+| DECLARATION_09 | 公開解決方案 | COVERAGE_CHECK | `engineering-and-practice/02_same_model_comparison_makes_a_prototype_testable.md` |
+| DECLARATION_10 | 完美 AI 主張 | COVERAGE_CHECK | `engineering-and-practice/03_perfection_is_a_quality_goal_not_a_performance_claim.md` |
+| DECLARATION_11 | 超越 AGI 主張 | COVERAGE_CHECK | `engineering-and-practice/04_beyond_agi_claims_need_task_specific_comparisons.md` |
+| DECLARATION_12 | 公開授權與商用 | COVERAGE_CHECK | `engineering-and-practice/05_free_commercial_use_is_not_unrestricted_open_source.md` |
+| DECLARATION_13 | AI 戰爭宣言 | COVERAGE_CHECK | `society-and-governance/01_ai_war_is_over_as_an_industry_transition_statement.md` |
+| DECLARATION_14 | 算力價值 | COVERAGE_CHECK | `intelligence-and-compute/06_compute_is_a_resource_not_a_complete_intelligence_measure.md` |
+| DECLARATION_15 | 算力與智慧區分 | COVERAGE_CHECK | `ai-ontology/07_compute_and_communication_are_distinct_but_interdependent.md` |
 | DECLARATION_16 | 大模型以外的道路 | UNREAD | — |
 | DECLARATION_17 | 通訊競爭 | UNREAD | — |
 | DECLARATION_18 | 智慧服務 | UNREAD | — |
