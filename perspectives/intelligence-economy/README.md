@@ -13,3 +13,4 @@
 - [智慧模組要能交易，必須先有來源、權利與重現性](08_wisdom_modules_require_provenance_and_reproducibility.md)
 
 - [LLM 平台的競爭，不只在模型能力，也在工具與使用生態](09_llm_platforms_compete_on_ecosystems_not_only_model_quality.md)
+- [Archive 可以被理解為可再生規則，而不只是記憶或備份](10_archive_is_a_regenerative_rule_not_just_a_memory_store.md)
