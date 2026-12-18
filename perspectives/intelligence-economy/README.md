@@ -9,5 +9,5 @@
 - [專業 AI 不只是模型介面，而是一套可交付的工作配置](04_specialized_ai_as_a_deliverable_product.md)
 - [智慧移轉不是複製一個人，而是整理可重用的專業方法](05_transfer_experience_without_claiming_to_copy_a_person.md)
 - [台灣的 AI 產業機會，不只在算力供應，也在智慧服務](06_taiwan_can_extend_from_compute_to_intelligence_services.md)
+- [AI 服務可以出售工作成果，不只出售工具使用權](07_sell_the_work_outcome_not_only_access_to_the_tool.md)
 
-來源稿及更多拆解文章持續補入中。
