@@ -35,6 +35,10 @@ The Structural Philosophy directory also contains the Fireseed practical Formati
 
 ## Other public services
 
+
+- [Research Library｜理火研究出版索引](../research/README.md) — AI intelligence research, technical and human audits, and international research materials.
+
+
 - [About LIHUO](ABOUT_LIHUO.md) — overview, scope, and public-facing description.
 - [Official News Desk](../news/README.md) — public statements, announcements, and news releases.
 - [Public Release Desk](../contact/RELEASE_DESK.md) — released artifacts, licenses, versions, and checksums.
