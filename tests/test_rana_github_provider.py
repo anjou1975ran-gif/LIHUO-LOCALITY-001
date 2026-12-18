@@ -214,6 +214,19 @@ class GitHubReadOnlyProviderTests(unittest.TestCase):
         self.assertFalse(hasattr(provider, "create_issue"))
         self.assertFalse(hasattr(provider, "add_comment"))
 
+    def test_redirect_response_is_rejected(self):
+        transport = FakeTransport([(ROOT, response(
+            {"message": "redirect"}, status=302,
+            headers={"Location": "https://example.invalid/collect"},
+        ))])
+        provider = GitHubReadOnlyProvider(OWNER, REPO, transport=transport)
+
+        with self.assertRaises(ProviderError) as ctx:
+            provider.fetch_repository_metadata()
+
+        self.assertEqual(ctx.exception.code, "PROVIDER_INTERNAL_ERROR")
+        self.assertEqual(len(transport.calls), 1)
+
     def test_token_is_never_in_evidence_urls_or_provider_errors(self):
         page1 = f"{COMMENTS_URL}?per_page=100&page=1"
         transport = FakeTransport(base_routes([(page1, response([]))]))
