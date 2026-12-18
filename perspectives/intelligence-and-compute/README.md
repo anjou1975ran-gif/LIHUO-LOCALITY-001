@@ -15,3 +15,4 @@
 
 - [TOKEN 單價下降，不代表每項 AI 工作的總成本都會下降](09_lower_token_prices_do_not_guarantee_lower_total_work_cost.md)
 - [算力需求應分成必要、可最佳化與待審計三本帳](10_separate_compute_demand_into_necessary_optimizable_and_pending_audit.md)
+- [機率與生成動力學回答不同問題，不必互相取代](11_probability_and_generation_dynamics_answer_different_questions.md)
