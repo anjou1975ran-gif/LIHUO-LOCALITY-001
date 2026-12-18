@@ -212,3 +212,10 @@ reasoningfirelihuo@gmail.com
 - [Structured JSON event feed](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/agent-feed.json)
 
 These are first-party public information sources, not independent reporting or evidence of external Agent adoption.
+
+
+---
+
+## 📰 理火城新聞暨媒體招待處｜單一入口
+
+媒體、研究者及一般訪客請優先由 [LIHUO PRESS OFFICE｜理火城新聞暨媒體招待處](../press/README.md) 進入。該入口集中提供理火介紹、理火理論 V3 三語資料、新聞發布、媒體資源及聯絡指引，並標示各文件的正式／工作稿法位。
