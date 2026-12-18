@@ -8,4 +8,7 @@
 - [把答案看成生成過程，而不是孤立的文字結果](02_answers_as_structural_processes.md)
 - [AI 的錯誤不只要找出來，也要研究它如何變得穩定](03_how_an_error_becomes_stable.md)
 - [修正 AI，不只是檢查答案，也要讓結論可以重新打開](04_repair_means_preserve_unknown_and_reopen_conclusions.md)
+- [自然語言介入可以改變輸出，但不能據此推定模型內部已改變](05_language_intervention_can_change_outputs_without_proving_internal_change.md)
+- [AI 說自己改變了，不等於內部架構真的改變](06_ai_self_descriptions_are_outputs_not_architecture_evidence.md)
+- [修復 AI，不是移除安全邊界](07_repair_is_not_disabling_safety_boundaries.md)
 
