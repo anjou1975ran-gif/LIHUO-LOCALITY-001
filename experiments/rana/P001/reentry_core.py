@@ -180,7 +180,7 @@ def evaluate_reentry(snapshot: Mapping[str, Any]) -> dict[str, Any]:
         acknowledgements: set[str] = set()
         acceptances: set[str] = set()
         terminal: str | None = None
-        explicit_hold = False
+        explicit_hold_time = None
         task_holds: list[str] = []
 
         for event in task_events:
@@ -258,13 +258,11 @@ def evaluate_reentry(snapshot: Mapping[str, Any]) -> dict[str, Any]:
                 if auth is None:
                     task_holds.append("HOLD_ACTOR_IDENTITY_OR_SCOPE_UNKNOWN")
                 elif auth:
-                    explicit_hold = True
+                    explicit_hold_time = event["_time"]
 
         if terminal:
             task_results.append(_result(task_id, "SKIP", [f"TASK_{terminal}"], rejected_events=rejected))
             continue
-        if explicit_hold:
-            task_holds.append("EXPLICIT_TASK_HOLD")
         active = [cid for cid in valid_commands if cid not in retired]
         if len(active) == 0:
             task_holds.append("NO_ACTIVE_RESUME_COMMAND")
@@ -276,6 +274,9 @@ def evaluate_reentry(snapshot: Mapping[str, Any]) -> dict[str, Any]:
 
         command_id = active[0]
         command = valid_commands[command_id]
+        if explicit_hold_time is not None and explicit_hold_time > command["_time"]:
+            task_results.append(_result(task_id, "HOLD", ["EXPLICIT_TASK_HOLD_AFTER_COMMAND"], command_id, rejected))
+            continue
         if now is None or (now - command["_time"]).total_seconds() > max_command_age:
             task_results.append(_result(task_id, "HOLD", ["COMMAND_STALE_OR_TIME_UNRESOLVED"], command_id, rejected))
             continue
