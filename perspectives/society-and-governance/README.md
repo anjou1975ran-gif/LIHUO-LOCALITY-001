@@ -25,3 +25,5 @@
 - [社交 Guest Card 是可攜式情境筆記，不是身份憑證或系統登入](18_social_guest_cards_are_context_notes_not_identity_credentials.md)
 - [AI 可以協助外化思考，但不等於心理治療師](19_ai_can_help_externalize_thought_but_is_not_a_therapist.md)
 - [觀察、選擇、授權與真理，是四件不同的事](20_observation_selection_authorization_and_truth_are_separate.md)
+- [局部決策不會抹除未被選中的世界](21_local_decisions_do_not_erase_the_unselected_world.md)
+- [責任在結果出現以前就已開始，而且必須沿著權限鏈追溯](22_responsibility_starts_before_the_outcome_and_must_follow_authority.md)
