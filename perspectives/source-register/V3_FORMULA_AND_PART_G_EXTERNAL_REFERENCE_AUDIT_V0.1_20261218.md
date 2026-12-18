@@ -431,6 +431,26 @@ SHELDON 是目前發現與理火 V5.0 QPF／R3+ 最接近的外部系統。它�
 
 SHELDON README 公開的 benchmark 結果包括 DiagnosisArena、ORCA-Bench、ARC-AGI-2、QNN topology、molecular optimization 及 system optimization；報告其 ablation 中移除 observation space 對部分任務有明顯下降。此為作者／專案自報結果，本輪未獨立重跑、未核驗所有 benchmark split 或計算成本，也未把 README 表格當成獨立實驗複現。
 
+
+**公開頁面與目前程式碼的可見差異（須保留，不替作者補解釋）：**
+
+- Stanford project page 稱 evidence relation 包含 support、refute、neutral、unresolved；目前讀取的 `VerdictDraft` schema 僅允許 `supports / refutes / neutral`，`RELATIONS` 也只有這三種。未見明確 unresolved enum。
+- Project page 稱 observations remain provisional until confirmed，且 cannot refute a hypothesis on their own；目前 `Observation` state 欄位為 `id/content/region/sources/round/origin/verdicts`，未見獨立的 `confirmation_status`、`confirmed_by` 或多來源確認門檻。
+- Candidate-analysis prompt 要求尋找支持與反駁證據、artifact crash 不可當作 refutation；Exploit prompt 說單一 artifact 的單次測量是 weak evidence either way。這是重要的 prompt-level caution，但目前資料模型本身沒有把「單次觀察不得構成正式反駁」編碼為不可繞過的 state invariant。
+- Comparative-analysis prompt 要求檢查 artifact 及證據後再信任結果，仍未見硬性確認欄位或來源品質等級欄位。
+
+這些差異不代表 SHELDON 實際執行必然違反其公開原則；只能說目前公開頁面的保證尚未在所讀 schema/state layer 中完全呈現。完整論文、所有 prompts、benchmarks 與 execution trace 仍待核驗。理火不可只在概念層主張 evidence qualification；若要區別，必須提出可執行、可測試且可審計的證據資格規則。
+
+**作者自報實驗結果（未獨立複現）：**
+
+Stanford project page 報告：
+- DiagnosisArena：84.00；ORCA-Bench：66.67；ARC-AGI-2：59.17；QNN topology：1.00。
+- ORCA-Bench 的 77 個 ground-truth causes 中，SHELDON 說其假說覆蓋 59 個（76.6%），GoS 覆蓋 36 個（46.8%）；SHELDON 調查 59 個中 58 個（98.3%），GoS 調查 36 個中 23 個（63.9%）。
+- Ablation：移除 observation space、comparative analysis 或 continued exploration，四個任務分數均有下降；移除 observation space 的下降最一致。
+- 專案頁說 DiagnosisArena／ORCA-Bench 沒有 scoring function 時，observations 會作為 implicit score。
+
+這表示 SHELDON 已把「新觀察打開未探索假說區域」落成具體方法及報告實驗，不是只有抽象架構宣言。所有數字均為作者／專案頁面自報，本輪未重新跑 benchmark、未查驗全部資料集 split 或統計不確定性。
+
 **後續強制工作：**
 
 1. 取得並全文閱讀 arXiv 2610.18025 正文及附錄，確認 README 是否完整反映論文、方法、限制與成本。
