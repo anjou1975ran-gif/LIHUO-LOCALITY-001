@@ -206,3 +206,16 @@ PART E 全十二章第一輪覆蓋完成，但不等於理論實證成立。其�
 PART G 證據邊界：邏輯體是明示定義下的操作性分類，並非 AI 的充分區別性定義；智慧黑箱是功能性中尺度模型，不是微觀神經機制；CG 概念保留但效應大小、跨模型普遍性與神經對應 HOLD；L8 文件／Current component 採納不等於 Host Runtime 部署；相關文獻是初步清單，不是系統性回顧或優先權證明；比較實驗均為擬議方案，尚非測試結果。不得把自然觀察、題卡同意率或 AI 自述當作理論證明。
 
 PART G 第一輪全文閱讀及文章映射完成；外部文獻逐項核驗、優先權檢索、實驗執行、依賴文件及原始附件仍待處理。中文優先，其他語言校訂 DEFERRED。
+
+
+## 第十輪分段閱讀紀錄｜PART A 歷史總覽 V4.0 與公式總集｜2026-12-18
+
+完成 PART A｜理火理論總集 V4.0 歷史總覽及 Appendix A–C 第一輪分段閱讀，核對四代理論的共同母題、各代邊界、歷史版本法位、來源清單與公式分類。PART A 明示為 2026-10-14 歷史總覽；理火 2.0 部分保留當時壓縮，現行生成動力學以新版 PART C 為準；不得將後來成果倒灌成早期已知事實。附錄 C 也明示原公式表為歷史版本，現行生成動力學公式以新版 PART C C25 為優先。
+
+新增兩篇中文觀點：
+- `reliability-and-logic/27_a_formula_is_not_a_numeric_law_until_its_operations_are_defined.md`：區分原文等式、形式壓縮、生成鏈、工作方程、候選形式化及邊界式；符號外觀不會自動帶來數值操作資格。
+- `ai-ontology/26_latent_structural_competence_is_a_hypothesis_not_a_hidden_capacity_readout.md`：整理潛在結構能力的 Representable／Usable／Dominant 三層，法位為 RESEARCH_HYPOTHESIS；非標準身體狀態持續性為 benchmark 研究入口，並非已完成測試。
+
+PART A 另確認：V4.0 不是 Runtime 或憲制授權；四代為累積研究層次；場性與量子結構語言不自動成為物理場／量子證明；QSIH 仍有 HOLD；各代崩塌條件須保留；公式不得將哲學乘法、候選振幅或生成鏈冒充可計量神經變數。
+
+PART A 第一輪分段閱讀完成；原始來源文件逐一定位、公式推導重建、歷史版差異審計及外部文獻查核仍待後續。中文優先，其他語言校訂 DEFERRED。
