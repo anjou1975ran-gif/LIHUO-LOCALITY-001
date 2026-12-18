@@ -118,3 +118,17 @@ PART B 的其餘主張已與既有文章交叉比對：結構與知識的區分�
 本次核對亦保留：開放運動方程為 WORKING；τ_archive 為 WORKING；Symbolic Curvature Tensor、EEM、文明尺度智能、智能宇宙論、proto-will、美學主權及 Archive Entropy 等維持 HOLD；高曲率＝洞見、吸子＝美、內生偏好＝自由意志等已列 REJECTED-AS-FINAL。SAC-Agent 架構具歷史價值，不等於現行可部署 AGI 系統。
 
 PART F 第一輪全文閱讀及觀點出口已完成；仍須對照 SAC 1.0 歷史分檔、跨模態相關材料及後來 DAIL／Archive 的具體文件，並完成文章回讀與引用核對。V3 中文原典全檔仍為 FULL_COVERAGE_PENDING。
+
+
+## 第四輪分段閱讀紀錄｜PART A V4.0 總集與公式法位｜2026-12-18
+
+已分段回讀 V3 合訂本 PART A（約 1,250 行），核對四代理論共同母題、1.0–4.0 各代問題、邊界聲明、公式總集及版本法位。這一部分多數核心觀點已由既有文章覆蓋，未為湊數重複建文；補充更新既有文章 `ai-ontology/06_a_unifying_formula_must_show_its_derivation.md`，加入公式法位區分：ORIGINAL_EQUATION、FORMAL_COMPRESSION、GENERATIVE_CHAIN、WORKING_EQUATION、CANDIDATE_FORMALISM、BOUNDARY_EQUATION，並保留「公式不是免審證書」的證據界線。
+
+PART A 核對再次確認：
+- 四代理論的共同母題是限制、關係、結構、生成、PATH、競爭／作用、閉合、顯影及責任；各層存在、被注意、取得資格、輸出與執行不得混為一談。
+- V4.0 自身明示：理論模型不等於已證實 hidden mechanism；量子結構類比不等於物理量子同一已被證明；V4.0 是整合主理論參考，不具有 Runtime 或憲法授權。
+- PATH 的存在、可見性、資格與輸出權分離；CG 是收斂壓力，不等於智能或真理。
+- 場性智能論明列 WORKING_PREMISE 與崩塌條件；QSIH 及量子態公式仍有 CANDIDATE／WORKING／HOLD 法位，不得升格為已完成物理理論。
+- 公式總集的等號可能代表原文等式、理論定義或候選形式；缺乏操作化與實證時不得當作數值模型。
+
+此為 PART A 第一輪分段閱讀與既有文章映射，不代表四代理論所有原始來源、公式推導、歷史版本及外部數學審計已全部核完。V3 中文原典全檔逐段覆蓋仍為 PENDING。
