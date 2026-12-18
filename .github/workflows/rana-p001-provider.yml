@@ -36,7 +36,7 @@ jobs:
           python -m py_compile experiments/rana/P001/rana_github_provider.py
           python -m py_compile tests/test_rana_github_provider.py
       - name: Run deterministic provider tests
-        run: python -m unittest -v tests.test_rana_github_provider
+        run: python -m unittest discover -s tests -p 'test_rana_github_provider.py' -v
       - name: Live public repository read probe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
