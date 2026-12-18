@@ -48,8 +48,8 @@ The Structural Philosophy directory also contains the Fireseed practical Formati
 
 1. Each document is labeled by language, source status, and review status.
 2. The Chinese V3 text is the official Chinese source edition.
-3. The English V3 text is a translation working edition; it does not silently replace or amend the Chinese source.
-4. The Japanese V3 text is a working translation draft and is **not ratified as an official Japanese edition**.
+3. The English V3 text is an author-authorized, legally promulgated publication edition; it does not silently replace or amend the Chinese source.
+4. The Japanese V3 text is author-ratified and legally promulgated for publication. Its full-book independent second review remains incomplete, and native-speaker / subject-matter expert review remains unknown; these limitations must be disclosed.
 5. The Chinese Structural Philosophy text is its canonical original; the English edition is a free translation.
 6. Corrections must preserve source lineage and version history. Do not silently rewrite the source text.
 7. No private-base URLs, private correspondence, credentials, personal contact details, or internal-only records belong in this public press area.
