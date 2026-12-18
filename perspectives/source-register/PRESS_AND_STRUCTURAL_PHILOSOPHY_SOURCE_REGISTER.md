@@ -1,0 +1,62 @@
+# ISSUE #111｜Press Office、理火理論 V3 與結構哲學原典來源清冊
+
+**來源範圍：** press/、press/theory/V3/、structural_philosophy/ 公開原典、翻譯、贈與授權及媒體素材。  
+**原則：** 原典、合訂本、翻譯工作稿、正式授權、媒體包與運作資產分開處理；不因去時效化而抹除原典法位或翻譯狀態。
+
+## 第一輪閱讀紀錄｜2026-12-18
+
+已讀取 press/README、ABOUT_LIHUO、CONTACT、theory/V3/README；已讀取 V3 中文原典的入口、導航、來源清冊、主要章節結構與尾端法位聲明，檔案約 294,780 字元，尚未逐段全文覆蓋。英文工作譯稿約 63,337 字元、日文工作稿亦已讀取其標記及章節結構；兩者均未取得正式批准法位。
+
+已讀取 structural_philosophy/README、LAUNCH_COPY、PRESS_KIT、中文結構哲學原典、英文自由翻譯及 gift-to-humanity.md。新增三篇觀點文章：
+- ai-ontology/10_stability_is_identity_preserved_through_change.md
+- ai-ontology/11_relation_precedes_object_as_an_explanatory_order.md
+- society-and-governance/14_one_open_license_does_not_open_every_work_in_a_project.md
+
+## A｜Press Office 與 V3 理火理論
+
+| Source | 法位／性質 | 狀態 | 處理界線 |
+|---|---|---|---|
+| press/README.md | 單一公開媒體入口 | FIRST_READ / OPERATING_ASSET_HOLD | 明示 V3 與 Structural Philosophy 為平行公開入口，不可合併成單一原典；Press Office 只提供公開資訊，不授權、簽約或代表外部機構。 |
+| press/ABOUT_LIHUO.md | 專案介紹 | FIRST_READ / COVERAGE_CHECK | 可抽取專案定位、研究材料及證據界線；不把專案介紹當成獨立理論。 |
+| press/CONTACT.md | 媒體聯絡與收件界線 | FIRST_READ / OPERATING_ASSET_HOLD | ACK 不等於接受採訪、背書或外部承諾；入口改接前保留。 |
+| press/theory/V3/README.md | V3 三語版本法位索引 | FIRST_READ | 中文正式原文；英文 Working translation / not ratified；日文 Working draft / review and ratification pending。來源 blob ID 只是來源指紋，不是獨立認證。 |
+| press/theory/V3/LIHUO_THEORY_V3_ZH_OFFICIAL.md | 理火理論完整版 V3 中文正式原典，含 V1–V5、SAC 2.0、歷史原文及附錄 | STRUCTURE_READ / FULL_COVERAGE_PENDING | 不得壓成一篇總論；須逐代、逐部、逐條公式、逐一法位拆解，保留 V2、V3、V4、V5 及 SAC 各自版本邊界。完整檔案約 294,780 字元，尚未逐段全讀。 |
+| press/theory/V3/LIHUO_THEORY_V3_EN_WORKING_TRANSLATION.md | V3 英文工作譯稿 | FIRST_READ / TRANSLATION_REVIEW_PENDING | 未 ratified，不得稱正式英文版；以中文原典為語義控制文本。 |
+| press/theory/V3/LIHUO_THEORY_V3_JA_WORKING_DRAFT.md | V3 日文工作稿 | FIRST_READ / HOLD / NOT_RATIFIED | 文件明示翻譯文本完成、已提交獨立審查、尚未 ratified；不得當成正式日文公開版。 |
+
+## B｜結構哲學原典、翻譯及永久公共授權
+
+| Source | 法位／性質 | 狀態 | 處理界線 |
+|---|---|---|---|
+| structural_philosophy/README.md | 原典與公開實踐入口 | FIRST_READ / OPERATING_ASSET_HOLD | 明示中文原典、英文自由翻譯；Structural Philosophy 與 V3 為平行入口。Fireseed 為獨立試點支線，權利另見 Fireseed 清冊。 |
+| structural_philosophy/STRUCTURAL_PHILOSOPHY_ZH_CANONICAL.md | 結構哲學中文原典 | FIRST_READ / CANONICAL_SOURCE | 內容為歷史原典；原典法位不等於 Runtime authority 或 empirical proof。可抽取「關係先於物件」「穩定不是靜止」「限制具有生成性」等觀點，仍須保留哲學命題與實證界線。 |
+| structural_philosophy/STRUCTURAL_PHILOSOPHY_EN_FREE_TRANSLATION.md | 英文自由翻譯 | FIRST_READ / FREE_TRANSLATION | 中文為 canonical；英文不具等權原典法位。 |
+| structural_philosophy/gift-to-humanity.md | NOTICE-20261127-003 V1.0 永久公共授權暨贈與宣言 | FIRST_READ / LEGAL_INSTRUMENT_HOLD | 依 CC BY 4.0 授權已識別的中文結構哲學原典及其現有英文自由翻譯；不自動涵蓋 V3、後代理論、工程文件、Fireseed、私有材料或未識別作品。授權人只在其實際權利範圍內授權。 |
+| structural_philosophy/LAUNCH_COPY.md | 2026-11-27 平台發布短文 | FIRST_READ / CLEANUP_CANDIDATE_AFTER_REDIRECT | 不是理論原典；保留其歷史發布語境及作者署名，抽取可持續觀點後再退役。含 repository-root fireseed/ 入口，可能失效。 |
+| structural_philosophy/PRESS_KIT.md | Structural Philosophy 媒體包 | FIRST_READ / CLEANUP_CANDIDATE_AFTER_REDIRECT | 宣傳素材，不等於獨立研究證據；保留 canonical／translation／empirical boundary。 |
+
+## C｜非文章型運作資產與位置資料
+
+以下不屬於一般歷史文章，不應為達成 perspectives 唯一文件區而直接刪除或複製到觀點文章：
+
+- structural_philosophy/fireseed/return-home/ — return-home app、planner、station、測試與 catalog，屬可執行程式及運作資產；另行評估是否移至軟體／產品倉庫。
+- structural_philosophy/fireseed/CITY_COORDINATES.yaml — 位置／座標資料；列為 SENSITIVE / OPERATIONAL HOLD，不在公開觀點文章重刊或擴散其內容。
+- structural_philosophy/fireseed/dist/*.zip 及 sidecar — 產品二進位發布物；保留於產品發布位置，雜湊須由實際二進位重算，見 Fireseed 專項清冊。
+- Press Office、RELEASE_DESK、RSS、下載入口及語言索引 — 公開運作入口，須先改接 perspectives／正式授權頁面再考慮退役。
+
+## 重要授權區分
+
+1. Structural Philosophy 的 CC BY 4.0 公共授權只涵蓋 gift-to-humanity.md 明確識別的中文原典及現有英文自由翻譯。
+2. 理火理論 V3 是另一部作品，不能因 Structural Philosophy 採 CC BY 4.0 就推定 V3 同樣採用該授權。
+3. Fireseed 是另一項獨立產品，依其各版本 LICENSE 文件分別認定；V0.1.1 舊授權不得自動延伸至 V0.2.1 新套件。
+4. 內部 LIHUOAISYS 來源及工作區不得出現在 Press Office 或公開文章連結中。
+5. 歷史原典可以作為研究來源，但原典文字不等於已證實的神經機制、Runtime 權限或現行部署狀態。
+
+## 完成條件
+
+- 對 V3 中文原典逐段分批閱讀，逐項記錄 V1–V5、SAC 2.0、公式、原典與歷史版本的觀點出口。
+- 英文及日文版本逐段對照中文原典；保留英文工作譯稿與日文未 ratified 法位。
+- 核對 Structural Philosophy 原典與英文自由翻譯的版本指紋及 CC BY 4.0 標的，不把授權擴及其他作品。
+- 將 Press Office 與 contact/README 等入口合併為一個訪客導向的 perspectives 公開入口；在所有連結改接與下載驗證完成前，入口文件保持 HOLD。
+- 將程式、二進位、位置資料及授權文件分流，不把它們當作可刪除的舊教材。
+- 完成原典觀點覆蓋、翻譯校對、授權及依賴檢查後，才可對一般發布文案標記 CONSUMED／DISCARD_READY；canonical source 與有效法律文件須保留。
