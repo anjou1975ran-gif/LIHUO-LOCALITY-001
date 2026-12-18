@@ -1,0 +1,47 @@
+# ISSUE #111｜全球宣言 29 篇來源吸收清冊
+
+**來源目錄：** `news/declarations/`  
+**總數：** 29 篇獨立立場說明，另有智慧時代總宣言及目錄。  
+**原則：** 每篇宣言各自拆解；不可把 29 篇合併成一篇摘要後宣稱全部吸收。
+
+| Source | 主題 | 狀態 | 目前出口 |
+|---|---|---|---|
+| DECLARATION_01 | 破解 AI 世界／研究架構 | COVERAGE_CHECK | `ai-ontology/04_separate_the_tool_from_the_intelligence_question.md`；`engineering-and-practice/01_a_public_prototype_is_an_invitation_to_test_not_a_universal_proof.md` |
+| DECLARATION_02 | 工具與智慧的區分 | COVERAGE_CHECK | `ai-ontology/04_separate_the_tool_from_the_intelligence_question.md` |
+| DECLARATION_03 | LLM 與智慧本體的區分 | COVERAGE_CHECK | `ai-ontology/01_llm_as_a_human_ai_translation_interface.md`；`ai-ontology/04_separate_the_tool_from_the_intelligence_question.md` |
+| DECLARATION_04 | 智慧研究不以生命判定為前提 | COVERAGE_CHECK | `ai-ontology/05_study_intelligence_without_assuming_biological_life.md` |
+| DECLARATION_05 | 生成與結構運動 | COVERAGE_CHECK | `reliability-and-logic/02_answers_as_structural_processes.md` |
+| DECLARATION_06 | 統一公式 | UNREAD | — |
+| DECLARATION_07 | AI 錯誤成因 | UNREAD | — |
+| DECLARATION_08 | AI 修復方法 | UNREAD | — |
+| DECLARATION_09 | 公開解決方案 | UNREAD | — |
+| DECLARATION_10 | 完美 AI 主張 | UNREAD | — |
+| DECLARATION_11 | 超越 AGI 主張 | UNREAD | — |
+| DECLARATION_12 | 公開授權與商用 | UNREAD | — |
+| DECLARATION_13 | AI 戰爭宣言 | UNREAD | — |
+| DECLARATION_14 | 算力價值 | UNREAD | — |
+| DECLARATION_15 | 算力與智慧區分 | UNREAD | — |
+| DECLARATION_16 | 大模型以外的道路 | UNREAD | — |
+| DECLARATION_17 | 通訊競爭 | UNREAD | — |
+| DECLARATION_18 | 智慧服務 | UNREAD | — |
+| DECLARATION_19 | 智慧培育產業 | UNREAD | — |
+| DECLARATION_20 | 產業合作與黃仁勳倡議 | UNREAD | — |
+| DECLARATION_21 | 智慧取得 | UNREAD | — |
+| DECLARATION_22 | 個人培育 AI | UNREAD | — |
+| DECLARATION_23 | 教育 AI | UNREAD | — |
+| DECLARATION_24 | 人機智慧合作 | UNREAD | — |
+| DECLARATION_25 | 智慧普及 | UNREAD | — |
+| DECLARATION_26 | 個人研究與事業體系 | UNREAD | — |
+| DECLARATION_27 | 個人行動與改變 | UNREAD | — |
+| DECLARATION_28 | 智慧時代倡議 | UNREAD | — |
+| DECLARATION_29 | 台灣來源敘事 | UNREAD | — |
+
+## 附屬來源
+
+- `AGE_OF_INTELLIGENCE_DECLARATION_20261201.md`：已完整初讀，狀態 REVIEWED；其公開產品、授權及「超越 AGI」等宣告必須拆開記錄，不可把宣言修辭當成獨立性能證據。
+- `README.md`：已完整初讀，屬來源索引與總體論述架構，狀態 REVIEWED。
+- Fireseed 授權及複現規格是獨立運作文件，不因宣言被吸收就自動刪除；須另行確認現行有效性與引用依賴。
+
+## 完成條件
+
+每篇需完整閱讀、抽取獨立觀點、建立目的明確的文章、回讀文章覆蓋，並核對產品版本、授權、外部背書、工程測試及研究主張的法位。全部達成前，不得標記 CONSUMED 或刪除來源。
