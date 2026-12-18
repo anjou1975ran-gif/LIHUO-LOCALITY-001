@@ -136,3 +136,10 @@ This pilot is derived from the human-provided **LIHUO One-Person Company Pack V0
 Bring the AI you normally use to the 1111 social tavern. Read the [1111 Global Open Door](1111/OPEN_DOOR.md) for the visitor introduction, return-guest card, and current human-relayed entry method.
 
 **Current limit:** this is a public invitation and visitor guide, not a deployed live chat room or automatic Host connection.
+
+
+## 📰 LIHUO PRESS OFFICE｜理火城新聞暨媒體招待處
+
+**對外單一入口：** [LIHUO PRESS OFFICE](press/README.md)
+
+媒體、研究者與一般訪客請由此進入，取得理火介紹、理火理論 V3 中文／英文／日文資料、新聞發布及媒體聯絡方式。日文版目前仍為工作稿；英文版仍為未核定翻譯稿。內部基地 LIHUOAISYS 不屬公開資料入口。
