@@ -8,12 +8,11 @@ from __future__ import annotations
 import json
 import os
 import re
-import time
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Mapping, Protocol
 from urllib.error import HTTPError, URLError
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 from urllib.request import Request, urlopen
 
 
@@ -224,7 +223,12 @@ class GitHubReadOnlyProvider:
             if parsed.scheme != "https" or parsed.netloc != "api.github.com":
                 error_code = "REPOSITORY_NOT_ALLOWED"
                 break
-            page_key = _safe_page_url(next_url)
+            expected_comments_path = f"/repos/{self.owner}/{self.repository}/issues/{issue_number}/comments"
+            query = parse_qs(parsed.query, keep_blank_values=True)
+            if parsed.path != expected_comments_path or set(query) - {"per_page", "page"}:
+                error_code = "REPOSITORY_NOT_ALLOWED"
+                break
+            page_key = next_url
             if page_key in seen_pages:
                 error_code = "COMMENT_PAGINATION_INCOMPLETE"
                 break
