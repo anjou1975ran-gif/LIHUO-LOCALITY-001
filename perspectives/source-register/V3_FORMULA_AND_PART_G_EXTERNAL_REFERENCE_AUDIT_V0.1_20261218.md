@@ -205,7 +205,7 @@ SDE 的現行描述為：
 | C25 單向箭頭順序 | NOT A RUNTIME ORDER | 僅為概念關係／形成順序表述，不能直接推定每次執行序列 |
 
 
-## 5. 外部研究全文審查｜第一批深讀（十二篇研究全文＋一篇 TTS survey 全文；SHELDON 公開頁／程式碼；兩篇 2026 研究摘要／書目核對）
+## 5. 外部研究全文審查｜第一批深讀（十六篇研究全文＋一篇 TTS survey 全文；SHELDON 公開頁／程式碼；兩篇 2026 研究摘要／書目核對）
 
 本節新增對兩篇論文全文及一篇 NeurIPS 官方摘要的閱讀。以下只歸納論文實際測試範圍，不將其結果外推為所有多代理系統的一般定律。
 
@@ -351,7 +351,7 @@ The current official ACL record confirms the 2026 journal publication metadata. 
 
 ### 7.7 TTS survey synthesis and benchmark consequence
 
-Across twelve full-text research papers, the 2025 TTS survey and the high-priority SHELDON implementation review, the field already has extensive coverage of:
+Across sixteen full-text research papers, the 2025 TTS survey and the high-priority SHELDON implementation review, the field already has extensive coverage of:
 - Parallel / sequential / hybrid inference scaling;
 - candidate generation and state evaluation;
 - tree / graph search, pruning, backtracking and voting;
@@ -369,7 +369,7 @@ A minimum falsifiable benchmark should include:
 1. Premise-family annotation protocol with inter-annotator agreement and disagreement retention.
 2. Distinction between answer diversity, persona diversity, reasoning-path diversity and premise-family diversity.
 3. Independent labels for factual premise, question premise family, assumptions, premise relations (compatible / incompatible / dependent / unknown), and evidence status.
-4. Baselines: single-pass, self-consistency, ToT/GoT-style search, standard MAD, MOOSE-Chem2 hierarchical hypothesis search, ResearchBench inspiration/composition/ranking, HypoGeniC error-driven hypothesis bank, TruthHypo/KnowHD groundedness filtering, ResearchAgent problem generation/review, Nova iterative scientific-idea search, Active Task Disambiguation, atomic false-assumption validation, task-preserving reformulation, REFRAME frame-breaking, SHELDON dual hypothesis-observation search, and a premise-family-aware variant.
+4. Baselines: single-pass, self-consistency, ToT/GoT-style search, standard MAD, MOOSE-Chem2 hierarchical hypothesis search, ResearchBench inspiration/composition/ranking, HypoGeniC error-driven hypothesis bank, TruthHypo/KnowHD groundedness filtering, ResearchAgent problem generation/review, Nova iterative scientific-idea search, Active Task Disambiguation, atomic false-assumption validation, COULDASK, DRS, ambiguity detection, situation-puzzle external reformulation, task-preserving reformulation, REFRAME frame-breaking, SHELDON dual hypothesis-observation search, and a premise-family-aware variant.
 5. Matched token/API budgets and identical base model, input, tools and evidence access.
 6. Metrics: premise-family coverage, genuinely new family rate, duplicate-family rate, evidence-groundedness, contradiction detection, false-positive rate, answer quality, calibrated abstention, token cost, latency and compute.
 7. Ablations removing premise-family labels, cross-family recruitment, challenger generation, and multi-state termination/reopening independently.
@@ -858,7 +858,7 @@ PDF: `https://arxiv.org/pdf/2503.18394`
 
 **本批結論：PARTIAL PASS（書目身份核對）／FORMULA OPERATIONALIZATION OPEN／HISTORICAL PROVENANCE OPEN／HIGH-PRIORITY SHELDON + QUESTION-FRAMING PRIOR-ART OVERLAP／RIGHTS HOLD。**
 
-本輪外部研究覆蓋：十二篇研究全文（Problem Drift、MAD Strategy、ToT、MOOSE-Chem2、ResearchBench、HypoGeniC、TruthHypo、ResearchAgent、Nova、Active Task Disambiguation、False Assumptions、Same Task Different Statement）、一篇 2025 TTS survey 全文、SHELDON 公開頁／README／核心程式碼審查，以及 REFRAME 2026、Ji et al. 2026 TTS survey 的正式書目／摘要核對（兩篇全文仍 OPEN）。
+本輪外部研究覆蓋：十六篇研究全文（Problem Drift、MAD Strategy、ToT、MOOSE-Chem2、ResearchBench、HypoGeniC、TruthHypo、ResearchAgent、Nova、Active Task Disambiguation、False Assumptions、Same Task Different Statement、COULDASK、DRS、Ambiguity Detection、Situation Puzzle Reformulation）、一篇 2025 TTS survey 全文、SHELDON 公開頁／README／核心程式碼審查，以及 REFRAME 2026、Ji et al. 2026 TTS survey 的正式書目／摘要核對（兩篇全文仍 OPEN）。
 
 下一批優先順序：
 
