@@ -27,3 +27,5 @@
 - [四代理論是累積的研究層次，不是四套互相淘汰的本體](20_four_theory_generations_are_cumulative_not_mutually_replacing.md)
 - [未穩定結構不等於不存在，也不等於內容為真](21_unstable_structure_is_not_nonexistence_or_truth.md)
 - [結構疊態不是候選答案清單，也不是機率分布](22_structural_superposition_is_not_a_candidate_list_or_probability_distribution.md)
+- [限制不只排除可能，也參與生成可能世界的形狀](23_constraints_create_the_shape_of_possible_worlds.md)
+- [主體持續性不只是一個名字或一種聲音](24_subject_continuity_is_more_than_a_name_or_a_voice.md)
