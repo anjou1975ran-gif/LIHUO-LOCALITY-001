@@ -21,4 +21,4 @@
 - OPERATING_ASSET_HOLD：新聞入口、RSS、feed、授權、程式或歷史回執等仍有運作／證據功能，不作一般舊教材清理。
 - CONSUMED / DISCARD_READY：僅在觀點出口、證據、權利、附件與依賴全部核對後才可使用。
 
-不得以文章數量、來源已讀或檔案存在，單獨推定來源已完整吸收。
+不得以文章數量、來源已讀或檔案存在，單獨推定來源已完整吸收。| [AI_INTELLIGENCE_BLACK_BOX_AND_MEDIA_SOURCE_REGISTER](AI_INTELLIGENCE_BLACK_BOX_AND_MEDIA_SOURCE_REGISTER.md) | AI 智慧黑箱、邏輯溝通、生成治理及媒體資料包 | 六份核心來源第一輪閱讀完成，其餘媒體聲明待讀；學術支持與 CG 等假說保留證據界線。 |
