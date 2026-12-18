@@ -13,3 +13,4 @@
 - [AI 進步不只有擴大模型這一條路](07_model_scale_is_not_the_only_path_to_progress.md)
 - [評估 AI 投資，除了資本支出，也要檢查技術成果](08_ai_investment_needs_technical_due_diligence_not_only_capex_metrics.md)
 
+- [TOKEN 單價下降，不代表每項 AI 工作的總成本都會下降](09_lower_token_prices_do_not_guarantee_lower_total_work_cost.md)
