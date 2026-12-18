@@ -86,8 +86,15 @@ class GitHubIssueReader:
             and len(comment_ids) == len(set(comment_ids))
             and all(item.get("issue_number") == issue_number for item in comment_items)
         )
+        cross_identity_valid = (
+            comments.get("issue_number") == issue_number
+            and comments.get("repository_id") == issue.get("repository_id")
+            and comments.get("repository_full_name") == issue.get("repository_full_name")
+            and comments.get("issue_node_id") == issue.get("issue_node_id")
+        )
         complete = (
             issue_identity_valid
+            and cross_identity_valid
             and comments.get("status") == "COMPLETE"
             and comments.get("all_pages_fetched") is True
             and comments.get("snapshot_consistency") == "CONSISTENT"
@@ -105,7 +112,7 @@ class GitHubIssueReader:
                 "issue_number": issue_number,
                 "status": "HOLD",
                 "error_code": comments.get("error_code") or (
-                    "SOURCE_EVIDENCE_INVALID" if not issue_identity_valid or not comments_valid
+                    "SOURCE_EVIDENCE_INVALID" if not issue_identity_valid or not comments_valid or not cross_identity_valid
                     else "SOURCE_EVIDENCE_INCOMPLETE"
                 ),
                 "issue": issue,
