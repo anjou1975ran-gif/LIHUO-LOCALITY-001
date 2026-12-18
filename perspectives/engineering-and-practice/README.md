@@ -5,4 +5,8 @@
 ## 觀點文章
 
 - [公開工程原型是邀請檢驗，不是整套理論的普遍證明](01_a_public_prototype_is_an_invitation_to_test_not_a_universal_proof.md)
+- [同一模型的前後對照，讓工程主張可以被檢查](02_same_model_comparison_makes_a_prototype_testable.md)
+- [「完美 AI」可以是品質目標，但不能取代性能證據](03_perfection_is_a_quality_goal_not_a_performance_claim.md)
+- [超越 AGI 的主張，必須回到具體任務比較](04_beyond_agi_claims_need_task_specific_comparisons.md)
+- [免費商業使用，不等於可以任意修改或轉授權](05_free_commercial_use_is_not_unrestricted_open_source.md)
 
