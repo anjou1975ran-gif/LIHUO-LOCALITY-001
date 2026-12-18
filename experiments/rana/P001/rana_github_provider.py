@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from typing import Any, Mapping, Protocol
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urljoin, urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
 API_ROOT = "https://api.github.com"
@@ -42,13 +42,24 @@ class Transport(Protocol):
         """Perform exactly one HTTP GET."""
 
 
+class _NoRedirectHandler(HTTPRedirectHandler):
+    """GitHub API reads must not silently follow redirects to another resource."""
+
+    def redirect_request(self, req: Any, fp: Any, code: int, msg: str,
+                         headers: Any, newurl: str) -> None:
+        return None
+
+
 class UrllibGetTransport:
     """Small stdlib transport. It deliberately has no generic request method."""
+
+    def __init__(self) -> None:
+        self._opener = build_opener(_NoRedirectHandler())
 
     def get(self, url: str, headers: Mapping[str, str], timeout: float) -> HttpResponse:
         request = Request(url, headers=dict(headers), method="GET")
         try:
-            with urlopen(request, timeout=timeout) as response:
+            with self._opener.open(request, timeout=timeout) as response:
                 return HttpResponse(
                     status=response.status,
                     headers=dict(response.headers.items()),
