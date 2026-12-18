@@ -17,3 +17,5 @@
 - [一套理論必須說明什麼情況會使自己崩塌](10_a_theory_must_publish_its_collapse_conditions.md)
 - [在 PATH 出現以前，解空間中已經有大量暫態結構形成與消散](11_proto_structures_form_and_dissipate_before_a_path_exists.md)
 - [SDE 描述持續性的生成場失效，不等於每一次幻覺](12_sde_is_persistent_field_failure_not_every_hallucination.md)
+- [有效探索不必立即消除張力，但張力上升也需要界線](13_productive_tension_needs_limits_not_automatic_closure.md)
+- [穩定不等於正確，高曲率也不等於洞見](14_stability_is_not_truth_and_curvature_is_not_insight.md)
