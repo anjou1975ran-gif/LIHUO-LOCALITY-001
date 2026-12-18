@@ -12,3 +12,4 @@
 - [AI 說自己改變了，不等於內部架構真的改變](06_ai_self_descriptions_are_outputs_not_architecture_evidence.md)
 - [修復 AI，不是移除安全邊界](07_repair_is_not_disabling_safety_boundaries.md)
 
+- [AI 輔助的數學證明，需要可審計的形式化材料](08_ai_assisted_mathematical_proofs_need_auditable_formal_artifacts.md)
