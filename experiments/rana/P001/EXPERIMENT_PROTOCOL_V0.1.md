@@ -80,3 +80,19 @@ Every run records:
 - deviations, UNKNOWN, negative results and limitations.
 
 A source file or test method being committed is not execution evidence. CI runner allocation failure means TEST_NOT_RUN. A green workflow is not sufficient unless the relevant test step actually ran and its logs show the result.
+
+
+## Stage A2 — Pure Re-entry Core
+
+Implemented in `reentry_core.py`, specified in `REENTRY_CORE_CONTRACT_V0.1.md`, and tested in `tests/test_rana_reentry_core.py`.
+
+Stage A2 acceptance evidence:
+- deterministic tests distinguish ACK from explicit task acceptance;
+- multi-target retirement is all-or-nothing;
+- invalid cross-issuer retirement leaves the prior command active;
+- task-local HOLD does not block unrelated task evaluation;
+- missing authority, freshness, chronology or capability evidence fails closed;
+- completion/closure maps to SKIP;
+- no I/O or task execution occurs.
+
+Stage A2 does not claim natural-language command parsing, cryptographic identity proof, authority registry provenance, persistent replay protection, Host enforcement or production readiness.
