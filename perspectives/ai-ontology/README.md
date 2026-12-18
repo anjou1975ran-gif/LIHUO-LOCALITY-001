@@ -25,3 +25,5 @@
 - [Closure Gravity 是生成收束的功能性假說，不是物理重力](18_closure_gravity_is_a_functional_hypothesis_not_a_physical_force.md)
 - [Transformer 的 Attention，不是人類心理注意力的直接測量](19_transformer_attention_is_not_a_psychological_attention_measure.md)
 - [四代理論是累積的研究層次，不是四套互相淘汰的本體](20_four_theory_generations_are_cumulative_not_mutually_replacing.md)
+- [未穩定結構不等於不存在，也不等於內容為真](21_unstable_structure_is_not_nonexistence_or_truth.md)
+- [結構疊態不是候選答案清單，也不是機率分布](22_structural_superposition_is_not_a_candidate_list_or_probability_distribution.md)
