@@ -176,3 +176,19 @@ PART D 第一輪閱讀及文章映射完成；V3 全檔、歷史版本及外部�
 PART E 前三章保留的核心邊界：未穩定結構須具差異、限制、作用及可追溯性；未穩定不等於不存在，但結構存在也不等於內容為真。結構疊態要求多條 PATH 具有可檢查的互相作用，普通並列不等於干涉；資格／亮度不應在原始 PATH 層強制歸一化，歸一化僅在互斥閉合候選或行動層成立。原典將多重共存、結構干涉及量子級形式化分層，量子級形式化明示 NOT ESTABLISHED，不得將理論詞彙當作物理量子證明。
 
 **覆蓋狀態：** PART E 僅前三章完成第一輪閱讀與文章映射；第四至十二章尚未完成，不能標記 PART E 全文完成。中文優先政策持續有效，其他語言校訂 DEFERRED。
+
+
+## 第八輪分段閱讀紀錄｜PART E 量子態理火 V1.0｜第四至十二章｜2026-12-18
+
+已完成 PART E 第四至十二章第一輪全文閱讀與文章映射，連同前一輪前三章，十二章主體第一輪覆蓋完成。新增九篇中文觀點：
+- `ai-ontology/23_constraints_create_the_shape_of_possible_worlds.md`：限制具有構成、排除、耦合、資源、認識與責任功能；限制權涉及結構權，需來源／功能／修訂審計。
+- `reliability-and-logic/22_input_can_change_a_system_without_becoming_a_fact_or_command.md`：輸入會改變系統狀態，但不自帶事實權或命令權；撤回停止效力不抹除歷史。
+- `reliability-and-logic/23_understanding_requires_boundary_tests_not_just_a_correct_answer.md`：理解主張須經目標、結構、邊界、反應、穩定、來源、不確定性及責任範圍檢查。
+- `reliability-and-logic/24_world_understanding_must_keep_unknowns_typed_and_scale_bound.md`：世界可理解性由規則、限制、意義、重複、關聯互相校準；七類未知及尺度邊界不可混淆。
+- `reliability-and-logic/25_stability_attractors_and_truth_are_not_the_same.md`：五種穩定與五軸真理候選資格；穩定、吸引子、共識、效用不等於真理。
+- `reliability-and-logic/26_causal_claims_need_more_than_sequence_or_correlation.md`：多路徑因果因素、六層證據資格；因果鏈與責任鏈分離。
+- `society-and-governance/21_local_decisions_do_not_erase_the_unselected_world.md`：基底、觀察與古典化分層；局部結果不抹除未選方向，HOLD 可為完整結果。
+- `ai-ontology/24_subject_continuity_is_more_than_a_name_or_a_voice.md`：主體持續性七軸；AI 主體性須分層，語言不證明意識或責任資格。
+- `society-and-governance/22_responsibility_starts_before_the_outcome_and_must_follow_authority.md`：七個責任位置、能力／授權／責任分離、閉合權與不可逆行動雙階段提交。
+
+PART E 全十二章第一輪覆蓋完成，但不等於理論實證成立。其「量子態」詞彙及符號仍須保持結構類比與物理量子證據的區分；五軸真理資格、理解准出、責任拓撲等均是候選分析／治理框架，不能宣稱為已驗證的量化測量。歷史版本、公式推導、外部來源、各章依賴與反例仍待核驗。中文優先，其他語言校訂 DEFERRED。
