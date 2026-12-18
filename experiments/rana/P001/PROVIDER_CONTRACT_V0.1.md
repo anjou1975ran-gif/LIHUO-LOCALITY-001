@@ -97,21 +97,25 @@ Contract implementation is not complete until:
 This contract does not itself implement the provider or prove any live read.
 
 
-## 9. Implementation reference
+## 9. Implementation and evidence status
 
-Current implementation:
-- `rana_github_provider.py` — stdlib-only, repository-bound, GET-only provider.
-- `tests/test_rana_github_provider.py` — deterministic fake-transport tests.
-- `.github/workflows/rana-p001-provider.yml` — Python 3.11 compile, unit tests and live public Issue read.
+Implemented components:
+- `rana_github_provider.py` — stdlib-only, repository-bound, GET-only provider; exact comments endpoint pagination; redirect rejection.
+- `issue_reader.py` — explicit route-key to exact Issue-number mapping; no title/label/body inference; validates repository/Issue identity, pagination completeness, snapshot consistency, comment count and duplicate IDs.
+- `invocation_orchestrator.py` — invocation-scoped, ordered evidence collection; empty, duplicate or malformed route requests fail closed; any incomplete route holds the invocation.
+- `tests/test_rana_github_provider.py` — deterministic provider tests.
+- `tests/test_rana_issue_reader.py` — reader/orchestrator tests.
+- `.github/workflows/rana-p001-provider.yml` — compile, deterministic tests and a live public read through all three layers.
 
-Verified so far:
-- 12 deterministic tests passed in GitHub Actions.
-- Live repository metadata read passed (HTTP 200; immutable repository ID checked).
-- Live Provider read of PR #20's Issue endpoint returned a complete, consistent empty comment snapshot (0 comments, 1 terminal page).
-- A separate live probe against a public Issue with existing comments is being added; do not claim that result until its run completes.
+Important semantic boundary:
+- `EVIDENCE_COMPLETE` means only that configured source evidence passed the Reader checks.
+- It is not a command validity decision, authority decision, task acceptance, `RESUME_ALLOWED`, execution, or completion.
+- The orchestrator reports `tasks_executed=0` and `authorization_performed=false`.
+- This adapter is opt-in and separate from the Offline-first Company Kernel.
 
-Remaining:
-- Live non-empty comment read evidence.
-- Live multi-page comments from a single Issue (if a suitable public fixture exists); synthetic multi-page traversal is already tested.
-- redirect hardening / transport review.
-- integration with the RANA Issue Reader and invocation orchestrator.
+Outstanding:
+- Pure re-entry Core and formal command/ACK/retirement semantics.
+- Live multi-page comment data (multi-page traversal currently synthetic-fixture tested).
+- Cross-repository allowlist probe.
+- Private headquarters read, which remains disabled and requires separate authorization and minimum-scope credentials.
+- Persistent invocation recovery and production Host integration are not implemented.
