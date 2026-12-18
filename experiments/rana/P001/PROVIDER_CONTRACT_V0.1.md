@@ -1,6 +1,6 @@
 # RANA P001｜GitHub Provider Contract V0.1｜Draft
 
-**狀態：** DESIGN CONTRACT / NOT IMPLEMENTED  
+**狀態：** PROTOTYPE IMPLEMENTED / LIVE READ PROBE PARTIALLY VERIFIED / NOT ACCEPTANCE-RATIFIED  
 **範圍：** GitHub REST API read-only adapter
 
 ## 1. Responsibilities
@@ -95,3 +95,23 @@ Contract implementation is not complete until:
 - no secret is present in repository history or CI logs.
 
 This contract does not itself implement the provider or prove any live read.
+
+
+## 9. Implementation reference
+
+Current implementation:
+- `rana_github_provider.py` — stdlib-only, repository-bound, GET-only provider.
+- `tests/test_rana_github_provider.py` — deterministic fake-transport tests.
+- `.github/workflows/rana-p001-provider.yml` — Python 3.11 compile, unit tests and live public Issue read.
+
+Verified so far:
+- 12 deterministic tests passed in GitHub Actions.
+- Live repository metadata read passed (HTTP 200; immutable repository ID checked).
+- Live Provider read of PR #20's Issue endpoint returned a complete, consistent empty comment snapshot (0 comments, 1 terminal page).
+- A separate live probe against a public Issue with existing comments is being added; do not claim that result until its run completes.
+
+Remaining:
+- Live non-empty comment read evidence.
+- Live multi-page comments from a single Issue (if a suitable public fixture exists); synthetic multi-page traversal is already tested.
+- redirect hardening / transport review.
+- integration with the RANA Issue Reader and invocation orchestrator.
