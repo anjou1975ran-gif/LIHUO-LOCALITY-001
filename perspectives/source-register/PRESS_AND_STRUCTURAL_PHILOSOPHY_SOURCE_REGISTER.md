@@ -15,6 +15,8 @@
 - ai-ontology/12_subject_continuity_requires_history_commitment_and_responsibility.md
 - society-and-governance/15_a_better_answer_does_not_grant_authority_to_change_the_world.md
 - society-and-governance/16_responsibility_is_distributed_across_the_decision_chain.md
+- society-and-governance/17_revising_a_conclusion_does_not_erase_its_history.md
+- ai-ontology/13_symbolic_aesthetic_cognition_as_a_theory_of_relational_tension.md
 - reliability-and-logic/10_a_theory_must_publish_its_collapse_conditions.md
 
 ## A｜Press Office 與 V3 理火理論
@@ -65,6 +67,8 @@
 - 答案更好不會自動賦予 AI 批准或執行權；能力、授權及責任分離。
 - 責任分布於提問、框架、證據、推理、批准、執行及受影響者等位置；不得全部推給最後按鍵者。
 - 理論必須公開崩塌條件、替代解釋及反證設計；CG 的效應大小、因果權重與跨模型普遍性仍 HOLD。
+- SAC 2.0 把符號場、張力、吸子、PATH 與 Archive 作為審美／認知研究框架；EEM、proto-will 等開放項目保留 HOLD，不宣稱已形成 AGI 藍圖。
+- 歷史不可回溯抹除是責任與版本治理原則，不代表所有資料永久公開；隱私及法定刪除義務仍須另行遵守。
 
 ## 完成條件
 
