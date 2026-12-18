@@ -205,7 +205,7 @@ SDE 的現行描述為：
 | C25 單向箭頭順序 | NOT A RUNTIME ORDER | 僅為概念關係／形成順序表述，不能直接推定每次執行序列 |
 
 
-## 5. 外部研究全文審查｜第一批深讀（十二篇研究全文＋一篇 TTS survey 全文；SHELDON 公開頁／程式碼；一篇 2026 survey 摘要／書目核對）
+## 5. 外部研究全文審查｜第一批深讀（十二篇研究全文＋一篇 TTS survey 全文；SHELDON 公開頁／程式碼；兩篇 2026 研究摘要／書目核對）
 
 本節新增對兩篇論文全文及一篇 NeurIPS 官方摘要的閱讀。以下只歸納論文實際測試範圍，不將其結果外推為所有多代理系統的一般定律。
 
@@ -765,14 +765,14 @@ arXiv v1 date：2026-11-11；本輪以 v1 預印本全文核對，非同行評�
 
 **本批結論：PARTIAL PASS（書目身份核對）／FORMULA OPERATIONALIZATION OPEN／HISTORICAL PROVENANCE OPEN／HIGH-PRIORITY SHELDON + QUESTION-FRAMING PRIOR-ART OVERLAP／RIGHTS HOLD。**
 
-本輪外部研究覆蓋：十二篇研究全文（Problem Drift、MAD Strategy、ToT、MOOSE-Chem2、ResearchBench、HypoGeniC、TruthHypo、ResearchAgent、Nova、Active Task Disambiguation、False Assumptions、Same Task Different Statement）、一篇 2025 TTS survey 全文、SHELDON 公開頁／README／核心程式碼審查，以及一篇 2026 TTS survey 的正式書目／摘要核對（全文仍 OPEN）。
+本輪外部研究覆蓋：十二篇研究全文（Problem Drift、MAD Strategy、ToT、MOOSE-Chem2、ResearchBench、HypoGeniC、TruthHypo、ResearchAgent、Nova、Active Task Disambiguation、False Assumptions、Same Task Different Statement）、一篇 2025 TTS survey 全文、SHELDON 公開頁／README／核心程式碼審查，以及 REFRAME 2026、Ji et al. 2026 TTS survey 的正式書目／摘要核對（兩篇全文仍 OPEN）。
 
 下一批優先順序：
 
 1. **SHELDON 正文與附錄全文核驗**，把 hypothesis regions、observation regions、evidence verdicts、explore／comparative analysis／exploit 與 LIHUO QPF、Post-R2、R3+ 做同一問題集盲標對照；另取得 REFRAME 2026 正文。
-2. 繼續繼續對照 AutoDiscovery、SHELDON 正文與其他科學假說發現研究，查明「假說族」與「問題前提族」的實質邊界。
+2. 進一步核對 DRS、CouldAsk、Situation-Puzzle External Reformulation、QuestBench 與其他問題重構／澄清研究，查明「假說族」「原子事實前提」「任務歧義」「等價改寫」與「替代問題前提族」的實質邊界。
 3. 對 L4-F05 至 L4-F19 建立符號、量尺、估計器、可識別性與反例逐項表；未操作化者維持候選／工作方程。
-4. 全文閱讀尚餘外部文獻，特別是 2025–2026 TTS surveys、MAD benchmark 與 problem drift；建立「主張—原文段落—支持程度—限制」矩陣。
+4. 全文閱讀尚餘外部文獻，特別是 2026 REFRAME、Ji et al. TTS survey 及其他 problem-framing 研究；建立「主張—原文段落—支持程度—限制」矩陣。
 5. 追溯 PART A–G 歷史來源與原始 commit/blob，辨識合訂本是否有內容差異或僅原文保全。
 6. 另行處理 Fireseed V0.2.1 權利澄清與附件二進位核驗；未有新證據前不改 HOLD。
 
