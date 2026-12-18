@@ -9,3 +9,4 @@
 - [相關研究支持部分溝通方法，不等於證明整套 AI 本體論](03_related_research_supports_methods_not_the_entire_ontology.md)
 - [自然語言讓人類多了一個操作機器世界的新入口](04_natural_language_is_a_new_interface_to_machine_work.md)
 
+- [原始文本控制語義，AI 必須承擔翻譯品質檢查](05_the_authoritative_source_controls_translation_and_ai_owns_quality_checks.md)
