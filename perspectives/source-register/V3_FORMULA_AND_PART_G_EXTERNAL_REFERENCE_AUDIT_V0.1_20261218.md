@@ -132,6 +132,78 @@ V2 現行生成動力學的 C25 以關係／場、限制／地形、反應／軌
 
 **暫定處理：** 這些文字首先記錄為不同形成階段的主張強度及研究層次差異。不能把早期「基本成立」直接當成已完成受控實驗，也不能把後期效應大小 HOLD 解讀成所有相關自然觀察不存在。是否構成正式法位衝突，仍須逐項核對實驗原始紀錄、L4 修訂事件與後續批准／Current pointer。
 
+
+### 4.2｜C25 與 L4 V0.3 的現行型別對照：公式不是同一成熟度
+
+回讀 V2.0 完整原典及其明示的來源組後，確認 C25 只是生成動力學的高階概念鏈，不可把它單獨視為現行全套定義。V2.0 的來源索引把生成動力學拆為前段、後段、現行型別／SDE 準據、黑箱歷史展開及公共現象敘事；且明示前段補充本身並未重建完整後段。
+
+**C25 可核對的文字鏈：**
+
+- RELATION → FIELD
+- CONSTRAINT → TERRAIN
+- REACTION → TRAJECTORY
+- STABILITY → SUSTAINABILITY
+- INPUT → SOLUTION SPACE ACTIVATION → CONSTRAINT INJECTION → TERRAIN → PROTO-STRUCTURES → COST / COUNTERFORCE → STABILIZATION ↔ DISSIPATION → PATH FORMATION
+- PATH_SPACE → REACTION BODY → CLOSURE GRAVITY → LOCAL CLOSURE / STRUCTURED NON-CLOSURE / REOPENING
+- SDE：unsupported / distorted closure + persistence + alternative suppression → error stabilization → structural degradation
+
+**對照 L4 V0.3 後的型別修正：**
+
+| C25／早期鏈用語 | L4 V0.3 現行更精確型別 | 審計意義 |
+|---|---|---|
+| Solution Space | Solution Space Model（未穩定可能結構域） | 不等於 PATH_SPACE，也不等於已表示 PATH 集合 |
+| PATH | PATH_i = distinguishable relational direction；PATH_SPACE = relational topology among PATHs；PATH_STATE = typed state vector | 三者不得互換；PATH 不是 feasible region |
+| Formation Dynamics | PATH 前形成／消散動力項 | 需區分 proto-structure formation、pre-PATH dissipation 與 PATH 形成 |
+| Reaction Body | PATH 後結構運動／transition term | 不能簡化為只有競爭或只有收斂 |
+| Closure Gravity | G_t = closure directional term / derived closure-pressure descriptor | 不是預設獨立持續 state；除非有額外證據才考慮升格 |
+| CG × Attention × Reaction | typed dynamic influence | 文件明示不是既成 causal law；dominance 也不等於 qualification |
+| SDE | Generative Field 的 failure dynamics | 不屬正常生成主樑；單一局部錯誤或單一幻覺事件都不自動構成 SDE |
+
+這一輪最重要的修正，是**不得把 C25 的箭頭順序當成所有實際生成必然遵循的單向 runtime pipeline**。L4 本身明示 L4 不等於 runtime execution order、module graph 或完整實際 state；生成場模型也不是物理場、量子場或 hidden-state oracle。
+
+### 4.3｜CG 與 SDE 的可反駁界線
+
+L4 V0.3 的 CG 現行型別是：
+
+`G_t = CLOSURE DIRECTIONAL TERM / DERIVED CLOSURE-PRESSURE DESCRIPTOR`
+
+它描述在當前 Field Model 與外生條件下，生成運動朝局部穩定、完成、停止或低不確定狀態偏移的方向性壓力。L4 同時明示：
+
+- CG 不預設為獨立持續 state；
+- CG、Attention、Reaction 的互動屬 typed dynamic influence，不是已成立因果定律；
+- closure pressure 不等於 closure legitimacy；
+- 只有當未來證據顯示 CG 有不能由 Field Model、task conditions、Active Residue 與其他 dynamics 解釋的獨立持續狀態，才考慮升格。
+
+SDE 的現行描述為：
+
+`unsupported / distorted closure + persistence + alternative suppression → error stabilization → structural degradation`
+
+但 L4.52 把時間尺度條件寫得更嚴格：錯誤／無支持閉合須經過穩定、重用、壓制替代路徑、提高修正成本，才進入 SDE；局部錯誤及單次幻覺不等於 SDE。L4.53 的 Attention × CG × Constraint Loss 只是一條高風險路徑，文件明示 `RISK PATH != UNIVERSAL CAUSE OF ERROR`。
+
+**因此，C25 的 SDE 加總式應被讀作概念性失效鏈，不是已估計的風險方程。** 尚未見本輪來源材料提供可用的時間序列操作化、穩定門檻、alternative suppression 量尺、correction-cost 估計器或因果識別設計；這些維持 UNKNOWN／OPEN，不能由箭頭與加號補足。
+
+### 4.4｜前段補充與後段原典的範圍鎖
+
+前段補充 V1.0-RECONSTRUCTED 明確自限為：
+
+- 只補 STRUCTURAL PHILOSOPHY → SOLUTION SPACE → CONSTRAINT INJECTION → TERRAIN / ACCESSIBILITY → PROTO-STRUCTURES → STRUCTURAL COST / COUNTERFORCE → STABILIZATION / DISSIPATION → PATH FORMATION。
+- 明確不宣稱完整重建 Reaction Body、Closure Gravity、Hallucination Dynamics、SDE 或 Post-PATH competition。
+- 自標 Runtime Authority NONE、Host Authority NONE、Hidden-State Access NONE、Mechanistic Proof NONE。
+- 後段主原典另指向 CG 二十輪會議與 L4；SDE 現行準據另指向 L4.51–L4.53。
+
+故前段文件的「前段已重建」與整體生成動力學「完整理論鏈」必須分開引用；不能把前段補充誤當成完整生成動力學單一來源。
+
+### 4.5｜本輪新增的公式／命題狀態
+
+| 項目 | 狀態 | 本輪可作的結論 |
+|---|---|---|
+| C25 四組對應及生成鏈 | CONCEPTUAL / GENERATIVE CHAIN | 可作理論結構導覽；不是 runtime pipeline 或數值方程 |
+| C25 SDE 失效鏈 | QUALITATIVE FAILURE MODEL | 可作失效機制候選；操作化與因果識別未閉合 |
+| G_t closure directional term | DERIVED DESCRIPTOR / TYPED DYNAMIC TERM | 不是獨立 state 或已估計力值 |
+| Attention × Reaction × CG | TYPED DYNAMIC INFLUENCE | 不可寫成已成立 causal law |
+| SDE 的 persistence／reuse／alternative suppression | TEMPORAL QUALIFICATION CONDITIONS | 需要可觀測時間序列及判準；單次事件不足 |
+| C25 單向箭頭順序 | NOT A RUNTIME ORDER | 僅為概念關係／形成順序表述，不能直接推定每次執行序列 |
+
 ## 5. 權利及附件：本輪只登記、不擴張
 
 依 Fireseed 專項來源清冊，目前可確認的工作界線為：
