@@ -462,6 +462,66 @@ Stanford project page 報告：
 
 **本項法位：HIGH-PRIORITY PRIOR-ART / CLOSE FUNCTIONAL OVERLAP / FULL PAPER REVIEW OPEN / INDEPENDENT REPRODUCTION NOT PERFORMED。**
 
+
+### 7.9 Yang et al. (2025)｜MOOSE-Chem2：Fine-Grained Scientific Hypothesis Discovery via Hierarchical Search
+
+NeurIPS 2025 official page / full paper: `https://papers.neurips.cc/paper_files/paper/2025/file/8066ae1446b2bbccb5159587cc3b3bcc-Paper-Conference.pdf`  
+arXiv: `2505.19209`
+
+**方法與先行技術：**
+
+- 把 coarse hypothesis direction (h_c) 細化成 (h_f={h_c,d_1,ldots,d_m})，其中 edits 可新增細節／概念，也可刪除冗餘內容。
+- 將假說搜尋分成層級：化學／材料案例由反應機制、組件類別、實例選擇、參數規格到完整實驗配置。
+- 每層由 LLM 提出 edit，經 validity／novelty／specificity refinement，再以 LLM pairwise comparison 判斷 (h_{cur}>h_{prev})；連續三次未改善即接受 local optimum。
+- 每層獨立跑三條 local search，再 recombine 其互補優點；因此層級搜尋、多分支、pairwise ranking、局部最優、合成、回顧／自我修正均已有先行研究。
+- 由 GPT-4o-mini 執行，benchmark 擴充 TOMATO-Chem 的 51 篇 2024 年後化學論文，由兩位化學 PhD 標註 fine-grained hypotheses。
+- HHS 在該資料集的 LLM pairwise overall win rate 高於 greedy 與 greedy+self-consistency；soft recall 40.35%、hard recall 23.04%，但 reasoning steps 約 282.04；in-context RL 與 single-LLM gradient variants 的 steps 更高。
+- 作者承認 HHS 不保證找到 global optimum；生成一份完整 hypothesis 通常需要數百至上千個 iterative search steps。
+
+**對理火的影響：**
+
+1. 不能把「假說多分支生成、層級探索、比較優劣、局部收斂、合併優點」作為理火獨有方法。
+2. MOOSE-Chem2 的核心是固定 research background／coarse hypothesis direction 下的細節搜尋與實驗可操作化，不是重新審查「原問題是否問對了」或另立 Question Premise Family。
+3. QPF 若要區別，須證明它能改變問題定義本身，而不只是對固定問題產生更豐富、更細緻的候選假說。
+4. MOOSE 的成本數據提醒：多輪搜尋可能以數百步換取較高 recall；理火必須報告每個新增 premise family 的邊際效益與計算成本。
+5. 其 pairwise LLM evaluation 及專家評估有助設計理火 benchmark，但也應防止同一模型既產生又評估而造成 self-reward bias。
+
+**範圍限制：** 本文聚焦化學／材料的 pre-experimental fine-grained hypothesis，不是開放式問題框架比較，也不直接處理觀察空間獨立搜尋。可作強假說搜尋 baseline，不能當作 QPF 等價系統。
+
+### 7.10 Liu et al. (2026)｜ResearchBench：Scientific Discovery 的三項充分子任務
+
+ACL Findings 2026 official page / full paper: `https://aclanthology.org/2026.findings-acl.644/`  
+DOI／Anthology ID：`2026.findings-acl.644`
+
+**研究與 benchmark：**
+
+- 把科學發現拆為 inspiration retrieval → hypothesis composition → hypothesis ranking，作者主張在其設定與前提下，三者構成足以覆蓋 discovery 的子任務集合。
+- 自動從 12 個學科、1,386 篇 2024 年以後論文抽取 research question、background survey、inspirations、hypotheses；五位專家抽樣核對 62 篇，重大錯誤口徑 91.9% decomposition accuracy，含重大及輕微錯誤口徑 82.3%。
+- Inspiration retrieval 每篇候選集 75 篇（含 ground-truth inspirations 與 negatives），兩輪縮至 top 3；GPT-4o top 4% retrieval 的 ground-truth hit ratio 報告為 45.65%。
+- Hypothesis composition 以背景與 inspirations 迭代組合；ranking 以 ground-truth hypothesis 與 15 個 negative hypotheses pairwise compare。
+- 多模型 ranking accuracy 差異大；作者報告嚴重 position bias，有模型反向排列後結果自相矛盾比例很高（例如 Llama-3.1-8B 91.67%），說明 pairwise LLM judge 不能未經校準便當作可靠裁判。
+
+**對理火的影響：**
+
+1. 「研究問題＋背景＋外部靈感 → 假說組合 → 假說排序」已有大型多學科 benchmark；理火若只是多假說生成與排名，沒有新穎性基礎。
+2. ResearchBench 的 question 是輸入條件，沒有把替代 question framings／Question Premise Families 作為獨立比較維度。這提供一個可檢驗差異，但不是證明差異已成立。
+3. 其 pairwise ranking 的 position bias 是理火必須控制的風險；比較 QPF 系統與 baseline 時，需交換左右順序、重複評分、加入人類盲評及第三方裁決。
+4. ResearchBench 明示目前不測 discovery system 利用外部實驗回饋更新假說的能力；理火若主張跨證據反覆更新，應設計獨立 benchmark，不能拿 ResearchBench 的 ranking 成績代替。
+
+**限制：** 作者承認目前只涵蓋 12 個學科；benchmark 不專為 fine-grained hypothesis discovery 設計，也不測外部實驗回饋下的 hypothesis updating。其「充分子任務」分解依賴 hypotheses 多由 research background 加 inspirations 構成的理論前提，不能直接視為所有研究／社會問題的普遍完備分解。
+
+### 7.11 科學假說研究對 QPF 的邊界整理
+
+目前相鄰研究可以分成三層：
+
+| 層次 | 代表研究 | 已覆蓋能力 | 尚待檢驗的 QPF 差異 |
+|---|---|---|---|
+| Hypothesis refinement/search | MOOSE-Chem2 | 固定方向下的層級假說細化、多分支、比較、重組 | 是否重新判斷初始問題框架是否合理 |
+| Hypothesis generation/ranking | ResearchBench、HypoGeniC、MOOSE | 從研究背景與靈感產生／排序候選假說 | 是否將不同問題解讀當成獨立候選族 |
+| Dual hypothesis-observation search | SHELDON | 假說與證據雙空間、觀察可生成新假說、跨假說比較 | assumptions axis 是否已能隱含表示替代 QPF；是否有強制 Post-R2 uniqueness audit |
+
+**目前最精確的研究問題：** QPF 不是「多生成幾個假說」，而是把「問題本身的解讀框架」與「該框架內的事實假設／答案假說」分型，並要求在既定框架內競爭後，另行審查是否存在 materially plausible 的替代問題框架，再依結果跨框架重新招募候選路徑。這一操作性區別是否能穩定標註、是否已被 SHELDON assumptions axes 等方法實現、以及是否提升答案品質，全部仍待盲標與 matched-budget 實驗。
+
 ## 6. 權利及附件：本輪只登記、不擴張
 
 依 Fireseed 專項來源清冊，目前可確認的工作界線為：
