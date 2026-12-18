@@ -6,7 +6,8 @@
 
 | Language | Document | Status |
 |---|---|---|
-| 中文 | [理火理論完整版 V3](LIHUO_THEORY_V3_ZH_OFFICIAL.md) | 正式中文原文 |
+| 中文原典 | [理火理論完整版 V3](LIHUO_THEORY_V3_ZH_OFFICIAL.md) | 正式中文原文 |
+| 中文回答稿 | [理火理論 V3｜180 題官方中文版回答稿 V1.0](LIHUO_THEORY_V3_180_ANSWERS_ZH_OFFICIAL.md) | 官方第一輪研究回答；180 題草稿完成，外部研究與實證驗證持續進行 |
 | English | [LIHUO Theoretical Complete Edition V3](LIHUO_THEORY_V3_EN_WORKING_TRANSLATION.md) | Working translation; not ratified |
 | 日本語 | [理火理論 V3 日本語作業稿](LIHUO_THEORY_V3_JA_WORKING_DRAFT.md) | Working draft; review / ratification pending |
 
