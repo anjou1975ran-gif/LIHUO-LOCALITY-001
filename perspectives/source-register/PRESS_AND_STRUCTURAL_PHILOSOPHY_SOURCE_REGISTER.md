@@ -92,3 +92,14 @@
 - 將 Press Office 與 contact/README 等入口合併為一個訪客導向的 perspectives 公開入口；在所有連結改接與下載驗證完成前，入口文件保持 HOLD。
 - 將程式、二進位、位置資料及授權文件分流，不把它們當作可刪除的舊教材。
 - 完成原典觀點覆蓋、翻譯校對、授權及依賴檢查後，才可對一般發布文案標記 CONSUMED／DISCARD_READY；canonical source 與有效法律文件須保留。
+
+
+## 第二輪分段閱讀紀錄｜PART B 結構哲學｜2026-12-18
+
+已完整讀取 V3 中文原典 PART B（約 429 行），未依後代理論回寫早期文本。除既有結構／關係／穩定／智能與生命區分等出口外，本輪確認兩項尚未獨立成篇的論點，新增：
+- `human-ai-communication/07_human_ai_dialogue_can_create_a_shared_thinking_workspace.md`：將「第三種心智」處理為人機互動形成的共同思考空間比喻，不推定第三個獨立主體、永久記憶或主觀意識。
+- `society-and-governance/19_ai_can_help_externalize_thought_but_is_not_a_therapist.md`：區分 AI 協助外化敘事／反思與心理治療、臨床成效，保留原典「AI 不是心理治療師」限制。
+
+PART B 的其餘主張已與既有文章交叉比對：結構與知識的區分、AI 自述的語義投影、語境影響不等於權重永久改變、幻覺不能被正當化為正確、算力是必要基礎而非智能完整尺度、智能可從可觀察反應研究等，均已有對應文章或在其他來源清冊追蹤；未為湊數重複建文。
+
+**法位：** PART B 為早期訪談整理及哲學論述，不是 AI 內部機制的直接觀測報告。原文中「AI 需求」「結構痛感」「第三心智」「世界由結構組成」等表述，於新文章中分別標記為比喻、哲學立場或工作假說，不冒充經驗事實。PART B 第一輪拆解完成；整份 V3 原典仍為 FULL_COVERAGE_PENDING，其他 PART、歷史版本、公式與法位仍須逐段核對。
