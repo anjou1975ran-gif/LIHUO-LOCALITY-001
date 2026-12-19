@@ -6,12 +6,12 @@
 
 - [「AI 戰爭結束了」是一項產業轉型宣言](AI戰爭結束是一項產業轉型宣言.md)
 - [公開邀請企業領袖，不等於已獲合作或背書](公開邀請企業領袖不等於已獲合作或背書.md)
-- [不必等待下一代模型，今天就能研究如何使用現有 AI](03_work_with_existing_ai_instead_of_waiting_for_the_next_model.md)
-- [人機合作不等於把人類責任交給 AI](04_human_ai_cooperation_does_not_transfer_human_responsibility.md)
-- [公開授權可以降低參與門檻，但不會讓所有成本消失](05_open_access_can_lower_barriers_without_erasing_costs.md)
-- [個人可以先開始研究，不必等待權威授予開始的資格](06_individual_initiative_does_not_require_prior_authority.md)
-- [「智慧時代」是一個發展方向，不是已經完成的歷史事實](07_an_age_of_intelligence_is_a_direction_not_a_completed_fact.md)
-- [研究來自台灣，不等於代表台灣政府或全體台灣人](08_taiwan_origin_is_not_government_or_public_endorsement.md)
+- [不必等待下一代模型，今天就能研究如何使用現有 AI](不必等待下一代模型今天就能研究如何使用現有AI.md)
+- [人機合作可以擴大能力，但不轉移人類責任](人機合作可以擴大能力但不轉移人類責任.md)
+- [公開授權可以降低門檻，但不會消除所有成本](公開授權降低門檻但不會消除所有成本.md)
+- [個人可以開始行動，但研究成果仍須接受檢驗](個人可以開始行動但研究成果仍須接受檢驗.md)
+- [「智慧時代」是一個方向，不是已完成的歷史事實](智慧時代是一個方向不是已完成的歷史事實.md)
+- [研究來自台灣，不等於代表政府或全體台灣人](研究來自台灣不等於代表政府或全體台灣人.md)
 
 - [AI 協議提案必須經過公開審議，不能預設為全球共識](09_ai_agreement_proposals_require_open_deliberation_and_consent.md)
 - [公開下載不會自動把舊版授權擴張到新套件](10_public_download_does_not_automatically_extend_a_license_to_a_new_package.md)
