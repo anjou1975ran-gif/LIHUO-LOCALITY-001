@@ -1,0 +1,100 @@
+name: FULL CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: full-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  locality-kernel:
+    name: Locality Kernel (Python 3.11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout main candidate
+        uses: actions/checkout@v4
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Locality Kernel
+        run: python -m compileall -q locality_kernel
+      - name: Run Locality Kernel regression tests
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee locality-kernel-test-output.log
+      - name: Upload Locality Kernel evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-ci-locality-kernel-evidence
+          path: locality-kernel-test-output.log
+          if-no-files-found: warn
+          retention-days: 90
+
+  rana-stage1-rec-l1:
+    name: RANA Stage 1 REC-L1 (pinned exact-source mirror)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout FULL CI candidate
+        uses: actions/checkout@v4
+      - name: Checkout pinned RANA Stage 1 mirror snapshot
+        uses: actions/checkout@v4
+        with:
+          repository: anjou1975ran-gif/LIHUO-LOCALITY-001
+          ref: 1110dd4e44fc7ab4ccf3fb9386345423a20c39ab
+          path: rana-source
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify exact Git blob identities
+        shell: bash
+        working-directory: rana-source
+        run: |
+          set -euo pipefail
+          declare -A expected=(
+            ["rana_stage1/rec_l1.py"]="81da48c2e4857f5285db0d926ba8034f29621579"
+            ["rana_stage1/rec_semantic.py"]="738964a27ca3cfc4ac1d5a4eecb14b4babaae56e"
+            ["rana_stage1/rec_journal.py"]="d8ea26855833191263679b8ef332580f379bf4a9"
+            ["rana_stage1/test_rec_l1.py"]="a4b7da87ecc828844d4da04ade00cad9fc5e63d5"
+            ["rana_stage1/test_rec_journal.py"]="06b51b6a846a8b0ddaa6e01b36b9bda8d986d319"
+          )
+          for path in "${!expected[@]}"; do
+            actual="$(git rev-parse "HEAD:$path")"
+            echo "$path expected=${expected[$path]} actual=$actual"
+            test "$actual" = "${expected[$path]}"
+          done
+      - name: Record runtime
+        run: |
+          python --version
+          uname -a
+      - name: Compile exact REC-L1 sources
+        working-directory: rana-source/rana_stage1
+        run: |
+          python -m py_compile rec_l1.py rec_semantic.py rec_journal.py test_rec_l1.py test_rec_journal.py
+      - name: Execute REC-L1 and Journal/Semantic tests
+        working-directory: rana-source/rana_stage1
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest -v test_rec_l1.py test_rec_journal.py 2>&1 | tee rana-stage1-test-output.log
+      - name: Upload RANA Stage 1 execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-ci-rana-stage1-evidence
+          path: rana-source/rana_stage1/rana-stage1-test-output.log
+          if-no-files-found: warn
+          retention-days: 90
