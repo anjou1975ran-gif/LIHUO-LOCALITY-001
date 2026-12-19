@@ -11,6 +11,8 @@
 - [05｜AI in Education: How Answers Are Formed](tw-media-20261203/05_AI_EDUCATION_LEARNING_PROCESS.md)
 - [06｜AI and Work: Entry-Level Jobs and First Professional Experience](tw-media-20261203/06_AI_WORK_AND_ENTRY_LEVEL_JOBS.md)
 - [07｜The Human–AI Operator: A New Profession and Certification Direction](tw-media-20261203/07_HUMAN_AI_OPERATOR_PROFESSION_AND_CERTIFICATION.md)
+- [08｜Intelligence as a New Commodity](tw-media-20261203/08_INTELLIGENCE_AS_A_COMMODITY.md)
+- [09｜Amuro and the Transfer of Human Intelligence](tw-media-20261203/09_AMURO_HUMAN_AI_OPERATOR_AND_INTELLIGENCE_TRANSFER.md)
 
 - [The AI War Is Over: A Path to Better AI Without New Hardware Investment](global-ai-war/en.md)
 - [The AI War Is Over!｜Global Logical Dialogue Declaration](AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201_EN.md)
