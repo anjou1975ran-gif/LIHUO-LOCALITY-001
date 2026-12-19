@@ -1,0 +1,438 @@
+import unittest
+
+from cognitive_port import (
+    PortError,
+    authorize_selection,
+    discover_equipment,
+    discover_methods,
+    grant_allows,
+    describe_equipment,
+    describe_method,
+    propose_selection,
+    transition_cultivation,
+    validate_catalog,
+    validate_equipment_descriptor,
+    validate_method_descriptor,
+)
+
+
+def method(**overrides):
+    value = {
+        "method_id": "math.formal",
+        "version": "1.0.0",
+        "title": "Formal reasoning",
+        "summary": "A bounded formal reasoning method.",
+        "method_kind": "reasoning",
+        "problem_classes": ["proof", "algebra"],
+        "intended_outcomes": ["proof_obligation_map"],
+        "required_inputs": {"problem": "text"},
+        "procedure_contract": {"mode": "adaptive"},
+        "output_contract": {"kind": "structured_result"},
+        "preconditions": [],
+        "applicability": {"required_tags": ["formal"]},
+        "known_limits": ["Requires formalized premises."],
+        "failure_modes": ["Premise mismatch."],
+        "counterexamples": [],
+        "equipment_dependencies": [],
+        "model_compatibility": ["model-x"],
+        "provenance": {
+            "source_actor_refs": ["actor-a"],
+            "contributor_refs": ["actor-a"],
+            "source_experience_refs": ["exp-001"],
+            "creation_method": "human-authored",
+        },
+        "validation_state": "VALIDATED_WITHIN_SCOPE",
+        "access_policy_ref": "policy-001",
+        "sharing_scope": "PROJECT_SCOPED",
+        "integrity_ref": "sha256:abc",
+        "supersedes": [],
+        "derived_from": [],
+    }
+    value.update(overrides)
+    return value
+
+
+def equipment(**overrides):
+    value = {
+        "equipment_id": "lean",
+        "version": "4.0",
+        "kind": "proof-assistant",
+        "purpose": "Check formal proof terms.",
+        "capability_contract": {"input": "lean-source", "output": "check-result"},
+        "runtime_requirements": {"runtime": "lean"},
+        "capacity": {"concurrency": 1},
+        "data_handling": {"retention": "none"},
+        "access_policy_ref": "equipment-policy",
+        "availability": {"state": "AVAILABLE"},
+        "known_failure_modes": [],
+        "sharing_scope": "PROJECT_SCOPED",
+    }
+    value.update(overrides)
+    return value
+
+
+def grant(actor="actor-a", resource="math.formal@1.0.0", action="DISCOVER",
+          domain="PROJECT_SCOPED", scope="project-1", destination="SELF",
+          expires=5000, revoked=False):
+    return {
+        "actor_id": actor,
+        "resource_ref": resource,
+        "action": action,
+        "data_domain": domain,
+        "data_scope": scope,
+        "destination": destination,
+        "expires_at_ms": expires,
+        "revoked": revoked,
+    }
+
+
+def selection_brief(**overrides):
+    value = {
+        "task_ref": "task-1", "actor_id": "actor-a", "data_domain": "PROJECT_SCOPED",
+        "data_scope": "project-1", "destination": "SELF",
+        "problem_classes": ["proof"], "available_inputs": ["problem"],
+        "available_equipment": [], "task_tags": ["formal"], "model_id": "model-x",
+        "hard_excluded_method_ids": [], "hard_excluded_method_kinds": [],
+    }
+    value.update(overrides)
+    return value
+
+
+class CognitivePortTests(unittest.TestCase):
+    def test_versioned_json_schema_accepts_valid_resources(self):
+        try:
+            import json
+            import jsonschema
+            from pathlib import Path
+        except ImportError:
+            self.skipTest("jsonschema is optional in the minimal runtime")
+        schema = json.loads(Path(__file__).with_name("cognitive_resource.schema.json").read_text())
+        jsonschema.Draft202012Validator.check_schema(schema)
+        validator = jsonschema.Draft202012Validator(schema)
+        validator.validate(method())
+        validator.validate(equipment())
+        validator.validate(grant())
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(method(sharing_scope="PARTNER_SHARED"))
+
+    def test_valid_method_descriptor(self):
+        self.assertEqual(validate_method_descriptor(method())["method_id"], "math.formal")
+
+    def test_missing_method_provenance_rejected(self):
+        value = method(provenance={"source_actor_refs": []})
+        with self.assertRaisesRegex(PortError, "PROVENANCE_MISSING_FIELDS"):
+            validate_method_descriptor(value)
+
+    def test_empty_provenance_sources_rejected(self):
+        empty = {
+            "source_actor_refs": [], "contributor_refs": [],
+            "source_experience_refs": [], "creation_method": "unknown",
+        }
+        with self.assertRaisesRegex(PortError, "PROVENANCE_SOURCE_ACTOR_REQUIRED"):
+            validate_method_descriptor(method(provenance=empty))
+
+    def test_malformed_grant_snapshot_fails_closed(self):
+        bad = grant()
+        bad["destination"] = ""
+        self.assertFalse(grant_allows(
+            bad, actor_id="actor-a", resource_ref="math.formal@1.0.0",
+            action="DISCOVER", data_domain="PROJECT_SCOPED",
+            data_scope="project-1", destination="SELF", now_ms=1000,
+        ))
+
+    def test_invalid_scope_rejected(self):
+        with self.assertRaisesRegex(PortError, "INVALID_SHARING_SCOPE"):
+            validate_method_descriptor(method(sharing_scope="EVERYONE"))
+
+    def test_duplicate_method_version_rejected(self):
+        with self.assertRaisesRegex(PortError, "DUPLICATE_METHOD_VERSION"):
+            validate_catalog([method(), method()], [])
+
+    def test_equipment_descriptor_validated_separately(self):
+        self.assertEqual(validate_equipment_descriptor(equipment())["equipment_id"], "lean")
+
+    def test_discovery_requires_exact_grant(self):
+        visible = discover_methods([method()], [grant()], actor_id="actor-a",
+                                   data_domain="PROJECT_SCOPED", data_scope="project-1",
+                                   destination="SELF", now_ms=1000)
+        self.assertEqual([x["method_id"] for x in visible], ["math.formal"])
+        hidden = discover_methods([method()], [grant(scope="other-project")],
+                                  actor_id="actor-a", data_domain="PROJECT_SCOPED",
+                                  data_scope="project-1", destination="SELF", now_ms=1000)
+        self.assertEqual(hidden, [])
+
+    def test_revoked_and_expired_grants_do_not_discover(self):
+        for g in (grant(revoked=True), grant(expires=1000)):
+            self.assertEqual(discover_methods([method()], [g], actor_id="actor-a",
+                                              data_domain="PROJECT_SCOPED", data_scope="project-1",
+                                              destination="SELF", now_ms=1000), [])
+
+    def test_task_first_selection_proposes_without_winner(self):
+        proposal = propose_selection({
+            "task_ref": "task-1", "actor_id": "actor-a", "data_domain": "PROJECT_SCOPED",
+            "data_scope": "project-1", "destination": "SELF",
+            "problem_classes": ["proof"], "available_inputs": ["problem"], "task_tags": ["formal"],
+            "available_equipment": [], "model_id": "model-x",
+            "hard_excluded_method_ids": [], "hard_excluded_method_kinds": [],
+        }, [method()], [])
+        self.assertEqual(proposal["selection_state"], "PROPOSAL_ONLY")
+        self.assertEqual(proposal["candidates"][0]["status"], "ELIGIBLE_FOR_AUTHORIZATION_CHECK")
+        self.assertFalse(proposal["winner_selected"])
+        self.assertFalse(proposal["invoked"])
+
+    def test_hard_constraint_blocks_candidate(self):
+        proposal = propose_selection({
+            "task_ref": "task-1", "actor_id": "actor-a", "data_domain": "PROJECT_SCOPED",
+            "data_scope": "project-1", "destination": "SELF",
+            "problem_classes": ["proof"], "available_inputs": ["problem"], "task_tags": ["formal"],
+            "available_equipment": [], "model_id": "model-x",
+            "hard_excluded_method_ids": ["math.formal"], "hard_excluded_method_kinds": [],
+        }, [method()], [])
+        self.assertEqual(proposal["candidates"][0]["status"], "INCOMPATIBLE")
+        self.assertIn("HARD_CONSTRAINT_EXCLUDED", proposal["candidates"][0]["blockers"])
+
+    def test_model_mismatch_blocks_candidate(self):
+        proposal = propose_selection({
+            "task_ref": "task-1", "actor_id": "actor-a", "data_domain": "PROJECT_SCOPED",
+            "data_scope": "project-1", "destination": "SELF",
+            "problem_classes": ["proof"], "available_inputs": ["problem"], "task_tags": ["formal"],
+            "available_equipment": [], "model_id": "model-y",
+            "hard_excluded_method_ids": [], "hard_excluded_method_kinds": [],
+        }, [method()], [])
+        self.assertIn("MODEL_INCOMPATIBLE", proposal["candidates"][0]["blockers"])
+
+    def test_missing_required_equipment_blocks_candidate(self):
+        m = method(equipment_dependencies=[{
+            "equipment_id": "lean", "version": "4.0", "required": True
+        }])
+        proposal = propose_selection({
+            "task_ref": "task-1", "actor_id": "actor-a", "data_domain": "PROJECT_SCOPED",
+            "data_scope": "project-1", "destination": "SELF",
+            "problem_classes": ["proof"], "available_inputs": ["problem"], "task_tags": ["formal"],
+            "available_equipment": [], "model_id": "model-x",
+            "hard_excluded_method_ids": [], "hard_excluded_method_kinds": [],
+        }, [m], [equipment()])
+        self.assertIn("REQUIRED_EQUIPMENT_UNAVAILABLE:lean@4.0",
+                      proposal["candidates"][0]["blockers"])
+
+    def test_missing_task_tags_remains_unknown_not_eligible(self):
+        proposal = propose_selection({
+            "task_ref": "task-1", "actor_id": "actor-a", "data_domain": "PROJECT_SCOPED",
+            "data_scope": "project-1", "destination": "SELF",
+            "problem_classes": ["proof"], "available_inputs": ["problem"],
+            "available_equipment": [], "task_tags": [], "model_id": "model-x",
+            "hard_excluded_method_ids": [], "hard_excluded_method_kinds": [],
+        }, [method()], [])
+        self.assertEqual(proposal["candidates"][0]["status"], "POTENTIAL_REQUIRES_REVIEW")
+        self.assertIn("TASK_TAGS_UNSPECIFIED", proposal["candidates"][0]["unknowns"])
+
+    def test_unknown_compatibility_is_not_claimed_eligible(self):
+        proposal = propose_selection({
+            "task_ref": "task-1", "actor_id": "actor-a", "data_domain": "PROJECT_SCOPED",
+            "data_scope": "project-1", "destination": "SELF",
+            "problem_classes": ["proof"], "available_inputs": ["problem"], "task_tags": ["formal"],
+            "available_equipment": [], "model_id": "model-x",
+            "hard_excluded_method_ids": [], "hard_excluded_method_kinds": [],
+        }, [method(model_compatibility=["UNKNOWN"])], [])
+        self.assertEqual(proposal["candidates"][0]["status"], "POTENTIAL_REQUIRES_REVIEW")
+
+    def test_invoke_authorization_requires_proposal_actor_and_scope(self):
+        brief = selection_brief()
+        catalog = [method()]
+        proposal = propose_selection(brief, catalog, [])
+        g = grant(action="INVOKE")
+        self.assertEqual(
+            authorize_selection(proposal, [g], task_brief=brief, methods=catalog, equipment=[],
+                                actor_id="actor-a", data_domain="PROJECT_SCOPED",
+                                data_scope="project-1", destination="SELF", now_ms=1000),
+            ["math.formal@1.0.0"],
+        )
+        with self.assertRaisesRegex(PortError, "PRINCIPAL_OR_SCOPE_MISMATCH"):
+            authorize_selection(proposal, [g], task_brief=brief, methods=catalog, equipment=[],
+                                actor_id="actor-b", data_domain="PROJECT_SCOPED",
+                                data_scope="project-1", destination="SELF", now_ms=1000)
+
+    def test_required_equipment_needs_its_own_invoke_grant(self):
+        m = method(equipment_dependencies=[{
+            "equipment_id": "lean", "version": "4.0", "required": True
+        }])
+        brief = selection_brief(available_equipment=["lean@4.0"])
+        catalog = [m]
+        gear = [equipment()]
+        proposal = propose_selection(brief, catalog, gear)
+        method_grant = grant(action="INVOKE")
+        self.assertEqual(
+            authorize_selection(proposal, [method_grant], task_brief=brief,
+                                methods=catalog, equipment=gear, actor_id="actor-a",
+                                data_domain="PROJECT_SCOPED", data_scope="project-1",
+                                destination="SELF", now_ms=1000),
+            [],
+        )
+        equipment_grant = grant(resource="lean@4.0", action="INVOKE")
+        self.assertEqual(
+            authorize_selection(proposal, [method_grant, equipment_grant], task_brief=brief,
+                                methods=catalog, equipment=gear, actor_id="actor-a",
+                                data_domain="PROJECT_SCOPED", data_scope="project-1",
+                                destination="SELF", now_ms=1000),
+            ["math.formal@1.0.0"],
+        )
+
+    def test_tampered_proposal_cannot_drop_required_equipment_grant(self):
+        m = method(equipment_dependencies=[{
+            "equipment_id": "lean", "version": "4.0", "required": True
+        }])
+        brief = selection_brief(available_equipment=["lean@4.0"])
+        catalog = [m]
+        gear = [equipment()]
+        proposal = propose_selection(brief, catalog, gear)
+        proposal["candidates"][0]["required_equipment_refs"] = []
+        with self.assertRaisesRegex(PortError, "SELECTION_PROPOSAL_MISMATCH"):
+            authorize_selection(
+                proposal, [grant(action="INVOKE")], task_brief=brief,
+                methods=catalog, equipment=gear, actor_id="actor-a",
+                data_domain="PROJECT_SCOPED", data_scope="project-1",
+                destination="SELF", now_ms=1000,
+            )
+
+    def test_tampered_candidate_status_cannot_bypass_selection_blockers(self):
+        brief = selection_brief(hard_excluded_method_ids=["math.formal"])
+        catalog = [method()]
+        proposal = propose_selection(brief, catalog, [])
+        proposal["candidates"][0]["status"] = "ELIGIBLE_FOR_AUTHORIZATION_CHECK"
+        with self.assertRaisesRegex(PortError, "SELECTION_PROPOSAL_MISMATCH"):
+            authorize_selection(
+                proposal, [grant(action="INVOKE")], task_brief=brief,
+                methods=catalog, equipment=[], actor_id="actor-a",
+                data_domain="PROJECT_SCOPED", data_scope="project-1",
+                destination="SELF", now_ms=1000,
+            )
+
+    def test_method_read_is_separate_from_discovery(self):
+        with self.assertRaisesRegex(PortError, "READ_AUTHORIZATION_DENIED"):
+            describe_method([method()], [grant(action="DISCOVER")],
+                            method_id="math.formal", version="1.0.0",
+                            actor_id="actor-a", data_domain="PROJECT_SCOPED",
+                            data_scope="project-1", destination="SELF", now_ms=1000)
+        full = describe_method([method()], [grant(action="READ")],
+                               method_id="math.formal", version="1.0.0",
+                               actor_id="actor-a", data_domain="PROJECT_SCOPED",
+                               data_scope="project-1", destination="SELF", now_ms=1000)
+        self.assertIn("provenance", full)
+
+    def test_equipment_discovery_and_read_are_separate(self):
+        item = equipment()
+        found = discover_equipment([item], [grant(resource="lean@4.0")],
+                                   actor_id="actor-a", data_domain="PROJECT_SCOPED",
+                                   data_scope="project-1", destination="SELF", now_ms=1000)
+        self.assertEqual(len(found), 1)
+        self.assertNotIn("data_handling", found[0])
+        with self.assertRaisesRegex(PortError, "READ_AUTHORIZATION_DENIED"):
+            describe_equipment([item], [grant(resource="lean@4.0")],
+                               equipment_id="lean", version="4.0", actor_id="actor-a",
+                               data_domain="PROJECT_SCOPED", data_scope="project-1",
+                               destination="SELF", now_ms=1000)
+        full = describe_equipment([item], [grant(resource="lean@4.0", action="READ")],
+                                  equipment_id="lean", version="4.0", actor_id="actor-a",
+                                  data_domain="PROJECT_SCOPED", data_scope="project-1",
+                                  destination="SELF", now_ms=1000)
+        self.assertIn("data_handling", full)
+
+    def test_destination_and_data_domain_are_exact_grant_dimensions(self):
+        self.assertFalse(grant_allows(
+            grant(destination="OTHER"), actor_id="actor-a",
+            resource_ref="math.formal@1.0.0", action="DISCOVER",
+            data_domain="PROJECT_SCOPED", data_scope="project-1",
+            destination="SELF", now_ms=1000,
+        ))
+        self.assertFalse(grant_allows(
+            grant(domain="RELATION_SHARED"), actor_id="actor-a",
+            resource_ref="math.formal@1.0.0", action="DISCOVER",
+            data_domain="PROJECT_SCOPED", data_scope="project-1",
+            destination="SELF", now_ms=1000,
+        ))
+
+    def test_task_brief_requires_domain_and_destination(self):
+        brief = {
+            "task_ref": "task-1", "actor_id": "actor-a",
+            "data_scope": "project-1", "problem_classes": ["proof"],
+            "available_inputs": ["problem"], "available_equipment": [],
+            "task_tags": ["formal"], "model_id": "model-x",
+            "hard_excluded_method_ids": [], "hard_excluded_method_kinds": [],
+        }
+        with self.assertRaisesRegex(PortError, "TASK_BRIEF_MISSING:data_domain"):
+            propose_selection(brief, [method()], [])
+
+    def test_method_read_rejects_wrong_destination(self):
+        with self.assertRaisesRegex(PortError, "READ_AUTHORIZATION_DENIED"):
+            describe_method([method()], [grant(action="READ", destination="OTHER")],
+                            method_id="math.formal", version="1.0.0",
+                            actor_id="actor-a", data_domain="PROJECT_SCOPED",
+                            data_scope="project-1", destination="SELF", now_ms=1000)
+
+    def test_required_equipment_cannot_cross_data_domain(self):
+        m = method(equipment_dependencies=[{
+            "equipment_id": "lean", "version": "4.0", "required": True
+        }])
+        proposal = propose_selection({
+            "task_ref": "task-1", "actor_id": "actor-a", "data_domain": "PROJECT_SCOPED",
+            "data_scope": "project-1", "destination": "SELF",
+            "problem_classes": ["proof"], "available_inputs": ["problem"],
+            "available_equipment": ["lean@4.0"], "task_tags": ["formal"],
+            "model_id": "model-x", "hard_excluded_method_ids": [],
+            "hard_excluded_method_kinds": [],
+        }, [m], [equipment(sharing_scope="ACTOR_PRIVATE")])
+        self.assertIn("EQUIPMENT_DATA_DOMAIN_MISMATCH:lean@4.0",
+                      proposal["candidates"][0]["blockers"])
+
+    def test_unknown_equipment_availability_remains_unknown(self):
+        m = method(equipment_dependencies=[{
+            "equipment_id": "lean", "version": "4.0", "required": True
+        }])
+        proposal = propose_selection({
+            "task_ref": "task-1", "actor_id": "actor-a", "data_domain": "PROJECT_SCOPED",
+            "data_scope": "project-1", "destination": "SELF",
+            "problem_classes": ["proof"], "available_inputs": ["problem"],
+            "available_equipment": ["lean@4.0"], "task_tags": ["formal"],
+            "model_id": "model-x", "hard_excluded_method_ids": [],
+            "hard_excluded_method_kinds": [],
+        }, [m], [equipment(availability={"state": "UNKNOWN"})])
+        self.assertEqual(proposal["candidates"][0]["status"], "POTENTIAL_REQUIRES_REVIEW")
+        self.assertIn("EQUIPMENT_AVAILABILITY_UNKNOWN:lean@4.0",
+                      proposal["candidates"][0]["unknowns"])
+
+    def test_invalid_equipment_availability_state_rejected(self):
+        with self.assertRaisesRegex(PortError, "INVALID_EQUIPMENT_AVAILABILITY_STATE"):
+            validate_equipment_descriptor(equipment(availability={"state": "MAYBE"}))
+
+    def test_malformed_discovery_domain_fails_closed(self):
+        with self.assertRaisesRegex(PortError, "INVALID_DATA_DOMAIN"):
+            discover_equipment([equipment()], [], actor_id="actor-a",
+                               data_domain=[], data_scope="project-1",
+                               destination="SELF", now_ms=1000)
+
+    def test_cultivation_cannot_skip_validation(self):
+        with self.assertRaisesRegex(PortError, "TRANSITION_NOT_ALLOWED"):
+            transition_cultivation("CANDIDATE_DRAFT", "SHAREABLE_WITH_AUTHORIZATION",
+                                   evidence_refs=["test-1"], reviewer_ref="reviewer",
+                                   sharing_authorized=True)
+
+    def test_validation_requires_evidence_and_reviewer(self):
+        with self.assertRaisesRegex(PortError, "INDEPENDENT_VALIDATION_EVIDENCE_REQUIRED"):
+            transition_cultivation("VALIDATION_PENDING", "VALIDATED_WITHIN_SCOPE",
+                                   evidence_refs=[], reviewer_ref=None)
+
+    def test_shareable_requires_separate_authority(self):
+        with self.assertRaisesRegex(PortError, "SHARING_AUTHORITY_AND_VALIDATION_REQUIRED"):
+            transition_cultivation("VALIDATED_WITHIN_SCOPE", "SHAREABLE_WITH_AUTHORIZATION",
+                                   evidence_refs=["replay-1"], reviewer_ref="reviewer",
+                                   sharing_authorized=False)
+        self.assertEqual(
+            transition_cultivation("VALIDATED_WITHIN_SCOPE", "SHAREABLE_WITH_AUTHORIZATION",
+                                   evidence_refs=["replay-1"], reviewer_ref="reviewer",
+                                   sharing_authorized=True),
+            "SHAREABLE_WITH_AUTHORIZATION",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
