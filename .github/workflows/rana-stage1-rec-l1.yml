@@ -57,6 +57,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rana-stage1-e2-evidence
-          path: rana-stage1-test-output.log
+          path: rana_stage1/rana-stage1-test-output.log
           if-no-files-found: warn
           retention-days: 90
