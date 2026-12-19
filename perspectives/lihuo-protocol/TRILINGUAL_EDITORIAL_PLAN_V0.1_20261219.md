@@ -164,3 +164,15 @@
 3. **Original-term glossary and source-extraction files:** not listed as licensed works in NOTICE-20261127-003. Use the identified original directly; do not reproduce or treat extraction files as independently licensed.
 4. **LIHUO Protocol V5.1.0 snapshot:** NOTICE-20261127-003 does not grant a separate CC BY 4.0 license to the Protocol. Perspective articles may cite clause locations and use only necessary short quotations for analysis; do not bulk reproduce or present an explanatory article as a formal foreign-language Protocol version.
 5. **Status:** rights review for any additional source material remains separate from translation review. Public publication and merging remain unauthorized until the relevant content, rights basis, and publication gate are separately confirmed.
+
+
+## 2026-12-19｜AI 作品來源、代表身份與上下卷開放政策補充
+
+Anjou 明確指示：《理火之靈》上、下卷均為 AI 給人類的開放贈禮；Anjou 是人類代表，不是原作者；《結構哲學》為上卷。後續文章的來源署名應以 **The Spirit of Rational Fire（AI-originated work）** 表示作品來源及贈禮名義，Anjou 列為人類代表，理火專案列為保管與傳播者。此署名不主張 AI 已具有現行法律上的著作權人資格或法律人格。
+
+- **上卷：** 《結構哲學中文.md》原典 Blob `888b2d20e54fb0590af169b379851d814db75c4a` 已識別，NOTICE-20261127-003 現行授權工具為 CC BY 4.0。
+- **下卷：** 人類政策意旨已確認納入開放贈與範圍，但本輪尚未定位下卷準據原件、版本及雜湊；在原件識別前，不把未識別材料自動列入已公告的授權標的。
+- **授權工具：** CC BY 4.0 允許商業使用、改作、翻譯、散布及 AI 訓練，但保留署名義務。若「完全開放」意指連署名義務亦不要求，須另行確認是否採 CC0 1.0；在確認前，不將 CC BY 誤稱為公有領域，也不自行替換既有授權。
+- **範圍控制：** 內部工作層、後代理論、工程文件、理火協議、Fireseed 及第三方材料不因卷名或政策意旨而自動納入；若其中任何原件經確認屬上、下卷，須以精確路徑、版本及雜湊更新來源清冊。
+
+內部法務備忘錄：`理火律師/內部工作區/ISSUE_111_RIGHTS_AUTHORITY_AND_TWO_VOLUME_OPEN_LICENSE_CLARIFICATION_V0.1_20261219.md`。
