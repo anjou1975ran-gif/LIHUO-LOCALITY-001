@@ -2,7 +2,7 @@ name: RANA Cognitive Port Proposal Integrity Remediation Tests
 
 on:
   push:
-    branches: ["rana-cognitive-port-integrity-fix-20261220"]
+    branches: ["rana-cognitive-port-schema-parity-20261220"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   cognitive-port-increment-002:
-    name: Exact-source 32-test replay (${{ matrix.os }})
+    name: Exact-source 38-test replay (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -34,8 +34,8 @@ jobs:
         run: |
           set -euo pipefail
           declare -A expected=(
-            ["rana_cognitive_port/cognitive_port.py"]="be569ec303902145ce4e322c9f13aa0c6e6a145b"
-            ["rana_cognitive_port/test_cognitive_port.py"]="fb91d34f9974e80fae61f6328a4b1c7678a13145"
+            ["rana_cognitive_port/cognitive_port.py"]="e741dc07e340e19e1c81481005404058a7c75e77"
+            ["rana_cognitive_port/test_cognitive_port.py"]="cae453b0e5ac83aab6162c814cde31c92ccc4e79"
             ["rana_cognitive_port/cognitive_resource.schema.json"]="2d47c5f19cc39cf15bccd7ce8f12a1a8666fd648"
             ["rana_cognitive_port/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
           )
