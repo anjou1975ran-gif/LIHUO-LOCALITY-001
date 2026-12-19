@@ -7,6 +7,11 @@ This collection presents distinct viewpoints and permits disagreement. Publicati
 ### AI ontology and theory
 The English AI-ontology series includes articles on the human–AI translation interface, logical entities as an operational classification, unfinished structures, tools versus intelligence, intelligence without presuming biological life, formula derivation, compute and communication, stability, relation-first explanation, subject continuity, constraints, and related topics.
 
+### Work and operator
+- [AI Must Preserve Entry-Level Professional Experience](work-and-operator/AI_work_must_preserve_entry_level_professional_experience.md)
+- [One Person Can Build Research and Business Workflows with AI](work-and-operator/one_person_can_build_research_and_business_workflows_with_ai.md)
+- [Human–AI Operation Is a Professional Skill](work-and-operator/human_ai_operation_is_a_professional_skill_not_just_prompting.md)
+
 ### Society and governance
 - [AI Protocol Proposals Require Open Deliberation](society-and-governance/09_ai_agreement_proposals_require_open_deliberation_and_consent.md)
 - [Public Download Does Not Extend an Older License Automatically](society-and-governance/10_public_download_does_not_automatically_extend_a_license_to_a_new_package.md)
