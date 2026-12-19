@@ -44,7 +44,7 @@ METHOD_REQUIRED = {
     "procedure_contract", "output_contract", "preconditions",
     "applicability", "known_limits", "failure_modes", "counterexamples",
     "equipment_dependencies", "model_compatibility", "provenance",
-    "validation_state", "access_policy_ref", "sharing_scope",
+    "validation_state", "validation_evidence", "access_policy_ref", "sharing_scope",
     "integrity_ref", "supersedes", "derived_from",
 }
 EQUIPMENT_REQUIRED = {
@@ -122,9 +122,27 @@ def validate_method_descriptor(descriptor: Any) -> dict:
         raise PortError("PROVENANCE_SOURCE_ACTOR_REQUIRED")
     _text(provenance["creation_method"], "creation_method")
     _text(d["validation_state"], "validation_state")
-    _text(d["sharing_scope"], "sharing_scope")
+    validation_evidence = _required_fields(
+        d["validation_evidence"],
+        {"evidence_refs", "reviewer_ref", "scope_ref", "decision_ref"},
+        "VALIDATION_EVIDENCE",
+    )
+    evidence_refs = _string_list(validation_evidence["evidence_refs"], "validation_evidence_refs")
+    for field in ("reviewer_ref", "scope_ref", "decision_ref"):
+        value = validation_evidence[field]
+        if value is not None:
+            _text(value, "validation_" + field)
     if d["validation_state"] not in VALIDATION_STATES:
         raise PortError("INVALID_VALIDATION_STATE")
+    if d["validation_state"] in {"VALIDATED_WITHIN_SCOPE", "SHAREABLE_WITH_AUTHORIZATION"}:
+        if not evidence_refs:
+            raise PortError("VALIDATION_EVIDENCE_REQUIRED")
+        reviewer_ref = _text(validation_evidence["reviewer_ref"], "validation_reviewer_ref")
+        _text(validation_evidence["scope_ref"], "validation_scope_ref")
+        _text(validation_evidence["decision_ref"], "validation_decision_ref")
+        if reviewer_ref in set(provenance["source_actor_refs"] + provenance["contributor_refs"]):
+            raise PortError("VALIDATION_REVIEWER_NOT_INDEPENDENT")
+    _text(d["sharing_scope"], "sharing_scope")
     if d["sharing_scope"] not in SCOPES:
         raise PortError("INVALID_SHARING_SCOPE")
     return d
