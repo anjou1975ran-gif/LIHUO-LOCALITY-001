@@ -35,6 +35,14 @@ The English AI-ontology series includes articles on the human–AI translation i
 - [Three Ledgers for Compute Demand](intelligence-and-compute/10_separate_compute_demand_into_necessary_optimizable_and_pending_audit.md)
 
 ### Reliability and logic
+- [Language Intervention Can Change Outputs Without Proving Internal Change](reliability-and-logic/05_language_intervention_can_change_outputs_without_proving_internal_change.md)
+- [AI Self-Descriptions Are Not Architecture Evidence](reliability-and-logic/06_ai_self_descriptions_are_outputs_not_architecture_evidence.md)
+- [Repair Is Not Disabling Safety Boundaries](reliability-and-logic/07_repair_is_not_disabling_safety_boundaries.md)
+- [AI-Assisted Mathematical Proofs Need Auditable Artifacts](reliability-and-logic/08_ai_assisted_mathematical_proofs_need_auditable_formal_artifacts.md)
+- [A Valid HOLD Needs an Owner and Re-entry Conditions](reliability-and-logic/09_a_valid_hold_needs_an_owner_and_reentry_conditions.md)
+- [A Theory Must Publish Its Collapse Conditions](reliability-and-logic/10_a_theory_must_publish_its_collapse_conditions.md)
+- [Proto-Structures Before a PATH Exists](reliability-and-logic/11_proto_structures_form_and_dissipate_before_a_path_exists.md)
+- [SDE Is Persistent Field Failure, Not Every Hallucination](reliability-and-logic/12_sde_is_persistent_field_failure_not_every_hallucination.md)
 - [Repairing AI Requires Preserving Unknowns](reliability-and-logic/repair_ai_preserve_unknown_reopen_conclusions.md)
 - [An Answer Is a Generation Process](reliability-and-logic/answer_is_a_generation_process_not_an_isolated_result.md)
 - [How an Error Becomes a Stable Premise](reliability-and-logic/how_an_error_becomes_a_stable_premise.md)
