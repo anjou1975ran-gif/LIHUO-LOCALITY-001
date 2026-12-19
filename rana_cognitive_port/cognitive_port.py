@@ -174,7 +174,9 @@ def grant_allows(grant_snapshot: Any, *, actor_id: str, resource_ref: str,
         return False
     for field in ("actor_id", "resource_ref", "action", "data_domain",
                   "data_scope", "destination"):
-        if type(grant_snapshot[field]) is not str or not grant_snapshot[field].strip():
+        if (type(grant_snapshot[field]) is not str
+                or not grant_snapshot[field].strip()
+                or len(grant_snapshot[field]) > 512):
             return False
     if grant_snapshot["action"] not in {"DISCOVER", "READ", "INVOKE"}:
         return False
@@ -182,7 +184,8 @@ def grant_allows(grant_snapshot: Any, *, actor_id: str, resource_ref: str,
         return False
     if type(grant_snapshot["revoked"]) is not bool:
         return False
-    if type(grant_snapshot["expires_at_ms"]) is not int or type(now_ms) is not int:
+    if (type(grant_snapshot["expires_at_ms"]) is not int or type(now_ms) is not int
+            or grant_snapshot["expires_at_ms"] < 0 or now_ms < 0):
         return False
     return (
         grant_snapshot["actor_id"] == actor_id
