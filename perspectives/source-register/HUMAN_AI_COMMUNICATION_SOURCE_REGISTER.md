@@ -21,7 +21,7 @@
 
 | Source | 性質 | 狀態 | 觀點出口 |
 |---|---|---|---|
-| Tamkin, A., Handa, K., Shrestha, A., & Goodman, N. (2023), [Task Ambiguity in Humans and Language Models](https://arxiv.org/abs/2212.10711), ICLR 2023 | 任務歧義；指令／示例同時容許多種任務解讀 | FULL_TEXT_READ / TASK-LEVEL COMPARATOR / SCOPE-LIMITED | `human-ai-communication/06_a_narrow_problem_frame_can_suppress_entire_path_families.md` |
+| Tamkin, A., Handa, K., Shrestha, A., & Goodman, N. (2023), [Task Ambiguity in Humans and Language Models](https://arxiv.org/abs/2212.10711), ICLR 2023 | 任務歧義；指令／示例同時容許多種任務解讀 | FULL_TEXT_READ / TASK-LEVEL COMPARATOR / SCOPE-LIMITED | `human-ai-communication/06_a_narrow_problem_frame_can_suppress_entire_path_families.md`；`human-ai-communication/10_input_ambiguity_task_ambiguity_and_premise_family_ambiguity_are_distinct.md` |
 | Kuhn, L., Gal, Y., & Farquhar, S. (2022; revised 2023), [CLAM: Selective Clarification for Ambiguous Questions with Generative Language Models](https://arxiv.org/abs/2212.07769), arXiv:2212.07769 | 選擇性澄清；歧義偵測、追問及澄清後回答 | FULL_TEXT_READ / HISTORICAL_BASELINE / SCOPE_LIMITED | `human-ai-communication/06_a_narrow_problem_frame_can_suppress_entire_path_families.md` |
 | Kobalczyk, K., Astorga, N., Liu, T., & van der Schaar, M. (2025), [Active Task Disambiguation with LLMs](https://arxiv.org/abs/2502.04485), arXiv:2502.04485 | 主動任務消歧；以 Bayesian Experimental Design／Expected Information Gain 選擇澄清問題 | FULL_TEXT_READ / COMPARATIVE_SUPPORT / SCOPE_LIMITED | `human-ai-communication/06_a_narrow_problem_frame_can_suppress_entire_path_families.md` |
 
