@@ -42,6 +42,7 @@
 
 - `news/declarations/DECLARATION_01.md`：全球宣言 01，創立者研究主張。
 - `news/LIHUO_WE_FIXED_THE_WORLD_20261201.md`：公開敘事、SAC 命名及產業情境。
+- `press/theory/V3/LIHUO_THEORY_V3_ZH_OFFICIAL.md`：理火理論完整版 V3 中文正式原典（V3 為合訂本，不是理論世代；各 PART 保留原有版本法位）。
 - `news/declarations/AGE_OF_INTELLIGENCE_DECLARATION_20261201.md`：智慧時代總宣言。
 - `structural_philosophy/fireseed/LICENSE.md`：Fireseed Baby V0.1.1 授權範圍。
 - `structural_philosophy/fireseed/REPLICATION_CHALLENGE.md`：公開獨立複現方法及結果分類。
