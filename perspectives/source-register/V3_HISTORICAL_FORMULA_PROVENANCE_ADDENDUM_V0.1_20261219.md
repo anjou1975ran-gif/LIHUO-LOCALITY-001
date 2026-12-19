@@ -116,3 +116,46 @@ V2.0 PART C C25 另列四組概念對應及三段生成／失效描述：
 - `perspectives/reliability-and-logic/27_a_formula_is_not_a_numeric_law_until_its_operations_are_defined.md`
 
 該文章可補充版本歷史段落，但不得將本內部來源核驗誤寫為所有公式已完成審查。
+
+
+## 7. ORIGINAL_EQUATION 標籤的來源定位抽查
+
+本輪再把公式登記表中幾項被標為 ORIGINAL_EQUATION 的項目，回查到目前可識別的獨立來源文件。結果顯示：公式登記表中的分類標籤本身也需要來源核驗，不能把它當成已完成的原始來源證明。
+
+### 7.1 L1-F01｜智能 = 世界結構 × 心智結構 × 語言結構
+
+- V4.0 Appendix C 有此公式，並標記 ORIGINAL_EQUATION。
+- 已識別的《結構哲學中文.md》（416 行）在第 388 行有「世界是結構，智能是結構之間的互動」，但未出現上述乘積式。
+- 《結構哲學層.md》（5,875 行）及《智能與結構哲學.md》（542 行）均未找到該精確公式字串。
+- V1.0 合訂本中的公式表及其摘要有該式，但合訂本中的公式登記／摘要重現，不能單獨證明其已出現在最初原典。
+
+**暫定狀態：** FORMULA_REGISTER_PRESENT / PRIMARY_SOURCE_LOCATION_UNRESOLVED。原典概念有相關文字支持，但「原文直接提出此總等式」尚未由目前識別的《結構哲學中文.md》原文位置證實。不得逕自改判為錯誤，也不得繼續把 ORIGINAL_EQUATION 標籤當作已核實來源。
+
+### 7.2 L2-F06｜Hallucination = Unconstrained Hole-Filling
+
+- V4.0 Appendix C 有此公式，並標記 ORIGINAL_EQUATION。
+- V1.0 合訂本第 339–341 行回顧早期結構哲學曾以「結構塌陷」或「求穩定時補出錯誤結構」描述幻覺，並稱 2.0 後來精確化為 Unconstrained Hole-Filling。
+- V1.0 合訂本第 467–473 行呈現該英文式及解釋。
+- 本輪已讀的 20 輪 CG 會議文件、會議最終報告、AI 黑箱論 V0.7 及生成動力學前段補充，均未找到該精確英文公式。V2.0 來源索引所列獨立後段來源《理火2.0：生成动力学》最终报告.md 有其會議總結功能，但不是該英文公式原文的可確認出處。
+- V2.0 來源索引曾列的獨立文件名 `生成動力學本體論.md`，本輪未在 LIHUOAISYS MAIN 當前檔案樹找到；只能記錄 NOT_LOCATED_IN_CURRENT_MAIN_TREE，不推定其已刪除或不存在於歷史版本。
+
+**暫定狀態：** FORMULA_REGISTER_PRESENT / HISTORICAL_REFINEMENT_RECORDED / ORIGINAL_SOURCE_LOCATION_UNRESOLVED。可以說 V1.0 合訂本記錄了這一後來的 2.0 精確化；目前不能聲稱已找到其最初原件或 2.0 原始提出位置。
+
+### 7.3 L2-F07｜Intelligence = ability to maintain stable structural reactions under constraints
+
+- V4.0 Appendix C 有此式，並標記 ORIGINAL_EQUATION。
+- V1.0 合訂本第 475–480 行有中文定義「智能是在限制下維持穩定結構反應的能力」，並附英文句 “The ability to maintain stable structural reactions under constraints.”；這是可確認的定義性文字。
+- 目前識別的會議最終報告沒有該精確英文等式。合訂本中英文定義性文字的存在，尚不足以證明最初原典直接以等式形式提出。
+
+**暫定狀態：** DEFINITION_TEXT_PRESENT / ORIGINAL_EQUATION_FORM_UNVERIFIED。較穩妥的現階段表述是「2.0 的智能定義」，而不是已核實的原文數學等式。
+
+### 7.4 本輪對原公式分類的處理規則
+
+對任何被標為 ORIGINAL_EQUATION 的條目，後續必須分開確認：
+
+1. 公式字串是否出現在公式總集；
+2. 定義性概念是否出現在原典；
+3. 等式形式是否由原典直接提出，或由後來編者將散文定義壓成等式；
+4. 最初原件、版本、日期、原文位置及可追溯 Blob 是否已定位。
+
+未完成第 3、4 項時，標記 SOURCE_LINEAGE_UNRESOLVED 或 ORIGINAL_FORM_UNVERIFIED，不把合訂本重複收錄當成多個獨立來源。此處是來源定位與分類核驗的 OPEN 項，不構成對理論內容真偽的判斷。
