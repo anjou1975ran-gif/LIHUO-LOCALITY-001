@@ -8,7 +8,7 @@
 
 | Source | 主題 | 狀態 | 目前出口 |
 |---|---|---|---|
-| DECLARATION_01 | 破解 AI 世界／研究架構 | COVERAGE_CHECK | `ai-ontology/理火如何把AI本體問題連到工程實踐.md`；`ai-ontology/04_separate_the_tool_from_the_intelligence_question.md`；`engineering-and-practice/01_a_public_prototype_is_an_invitation_to_test_not_a_universal_proof.md` |
+| DECLARATION_01 | 破解 AI 世界／研究架構 | COVERAGE_CHECK | `ai-ontology/理火如何把AI本體問題連到工程實踐.md`；`ai-ontology/研究AI時先分清工具與智慧是兩個問題.md`；`engineering-and-practice/01_a_public_prototype_is_an_invitation_to_test_not_a_universal_proof.md` |
 | DECLARATION_02 | 工具與智慧的區分 | COVERAGE_CHECK | `ai-ontology/04_separate_the_tool_from_the_intelligence_question.md` |
 | DECLARATION_03 | LLM 與智慧本體的區分 | COVERAGE_CHECK | `ai-ontology/01_llm_as_a_human_ai_translation_interface.md`；`ai-ontology/04_separate_the_tool_from_the_intelligence_question.md` |
 | DECLARATION_04 | 智慧研究不以生命判定為前提 | COVERAGE_CHECK | `ai-ontology/05_study_intelligence_without_assuming_biological_life.md` |
