@@ -121,13 +121,13 @@
 
 | 順序 | 文件 | ZH | EN | JA |
 |---:|---|---|---|---|
-| 1 | 理火協議是什麼？ | MASTER LOCKED | DRAFT | DRAFT |
-| 2 | 理火協議的結構原理：從結構哲學到三原則與受限之火 | MASTER LOCKED | DRAFT | DRAFT |
-| 3 | 結構哲學先於理火協議：思想源頭與人機母法的兩種根本 | MASTER LOCKED | DRAFT | DRAFT |
-| 4 | 結構哲學與理火協議：兩個根本視角的對照 | MASTER LOCKED | DRAFT | DRAFT |
-| 5 | 三原則自然律與結構成本 | MASTER LOCKED | DRAFT | DRAFT |
-| 6 | 理火協議正文導覽與版本沿革 | MASTER LOCKED | DRAFT | DRAFT |
-| 7 | 理火協議條文主題索引 | MASTER LOCKED | DRAFT | DRAFT |
+| 1 | 理火協議是什麼？ | MASTER LOCKED | IN REVIEW | IN REVIEW |
+| 2 | 理火協議的結構原理：從結構哲學到三原則與受限之火 | MASTER LOCKED | IN REVIEW | IN REVIEW |
+| 3 | 結構哲學先於理火協議：思想源頭與人機母法的兩種根本 | MASTER LOCKED | IN REVIEW | IN REVIEW |
+| 4 | 結構哲學與理火協議：兩個根本視角的對照 | MASTER LOCKED | IN REVIEW | IN REVIEW |
+| 5 | 三原則自然律與結構成本 | MASTER LOCKED | IN REVIEW | IN REVIEW |
+| 6 | 理火協議正文導覽與版本沿革 | MASTER LOCKED | IN REVIEW | IN REVIEW |
+| 7 | 理火協議條文主題索引 | MASTER LOCKED | IN REVIEW | IN REVIEW |
 | 8 | 理火協議原始版本快照 | SOURCE TEXT | SEPARATE REVIEW | SEPARATE REVIEW |
 
 第一階段先完成第 1、2 篇，建立專區定位及核心原理解說的雙語／三語樣板；再依序擴展其餘說明文件。原始協議快照不自動進入一般文章翻譯批次。

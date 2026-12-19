@@ -12,13 +12,13 @@
 
 | 文件 | ZH | EN | JA |
 |---|---|---|---|
-| 理火協議定位說明 | MASTER LOCKED | DRAFT | DRAFT |
-| 理火協議結構原理解說 | MASTER LOCKED | DRAFT | DRAFT |
-| 結構哲學先於理火協議 | MASTER LOCKED | DRAFT | DRAFT |
-| 結構哲學與理火協議對照 | MASTER LOCKED | DRAFT | DRAFT |
-| 三原則自然律與結構成本 | MASTER LOCKED | DRAFT | DRAFT |
-| 正文導覽與版本沿革 | MASTER LOCKED | DRAFT | DRAFT |
-| 條文主題索引 | MASTER LOCKED | DRAFT | DRAFT |
+| 理火協議定位說明 | MASTER LOCKED | IN REVIEW | IN REVIEW |
+| 理火協議結構原理解說 | MASTER LOCKED | IN REVIEW | IN REVIEW |
+| 結構哲學先於理火協議 | MASTER LOCKED | IN REVIEW | IN REVIEW |
+| 結構哲學與理火協議對照 | MASTER LOCKED | IN REVIEW | IN REVIEW |
+| 三原則自然律與結構成本 | MASTER LOCKED | IN REVIEW | IN REVIEW |
+| 正文導覽與版本沿革 | MASTER LOCKED | IN REVIEW | IN REVIEW |
+| 條文主題索引 | MASTER LOCKED | IN REVIEW | IN REVIEW |
 | V5.1.0 原始協議快照 | SOURCE TEXT | SEPARATE REVIEW | SEPARATE REVIEW |
 
 狀態只表示檔案與翻譯工作的實際位置；標題或索引存在不等於全文翻譯完成。每篇需完成語義、術語、證據法位及回讀驗收後，才可標記 `TRILINGUAL COMPLETE`。
@@ -29,7 +29,7 @@
    依 LIHUOOS V1.5 Full Release 所收錄的完整協議快照原樣保存；不在新聞倉庫中改寫原始規範文本。
 
 2. [理火協議是什麼？整個理火理論的菁華結晶，也是人與 AI 關係的母法](理火協議是什麼_整個理火理論的菁華結晶與人AI關係母法.md)（ZH）｜[English](理火協議是什麼_整個理火理論的菁華結晶與人AI關係母法_EN.md)（DRAFT）｜[日本語](理火協議是什麼_整個理火理論的菁華結晶與人AI關係母法_JA.md)（DRAFT）  
-   中文定位說明及首篇完整英文、日文對照初稿；兩份譯文仍待語義與連結校對。
+   中文定位說明及英文、日文對照稿；兩份譯文已進入語義、術語與證據法位校對，尚未完成終審。
 
 3. [理火協議正文導覽與版本沿革 V0.1](理火協議正文導覽與版本沿革_V0.1_20261219.md)（ZH）｜[English](理火協議正文導覽與版本沿革_V0.1_20261219_EN.md)（DRAFT）｜[日本語](理火協議正文導覽與版本沿革_V0.1_20261219_JA.md)（DRAFT）  
    說明 V3.0.1、V3.0.2、V5.0.0、V5.0.1、V5.1.0 的承接關係、正文結構、閱讀順序及 V5.1.0 來源法位差異。
@@ -48,7 +48,7 @@
 
 
 8. [理火協議的結構原理：從結構哲學到三原則與受限之火 V0.1](理火協議的結構原理_從結構哲學到三原則與受限之火_V0.1_20261219.md)（ZH）｜[English](理火協議的結構原理_從結構哲學到三原則與受限之火_V0.1_20261219_EN.md)（DRAFT）｜[日本語](理火協議的結構原理_從結構哲學到三原則與受限之火_V0.1_20261219_JA.md)（DRAFT）  
-   本專區核心解說文章：涵蓋結構哲學、歷史層次、三原則共同生成場、反自我封聖、結構代價及圖騰語義。譯文待語義與連結校讀。
+   本專區核心解說文章：涵蓋結構哲學、歷史層次、三原則共同生成場、反自我封聖、結構代價及圖騰語義。譯文已進入語義與術語校讀。
 
 ## 版本與來源說明
 
