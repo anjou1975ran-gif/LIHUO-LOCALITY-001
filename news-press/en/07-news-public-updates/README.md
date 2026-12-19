@@ -7,6 +7,8 @@
 - [01｜Taiwan's Next Semiconductor Opportunity](tw-media-20261203/01_SEMICONDUCTOR_INTELLIGENCE_VALUE_CHAIN.md)
 - [02｜The Next AI Competition: Reliable Intelligence on the Same Budget](tw-media-20261203/02_AI_COMPETITION_RELIABLE_INTELLIGENCE.md)
 - [03｜Measuring the Value of AI Investment](tw-media-20261203/03_AI_INVESTMENT_VALUE_MEASUREMENT.md)
+- [04｜Measuring Real Value in SME AI Adoption](tw-media-20261203/04_SME_AI_ADOPTION_REAL_VALUE.md)
+- [05｜AI in Education: How Answers Are Formed](tw-media-20261203/05_AI_EDUCATION_LEARNING_PROCESS.md)
 
 - [The AI War Is Over: A Path to Better AI Without New Hardware Investment](global-ai-war/en.md)
 - [The AI War Is Over!｜Global Logical Dialogue Declaration](AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201_EN.md)
