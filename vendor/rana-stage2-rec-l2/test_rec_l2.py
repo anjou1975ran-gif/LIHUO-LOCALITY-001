@@ -97,17 +97,28 @@ class RECL2Tests(unittest.TestCase):
         with self.assertRaises(RECError) as e:
             self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},121)
         self.assertEqual(e.exception.code,"KEY_CONSUMED")
-    def test_durable_reserved_without_effect_is_reconcilable(self):
-        import hashlib, json
+    def test_t3_failure_rolls_back_reservation_and_effect_atomically(self):
         self.r.acquire_claim("C1","T","S","A","W",100,300)
-        self.activate_attempt()
-        body=json.dumps({"x":1},sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False)
-        dg=hashlib.sha256(body.encode()).hexdigest()
+        attempt=self.activate_attempt()
         with self.r.session() as c:
-            c.execute("INSERT INTO idempotency(scope,task_id,segment_id,actor_id,operation,idem_key,request_digest,state) VALUES(?,?,?,?,?,?,?,'RESERVED')",("scope","T","S","A","WRITE","K",dg))
+            c.execute("""CREATE TRIGGER reject_local_effect BEFORE INSERT ON local_effect
+                         BEGIN SELECT RAISE(ABORT,'injected local effect failure'); END""")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},120)
+        with self.r.session() as c:
+            self.assertEqual(c.execute("SELECT count(*) FROM idempotency WHERE idem_key='K'").fetchone()[0],0)
+            self.assertEqual(c.execute("SELECT count(*) FROM local_effect").fetchone()[0],0)
+
+    def test_reconcile_absent_t3_commit_consumes_key_as_rejected(self):
         result=self.r.reconcile("scope","T","S","A","WRITE","K",{"x":1})
         self.assertEqual(result["state"],"REJECTED")
-        self.assertEqual(result["resolution"],"PROVEN_NO_LOCAL_EFFECT")
+        self.assertEqual(result["resolution"],"RECONCILED_NOT_APPLIED")
+        self.r.acquire_claim("C1","T","S","A","W",100,300)
+        attempt=self.activate_attempt()
+        with self.assertRaises(RECError) as e:
+            self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},120)
+        self.assertEqual(e.exception.code,"KEY_CONSUMED")
+
     def test_session_closes_connection(self):
         class TrackingRECL2(RECL2):
             last=None
