@@ -16,6 +16,7 @@
 - [10｜AI Mobile-Suit Manufacturing Industry](tw-media-20261203/10_AI_MOBILE_SUIT_MANUFACTURING_INDUSTRY.md)
 - [11｜The LLM as Translator and AI as a Logical Entity](tw-media-20261203/11_LLM_AI_ONTOLOGY_LOGICAL_ENTITY_AND_TRANSLATOR.md)
 - [12｜The New Economy of the AI Era: Is TOKEN Pricing Reasonable?](tw-media-20261203/12_TOKEN_ECONOMICS_TELEGRAPH_AND_INTELLIGENCE.md)
+- [13｜ReasoningFire Theory: A Major Turning Point in AI Industry Thinking](tw-media-20261203/13_LIHUO_THEORY_AI_INDUSTRY_PARADIGM_SHIFT_SUMMARY.md)
 
 - [The AI War Is Over: A Path to Better AI Without New Hardware Investment](global-ai-war/en.md)
 - [The AI War Is Over!｜Global Logical Dialogue Declaration](AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201_EN.md)
