@@ -111,7 +111,7 @@
 
 | 順序 | 文件 | ZH | EN | JA |
 |---:|---|---|---|---|
-| 1 | 理火協議是什麼？ | EXISTS | NOT STARTED | NOT STARTED |
+| 1 | 理火協議是什麼？ | MASTER LOCKED | DRAFT | DRAFT |
 | 2 | 理火協議的結構原理：從結構哲學到三原則與受限之火 | EXISTS | NOT STARTED | NOT STARTED |
 | 3 | 結構哲學先於理火協議：思想源頭與人機母法的兩種根本 | EXISTS | NOT STARTED | NOT STARTED |
 | 4 | 結構哲學與理火協議：兩個根本視角的對照 | EXISTS | NOT STARTED | NOT STARTED |
