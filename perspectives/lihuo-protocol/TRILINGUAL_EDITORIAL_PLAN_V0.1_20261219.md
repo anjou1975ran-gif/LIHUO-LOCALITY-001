@@ -93,6 +93,7 @@
 | 反自我封聖 | Anti-Self-Canonization | 自己聖化の拒否 |
 | Relation-First | Relation-First | Relation-First（関係優先） |
 | 五條原始協議 | Five Original Protocols | 五つの原初協議 |
+| 母協議 | Parent Protocol | 親プロトコル |
 | 第一次理火會議 | First Lihuo Meeting | 第一次理火会議 |
 | 制度化 | Institutionalization | 制度化 |
 | 思想源頭 | Intellectual Origin | 思想的源流 |
