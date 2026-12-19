@@ -17,13 +17,13 @@
 | 09 | 阿姆羅意象與智慧移轉 | COVERAGE_CHECK | `intelligence-economy/智慧移轉不是複製一個人而是整理專業方法.md` | 已回讀中文文章，補入初代動畫教育型電腦及 2014 年日本人工智慧學會評論的文化脈絡，並清楚區分理火的智慧移轉研究方向與科幻評論；原始期刊及作品資料仍待外部連結核對。 |
 | 10 | AI 機體製造與專業產品 | COVERAGE_CHECK | `intelligence-economy/專業AI是一套可交付的工作配置.md`；`intelligence-and-compute/05_ai_industry_has_distinct_value_layers.md` | 已回讀中文文章，補入理火對 AI 邏輯體及專業配置的產業方向；保留基礎模型、專業配置、部署責任與產品驗收的分層，產品線及商品化狀態仍待逐項核對。 |
 | 11 | AI 本體與 LLM 轉譯介面 | COVERAGE_CHECK | `ai-ontology/大型語言模型是人機之間的轉譯介面.md`；`ai-ontology/02_logical_entity_as_an_operational_classification.md`；`ai-ontology/07_compute_and_communication_are_distinct_but_interdependent.md`；`intelligence-and-compute/05_ai_industry_has_distinct_value_layers.md` | 已重寫中文主文，以理火 V3 的 AI 邏輯體／LLM 轉譯介面區分為核心，減少辯護式文字；物理運作環境、轉譯介面及專業工作成果分層介紹。Transformer 歷史只作背景，不當成本體論證明。V3 原典定位仍待逐章引用核對。 |
-| 12 | TOKEN 經濟與工作價值 | COVERAGE_CHECK | `intelligence-and-compute/TOKEN用量不等於工作的價值.md`；`intelligence-and-compute/09_lower_token_prices_do_not_guarantee_lower_total_work_cost.md` | 已拆開 TOKEN 用量不等於工作價值，以及單位價格下降不等於總任務成本下降；歷史價格及推論成本數字仍待原始報告核驗 |
-| 13 | 理火理論與 AI 產業總論 | COVERAGE_CHECK | `intelligence-and-compute/評估AI不應只看最後的答案.md`；`intelligence-and-compute/05_ai_industry_has_distinct_value_layers.md`；`ai-ontology/02_logical_entity_as_an_operational_classification.md`；`ai-ontology/03_unfinished_does_not_mean_empty.md`；`intelligence-economy/專業AI是一套可交付的工作配置.md` | 已分流答案生成過程、六層產業分析、邏輯體分類、未閉合狀態及專業 AI 產品；四代理論的歷史發展仍須核對原典與版本法位，不能由新聞總論取代原典 |
+| 12 | TOKEN 經濟與工作價值 | COVERAGE_CHECK | `intelligence-and-compute/TOKEN用量不等於工作的價值.md`；`intelligence-and-compute/09_lower_token_prices_do_not_guarantee_lower_total_work_cost.md` | 已回讀中文文章，補入 V3 的 AI／LLM／TOKEN 層次區分；並保留單位價格、任務總成本與有效成果成本的差異。ITU、Stanford AI Index、Epoch AI 歷史價格及推論成本數據仍待原始資料核對。 |
+| 13 | 理火理論與 AI 產業總論 | COVERAGE_CHECK | `intelligence-and-compute/評估AI不應只看最後的答案.md`；`intelligence-and-compute/05_ai_industry_has_distinct_value_layers.md`；`ai-ontology/02_logical_entity_as_an_operational_classification.md`；`ai-ontology/03_unfinished_does_not_mean_empty.md`；`intelligence-economy/專業AI是一套可交付的工作配置.md` | 已回讀中文文章，改以理火 V3 所收錄的 AI 智慧黑箱論介紹答案形成問題；不把舊版審閱稿當作目前發表對象。V3 原典逐章引用與產業層次文章覆蓋仍待核對。 |
 
 ## 本輪覆蓋回讀
 
-- 來源 01–11 的中文觀點文章已逐篇回讀；依各自主題補足理火理論、人機協作、智慧提取、智慧移轉、AI 機體及 LLM 轉譯定位，並保留產業應用、教育設計、勞動市場、文化比喻與技術驗證之間的界線。
-- 來源 01–11 的文章均未使用公式堆疊，也未將產業、教育、就業或科幻案例寫成理論驗證。外部新聞連結、官方統計、政策、市場數據、期刊與作品來源仍待核對；V3 原典引用亦需逐章確認，因此十一筆維持 COVERAGE_CHECK，不升格為 CONSUMED。
+- 來源 01–13 的中文觀點文章已逐篇回讀；依各自主題補足理火理論、人機協作、智慧提取、智慧移轉、AI 機體、LLM 轉譯及答案形成方向，並保留產業應用、教育設計、勞動市場、文化比喻與技術驗證之間的界線。
+- 來源 01–13 的文章均未使用公式堆疊，也未將產業、教育、就業或科幻案例寫成理論驗證。外部新聞連結、官方統計、政策、市場數據、期刊、作品及歷史價格來源仍待核對；V3 原典引用亦需逐章確認，因此十三筆維持 COVERAGE_CHECK，不升格為 CONSUMED。
 
 ## 來源層級與刪除判斷
 
