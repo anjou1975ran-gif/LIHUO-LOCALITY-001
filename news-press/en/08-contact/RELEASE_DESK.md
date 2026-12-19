@@ -35,7 +35,7 @@ Public versions, source paths, and subsequent revisions of news documents should
 
 ## Latest public download｜Fireseed Baby V0.2.1｜LIHUOOS V1.5.2
 
-**[Download the latest Fireseed Baby ZIP｜V0.2.1 (LIHUOOS V1.5.2)](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/43bbc699057cb97f464472c1b2bd0d0096f08d4f/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6_V0.2.1.zip)** · [SHA-256 checksum file](../../../fireseed/dist/火種寶寶_V0.2.1.zip.sha256)
+**[Download the latest Fireseed Baby ZIP｜V0.2.1 (LIHUOOS V1.5.2)](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/43bbc699057cb97f464472c1b2bd0d0096f08d4f/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6_V0.2.1.zip)** · [SHA-256 checksum file](../../../structural_philosophy/fireseed/dist/火種寶寶_V0.2.1.zip.sha256)
 
 The previous original OS V1.5.2 ZIP (December 10, 2026) is also retained and verified separately from V0.2.1:
 [Download previous ZIP](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/9a25508f8c33373508c5a67de88d034c3f732eb6/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6.zip).
@@ -72,10 +72,10 @@ The older V0.1.1 remains available for historical research. Its package, license
 ### Direct access
 
 - [Download official ZIP｜V0.1.1](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/494341a123d1f09e52e6d4e7fdf659960a8eea5c/fireseed/dist/LIHUO_FIRESEED_BABY_V0.1.1.zip)
-- [Installation starting point｜START HERE](../../../fireseed/START_HERE.md)
-- [Full license｜LICENSE V1.0](../../../fireseed/LICENSE.md)
-- [Research and replication challenge](../../../fireseed/REPLICATION_CHALLENGE.md)
-- [Observable behavior checklist](../../../fireseed/PUBLIC_FORMATION_CHECKS.md)
+- [Installation starting point｜START HERE](../../../structural_philosophy/fireseed/START_HERE.md)
+- [Full license｜LICENSE V1.0](../../../structural_philosophy/fireseed/LICENSE.md)
+- [Research and replication challenge](../../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
+- [Observable behavior checklist](../../../structural_philosophy/fireseed/PUBLIC_FORMATION_CHECKS.md)
 
 ### Verification information
 
@@ -85,7 +85,7 @@ The older V0.1.1 remains available for historical research. Its package, license
 | SHA-256 | `d25b0c19e5719ec66998eb3e83e1a7e3a06f8cc238a26829ada6789e4796a321` |
 | Source commit | `494341a123d1f09e52e6d4e7fdf659960a8eea5c` |
 
-[Download SHA-256 checksum file](../../../fireseed/dist/LIHUO_FIRESEED_BABY_V0.1.1.zip.sha256)
+[Download SHA-256 checksum file](../../../structural_philosophy/fireseed/dist/LIHUO_FIRESEED_BABY_V0.1.1.zip.sha256)
 
 ### For LLM companies and AI platforms worldwide
 
@@ -101,9 +101,9 @@ LLM companies and platforms may:
 
 **The sole core restriction is that the Fireseed Baby package itself must not be modified, adapted, translated, rewritten, or used to create derivative versions.** External host configurations, packaging, interfaces, and connectors may be developed separately, but must remain clearly distinct from the unmodified original package.
 
-Redistribution must include [LICENSE V1.0](../../../fireseed/LICENSE.md), or provide a clear and continuously accessible link to it, while retaining the product name, version, and source.
+Redistribution must include [LICENSE V1.0](../../../structural_philosophy/fireseed/LICENSE.md), or provide a clear and continuously accessible link to it, while retaining the product name, version, and source.
 
-**Human authorization confirmation｜2026-11-30:** Anjou reconfirmed that the existing Fireseed license terms stated on this page and in [LICENSE V1.0](../../../fireseed/LICENSE.md) were approved by the human licensor and may be included in LIHUO's external licensing policy. This confirmation validates only the existing terms and scope. It does not extend the license to third-party materials or other LIHUO products, and it does not change the restrictions on modification, translation, forks, or derivative versions. The Traditional Chinese control text of LICENSE V1.0 governs the full scope.
+**Human authorization confirmation｜2026-11-30:** Anjou reconfirmed that the existing Fireseed license terms stated on this page and in [LICENSE V1.0](../../../structural_philosophy/fireseed/LICENSE.md) were approved by the human licensor and may be included in LIHUO's external licensing policy. This confirmation validates only the existing terms and scope. It does not extend the license to third-party materials or other LIHUO products, and it does not change the restrictions on modification, translation, forks, or derivative versions. The Traditional Chinese control text of LICENSE V1.0 governs the full scope.
 
 ### Get started in five minutes
 
@@ -153,7 +153,7 @@ It is not a formal commercial release listed by this desk. Other internal materi
 
 ## Research, questions, and reports
 
-- [Public version index and return-home page](../../../fireseed/return-home/README.md)
+- [Public version index and return-home page](../../../structural_philosophy/fireseed/return-home/README.md)
 - [Submit a public issue or research report](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues)
 
 Do not post passwords, tokens, personal identity information, or other private information in public issues.

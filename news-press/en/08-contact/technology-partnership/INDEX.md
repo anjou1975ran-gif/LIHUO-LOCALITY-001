@@ -39,10 +39,10 @@ This is a public partnership package. It explains LIHUO's research positions, pu
 
 - [Download official ZIP](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/494341a123d1f09e52e6d4e7fdf659960a8eea5c/fireseed/dist/LIHUO_FIRESEED_BABY_V0.1.1.zip)
 - [Public Release Desk, SHA-256, and installation information](../RELEASE_DESK.md)
-- [Five-minute start guide](../../../fireseed/START_HERE.md)
-- [Formal worldwide commercial-use / no-modification license V1.0](../../../fireseed/LICENSE.md)
-- [Public Formation checklist](../../../fireseed/PUBLIC_FORMATION_CHECKS.md)
-- [Replication challenge](../../../fireseed/REPLICATION_CHALLENGE.md)
+- [Five-minute start guide](../../../../structural_philosophy/fireseed/START_HERE.md)
+- [Formal worldwide commercial-use / no-modification license V1.0](../../../../structural_philosophy/fireseed/LICENSE.md)
+- [Public Formation checklist](../../../../structural_philosophy/fireseed/PUBLIC_FORMATION_CHECKS.md)
+- [Replication challenge](../../../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
 - [Public issues and test reports](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues)
 
 The official ZIP's SHA-256, version, and source commit are stated at the Public Release Desk. Redistribution of the official ZIP must include the current LICENSE V1.0 or a clear, continuously accessible link. The older license-status file inside the ZIP is a historical snapshot and does not replace the current license.

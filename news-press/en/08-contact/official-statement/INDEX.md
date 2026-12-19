@@ -12,15 +12,15 @@ Choose a language to read or download the Markdown document.
 
 | Language | Read | Download Markdown |
 |---|---|---|
-| Traditional Chinese (original) | [Read](zh-TW.md) | [Download](zh-TW.md?raw=1) |
-| Simplified Chinese | [Read](zh-CN.md) | [Download](zh-CN.md?raw=1) |
+| Traditional Chinese (original) | [Read](../../../zh/08-contact/official-statement/zh-TW.md) | [Download](../../../zh/08-contact/official-statement/zh-TW.md?raw=1) |
+| Simplified Chinese | [Read](../../../zh/08-contact/official-statement/zh-CN.md) | [Download](../../../zh/08-contact/official-statement/zh-CN.md?raw=1) |
 | English | [Read](en.md) | [Download](en.md?raw=1) |
-| Japanese | [Read](ja.md) | [Download](ja.md?raw=1) |
-| Korean | [Read](ko.md) | [Download](ko.md?raw=1) |
-| Spanish | [Read](es.md) | [Download](es.md?raw=1) |
-| French | [Read](fr.md) | [Download](fr.md?raw=1) |
-| German | [Read](de.md) | [Download](de.md?raw=1) |
-| Portuguese (Brazil) | [Read](pt-BR.md) | [Download](pt-BR.md?raw=1) |
+| Japanese | [Read](../../../zh/08-contact/official-statement/ja.md) | [Download](../../../zh/08-contact/official-statement/ja.md?raw=1) |
+| Korean | [Read](../../../zh/08-contact/official-statement/ko.md) | [Download](../../../zh/08-contact/official-statement/ko.md?raw=1) |
+| Spanish | [Read](../../../zh/08-contact/official-statement/es.md) | [Download](../../../zh/08-contact/official-statement/es.md?raw=1) |
+| French | [Read](../../../zh/08-contact/official-statement/fr.md) | [Download](../../../zh/08-contact/official-statement/fr.md?raw=1) |
+| German | [Read](../../../zh/08-contact/official-statement/de.md) | [Download](../../../zh/08-contact/official-statement/de.md?raw=1) |
+| Portuguese (Brazil) | [Read](../../../zh/08-contact/official-statement/pt-BR.md) | [Download](../../../zh/08-contact/official-statement/pt-BR.md?raw=1) |
 
 ## Original text and translation note
 

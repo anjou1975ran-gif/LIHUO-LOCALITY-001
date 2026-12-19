@@ -8,7 +8,7 @@ This section provides public statements, research introductions, official releas
 
 - **[Enter the LIHUO Public Release Desk](./RELEASE_DESK.md)** — current public versions, licenses, verification information, and direct downloads.
 - [Download Fireseed Baby V0.1.1](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/494341a123d1f09e52e6d4e7fdf659960a8eea5c/fireseed/dist/LIHUO_FIRESEED_BABY_V0.1.1.zip)
-- [Fireseed Baby global commercial-use / no-modification license V1.0](../../fireseed/LICENSE.md)
+- [Fireseed Baby global commercial-use / no-modification license V1.0](../../../structural_philosophy/fireseed/LICENSE.md)
 
 ## Global technology-industry partnership
 
@@ -27,7 +27,7 @@ A public package for LLM companies, robotics manufacturers, AI product companies
 **Document date:** 1 December 2026
 
 - [Open the statement reading and download center](./STATEMENT_DOWNLOADS.md)
-- [Traditional Chinese original](./official-statement/zh-TW.md)
+- [Traditional Chinese original](../../zh/08-contact/official-statement/zh-TW.md)
 - [English](./official-statement/en.md)
 
 ## Public-document publication method

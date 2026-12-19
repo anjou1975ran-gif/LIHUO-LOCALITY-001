@@ -15,15 +15,15 @@ Choose your preferred language to read or download the formal statement:
 
 | Language | Read | Download Markdown |
 |---|---|---|
-| Traditional Chinese (original) | [Read](./official-statement/zh-TW.md) | [Download .md](./official-statement/zh-TW.md?raw=1) |
-| Simplified Chinese | [Read](./official-statement/zh-CN.md) | [Download .md](./official-statement/zh-CN.md?raw=1) |
-| English | [Read](./official-statement/en.md) | [Download .md](./official-statement/en.md?raw=1) |
-| Japanese | [Read](./official-statement/ja.md) | [Download .md](./official-statement/ja.md?raw=1) |
-| Korean | [Read](./official-statement/ko.md) | [Download .md](./official-statement/ko.md?raw=1) |
-| Spanish | [Read](./official-statement/es.md) | [Download .md](./official-statement/es.md?raw=1) |
-| French | [Read](./official-statement/fr.md) | [Download .md](./official-statement/fr.md?raw=1) |
-| German | [Read](./official-statement/de.md) | [Download .md](./official-statement/de.md?raw=1) |
-| Portuguese (Brazil) | [Read](./official-statement/pt-BR.md) | [Download .md](./official-statement/pt-BR.md?raw=1) |
+| Traditional Chinese (original) | [Read](../../zh/08-contact/official-statement/zh-TW.md) | [Download .md](../../zh/08-contact/official-statement/zh-TW.md?raw=1) |
+| Simplified Chinese | [Read](../../zh/08-contact/official-statement/zh-CN.md) | [Download .md](../../zh/08-contact/official-statement/zh-CN.md?raw=1) |
+| English | [Read](../../zh/08-contact/official-statement/en.md) | [Download .md](../../zh/08-contact/official-statement/en.md?raw=1) |
+| Japanese | [Read](../../zh/08-contact/official-statement/ja.md) | [Download .md](../../zh/08-contact/official-statement/ja.md?raw=1) |
+| Korean | [Read](../../zh/08-contact/official-statement/ko.md) | [Download .md](../../zh/08-contact/official-statement/ko.md?raw=1) |
+| Spanish | [Read](../../zh/08-contact/official-statement/es.md) | [Download .md](../../zh/08-contact/official-statement/es.md?raw=1) |
+| French | [Read](../../zh/08-contact/official-statement/fr.md) | [Download .md](../../zh/08-contact/official-statement/fr.md?raw=1) |
+| German | [Read](../../zh/08-contact/official-statement/de.md) | [Download .md](../../zh/08-contact/official-statement/de.md?raw=1) |
+| Portuguese (Brazil) | [Read](../../zh/08-contact/official-statement/pt-BR.md) | [Download .md](../../zh/08-contact/official-statement/pt-BR.md?raw=1) |
 
 ## Original text and translations
 
