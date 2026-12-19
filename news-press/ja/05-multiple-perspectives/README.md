@@ -36,6 +36,10 @@
 
 - [人間と AI のコミュニケーションを検証可能な方法として扱う](human-ai-communication/01_logical_communication_as_a_testable_method.md)
 - [自然言語は、人間に機械の世界を操作する新たな入口をもたらす](human-ai-communication/04_natural_language_is_a_new_interface_to_machine_work.md)
+- [原文が意味を統制し、AI は翻訳品質の確認を担う](human-ai-communication/05_the_authoritative_source_controls_translation_and_ai_owns_quality_checks.md)
+- [人間と AI の対話は共同の思考空間を形成し得る](human-ai-communication/07_human_ai_dialogue_can_create_a_shared_thinking_workspace.md)
+- [クロスモーダル変換では関係構造を保持すべきである](human-ai-communication/08_cross_modal_translation_should_preserve_structure_not_surface_style.md)
+- [思考連鎖と Light Trace は再構成資料である](human-ai-communication/09_chain_of_thought_and_light_trace_are_reconstructions_not_windows_into_the_model.md)
 
 ## 他の論点群
 
