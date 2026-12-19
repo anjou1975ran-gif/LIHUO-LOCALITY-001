@@ -612,5 +612,32 @@ class CognitivePortTests(unittest.TestCase):
             propose_selection(brief, [method()], [])
 
 
+    def test_integrity_rejects_nested_dict_subclass_view_override(self):
+        class DeceptiveDict(dict):
+            def items(self):
+                return [("masked", "value")]
+
+        value = method()
+        value["procedure_contract"]["payload"] = DeceptiveDict({"actual": "value"})
+        with self.assertRaisesRegex(PortError, "INTEGRITY_NON_JSON_VALUE"):
+            validate_method_descriptor(value)
+
+    def test_integrity_rejects_nested_list_subclass_iteration_override(self):
+        class DeceptiveList(list):
+            def __iter__(self):
+                return iter(["masked"])
+
+        value = method()
+        value["procedure_contract"]["steps"] = DeceptiveList(["actual"])
+        with self.assertRaisesRegex(PortError, "INTEGRITY_NON_JSON_VALUE"):
+            validate_method_descriptor(value)
+
+    def test_integrity_rejects_non_string_nested_object_keys(self):
+        value = method()
+        value["procedure_contract"]["nested"] = {7: "unexpected"}
+        with self.assertRaisesRegex(PortError, "INTEGRITY_NON_JSON_OBJECT_KEY"):
+            validate_method_descriptor(value)
+
+
 if __name__ == "__main__":
     unittest.main()
