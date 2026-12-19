@@ -10,7 +10,7 @@
 - [理火如何把 AI 本體問題連到工程實踐？](理火如何把AI本體問題連到工程實踐.md)
 - [研究 AI 時，先分清工具與智慧是兩個問題](研究AI時先分清工具與智慧是兩個問題.md)
 - [研究 AI 智慧，不必先回答它是不是生命](研究AI智慧不必先回答它是不是生命.md)
-- [統一公式的價值，在於能否展示推導與適用範圍](06_a_unifying_formula_must_show_its_derivation.md)
+- [統一公式必須展示定義、推導與適用範圍](統一公式必須展示定義推導與適用範圍.md)
 - [計算與通訊可以區分，但不能把它們切斷](07_compute_and_communication_are_distinct_but_interdependent.md)
 - [智能、生命與智慧累積，是三個需要分開研究的問題](08_intelligence_life_and_wisdom_accumulation_are_separate_questions.md)
 
