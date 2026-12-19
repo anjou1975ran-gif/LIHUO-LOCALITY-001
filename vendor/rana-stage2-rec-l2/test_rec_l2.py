@@ -1,5 +1,5 @@
 import os, sqlite3, tempfile, threading, unittest
-from rec_l2 import RECL2, RECError
+from rec_l2 import RECL2, RECError, digest
 
 class RECL2Tests(unittest.TestCase):
     def setUp(self):
@@ -222,6 +222,143 @@ class RECL2Tests(unittest.TestCase):
         with self.assertRaises(RECError) as e:
             self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},120)
         self.assertEqual(e.exception.code,"REJECTED")
+
+    def test_f01_committed_reserved_is_store_corrupt_and_unchanged(self):
+        payload={"x":1}; dg=digest(payload)
+        with self.r.session() as c:
+            c.execute("INSERT INTO idempotency(scope,task_id,segment_id,actor_id,operation,idem_key,request_digest,state) VALUES(?,?,?,?,?,?,?,'RESERVED')",("scope","T","S","A","WRITE","K",dg))
+        with self.assertRaises(RECError) as e:
+            self.r.reconcile("scope","T","S","A","WRITE","K",payload)
+        self.assertEqual(e.exception.code,"STORE_CORRUPT")
+        with self.r.session() as c:
+            row=c.execute("SELECT state FROM idempotency WHERE idem_key='K'").fetchone()
+            self.assertEqual(row["state"],"RESERVED")
+            self.assertEqual(c.execute("SELECT count(*) FROM local_effect").fetchone()[0],0)
+
+    def test_f02_absence_requires_integrity_and_authority_evidence_before_retry(self):
+        self.r.acquire_claim("C1","T","S","A","W",100,300)
+        attempt=self.activate_attempt()
+        result=self.r.reconcile("scope","T","S","A","WRITE","K",{"x":1})
+        self.assertEqual(result["state"],"NOT_COMMITTED_VERIFIED")
+        self.assertEqual(result["evidence"]["integrity_check"],"ok")
+        self.assertEqual(result["evidence"]["foreign_key_check"],"clean")
+        self.assertEqual(result["evidence"]["authoritative_db"],"verified")
+        self.assertEqual(result["evidence"]["stable_key"],"absent")
+        self.assertEqual(result["evidence"]["matching_effect"],"absent")
+        applied=self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},120)
+        self.assertEqual(applied["code"],"EFFECT_APPLIED")
+
+    def test_f02_database_unavailable_keeps_absence_unknown(self):
+        original=self.r.connect
+        self.r.connect=lambda: (_ for _ in ()).throw(sqlite3.OperationalError("database unavailable"))
+        try:
+            result=self.r.reconcile("scope","T","S","A","WRITE","K",{"x":1})
+        finally:
+            self.r.connect=original
+        self.assertEqual(result["state"],"UNKNOWN")
+        self.assertEqual(result["resolution"],"RECONCILIATION_REQUIRED")
+
+    def test_f02_integrity_failure_keeps_absence_unknown(self):
+        original=self.r.connect
+        class FakeCursor:
+            def fetchall(self): return [("database disk image is malformed",)]
+        class IntegrityFault:
+            def __init__(self,inner): self.inner=inner
+            @property
+            def in_transaction(self): return self.inner.in_transaction
+            def execute(self,sql,*args):
+                if sql=="PRAGMA integrity_check": return FakeCursor()
+                return self.inner.execute(sql,*args)
+            def close(self): self.inner.close()
+        self.r.connect=lambda: IntegrityFault(original())
+        try:
+            result=self.r.reconcile("scope","T","S","A","WRITE","K",{"x":1})
+        finally:
+            self.r.connect=original
+        self.assertEqual(result["state"],"UNKNOWN")
+        self.assertEqual(result["reason"],"RECONCILIATION_REQUIRED")
+
+    def test_f03_commit_success_response_lost_reconciles_applied_receipt(self):
+        self.r.acquire_claim("C1","T","S","A","W",100,300)
+        attempt=self.activate_attempt()
+        original=self.r.connect
+        class CommitResponseLost:
+            def __init__(self,inner): self.inner=inner
+            @property
+            def in_transaction(self): return self.inner.in_transaction
+            def execute(self,sql,*args):
+                if sql=="COMMIT":
+                    self.inner.execute(sql,*args)
+                    raise sqlite3.OperationalError("simulated response lost after durable COMMIT")
+                return self.inner.execute(sql,*args)
+            def close(self): self.inner.close()
+        self.r.connect=lambda: CommitResponseLost(original())
+        try:
+            with self.assertRaises(RECError) as e:
+                self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},120)
+            self.assertEqual(e.exception.code,"RECONCILIATION_REQUIRED")
+        finally:
+            self.r.connect=original
+        result=self.r.reconcile("scope","T","S","A","WRITE","K",{"x":1})
+        self.assertEqual(result["state"],"APPLIED")
+        replay=self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},121)
+        self.assertEqual(replay["code"],"REPLAY_EXISTING_RECEIPT")
+        self.assertEqual(replay["receipt"],result["receipt"])
+        with self.r.session() as c:
+            self.assertEqual(c.execute("SELECT count(*) FROM local_effect").fetchone()[0],1)
+
+    def test_f03_commit_failure_before_commit_reconciles_verified_absence(self):
+        self.r.acquire_claim("C1","T","S","A","W",100,300)
+        attempt=self.activate_attempt()
+        original=self.r.connect
+        class CommitFailure:
+            def __init__(self,inner): self.inner=inner
+            @property
+            def in_transaction(self): return self.inner.in_transaction
+            def execute(self,sql,*args):
+                if sql=="COMMIT": raise sqlite3.OperationalError("simulated COMMIT failure before commit")
+                return self.inner.execute(sql,*args)
+            def close(self): self.inner.close()
+        self.r.connect=lambda: CommitFailure(original())
+        try:
+            with self.assertRaises(RECError) as e:
+                self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},120)
+            self.assertEqual(e.exception.code,"RECONCILIATION_REQUIRED")
+        finally:
+            self.r.connect=original
+        result=self.r.reconcile("scope","T","S","A","WRITE","K",{"x":1})
+        self.assertEqual(result["state"],"NOT_COMMITTED_VERIFIED")
+        retry=self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},121)
+        self.assertEqual(retry["code"],"EFFECT_APPLIED")
+
+    def test_f03_inconsistent_applied_effect_pair_is_store_corrupt(self):
+        self.r.acquire_claim("C1","T","S","A","W",100,300)
+        attempt=self.activate_attempt()
+        self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},120)
+        with self.r.session() as c:
+            c.execute("DELETE FROM local_effect")
+        with self.assertRaises(RECError) as e:
+            self.r.reconcile("scope","T","S","A","WRITE","K",{"x":1})
+        self.assertEqual(e.exception.code,"STORE_CORRUPT")
+
+    def test_f03_two_connections_same_stable_key_create_one_effect(self):
+        self.r.acquire_claim("C1","T","S","A","W",100,300)
+        attempt=self.activate_attempt()
+        barrier=threading.Barrier(2); results=[]; errors=[]
+        def worker(now):
+            try:
+                barrier.wait()
+                results.append(self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},now))
+            except Exception as e:
+                errors.append(e)
+        a=threading.Thread(target=worker,args=(120,))
+        b=threading.Thread(target=worker,args=(121,))
+        a.start(); b.start(); a.join(); b.join()
+        self.assertEqual(errors,[])
+        self.assertEqual(sorted(x["code"] for x in results),["EFFECT_APPLIED","REPLAY_EXISTING_RECEIPT"])
+        self.assertEqual(results[0]["receipt"],results[1]["receipt"])
+        with self.r.session() as c:
+            self.assertEqual(c.execute("SELECT count(*) FROM local_effect").fetchone()[0],1)
 
     def test_session_closes_connection(self):
         class TrackingRECL2(RECL2):
