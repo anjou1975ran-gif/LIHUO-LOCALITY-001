@@ -13,4 +13,5 @@
 - [問題框架太窄，可能讓整個解釋家族無法形成](06_a_narrow_problem_frame_can_suppress_entire_path_families.md)
 - [人機對話可以形成共同思考空間，但不必假設出現第三個獨立心智](07_human_ai_dialogue_can_create_a_shared_thinking_workspace.md)
 - [跨模態轉譯應保留關係結構，而不只是模仿表面風格](08_cross_modal_translation_should_preserve_structure_not_surface_style.md)
-- [思維鏈與光軌都是重建材料，不是模型內部的透明窗口](09_chain_of_thought_and_light_trace_are_reconstructions_not_windows_into_the_model.md)\n- [輸入歧義、任務歧義與前提族歧義，是三種不同問題](10_input_ambiguity_task_ambiguity_and_premise_family_ambiguity_are_distinct.md)
+- [思維鏈與光軌都是重建材料，不是模型內部的透明窗口](09_chain_of_thought_and_light_trace_are_reconstructions_not_windows_into_the_model.md)
+- [輸入歧義、任務歧義與前提族歧義，是三種不同問題](10_input_ambiguity_task_ambiguity_and_premise_family_ambiguity_are_distinct.md)
