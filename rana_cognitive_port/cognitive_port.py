@@ -493,7 +493,11 @@ def propose_selection(task_brief: Any, methods: list[dict],
             unknowns.append("MODEL_COMPATIBILITY_UNKNOWN")
         elif task_brief["model_id"] not in compatibility:
             blockers.append("MODEL_INCOMPATIBLE")
-        if method["validation_state"] not in ("VALIDATED_WITHIN_SCOPE", "SHAREABLE_WITH_AUTHORIZATION"):
+        if method["validation_state"] == "REVOKED":
+            blockers.append("METHOD_REVOKED")
+        elif method["validation_state"] == "DEPRECATED":
+            blockers.append("METHOD_DEPRECATED")
+        elif method["validation_state"] not in ("VALIDATED_WITHIN_SCOPE", "SHAREABLE_WITH_AUTHORIZATION"):
             unknowns.append("METHOD_NOT_VALIDATED_WITHIN_SCOPE")
         if required_classes and required_classes.intersection(method["problem_classes"]):
             reasons.append("EXPLICIT_PROBLEM_CLASS_MATCH")
