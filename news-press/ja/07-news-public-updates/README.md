@@ -6,6 +6,8 @@
 
 - [AI戦争は終わった！計算資源を増やさずにAI活用を改善する道](global-ai-war/ja.md)
 - [AIとは何か。なぜ誤り、私たちは論理的にどう協働できるのか](global-explainer/ja.md)
+- [人類への最初の声明](FIRST_STATEMENT_TO_HUMANITY_20261203_JA.md)
+- [RSS 国際メディア向けブリーフ V1.0](FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203_JA.md)
 
 ## 中国語原典と他言語版
 
