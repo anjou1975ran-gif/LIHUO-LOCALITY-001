@@ -274,3 +274,4 @@ https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/TAIWAN_INT
 メディア・研究連絡先：reasoningfirelihuo@gmail.com
 
 理火プロジェクト｜台湾｜2026年12月3日
+\n\n[繁体字中国語の原文](../../../zh/07-news-public-updates/tw-media-20261203/12_TOKEN_ECONOMICS_TELEGRAPH_AND_INTELLIGENCE.md)\n
