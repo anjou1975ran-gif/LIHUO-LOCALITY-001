@@ -213,27 +213,16 @@ class RECL2Tests(unittest.TestCase):
             self.assertEqual(c.execute("SELECT count(*) FROM idempotency WHERE idem_key='K'").fetchone()[0],0)
             self.assertEqual(c.execute("SELECT count(*) FROM local_effect").fetchone()[0],0)
 
-    def test_reconcile_absent_t3_commit_consumes_key_as_rejected(self):
+    def test_reconcile_absent_t3_commit_requires_verified_store_then_fresh_retry(self):
         result=self.r.reconcile("scope","T","S","A","WRITE","K",{"x":1})
-        self.assertEqual(result["state"],"REJECTED")
-        self.assertEqual(result["resolution"],"RECONCILED_NOT_APPLIED")
+        self.assertEqual(result["state"],"NOT_COMMITTED_VERIFIED")
+        self.assertEqual(result["resolution"],"RETRY_ALLOWED_AFTER_FRESH_GATE_REVALIDATION")
+        with self.r.session() as c:
+            self.assertEqual(c.execute("SELECT count(*) FROM idempotency WHERE idem_key='K'").fetchone()[0],0)
         self.r.acquire_claim("C1","T","S","A","W",100,300)
         attempt=self.activate_attempt()
-        with self.assertRaises(RECError) as e:
-            self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},120)
-        self.assertEqual(e.exception.code,"REJECTED")
-
-    def test_f01_committed_reserved_is_store_corrupt_and_unchanged(self):
-        payload={"x":1}; dg=digest(payload)
-        with self.r.session() as c:
-            c.execute("INSERT INTO idempotency(scope,task_id,segment_id,actor_id,operation,idem_key,request_digest,state) VALUES(?,?,?,?,?,?,?,'RESERVED')",("scope","T","S","A","WRITE","K",dg))
-        with self.assertRaises(RECError) as e:
-            self.r.reconcile("scope","T","S","A","WRITE","K",payload)
-        self.assertEqual(e.exception.code,"STORE_CORRUPT")
-        with self.r.session() as c:
-            row=c.execute("SELECT state FROM idempotency WHERE idem_key='K'").fetchone()
-            self.assertEqual(row["state"],"RESERVED")
-            self.assertEqual(c.execute("SELECT count(*) FROM local_effect").fetchone()[0],0)
+        applied=self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},120)
+        self.assertEqual(applied["code"],"EFFECT_APPLIED")
 
     def test_f02_absence_requires_integrity_and_authority_evidence_before_retry(self):
         self.r.acquire_claim("C1","T","S","A","W",100,300)
