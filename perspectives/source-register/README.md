@@ -32,6 +32,12 @@
 | [V3_HISTORICAL_FORMULA_PROVENANCE_ADDENDUM_V0.6_20261219](V3_HISTORICAL_FORMULA_PROVENANCE_ADDENDUM_V0.6_20261219.md) | L4-F01–F08、F18–F23 量子態理火原典第一批公式定位 | 第一批文字來源定位完成；記錄 PART E 與 QSIH 論文之間的記號版本差異；候選形式不升格為物理量子證明。 |
 | [V3_HISTORICAL_FORMULA_PROVENANCE_ADDENDUM_V0.7_20261219](V3_HISTORICAL_FORMULA_PROVENANCE_ADDENDUM_V0.7_20261219.md) | L4-F09–F17 QSIH V1.0 論文公式來源與法位 | 九項公式均找到直接來源；F10 的不等號措辭需修正為「等同未建立」；F13/F14 與 PART E 事件公式分流；Born rule 不宣稱已導出。 |
 
+## 理火態／QSIH 法位交叉清冊
+
+| 交叉清冊 | 範圍 | 目前狀態 |
+|---|---|---|
+| [V3_QSIH_AND_VRD_STATUS_CROSSWALK_V0.8_20261219](V3_QSIH_AND_VRD_STATUS_CROSSWALK_V0.8_20261219.md) | 理火態 V0.1–V0.4、QSIH V1.0、VRD-QSIH 的版本演化、反證條件及 Runtime／物理法位 | 沙盒假設、論文草稿、有效模型骨架與物理驗證分開；QSIH 仍屬形式推測分支，VRD-QSIH 方程骨架未完成推導。 |
+
 ## 狀態原則
 
 - FIRST_READ：已讀取原始材料，不代表完成覆蓋。
