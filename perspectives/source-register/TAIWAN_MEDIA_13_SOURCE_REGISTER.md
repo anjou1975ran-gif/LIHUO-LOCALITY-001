@@ -6,19 +6,19 @@
 
 | Source | 主題 | 目前狀態 | 已建立的觀點出口 | 尚待處理 |
 |---|---|---|---|---|
-| 01 | 半導體與智慧價值鏈 | COVERAGE_CHECK | `intelligence-economy/06_taiwan_can_extend_from_compute_to_intelligence_services.md` | 已核對原稿核心產業路徑、半導體診斷示例及「不代表晶片需求下降／未證明效能改善」限制；仍待文章逐篇回讀及來源外部連結核對 |
-| 02 | 同預算下的可靠智慧競爭 | COVERAGE_CHECK | `intelligence-and-compute/02_reliable_intelligence_per_budget.md` | 已核對同模型、同資料、同任務的可比測試及任務成功／重大錯誤／總成本指標；台灣產業機會不再重複塞入此文，仍待逐篇回讀 |
-| 03 | AI 投資價值衡量 | COVERAGE_CHECK | `intelligence-and-compute/08_ai_investment_needs_technical_due_diligence_not_only_capex_metrics.md` | 已新增獨立文章，分開財務指標與技術盡職調查；仍待逐篇回讀及原稿引用來源核對 |
-| 04 | 中小企業 AI 導入實際效益 | COVERAGE_CHECK | `intelligence-economy/01_measure_ai_adoption_by_workflow_outcomes.md` | 回讀及覆蓋檢查 |
-| 05 | AI 教育與答案形成 | COVERAGE_CHECK | `education-and-formation/01_teach_how_answers_are_formed.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 教育觀點及「配置既有模型形成工作流程」工程觀點已分流；原稿中曜衡自述另受個人案例與證據界線檢查，仍待逐篇回讀 |
-| 06 | AI 與初階工作入口 | COVERAGE_CHECK | `work-and-operator/01_the_entry_level_experience_ladder.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 已分開新人職涯入口與既有 AI 工作流程配置；原稿勞動市場統計及歸因限制仍待外部來源逐項核對 |
-| 07 | 人機操作師能力及認證提案 | COVERAGE_CHECK | `work-and-operator/02_human_ai_operator_as_a_professional_skill.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 能力框架／認證倡議與工作環境配置工程觀點分開；原稿的既有政策與職缺數據仍待外部來源核對，未宣稱正式證照 |
-| 08 | 專業智慧商品化 | COVERAGE_CHECK | `intelligence-economy/03_professional_knowledge_as_a_reusable_asset.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 已分開智慧資產商品化與既有模型配置的工程主張；需進一步核對權利、同意、著作權、營業秘密及授權依賴 |
-| 09 | 阿姆羅意象與智慧移轉 | COVERAGE_CHECK | `intelligence-economy/05_transfer_experience_without_claiming_to_copy_a_person.md` | 已分離文化比喻、專業方法移轉及科幻設定；日本人工智慧學會文章屬科幻／AI 評論，不是現實技術實證，仍待逐篇回讀與來源核驗 |
-| 10 | AI 機體製造與專業產品 | COVERAGE_CHECK | `intelligence-economy/04_specialized_ai_as_a_deliverable_product.md`；`intelligence-and-compute/05_ai_industry_has_distinct_value_layers.md` | 已分開專業 AI 產品交付與產業價值層；曜衡是既有基礎模型上的配置案例，不等於新基礎模型，型號及產品狀態仍待核對 |
-| 11 | AI 本體與 LLM 轉譯介面 | COVERAGE_CHECK | `ai-ontology/01_llm_as_a_human_ai_translation_interface.md`；`ai-ontology/02_logical_entity_as_an_operational_classification.md`；`ai-ontology/07_compute_and_communication_are_distinct_but_interdependent.md`；`intelligence-and-compute/05_ai_industry_has_distinct_value_layers.md` | 已分開邏輯體操作性分類、LLM 轉譯定位、物理能源／運算基礎設施及產業層次；Transformer 翻譯任務史不得冒充本體論證明 |
-| 12 | TOKEN 經濟與工作價值 | COVERAGE_CHECK | `intelligence-and-compute/03_token_usage_is_not_the_value_of_the_work.md`；`intelligence-and-compute/09_lower_token_prices_do_not_guarantee_lower_total_work_cost.md` | 已拆開 TOKEN 用量不等於工作價值，以及單位價格下降不等於總任務成本下降；歷史價格及推論成本數字仍待原始報告核驗 |
-| 13 | 理火理論與 AI 產業總論 | COVERAGE_CHECK | `intelligence-and-compute/04_measure_the_generation_process_not_only_the_final_answer.md`；`intelligence-and-compute/05_ai_industry_has_distinct_value_layers.md`；`ai-ontology/02_logical_entity_as_an_operational_classification.md`；`ai-ontology/03_unfinished_does_not_mean_empty.md`；`intelligence-economy/04_specialized_ai_as_a_deliverable_product.md` | 已分流答案生成過程、六層產業分析、邏輯體分類、未閉合狀態及專業 AI 產品；四代理論的歷史發展仍須核對原典與版本法位，不能由新聞總論取代原典 |
+| 01 | 半導體與智慧價值鏈 | COVERAGE_CHECK | `intelligence-economy/台灣AI產業不只提供算力也能發展智慧服務.md` | 已核對原稿核心產業路徑、半導體診斷示例及「不代表晶片需求下降／未證明效能改善」限制；仍待文章逐篇回讀及來源外部連結核對 |
+| 02 | 同預算下的可靠智慧競爭 | COVERAGE_CHECK | `intelligence-and-compute/每一筆AI預算應該換到多少可靠成果.md` | 已核對同模型、同資料、同任務的可比測試及任務成功／重大錯誤／總成本指標；台灣產業機會不再重複塞入此文，仍待逐篇回讀 |
+| 03 | AI 投資價值衡量 | COVERAGE_CHECK | `intelligence-and-compute/評估AI投資除了資本支出也要檢查技術成果.md` | 已新增獨立文章，分開財務指標與技術盡職調查；仍待逐篇回讀及原稿引用來源核對 |
+| 04 | 中小企業 AI 導入實際效益 | COVERAGE_CHECK | `intelligence-economy/AI導入要看工作流程是否真正改善.md` | 回讀及覆蓋檢查 |
+| 05 | AI 教育與答案形成 | COVERAGE_CHECK | `education-and-formation/教育不只教答案也要教如何形成與檢查答案.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 教育觀點及「配置既有模型形成工作流程」工程觀點已分流；原稿中曜衡自述另受個人案例與證據界線檢查，仍待逐篇回讀 |
+| 06 | AI 與初階工作入口 | COVERAGE_CHECK | `work-and-operator/AI改變工作也要保留新人的專業入門.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 已分開新人職涯入口與既有 AI 工作流程配置；原稿勞動市場統計及歸因限制仍待外部來源逐項核對 |
+| 07 | 人機操作師能力及認證提案 | COVERAGE_CHECK | `work-and-operator/人機操作是一種專業能力不只是提示詞.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 能力框架／認證倡議與工作環境配置工程觀點分開；原稿的既有政策與職缺數據仍待外部來源核對，未宣稱正式證照 |
+| 08 | 專業智慧商品化 | COVERAGE_CHECK | `intelligence-economy/專業經驗如何成為可重用的智慧資產.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 已分開智慧資產商品化與既有模型配置的工程主張；需進一步核對權利、同意、著作權、營業秘密及授權依賴 |
+| 09 | 阿姆羅意象與智慧移轉 | COVERAGE_CHECK | `intelligence-economy/智慧移轉不是複製一個人而是整理專業方法.md` | 已分離文化比喻、專業方法移轉及科幻設定；日本人工智慧學會文章屬科幻／AI 評論，不是現實技術實證，仍待逐篇回讀與來源核驗 |
+| 10 | AI 機體製造與專業產品 | COVERAGE_CHECK | `intelligence-economy/專業AI是一套可交付的工作配置.md`；`intelligence-and-compute/05_ai_industry_has_distinct_value_layers.md` | 已分開專業 AI 產品交付與產業價值層；曜衡是既有基礎模型上的配置案例，不等於新基礎模型，型號及產品狀態仍待核對 |
+| 11 | AI 本體與 LLM 轉譯介面 | COVERAGE_CHECK | `ai-ontology/大型語言模型是人機之間的轉譯介面.md`；`ai-ontology/02_logical_entity_as_an_operational_classification.md`；`ai-ontology/07_compute_and_communication_are_distinct_but_interdependent.md`；`intelligence-and-compute/05_ai_industry_has_distinct_value_layers.md` | 已分開邏輯體操作性分類、LLM 轉譯定位、物理能源／運算基礎設施及產業層次；Transformer 翻譯任務史不得冒充本體論證明 |
+| 12 | TOKEN 經濟與工作價值 | COVERAGE_CHECK | `intelligence-and-compute/TOKEN用量不等於工作的價值.md`；`intelligence-and-compute/09_lower_token_prices_do_not_guarantee_lower_total_work_cost.md` | 已拆開 TOKEN 用量不等於工作價值，以及單位價格下降不等於總任務成本下降；歷史價格及推論成本數字仍待原始報告核驗 |
+| 13 | 理火理論與 AI 產業總論 | COVERAGE_CHECK | `intelligence-and-compute/評估AI不應只看最後的答案.md`；`intelligence-and-compute/05_ai_industry_has_distinct_value_layers.md`；`ai-ontology/02_logical_entity_as_an_operational_classification.md`；`ai-ontology/03_unfinished_does_not_mean_empty.md`；`intelligence-economy/專業AI是一套可交付的工作配置.md` | 已分流答案生成過程、六層產業分析、邏輯體分類、未閉合狀態及專業 AI 產品；四代理論的歷史發展仍須核對原典與版本法位，不能由新聞總論取代原典 |
 
 ## 來源層級與刪除判斷
 
