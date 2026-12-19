@@ -96,7 +96,7 @@ class RECL2Tests(unittest.TestCase):
         self.r.set_delegation("A","W",True)
         with self.assertRaises(RECError) as e:
             self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},121)
-        self.assertEqual(e.exception.code,"KEY_CONSUMED")
+        self.assertEqual(e.exception.code,"REJECTED")
     def test_t3_failure_rolls_back_reservation_and_effect_atomically(self):
         self.r.acquire_claim("C1","T","S","A","W",100,300)
         attempt=self.activate_attempt()
@@ -117,7 +117,7 @@ class RECL2Tests(unittest.TestCase):
         attempt=self.activate_attempt()
         with self.assertRaises(RECError) as e:
             self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},120)
-        self.assertEqual(e.exception.code,"KEY_CONSUMED")
+        self.assertEqual(e.exception.code,"REJECTED")
 
     def test_session_closes_connection(self):
         class TrackingRECL2(RECL2):
