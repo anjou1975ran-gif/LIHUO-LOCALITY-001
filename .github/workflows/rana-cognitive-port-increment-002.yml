@@ -2,7 +2,7 @@ name: RANA Cognitive Port Proposal Integrity Remediation Tests
 
 on:
   push:
-    branches: ["rana-cognitive-port-authority-input-guards-20261220"]
+    branches: ["rana-cognitive-port-retired-method-blocks-20261220"]
   pull_request:
     branches: [main]
   workflow_dispatch:
