@@ -1,3 +1,13 @@
+# NEWS｜理火新聞與公共資訊
+
+[返回 LIHUO NEWS & PRESS｜公共資訊與思想發布中心](../news-press/README.md)｜[繁體中文](../news-press/zh/README.md)｜[日本語](../news-press/ja/README.md)｜[English](../news-press/en/README.md)
+
+本區是統合 NEWS & PRESS 中心下的 NEWS 職能區，收錄新聞、事件、公開聲明、新聞稿、媒體資料包與 RSS。它保留新聞檔案與時間脈絡，但不再作為與 PRESS 並列的獨立總入口。
+
+**其他主要專區：** [理火理論](../press/theory/V3/README.md)｜[十二篇審計](../research/audits/README.md)｜[多觀點論述（ISSUE #111 工作分支）](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/tree/issue-111-timeless-perspectives/perspectives)｜[QA 快速入口](../qa/README.md)
+
+---
+
 ## 最新全球公開挑戰｜讓你手上的 AI 審查我的主張｜2026-12-02
 
 **不要相信我，也不要先否定我。把主張交給你手上的 AI，請它審查。** 台灣獨立研究者冉達明（Anjou）邀請全球使用者，以現有 AI 審計 AI 是不是邏輯體、在「邏輯不會說謊」的指定假設下能否推出 AI 不會說謊、錯誤與說謊的差別，以及邏輯式溝通能否提升既有算力的使用效果。審計分為純邏輯、概念定義及實證測試三條路徑。
