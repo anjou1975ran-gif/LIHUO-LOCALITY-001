@@ -14,7 +14,7 @@
 1. [理火理論｜LIHUO THEORY](press/theory/V3/README.md)
 2. [十二篇審計｜AUDIT-000–011](research/audits/README.md)
 3. [多觀點論述｜PERSPECTIVES](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/tree/issue-111-timeless-perspectives/perspectives) — ISSUE #111 工作分支；合併前仍屬工作稿
-4. [QA｜一頁快速入口](qa/README.md)
+4. [QA｜一頁快速入口](qa/README.md)（[EN](qa/en/README.md)｜[JA](qa/ja/README.md)）
 
 **NEWS** 負責新聞、事件、公開聲明與新聞資料。  
 **PRESS** 負責正式發布、媒體聯絡、版本與發布紀錄。
