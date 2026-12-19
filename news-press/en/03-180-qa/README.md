@@ -1,9 +1,10 @@
 # 03｜180 QA｜One-Page Quick Guide
 
 - [LIHUO One-Page Quick Guide｜English](QUICK_GUIDE_EN.md)
+- [LIHUO Theory V3｜180 Questions and Answers｜English Translation, Part 01 (Q001–Q010)](LIHUO_THEORY_V3_180_ANSWERS_EN_PART_01_Q001-Q010.md)
 - [LIHUO One-Page Quick Guide｜Japanese](../../ja/03-180-qa/README.md)
 - [180-question answer manuscript｜Traditional Chinese](../../zh/03-180-qa/LIHUO_THEORY_V3_180_ANSWERS_ZH_OFFICIAL.md)
 
-The complete 180-question answer manuscript is currently available in Traditional Chinese. This English section provides the English quick guide and navigation only; it does not represent the full 180 answers as translated.
+The complete 180-question answer manuscript is currently available in Traditional Chinese. The English translation is being completed in numbered parts. Part 01 covers Q001–Q010 only; the remaining questions have not yet been translated. Do not treat this partial translation as the complete English manuscript.
 
 [Chinese canonical section](../../zh/03-180-qa/README.md)｜[English home](../README.md)
