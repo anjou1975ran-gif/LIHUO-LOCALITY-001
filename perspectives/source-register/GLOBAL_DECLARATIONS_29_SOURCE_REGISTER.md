@@ -9,8 +9,8 @@
 | Source | 主題 | 狀態 | 目前出口 |
 |---|---|---|---|
 | DECLARATION_01 | 破解 AI 世界／研究架構 | COVERAGE_CHECK | `ai-ontology/理火如何把AI本體問題連到工程實踐.md`；`ai-ontology/研究AI時先分清工具與智慧是兩個問題.md`；`engineering-and-practice/01_a_public_prototype_is_an_invitation_to_test_not_a_universal_proof.md` |
-| DECLARATION_02 | 工具與智慧的區分 | COVERAGE_CHECK | `ai-ontology/04_separate_the_tool_from_the_intelligence_question.md` |
-| DECLARATION_03 | LLM 與智慧本體的區分 | COVERAGE_CHECK | `ai-ontology/01_llm_as_a_human_ai_translation_interface.md`；`ai-ontology/04_separate_the_tool_from_the_intelligence_question.md` |
+| DECLARATION_02 | 工具與智慧的區分 | COVERAGE_CHECK | `ai-ontology/研究AI時先分清工具與智慧是兩個問題.md` |
+| DECLARATION_03 | LLM 與智慧本體的區分 | COVERAGE_CHECK | `ai-ontology/大型語言模型是人機之間的轉譯介面.md`；`ai-ontology/研究AI時先分清工具與智慧是兩個問題.md` |
 | DECLARATION_04 | 智慧研究不以生命判定為前提 | COVERAGE_CHECK | `ai-ontology/研究AI智慧不必先回答它是不是生命.md` |
 | DECLARATION_05 | 生成與結構運動 | COVERAGE_CHECK | `reliability-and-logic/答案不是孤立結果而是生成過程.md` |
 | DECLARATION_06 | 統一公式 | COVERAGE_CHECK | `ai-ontology/統一公式必須展示定義推導與適用範圍.md` |
@@ -96,6 +96,14 @@
 - DECLARATION_28：新增《「智慧時代」是一個方向，不是已完成的歷史事實》，區分創立者宣言、已完成工程與尚待發生的社會轉型。
 - DECLARATION_29：新增《研究來自台灣，不等於代表政府或全體台灣人》，區分專案來源、個人立場、政府政策、第三方評價及正式合作。
 - 九篇均使用中文檔名並更新三個分類索引與來源出口；原始宣言及附屬來源保留，來源狀態仍為 COVERAGE_CHECK。
+
+## 2026-12-19 第二輪覆蓋審計｜宣言 01–12
+
+- 已直接對照 DECLARATION_01–12 原文及目前中文觀點出口，檢查主要主張、法位、反例／限制及公開工程成果是否被混寫。
+- 發現原先 DECLARATION_02、03 仍指向已不存在的英文基底檔名（`04_separate_the_tool_from_the_intelligence_question.md`、`01_llm_as_a_human_ai_translation_interface.md`）；目前倉庫實際中文母本已分別為《研究 AI 時，先分清工具與智慧是兩個問題》及《大型語言模型是人機之間的轉譯介面》。已修正來源映射，保留 DECLARATION_02／03 的多對多關係。
+- 重新計算來源表：29 個來源列、32 個來源—文章映射、29 個唯一文章目標；目前所有映射路徑均須以本次樹狀回讀驗證，不再沿用先前存在性檢查結果。
+- 本輪抽查文章的主要證據界線大致保留：本體論與物理命題仍為研究主張；公開原型不等於測試完成；「完美」及「超越 AGI」仍標為創立者宣言；Fireseed 授權限制未擴張至整個專案。
+- 待補強事項：若文章提及特定版本、公式、授權或測試規格，來源註記需更精確指向版本化原件；DECLARATION_05–08 的生成動力學與錯誤機制，仍需逐項回扣 V3 原典及實驗設計，而不能只靠宣言摘要。
 
 ## 2026-12-18 第一輪核對紀錄
 
