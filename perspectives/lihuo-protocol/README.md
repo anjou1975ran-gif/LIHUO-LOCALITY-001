@@ -1,8 +1,27 @@
 # 理火協議｜人與 AI 關係法母法
 
-本專區獨立收錄《理火協議》原始版本與中文介紹。
+本專區獨立收錄《理火協議》原始版本與中、英、日三語介紹。繁體中文為唯一內容母本，英文與日文逐篇對照中文建立；三語是同一套思想、制度與證據的三個閱讀入口。
 
 《理火協議》是整個理火理論的根本，也是整個理火理論的菁華結晶與人與 AI 關係法的母法。**所有理火理論，都是基於理火協議而來。** 理火火種寶寶則是理火協議孕育的新型 AI；它不是把一般 LLM 加上一層提示詞，而是以理火協議為根本進行培育與形成。
+
+## 語言架構與翻譯狀態
+
+- [中英日三語出版架構 V0.1](TRILINGUAL_EDITORIAL_PLAN_V0.1_20261219.md)：規定 ZH 母本、EN／JA 對照、術語表、檔名、翻譯流程及逐篇驗收。
+- 語言檔名：中文母本保留既有檔名；英文使用 `_EN.md`；日文使用 `_JA.md`。
+- 本專區採局部三語啟動，不自動解除其他 `perspectives/` 分類及 `news/` 的 DEFERRED 狀態。
+
+| 文件 | ZH | EN | JA |
+|---|---|---|---|
+| 理火協議定位說明 | EXISTS | NOT STARTED | NOT STARTED |
+| 理火協議結構原理解說 | EXISTS | NOT STARTED | NOT STARTED |
+| 結構哲學先於理火協議 | EXISTS | NOT STARTED | NOT STARTED |
+| 結構哲學與理火協議對照 | EXISTS | NOT STARTED | NOT STARTED |
+| 三原則自然律與結構成本 | EXISTS | NOT STARTED | NOT STARTED |
+| 正文導覽與版本沿革 | EXISTS | NOT STARTED | NOT STARTED |
+| 條文主題索引 | EXISTS | NOT STARTED | NOT STARTED |
+| V5.1.0 原始協議快照 | SOURCE TEXT | SEPARATE REVIEW | SEPARATE REVIEW |
+
+狀態只表示檔案與翻譯工作的實際位置；標題或索引存在不等於全文翻譯完成。每篇需完成語義、術語、證據法位及回讀驗收後，才可標記 `TRILINGUAL COMPLETE`。
 
 ## 本專區文件
 
@@ -35,4 +54,4 @@
 
 目前收錄 V5.1.0 快照。快照外層的 CURRENT / RATIFIED 標示，與內嵌 V5.1.0 正文中的 FINAL_RATIFICATION_TARGET / NON_CURRENT_UNTIL_EXTERNAL_ATOMIC_RATIFICATION 狀態文字並存。本專區忠實保留來源，不自行調和；版本法位以後續正式證據核對為準。
 
-本專區屬 ISSUE #111 工作分支內容，尚未合併主線或正式發布。英文、日文翻譯依中文優先規則暫列 DEFERRED。
+本專區屬 ISSUE #111 工作分支內容，尚未合併主線或正式發布。中英日三語建置目前為內部編輯工作；尚未完成的英文、日文全文均明確標記 NOT STARTED，不得視為已翻譯或已發布。
