@@ -1,6 +1,22 @@
 # 全球宣告與立場說明 V1.0
 ## GLOBAL DECLARATIONS & POSITION PAPERS
 
+## Overview｜總覽｜概要
+
+| 繁體中文｜ZH | English｜EN | 日本語｜JA |
+|---|---|---|
+| 本系列為 2026-12-01 發布的全球宣告與立場說明 V1.0，由 29 篇獨立文章構成，將研究發現、工程成果、產業方向及社會影響連成一條論述主線。 | This series is the 2026-12-01 release of Global Declarations & Position Papers V1.0. Its 29 standalone essays connect research discoveries, engineering work, industry directions, and social implications. | 本シリーズは2026-12-01公開の「世界向け宣言・立場論考 V1.0」です。29本の独立した論考を通じ、研究上の発見、工学的成果、産業の方向性、社会的影響を一つの論旨として結びます。 |
+
+## Editorial and Evidence Boundaries｜編輯與證據界線｜編集・証拠上の境界
+
+| 繁體中文｜ZH | English｜EN | 日本語｜JA |
+|---|---|---|
+| 本系列是創立者提出的研究與公共論述，不是二十九項已獲獨立證實的事實。理論命題、工程成果、產品宣告及產業推演應分別查核。 | This series presents the founder's research and public arguments; it is not a set of 29 independently established facts. Theoretical propositions, engineering results, product statements, and industry projections should be evaluated separately. | 本シリーズは創立者による研究・公共論考であり、29項目すべてが独立に立証された事実という意味ではありません。理論命題、工学的成果、製品に関する表明、産業予測はそれぞれ分けて検証してください。 |
+| 可查核的完成事項、尚待驗證的主張及未成立的產業推演不得混為一談；保留反例、負面結果及獨立審查空間。 | Verifiable completed work, claims awaiting validation, and unestablished industry projections must not be conflated. Counterexamples, negative results, and independent review remain welcome. | 確認可能な完了事項、検証待ちの主張、未確立の産業予測を混同してはなりません。反例、否定的結果、独立審査を歓迎します。 |
+
+---
+
+
 **發布者：** 冉達明（Anjou）｜ReasoningFire Project｜台灣  
 **日期：** 2026-12-01  
 **用途：** 全球新聞、公開演講、產業交流與研究對話的共同論述母本
