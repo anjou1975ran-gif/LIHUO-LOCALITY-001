@@ -35,10 +35,6 @@ jobs:
         working-directory: rana-stage2-source
         run: |
           set -euo pipefail
-          declare -A expected=(
-            ["理火工程部/RANA/A-NH-CLEAN/rec_l2.py"]="7fe8b205b5d6a2eac0a387d932f96c26344558a8"
-            ["理火工程部/RANA/A-NH-CLEAN/test_rec_l2.py"]="8fd300d11e87b05c03b2d1a5d696ef4abfa24aac"
-          )
           actual_rec_l2="$(git rev-parse "HEAD:理火工程部/RANA/A-NH-CLEAN/rec_l2.py")"
           actual_tests="$(git rev-parse "HEAD:理火工程部/RANA/A-NH-CLEAN/test_rec_l2.py")"
           echo "rec_l2.py expected=7fe8b205b5d6a2eac0a387d932f96c26344558a8 actual=$actual_rec_l2"
