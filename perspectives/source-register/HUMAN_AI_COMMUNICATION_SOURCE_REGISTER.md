@@ -21,8 +21,16 @@
 
 | Source | 性質 | 狀態 | 觀點出口 |
 |---|---|---|---|
+| Tamkin, A., Handa, K., Shrestha, A., & Goodman, N. (2023), [Task Ambiguity in Humans and Language Models](https://arxiv.org/abs/2212.10711), ICLR 2023 | 任務歧義；指令／示例同時容許多種任務解讀 | FULL_TEXT_READ / TASK-LEVEL COMPARATOR / SCOPE-LIMITED | `human-ai-communication/06_a_narrow_problem_frame_can_suppress_entire_path_families.md` |
 | Kuhn, L., Gal, Y., & Farquhar, S. (2022; revised 2023), [CLAM: Selective Clarification for Ambiguous Questions with Generative Language Models](https://arxiv.org/abs/2212.07769), arXiv:2212.07769 | 選擇性澄清；歧義偵測、追問及澄清後回答 | FULL_TEXT_READ / HISTORICAL_BASELINE / SCOPE_LIMITED | `human-ai-communication/06_a_narrow_problem_frame_can_suppress_entire_path_families.md` |
 | Kobalczyk, K., Astorga, N., Liu, T., & van der Schaar, M. (2025), [Active Task Disambiguation with LLMs](https://arxiv.org/abs/2502.04485), arXiv:2502.04485 | 主動任務消歧；以 Bayesian Experimental Design／Expected Information Gain 選擇澄清問題 | FULL_TEXT_READ / COMPARATIVE_SUPPORT / SCOPE_LIMITED | `human-ai-communication/06_a_narrow_problem_frame_can_suppress_entire_path_families.md` |
+
+### AmbiBench 研究內容及範圍
+
+- AmbiBench 含六種句子二元分類任務，當同一組指令或示例同時符合兩種以上任務時，要求人類／模型推斷真正的顯著特徵。
+- 比較指令清晰度、示例數量、模型規模、人類回饋訓練與人類表現。作者報告 175B 規模與人類回饋訓練的組合在部分設定接近或超過受試人類；任一條件單獨存在均不足以達到同樣效果。
+- 以 272 個含歧義的上下文示例微調基礎模型後，作者報告其在未見任務上的歧義處理表現改善。
+- 限制：AmbiBench 是簡化的六類句子分類基準，主要研究成對候選任務；作者明示真實世界更複雜，任務歧義可涉及兩個以上或無限多個任務。它測量任務識別表現，不是對模型內部 PATH FAMILY 的直接觀察。
 
 ### CLAM 研究內容及範圍
 
