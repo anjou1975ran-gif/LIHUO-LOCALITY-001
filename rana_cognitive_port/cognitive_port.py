@@ -104,6 +104,42 @@ def _required_fields(value: Any, required: set[str], code: str) -> dict:
     return value
 
 
+MAX_CANONICAL_JSON_DEPTH = 64
+MAX_CANONICAL_JSON_NODES = 100_000
+
+
+def _validate_canonical_json_tree(value: Any) -> None:
+    """Reject non-JSON values and container subclasses before canonical encoding.
+
+    Exact built-in containers prevent overridden items()/iteration from making
+    validation and hashing observe different nested data views. The explicit
+    depth/node budgets bound recursive encoder work for this prototype.
+    """
+    stack = [(value, 0)]
+    nodes = 0
+    while stack:
+        current, depth = stack.pop()
+        nodes += 1
+        if nodes > MAX_CANONICAL_JSON_NODES:
+            raise PortError("INTEGRITY_NODE_LIMIT")
+        if depth > MAX_CANONICAL_JSON_DEPTH:
+            raise PortError("INTEGRITY_DEPTH_LIMIT")
+        if type(current) is dict:
+            for key, item in current.items():
+                nodes += 1
+                if nodes > MAX_CANONICAL_JSON_NODES:
+                    raise PortError("INTEGRITY_NODE_LIMIT")
+                if type(key) is not str:
+                    raise PortError("INTEGRITY_NON_JSON_OBJECT_KEY")
+                stack.append((item, depth + 1))
+        elif type(current) is list:
+            stack.extend((item, depth + 1) for item in current)
+        elif current is None or type(current) in (str, bool, int, float):
+            continue
+        else:
+            raise PortError("INTEGRITY_NON_JSON_VALUE")
+
+
 def compute_integrity_ref(descriptor: Any) -> str:
     """Return the canonical SHA-256 content reference, excluding integrity_ref itself.
 
@@ -113,12 +149,13 @@ def compute_integrity_ref(descriptor: Any) -> str:
     if type(descriptor) is not dict:
         raise PortError("INTEGRITY_DESCRIPTOR_NOT_OBJECT")
     canonical = {key: value for key, value in descriptor.items() if key != "integrity_ref"}
+    _validate_canonical_json_tree(canonical)
     try:
         payload = json.dumps(
             canonical, ensure_ascii=False, sort_keys=True,
             separators=(",", ":"), allow_nan=False,
         ).encode("utf-8")
-    except (TypeError, ValueError, UnicodeEncodeError):
+    except (TypeError, ValueError, UnicodeEncodeError, RecursionError):
         raise PortError("INTEGRITY_SERIALIZATION_FAILED")
     return "sha256:" + hashlib.sha256(payload).hexdigest()
 
