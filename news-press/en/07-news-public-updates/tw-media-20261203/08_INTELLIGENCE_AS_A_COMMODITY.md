@@ -56,7 +56,7 @@ We invite journalists to inspect the proposal, offer counterexamples and test th
 
 Wave 7: [A New Profession for the AI Era: The Human–AI Operator](07_HUMAN_AI_OPERATOR_PROFESSION_AND_CERTIFICATION.md)
 
-[Taiwan Special Statement: The AI Intelligence Black Box Theory](../TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203_JA.md)
+[Intelligence Black Box｜Full Statement](../INTELLIGENCE_BLACK_BOX_FULL_STATEMENT_EN_20261203.md)
 
 Media and research contact: reasoningfirelihuo@gmail.com
 
