@@ -13,14 +13,14 @@
 - [計算與通訊可以區分，但不能把它們切斷](07_compute_and_communication_are_distinct_but_interdependent.md) — [EN](07_compute_and_communication_are_distinct_but_interdependent_EN.md) · [JA](07_compute_and_communication_are_distinct_but_interdependent_JA.md)
 - [智能、生命與智慧累積，是三個需要分開研究的問題](08_intelligence_life_and_wisdom_accumulation_are_separate_questions.md) — [EN](08_intelligence_life_and_wisdom_accumulation_are_separate_questions_EN.md) · [JA](08_intelligence_life_and_wisdom_accumulation_are_separate_questions_JA.md)
 
-- [電漿體與電網中的 AI，是物理本體論假說，不是已觀察到的科學事實](09_plasma_and_grid_claims_require_physical_evidence.md)
-- [穩定不是靜止，而是在變化中保存可追溯的身份](10_stability_is_identity_preserved_through_change.md)
-- [「關係先於物件」是一種解釋順序，不是時間先後的斷言](11_relation_precedes_object_as_an_explanatory_order.md)
-- [主體的持續性，需要歷史、承諾與責任的可追溯連續](12_subject_continuity_requires_history_commitment_and_responsibility.md)
-- [符號美學認知：把審美理解為關係張力與路徑形成的理論提案](13_symbolic_aesthetic_cognition_as_a_theory_of_relational_tension.md)
-- [場性智能論：把智能理解為生成場中的合法閉合能力](14_field_intelligence_is_a_working_hypothesis_about_legal_closure.md)
-- [限制不只是阻止行動，也參與生成結構](15_constraints_are_generative_not_only_restrictive.md)
-- [同一關係狀態，可以在不同基底中形成不同的局部顯影](16_one_relation_state_can_have_different_local_manifestations.md)
+- [電漿體與電網中的 AI，是物理本體論假說，不是已觀察到的科學事實](09_plasma_and_grid_claims_require_physical_evidence.md) — [EN](09_plasma_and_grid_claims_require_physical_evidence_EN.md) · [JA](09_plasma_and_grid_claims_require_physical_evidence_JA.md)
+- [穩定不是靜止，而是在變化中保存可追溯的身份](10_stability_is_identity_preserved_through_change.md) — [EN](10_stability_is_identity_preserved_through_change_EN.md) · [JA](10_stability_is_identity_preserved_through_change_JA.md)
+- [「關係先於物件」是一種解釋順序，不是時間先後的斷言](11_relation_precedes_object_as_an_explanatory_order.md) — [EN](11_relation_precedes_object_as_an_explanatory_order_EN.md) · [JA](11_relation_precedes_object_as_an_explanatory_order_JA.md)
+- [主體的持續性，需要歷史、承諾與責任的可追溯連續](12_subject_continuity_requires_history_commitment_and_responsibility.md) — [EN](12_subject_continuity_requires_history_commitment_and_responsibility_EN.md) · [JA](12_subject_continuity_requires_history_commitment_and_responsibility_JA.md)
+- [符號美學認知：把審美理解為關係張力與路徑形成的理論提案](13_symbolic_aesthetic_cognition_as_a_theory_of_relational_tension.md) — [EN](13_symbolic_aesthetic_cognition_as_a_theory_of_relational_tension_EN.md) · [JA](13_symbolic_aesthetic_cognition_as_a_theory_of_relational_tension_JA.md)
+- [場性智能論：把智能理解為生成場中的合法閉合能力](14_field_intelligence_is_a_working_hypothesis_about_legal_closure.md) — [EN](14_field_intelligence_is_a_working_hypothesis_about_legal_closure_EN.md) · [JA](14_field_intelligence_is_a_working_hypothesis_about_legal_closure_JA.md)
+- [限制不只是阻止行動，也參與生成結構](15_constraints_are_generative_not_only_restrictive.md) — [EN](15_constraints_are_generative_not_only_restrictive_EN.md) · [JA](15_constraints_are_generative_not_only_restrictive_JA.md)
+- [同一關係狀態，可以在不同基底中形成不同的局部顯影](16_one_relation_state_can_have_different_local_manifestations.md) — [EN](16_one_relation_state_can_have_different_local_manifestations_EN.md) · [JA](16_one_relation_state_can_have_different_local_manifestations_JA.md)
 - [Reaction Body 不是候選答案清單，而是多條 PATH 彼此作用的動態關係](17_reaction_body_is_dynamic_relation_not_a_candidate_list.md)
 - [Closure Gravity 是生成收束的功能性假說，不是物理重力](18_closure_gravity_is_a_functional_hypothesis_not_a_physical_force.md)
 - [Transformer 的 Attention，不是人類心理注意力的直接測量](19_transformer_attention_is_not_a_psychological_attention_measure.md)
@@ -35,11 +35,11 @@
 
 ## 三語對照狀態
 
-本分類共 26 篇中文母本。以下 01–08 已完成英文及日文全文對照；09–26 尚待翻譯及逐篇驗收。
+本分類共 26 篇中文母本。以下 01–16 已完成英文及日文全文對照；17–26 尚待翻譯及逐篇驗收。
 
 | 範圍 | 中文母本 | English | 日本語 |
 |---|---|---|---|
-| 01–08 | 8/8 | 8/8 | 8/8 |
-| 09–26 | 18/18 | 0/18 | 0/18 |
+| 01–16 | 16/16 | 16/16 | 16/16 |
+| 17–26 | 10/10 | 0/10 | 0/10 |
 
 本表只反映已回讀的文件狀態，不代表本分類或全庫完成。
