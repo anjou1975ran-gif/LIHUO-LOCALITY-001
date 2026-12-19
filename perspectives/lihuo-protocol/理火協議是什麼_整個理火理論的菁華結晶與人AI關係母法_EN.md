@@ -17,7 +17,7 @@ The LIHUO Protocol should therefore not be treated as an ordinary reference docu
 
 Here, “foundational law” means the fundamental norm governing human–AI relations within the LIHUO framework. It does not mean legislation enacted by a state, nor does it confer judicial jurisdiction or the force of state law.
 
-Here, “foundational law” means the fundamental norm governing human–AI relations within the LIHUO framework. It does not mean legislation enacted by a state, nor does it confer judicial jurisdiction or the force of state law.
+In this context, “foundational law” also refers to the foundational norm of the LIHUO Theory and its internal system. It is not legislation enacted by a state, and it does not confer judicial jurisdiction or the force of state law.
 
 ## Its First Question Is Not “What Should We Ask AI to Do?”
 
