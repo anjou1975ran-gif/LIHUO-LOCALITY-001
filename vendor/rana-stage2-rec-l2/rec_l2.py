@@ -1,0 +1,281 @@
+"""REC-L2 isolated Stage-2 SQLite component; grant/delegation rows are test fixtures only."""
+import hashlib, json, sqlite3
+from contextlib import contextmanager
+MAX_I64=(1<<63)-1
+class RECError(Exception):
+    def __init__(self,code): self.code=code; super().__init__(code)
+def ident(v):
+    if type(v) is not str or not v or len(v)>256: raise RECError("INVALID_INPUT")
+    return v
+def integer(v):
+    if type(v) is not int or not 0<=v<=MAX_I64: raise RECError("INVALID_INPUT")
+    return v
+def canon(v):
+    try: return json.dumps(v,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False)
+    except (TypeError,ValueError): raise RECError("INVALID_INPUT")
+def digest(v): return hashlib.sha256(canon(v).encode()).hexdigest()
+class RECL2:
+    def __init__(self,path): self.path=str(path)
+    def connect(self):
+        c=sqlite3.connect(self.path,timeout=5,isolation_level=None); c.row_factory=sqlite3.Row
+        try:
+            c.execute("PRAGMA journal_mode=WAL"); c.execute("PRAGMA synchronous=FULL")
+            c.execute("PRAGMA foreign_keys=ON"); c.execute("PRAGMA busy_timeout=5000")
+            got={"journal_mode":c.execute("PRAGMA journal_mode").fetchone()[0],
+                 "synchronous":c.execute("PRAGMA synchronous").fetchone()[0],
+                 "foreign_keys":c.execute("PRAGMA foreign_keys").fetchone()[0],
+                 "busy_timeout":c.execute("PRAGMA busy_timeout").fetchone()[0]}
+            if got!={"journal_mode":"wal","synchronous":2,"foreign_keys":1,"busy_timeout":5000}:
+                raise RECError("SQLITE_PROFILE_MISMATCH")
+            return c
+        except:
+            c.close()
+            raise
+    @contextmanager
+    def session(self):
+        c=self.connect()
+        try:
+            yield c
+        finally:
+            c.close()
+    def init(self):
+        with self.session() as c: c.executescript("""
+        CREATE TABLE IF NOT EXISTS task_snapshot(task_id TEXT PRIMARY KEY,state TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS segment_snapshot(segment_id TEXT PRIMARY KEY,task_id TEXT NOT NULL REFERENCES task_snapshot,state TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS grant_fixture(actor_id TEXT PRIMARY KEY,active INTEGER NOT NULL,version INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS delegation_fixture(actor_id TEXT,owner_id TEXT,active INTEGER NOT NULL,PRIMARY KEY(actor_id,owner_id));
+        CREATE TABLE IF NOT EXISTS task_fence(task_id TEXT PRIMARY KEY REFERENCES task_snapshot,current_fence INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS claim(claim_id TEXT PRIMARY KEY,task_id TEXT NOT NULL,segment_id TEXT NOT NULL,actor_id TEXT NOT NULL,owner_id TEXT NOT NULL,task_fence INTEGER NOT NULL,grant_version INTEGER NOT NULL,lease_until_ms INTEGER NOT NULL,lease_revision INTEGER NOT NULL,status TEXT NOT NULL);
+        CREATE INDEX IF NOT EXISTS claim_by_task ON claim(task_id,status);
+        CREATE TABLE IF NOT EXISTS run_attempt(attempt_id TEXT PRIMARY KEY,claim_id TEXT NOT NULL,task_id TEXT NOT NULL,segment_id TEXT NOT NULL,actor_id TEXT NOT NULL,owner_id TEXT NOT NULL,status TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS idempotency(id INTEGER PRIMARY KEY,scope TEXT NOT NULL,task_id TEXT NOT NULL,segment_id TEXT NOT NULL,actor_id TEXT NOT NULL,operation TEXT NOT NULL,idem_key TEXT NOT NULL,request_digest TEXT NOT NULL,state TEXT NOT NULL,receipt TEXT,UNIQUE(scope,task_id,segment_id,actor_id,operation,idem_key));
+        CREATE TABLE IF NOT EXISTS local_effect(id INTEGER PRIMARY KEY,idem_id INTEGER NOT NULL UNIQUE REFERENCES idempotency(id),task_id TEXT NOT NULL,segment_id TEXT NOT NULL,actor_id TEXT NOT NULL,operation TEXT NOT NULL,request_digest TEXT NOT NULL,payload_json TEXT NOT NULL,applied_at_ms INTEGER NOT NULL);
+        """)
+    def seed_fixtures(self,task,task_state,segment,segment_state,actor,grant_active,grant_version,owner):
+        task,segment,actor,owner=map(ident,(task,segment,actor,owner)); grant_version=integer(grant_version)
+        if task_state not in ("READY","ACTIVE") or segment_state not in ("PENDING","CLAIMED","IN_PROGRESS","OUTCOME_RECORDED") or type(grant_active) is not bool: raise RECError("INVALID_INPUT")
+        with self.session() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                c.execute("INSERT INTO task_snapshot VALUES(?,?)",(task,task_state))
+                c.execute("INSERT INTO segment_snapshot VALUES(?,?,?)",(segment,task,segment_state))
+                c.execute("INSERT INTO grant_fixture VALUES(?,?,?)",(actor,int(grant_active),grant_version))
+                c.execute("INSERT INTO delegation_fixture VALUES(?,?,1)",(actor,owner))
+                c.execute("INSERT INTO task_fence VALUES(?,0)",(task,)); c.execute("COMMIT")
+            except:
+                if c.in_transaction: c.execute("ROLLBACK")
+                raise
+    def fixture_segment_state(self,segment,state):
+        if state not in ("PENDING","CLAIMED","IN_PROGRESS","OUTCOME_RECORDED"): raise RECError("INVALID_INPUT")
+        with self.session() as c:
+            cur=c.execute("UPDATE segment_snapshot SET state=? WHERE segment_id=?",(state,ident(segment)))
+            if cur.rowcount!=1: raise RECError("INVALID_REFERENCE")
+    def fixture_task_state(self,task,state):
+        if state not in ("DRAFT","READY","ACTIVE","BLOCKED","PAUSED","COMPLETED","FAILED","CANCELLED","QUARANTINED"): raise RECError("INVALID_INPUT")
+        with self.session() as c:
+            cur=c.execute("UPDATE task_snapshot SET state=? WHERE task_id=?",(state,ident(task)))
+            if cur.rowcount!=1: raise RECError("INVALID_REFERENCE")
+    def _delegated(self,c,actor,owner):
+        r=c.execute("SELECT active FROM delegation_fixture WHERE actor_id=? AND owner_id=?",(actor,owner)).fetchone()
+        return bool(r and r["active"])
+    def set_delegation(self,actor,owner,active):
+        if type(active) is not bool: raise RECError("INVALID_INPUT")
+        with self.session() as c:
+            cur=c.execute("UPDATE delegation_fixture SET active=? WHERE actor_id=? AND owner_id=?",(int(active),ident(actor),ident(owner)))
+            if cur.rowcount!=1: raise RECError("DENIED_OWNER")
+    def change_grant(self,actor,expected,active):
+        actor,expected=ident(actor),integer(expected)
+        if type(active) is not bool: raise RECError("INVALID_INPUT")
+        with self.session() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                r=c.execute("SELECT active,version FROM grant_fixture WHERE actor_id=?",(actor,)).fetchone()
+                if not r: raise RECError("DENIED_REVOKED")
+                if r["version"]!=expected: raise RECError("STALE_GRANT_VERSION")
+                if r["version"]>=MAX_I64: raise RECError("EPOCH_OVERFLOW")
+                if bool(r["active"])==active: raise RECError("INVALID_EPOCH_TRANSITION")
+                v=r["version"]+1; c.execute("UPDATE grant_fixture SET active=?,version=? WHERE actor_id=?",(int(active),v,actor)); c.execute("COMMIT"); return v
+            except:
+                if c.in_transaction: c.execute("ROLLBACK")
+                raise
+    def acquire_claim(self,claim,task,segment,actor,owner,now,lease_until):
+        claim,task,segment,actor,owner=map(ident,(claim,task,segment,actor,owner)); now,lease_until=map(integer,(now,lease_until))
+        if lease_until<=now: raise RECError("INVALID_INPUT")
+        with self.session() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                t=c.execute("SELECT state FROM task_snapshot WHERE task_id=?",(task,)).fetchone()
+                s=c.execute("SELECT task_id,state FROM segment_snapshot WHERE segment_id=?",(segment,)).fetchone()
+                g=c.execute("SELECT active,version FROM grant_fixture WHERE actor_id=?",(actor,)).fetchone()
+                f=c.execute("SELECT current_fence FROM task_fence WHERE task_id=?",(task,)).fetchone()
+                if not t or not s or not g or not f or s["task_id"]!=task: raise RECError("INVALID_REFERENCE")
+                if t["state"] not in ("READY","ACTIVE") or s["state"]!="PENDING": raise RECError("DENIED_TASK")
+                if not g["active"]: raise RECError("DENIED_REVOKED")
+                if not self._delegated(c,actor,owner): raise RECError("DENIED_OWNER")
+                for old in c.execute("SELECT claim_id,lease_until_ms FROM claim WHERE task_id=? AND status='ACTIVE'",(task,)).fetchall():
+                    if now<old["lease_until_ms"]: raise RECError("LEASE_ACTIVE")
+                    c.execute("UPDATE claim SET status='EXPIRED' WHERE claim_id=?",(old["claim_id"],))
+                if f["current_fence"]>=MAX_I64: raise RECError("EPOCH_OVERFLOW")
+                token=f["current_fence"]+1
+                c.execute("UPDATE task_fence SET current_fence=? WHERE task_id=?",(token,task))
+                c.execute("UPDATE claim SET status='SUPERSEDED' WHERE task_id=? AND status='ACTIVE'",(task,))
+                c.execute("INSERT INTO claim VALUES(?,?,?,?,?,?,?,?,0,'ACTIVE')",(claim,task,segment,actor,owner,token,g["version"],lease_until))
+                c.execute("COMMIT")
+                return {"claim_id":claim,"task_fence":token,"grant_version":g["version"],"lease_until_ms":lease_until}
+            except:
+                if c.in_transaction: c.execute("ROLLBACK")
+                raise
+    def _claim_transition(self,claim,owner,actor,fence,revision,now,new_lease=None,release=False):
+        claim,owner,actor=map(ident,(claim,owner,actor)); fence,revision,now=map(integer,(fence,revision,now))
+        with self.session() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                r=c.execute("SELECT * FROM claim WHERE claim_id=?",(claim,)).fetchone()
+                if not r or r["status"]!="ACTIVE": raise RECError("TERMINAL_CLAIM")
+                if r["owner_id"]!=owner or r["actor_id"]!=actor or not self._delegated(c,actor,owner): raise RECError("DENIED_OWNER")
+                if r["task_fence"]!=fence: raise RECError("STALE_FENCE")
+                if r["lease_revision"]!=revision: raise RECError("STALE_REVISION")
+                g=c.execute("SELECT active,version FROM grant_fixture WHERE actor_id=?",(actor,)).fetchone()
+                if not g or not g["active"] or g["version"]!=r["grant_version"]: raise RECError("DENIED_REVOKED")
+                if now>=r["lease_until_ms"]:
+                    c.execute("UPDATE claim SET status='EXPIRED' WHERE claim_id=?",(claim,)); c.execute("COMMIT"); raise RECError("EXPIRED")
+                if release: c.execute("UPDATE claim SET status='RELEASED' WHERE claim_id=?",(claim,)); c.execute("COMMIT"); return None
+                new_lease=integer(new_lease)
+                if new_lease<=r["lease_until_ms"] or new_lease<=now: raise RECError("INVALID_EXTENSION")
+                if revision>=MAX_I64: raise RECError("EPOCH_OVERFLOW")
+                v=revision+1; c.execute("UPDATE claim SET lease_until_ms=?,lease_revision=? WHERE claim_id=? AND lease_revision=?",(new_lease,v,claim,revision)); c.execute("COMMIT"); return v
+            except:
+                if c.in_transaction: c.execute("ROLLBACK")
+                raise
+    def renew_claim(self,*args): return self._claim_transition(*args)
+    def release_claim(self,*args): return self._claim_transition(*args,release=True)
+    def create_attempt(self,attempt,claim,now):
+        attempt,claim=ident(attempt),ident(claim); now=integer(now)
+        with self.session() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                q=c.execute("SELECT * FROM claim WHERE claim_id=?",(claim,)).fetchone()
+                if not q or q["status"]!="ACTIVE" or now>=q["lease_until_ms"]: raise RECError("CLAIM_INELIGIBLE")
+                if not self._delegated(c,q["actor_id"],q["owner_id"]): raise RECError("DENIED_OWNER")
+                g=c.execute("SELECT active,version FROM grant_fixture WHERE actor_id=?",(q["actor_id"],)).fetchone()
+                f=c.execute("SELECT current_fence FROM task_fence WHERE task_id=?",(q["task_id"],)).fetchone()
+                t=c.execute("SELECT state FROM task_snapshot WHERE task_id=?",(q["task_id"],)).fetchone()
+                s=c.execute("SELECT state FROM segment_snapshot WHERE segment_id=?",(q["segment_id"],)).fetchone()
+                if not g or not g["active"] or g["version"]!=q["grant_version"]: raise RECError("DENIED_REVOKED")
+                if f["current_fence"]!=q["task_fence"]: raise RECError("STALE_FENCE")
+                if t["state"]!="ACTIVE" or s["state"] not in ("CLAIMED","IN_PROGRESS"): raise RECError("DENIED_TASK")
+                c.execute("INSERT INTO run_attempt VALUES(?,?,?,?,?,?,'CLAIMED')",(attempt,claim,q["task_id"],q["segment_id"],q["actor_id"],q["owner_id"])); c.execute("COMMIT")
+            except:
+                if c.in_transaction: c.execute("ROLLBACK")
+                raise
+    def start_attempt(self,attempt,now):
+        attempt,now=ident(attempt),integer(now)
+        with self.session() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                a=c.execute("SELECT * FROM run_attempt WHERE attempt_id=?",(attempt,)).fetchone()
+                if not a or a["status"]!="CLAIMED": raise RECError("INVALID_TRANSITION")
+                q=c.execute("SELECT * FROM claim WHERE claim_id=?",(a["claim_id"],)).fetchone()
+                g=c.execute("SELECT active,version FROM grant_fixture WHERE actor_id=?",(a["actor_id"],)).fetchone()
+                f=c.execute("SELECT current_fence FROM task_fence WHERE task_id=?",(a["task_id"],)).fetchone()
+                t=c.execute("SELECT state FROM task_snapshot WHERE task_id=?",(a["task_id"],)).fetchone()
+                s=c.execute("SELECT state FROM segment_snapshot WHERE segment_id=?",(a["segment_id"],)).fetchone()
+                if not q or q["status"]!="ACTIVE" or now>=q["lease_until_ms"]: raise RECError("EXPIRED")
+                if not self._delegated(c,a["actor_id"],a["owner_id"]): raise RECError("DENIED_OWNER")
+                if not g or not g["active"] or g["version"]!=q["grant_version"]: raise RECError("DENIED_REVOKED")
+                if f["current_fence"]!=q["task_fence"]: raise RECError("STALE_FENCE")
+                if t["state"]!="ACTIVE" or s["state"] not in ("CLAIMED","IN_PROGRESS"): raise RECError("DENIED_TASK")
+                c.execute("UPDATE run_attempt SET status='RUNNING' WHERE attempt_id=?",(attempt,)); c.execute("COMMIT")
+            except:
+                if c.in_transaction: c.execute("ROLLBACK")
+                raise
+    def _replay_gate(self,c,a):
+        g=c.execute("SELECT active FROM grant_fixture WHERE actor_id=?",(a["actor_id"],)).fetchone()
+        if not g or not g["active"]: raise RECError("DENIED_REVOKED")
+        if not self._delegated(c,a["actor_id"],a["owner_id"]): raise RECError("DENIED_OWNER")
+    def _effect_gate(self,c,a,now):
+        q=c.execute("SELECT * FROM claim WHERE claim_id=?",(a["claim_id"],)).fetchone()
+        g=c.execute("SELECT active,version FROM grant_fixture WHERE actor_id=?",(a["actor_id"],)).fetchone()
+        f=c.execute("SELECT current_fence FROM task_fence WHERE task_id=?",(a["task_id"],)).fetchone()
+        t=c.execute("SELECT state FROM task_snapshot WHERE task_id=?",(a["task_id"],)).fetchone()
+        s=c.execute("SELECT task_id,state FROM segment_snapshot WHERE segment_id=?",(a["segment_id"],)).fetchone()
+        if not q or q["status"]!="ACTIVE": raise RECError("CLAIM_INELIGIBLE")
+        if (q["task_id"]!=a["task_id"] or q["segment_id"]!=a["segment_id"] or
+            q["owner_id"]!=a["owner_id"] or q["actor_id"]!=a["actor_id"]):
+            raise RECError("INVALID_REFERENCE")
+        if not self._delegated(c,a["actor_id"],a["owner_id"]): raise RECError("DENIED_OWNER")
+        if not g or not g["active"] or g["version"]!=q["grant_version"]: raise RECError("DENIED_REVOKED")
+        if f["current_fence"]!=q["task_fence"]: raise RECError("STALE_FENCE")
+        if now>=q["lease_until_ms"]: raise RECError("EXPIRED")
+        if t["state"]!="ACTIVE" or s["task_id"]!=a["task_id"] or s["state"] not in ("CLAIMED","IN_PROGRESS"): raise RECError("DENIED_TASK")
+    def apply_effect(self,attempt,scope,operation,idem_key,payload,now):
+        attempt,scope,operation,idem_key=map(ident,(attempt,scope,operation,idem_key)); now=integer(now)
+        body=canon(payload); dg=hashlib.sha256(body.encode()).hexdigest()
+        with self.session() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                a=c.execute("SELECT * FROM run_attempt WHERE attempt_id=?",(attempt,)).fetchone()
+                if not a or a["status"]!="RUNNING": raise RECError("INVALID_TRANSITION")
+                key=(scope,a["task_id"],a["segment_id"],a["actor_id"],operation,idem_key)
+                old=c.execute("SELECT * FROM idempotency WHERE scope=? AND task_id=? AND segment_id=? AND actor_id=? AND operation=? AND idem_key=?",key).fetchone()
+                if old:
+                    if old["request_digest"]!=dg: raise RECError("CONFLICT")
+                    if old["state"]=="UNKNOWN": raise RECError("RECONCILIATION_REQUIRED")
+                    if old["state"]=="REJECTED": raise RECError("KEY_CONSUMED")
+                    if old["state"]=="APPLIED":
+                        self._replay_gate(c,a); receipt=json.loads(old["receipt"]); c.execute("COMMIT")
+                        return {"code":"REPLAY_EXISTING_RECEIPT","receipt":receipt,"effect_created":False}
+                    idem=old["id"]
+                else:
+                    idem=c.execute("INSERT INTO idempotency(scope,task_id,segment_id,actor_id,operation,idem_key,request_digest,state) VALUES(?,?,?,?,?,?,?,'RESERVED')",(*key,dg)).lastrowid
+                c.execute("COMMIT")
+            except:
+                if c.in_transaction: c.execute("ROLLBACK")
+                raise
+        # Reservation is durable before the effect transaction. A crash here leaves
+        # RESERVED with no effect; reconciliation can safely resolve it locally.
+        with self.session() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                a=c.execute("SELECT * FROM run_attempt WHERE attempt_id=?",(attempt,)).fetchone()
+                r=c.execute("SELECT * FROM idempotency WHERE id=?",(idem,)).fetchone()
+                if not a or a["status"]!="RUNNING" or not r or r["request_digest"]!=dg:
+                    raise RECError("RECONCILIATION_REQUIRED")
+                if r["state"]=="APPLIED":
+                    self._replay_gate(c,a); receipt=json.loads(r["receipt"]); c.execute("COMMIT")
+                    return {"code":"REPLAY_EXISTING_RECEIPT","receipt":receipt,"effect_created":False}
+                if r["state"]!="RESERVED": raise RECError("RECONCILIATION_REQUIRED")
+                try:
+                    self._effect_gate(c,a,now)
+                except RECError as e:
+                    c.execute("UPDATE idempotency SET state='REJECTED' WHERE id=? AND state='RESERVED'",(idem,))
+                    c.execute("COMMIT")
+                    raise e
+                receipt={"receipt_id":f"local:{idem}","request_digest":dg,"task_id":a["task_id"],"segment_id":a["segment_id"],"actor_id":a["actor_id"],"operation":operation}
+                c.execute("INSERT INTO local_effect(idem_id,task_id,segment_id,actor_id,operation,request_digest,payload_json,applied_at_ms) VALUES(?,?,?,?,?,?,?,?)",(idem,a["task_id"],a["segment_id"],a["actor_id"],operation,dg,body,now))
+                c.execute("UPDATE idempotency SET state='APPLIED',receipt=? WHERE id=? AND state='RESERVED'",(canon(receipt),idem))
+                if c.execute("SELECT changes()").fetchone()[0]!=1: raise RECError("RECONCILIATION_REQUIRED")
+                c.execute("COMMIT")
+                return {"code":"EFFECT_APPLIED","receipt":receipt,"effect_created":True}
+            except:
+                if c.in_transaction: c.execute("ROLLBACK")
+                raise
+    def reconcile(self,scope,task,segment,actor,operation,key,payload):
+        vals=tuple(map(ident,(scope,task,segment,actor,operation,key))); dg=digest(payload)
+        with self.session() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                r=c.execute("SELECT * FROM idempotency WHERE scope=? AND task_id=? AND segment_id=? AND actor_id=? AND operation=? AND idem_key=?",vals).fetchone()
+                if not r or r["request_digest"]!=dg: raise RECError("RECONCILIATION_REQUIRED")
+                e=c.execute("SELECT * FROM local_effect WHERE idem_id=?",(r["id"],)).fetchone()
+                if r["state"]=="APPLIED" and e and e["request_digest"]==dg:
+                    receipt=json.loads(r["receipt"]); c.execute("COMMIT")
+                    return {"state":"APPLIED","receipt":receipt}
+                if r["state"]=="RESERVED" and not e:
+                    c.execute("UPDATE idempotency SET state='REJECTED' WHERE id=? AND state='RESERVED'",(r["id"],))
+                    c.execute("COMMIT")
+                    return {"state":"REJECTED","resolution":"PROVEN_NO_LOCAL_EFFECT"}
+                raise RECError("RECONCILIATION_REQUIRED")
+            except:
+                if c.in_transaction: c.execute("ROLLBACK")
+                raise
