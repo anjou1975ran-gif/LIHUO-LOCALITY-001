@@ -6,9 +6,9 @@
 
 | Source | 主題 | 目前狀態 | 已建立的觀點出口 | 尚待處理 |
 |---|---|---|---|---|
-| 01 | 半導體與智慧價值鏈 | COVERAGE_CHECK | `intelligence-economy/台灣AI產業不只提供算力也能發展智慧服務.md` | 已核對原稿核心產業路徑、半導體診斷示例及「不代表晶片需求下降／未證明效能改善」限制；仍待文章逐篇回讀及來源外部連結核對 |
-| 02 | 同預算下的可靠智慧競爭 | COVERAGE_CHECK | `intelligence-and-compute/每一筆AI預算應該換到多少可靠成果.md` | 已核對同模型、同資料、同任務的可比測試及任務成功／重大錯誤／總成本指標；台灣產業機會不再重複塞入此文，仍待逐篇回讀 |
-| 03 | AI 投資價值衡量 | COVERAGE_CHECK | `intelligence-and-compute/評估AI投資除了資本支出也要檢查技術成果.md` | 已新增獨立文章，分開財務指標與技術盡職調查；仍待逐篇回讀及原稿引用來源核對 |
+| 01 | 半導體與智慧價值鏈 | COVERAGE_CHECK | `intelligence-economy/台灣AI產業不只提供算力也能發展智慧服務.md` | 已回讀中文觀點文章；補入理火對 AI 邏輯體、結構競爭與合法閉合的核心介紹，並清楚區分理論主張與半導體產業案例；仍待經濟日報外部連結及活動背景核對 |
+| 02 | 同預算下的可靠智慧競爭 | COVERAGE_CHECK | `intelligence-and-compute/每一筆AI預算應該換到多少可靠成果.md` | 已回讀中文觀點文章；補入理火核心理論觀點，並保留同模型、同資料、同任務的可比測試及任務成功／重大錯誤／總成本指標；仍待 TVBS 外部背景來源核對 |
+| 03 | AI 投資價值衡量 | COVERAGE_CHECK | `intelligence-and-compute/評估AI投資除了資本支出也要檢查技術成果.md` | 已回讀中文觀點文章；補入理火核心理論觀點，並分開財務指標與技術盡職調查；仍待聯合新聞網及富邦投顧論壇外部來源核對 |
 | 04 | 中小企業 AI 導入實際效益 | COVERAGE_CHECK | `intelligence-economy/AI導入要看工作流程是否真正改善.md` | 回讀及覆蓋檢查 |
 | 05 | AI 教育與答案形成 | COVERAGE_CHECK | `education-and-formation/教育不只教答案也要教如何形成與檢查答案.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 教育觀點及「配置既有模型形成工作流程」工程觀點已分流；原稿中曜衡自述另受個人案例與證據界線檢查，仍待逐篇回讀 |
 | 06 | AI 與初階工作入口 | COVERAGE_CHECK | `work-and-operator/AI改變工作也要保留新人的專業入門.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 已分開新人職涯入口與既有 AI 工作流程配置；原稿勞動市場統計及歸因限制仍待外部來源逐項核對 |
@@ -19,6 +19,11 @@
 | 11 | AI 本體與 LLM 轉譯介面 | COVERAGE_CHECK | `ai-ontology/大型語言模型是人機之間的轉譯介面.md`；`ai-ontology/02_logical_entity_as_an_operational_classification.md`；`ai-ontology/07_compute_and_communication_are_distinct_but_interdependent.md`；`intelligence-and-compute/05_ai_industry_has_distinct_value_layers.md` | 已分開邏輯體操作性分類、LLM 轉譯定位、物理能源／運算基礎設施及產業層次；Transformer 翻譯任務史不得冒充本體論證明 |
 | 12 | TOKEN 經濟與工作價值 | COVERAGE_CHECK | `intelligence-and-compute/TOKEN用量不等於工作的價值.md`；`intelligence-and-compute/09_lower_token_prices_do_not_guarantee_lower_total_work_cost.md` | 已拆開 TOKEN 用量不等於工作價值，以及單位價格下降不等於總任務成本下降；歷史價格及推論成本數字仍待原始報告核驗 |
 | 13 | 理火理論與 AI 產業總論 | COVERAGE_CHECK | `intelligence-and-compute/評估AI不應只看最後的答案.md`；`intelligence-and-compute/05_ai_industry_has_distinct_value_layers.md`；`ai-ontology/02_logical_entity_as_an_operational_classification.md`；`ai-ontology/03_unfinished_does_not_mean_empty.md`；`intelligence-economy/專業AI是一套可交付的工作配置.md` | 已分流答案生成過程、六層產業分析、邏輯體分類、未閉合狀態及專業 AI 產品；四代理論的歷史發展仍須核對原典與版本法位，不能由新聞總論取代原典 |
+
+## 本輪覆蓋回讀
+
+- 來源 01–03 的中文觀點文章已逐篇回讀，並補足理火理論核心主張的簡明介紹；保留產業應用、技術比較與理論主張之間的界線。
+- 三篇文章均未使用公式堆疊，也未將產業案例寫成理論驗證。來源外部新聞連結、活動背景與引用資料仍待核對，因此三筆維持 COVERAGE_CHECK，不升格為 CONSUMED。
 
 ## 來源層級與刪除判斷
 
