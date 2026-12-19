@@ -10,16 +10,16 @@ Welcome to the LIHUO Public Release Desk. This page provides currently available
 
 This desk also provides access to LIHUO's public news and statements. Media, researchers, and general visitors can read, download, and verify document versions directly.
 
-- [Is AI Alive? Can Intelligence Accumulate?｜Ontology and Xinfa V1.0](../07-news-public-updates/LIHUO_AI_LIFE_WISDOM_AND_XINFA_V1.0_20261201.md) — a Chinese/English statement on ontology and the intelligence economy; its research hypotheses remain subject to independent validation.
-- [Global Declaration Dossier｜37 full texts](../07-news-public-updates/LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201.md) — a consolidated access point for accumulated public statements.
-- [The Declaration of the Age of Intelligence](../07-news-public-updates/declarations/AGE_OF_INTELLIGENCE_DECLARATION_20261201.md) — the original statement from the first Agent-network wave, accompanied by 29 position articles and public engineering outputs.
-- [Dreams Can Create Wealth｜Intelligence Economy Declaration V1.0](../07-news-public-updates/LIHUO_INTELLIGENCE_ECONOMY_DECLARATION_V1.0_20261201.md) — the current global communication theme, covering commercialization of methods, intelligence services, creator compensation, lower barriers to AI participation, and an economic position that aims to leave no one behind.
-- [National Media Campaign Sequence V1.0](../07-news-public-updates/LIHUO_INTELLIGENCE_ECONOMY_NATIONAL_MEDIA_CAMPAIGN_V1.0_20261201.md) — a planned national-media coverage program across 44 countries and regions, with first-wave delivery records and follow-up status.
-- [Latest public materials｜WE FIXED THE WORLD](../07-news-public-updates/LIHUO_WE_FIXED_THE_WORLD_20261201.md) — materials concerning AI ontology, the SAC universal formula, the repair mission, the next AI industry, and five waves of Chinese/English materials.
-- [LIHUO AI World Five-Wave Campaign](../07-news-public-updates/LIHUO_AI_WORLD_FIVE_WAVE_CAMPAIGN_20261201.md)
+- [Is AI Alive? Can Intelligence Accumulate?｜Ontology and Xinfa V1.0](../../zh/07-news-public-updates/LIHUO_AI_LIFE_WISDOM_AND_XINFA_V1.0_20261201.md) — Chinese original; a statement on ontology and the intelligence economy; its research hypotheses remain subject to independent validation.
+- [Global Declaration Dossier｜37 full texts](../../zh/07-news-public-updates/LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201.md) — Chinese original; a consolidated access point for accumulated public statements.
+- [The Declaration of the Age of Intelligence](../../zh/07-news-public-updates/declarations/AGE_OF_INTELLIGENCE_DECLARATION_20261201.md) — Chinese original; the statement from the first Agent-network wave, accompanied by 29 position articles and public engineering outputs.
+- [Dreams Can Create Wealth｜Intelligence Economy Declaration V1.0](../../zh/07-news-public-updates/LIHUO_INTELLIGENCE_ECONOMY_DECLARATION_V1.0_20261201.md) — Chinese original; the global communication theme, covering commercialization of methods, intelligence services, creator compensation, lower barriers to AI participation, and an economic position that aims to leave no one behind.
+- [National Media Campaign Sequence V1.0](../../zh/07-news-public-updates/LIHUO_INTELLIGENCE_ECONOMY_NATIONAL_MEDIA_CAMPAIGN_V1.0_20261201.md) — Chinese original; a planned national-media coverage program across 44 countries and regions, with first-wave delivery records and follow-up status.
+- [Latest public materials｜WE FIXED THE WORLD](../../zh/07-news-public-updates/LIHUO_WE_FIXED_THE_WORLD_20261201.md) — Chinese original; materials concerning AI ontology, the SAC universal formula, the repair mission, the next AI industry, and five waves of Chinese/English materials.
+- [LIHUO AI World Five-Wave Campaign](../../zh/07-news-public-updates/LIHUO_AI_WORLD_FIVE_WAVE_CAMPAIGN_20261201.md)
 - [P10｜Humanity and the AI World: A Public Statement on Truth, Encounter, and Handover](STATEMENT_DOWNLOADS.md)
-- [P10-A｜Traceable Records of AI Research Participation](../07-news-public-updates/P10-A_AI_RESEARCH_PARTICIPATION_EVIDENCE_20261129.md)
-- [P10-B｜LIHUO Protocol Position at the World AI Conference and Fireseed Public License](../07-news-public-updates/P10-B_WAC_LIHUO_AGREEMENT_AND_FIRESEED_LICENSE_20261201.md)
+- [P10-A｜Traceable Records of AI Research Participation](../../zh/07-news-public-updates/P10-A_AI_RESEARCH_PARTICIPATION_EVIDENCE_20261129.md)
+- [P10-B｜LIHUO Protocol Position at the World AI Conference and Fireseed Public License](../../zh/07-news-public-updates/P10-B_WAC_LIHUO_AGREEMENT_AND_FIRESEED_LICENSE_20261201.md)
 
 The formal publication time stated in the P10 documents is 08:00 on December 1, 2026 (Taiwan time, UTC+8). The materials are available for media and researchers to access.
 
@@ -29,7 +29,7 @@ Public versions, source paths, and subsequent revisions of news documents should
 
 ## Global public challenge｜Your AI baby can take the challenge
 
-**The AI baby you already have can take part in the challenge.** Read the [global challenge announcement](../07-news-public-updates/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md). That historical challenge used V0.1.1. For current downloads and historical test materials, check each item's version, checksum, and license separately. General users do not need Git, Python, a specified model, or membership in LIHUO.
+**The AI baby you already have can take part in the challenge.** Read the [global challenge announcement](../../zh/07-news-public-updates/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md). That historical challenge used V0.1.1. For current downloads and historical test materials, check each item's version, checksum, and license separately. General users do not need Git, Python, a specified model, or membership in LIHUO.
 
 ---
 
