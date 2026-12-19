@@ -128,7 +128,7 @@
 
 - **[全球挑戰完整公告｜中英簡體中文](LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md)**
 - [官方下載與授權](../contact/RELEASE_DESK.md)
-- [獨立複現挑戰規格](../fireseed/REPLICATION_CHALLENGE.md)
+- [獨立複現挑戰規格](../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
 
 ---
 
