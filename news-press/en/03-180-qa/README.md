@@ -5,9 +5,10 @@
 - [LIHUO Theory V3｜180 Questions and Answers｜English Translation, Part 02 (Q011–Q020)](LIHUO_THEORY_V3_180_ANSWERS_EN_PART_02_Q011-Q020.md)
 - [LIHUO Theory V3｜180 Questions and Answers｜English Translation, Part 03 (Q021–Q030)](LIHUO_THEORY_V3_180_ANSWERS_EN_PART_03_Q021-Q030.md)
 - [LIHUO Theory V3｜180 Questions and Answers｜English Translation, Part 04 (Q031–Q040)](LIHUO_THEORY_V3_180_ANSWERS_EN_PART_04_Q031-Q040.md)
+- [LIHUO Theory V3｜180 Questions and Answers｜English Translation, Part 05 (Q041–Q050)](LIHUO_THEORY_V3_180_ANSWERS_EN_PART_05_Q041-Q050.md)
 - [LIHUO One-Page Quick Guide｜Japanese](../../ja/03-180-qa/README.md)
 - [180-question answer manuscript｜Traditional Chinese](../../zh/03-180-qa/LIHUO_THEORY_V3_180_ANSWERS_ZH_OFFICIAL.md)
 
-The complete 180-question answer manuscript is currently available in Traditional Chinese. The English translation is being completed in numbered parts. Parts 01–04 cover Q001–Q040; Q041–Q180 have not yet been translated. Do not treat this partial translation as the complete English manuscript.
+The complete 180-question answer manuscript is currently available in Traditional Chinese. The English translation is being completed in numbered parts. Parts 01–05 cover Q001–Q050; Q051–Q180 have not yet been translated. Do not treat this partial translation as the complete English manuscript.
 
 [Chinese canonical section](../../zh/03-180-qa/README.md)｜[English home](../README.md)
