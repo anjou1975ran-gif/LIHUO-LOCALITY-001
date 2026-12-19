@@ -28,15 +28,15 @@
 | DECLARATION_18 | 智慧服務 | COVERAGE_CHECK | `intelligence-economy/AI服務可以從工具使用延伸到工作成果交付.md` |
 | DECLARATION_19 | 智慧培育產業 | COVERAGE_CHECK | `education-and-formation/AI培育可以成為新的研究與服務產業.md` |
 | DECLARATION_20 | 產業合作與黃仁勳倡議 | COVERAGE_CHECK | `society-and-governance/公開邀請企業領袖不等於已獲合作或背書.md` |
-| DECLARATION_21 | 智慧取得 | COVERAGE_CHECK | `society-and-governance/03_work_with_existing_ai_instead_of_waiting_for_the_next_model.md` |
-| DECLARATION_22 | 個人培育 AI | COVERAGE_CHECK | `education-and-formation/03_start_ai_formation_with_a_real_task_and_a_comparison.md` |
-| DECLARATION_23 | 教育 AI | COVERAGE_CHECK | `education-and-formation/04_teaching_ai_is_not_the_same_as_human_learning.md` |
-| DECLARATION_24 | 人機智慧合作 | COVERAGE_CHECK | `society-and-governance/04_human_ai_cooperation_does_not_transfer_human_responsibility.md` |
-| DECLARATION_25 | 智慧普及 | COVERAGE_CHECK | `society-and-governance/05_open_access_can_lower_barriers_without_erasing_costs.md` |
-| DECLARATION_26 | 個人研究與事業體系 | COVERAGE_CHECK | `work-and-operator/03_one_person_can_build_a_research_workflow_with_ai.md` |
-| DECLARATION_27 | 個人行動與改變 | COVERAGE_CHECK | `society-and-governance/06_individual_initiative_does_not_require_prior_authority.md` |
-| DECLARATION_28 | 智慧時代倡議 | COVERAGE_CHECK | `society-and-governance/07_an_age_of_intelligence_is_a_direction_not_a_completed_fact.md` |
-| DECLARATION_29 | 台灣來源敘事 | COVERAGE_CHECK | `society-and-governance/08_taiwan_origin_is_not_government_or_public_endorsement.md` |
+| DECLARATION_21 | 智慧取得 | COVERAGE_CHECK | `society-and-governance/不必等待下一代模型今天就能研究如何使用現有AI.md` |
+| DECLARATION_22 | 個人培育 AI | COVERAGE_CHECK | `education-and-formation/培育自己的AI從真實任務與前後比較開始.md` |
+| DECLARATION_23 | 教育 AI | COVERAGE_CHECK | `education-and-formation/教育AI不等於假設AI以人類方式學習.md` |
+| DECLARATION_24 | 人機智慧合作 | COVERAGE_CHECK | `society-and-governance/人機合作可以擴大能力但不轉移人類責任.md` |
+| DECLARATION_25 | 智慧普及 | COVERAGE_CHECK | `society-and-governance/公開授權降低門檻但不會消除所有成本.md` |
+| DECLARATION_26 | 個人研究與事業體系 | COVERAGE_CHECK | `work-and-operator/一個人也能用AI建立研究與事業工作流程.md` |
+| DECLARATION_27 | 個人行動與改變 | COVERAGE_CHECK | `society-and-governance/個人可以開始行動但研究成果仍須接受檢驗.md` |
+| DECLARATION_28 | 智慧時代倡議 | COVERAGE_CHECK | `society-and-governance/智慧時代是一個方向不是已完成的歷史事實.md` |
+| DECLARATION_29 | 台灣來源敘事 | COVERAGE_CHECK | `society-and-governance/研究來自台灣不等於代表政府或全體台灣人.md` |
 
 ## 附屬來源
 
@@ -83,6 +83,19 @@
 - DECLARATION_19：新增《AI 培育可以成為新的研究與服務產業》，將培育定位為可測試、可維護的工作配置，不預設修改模型權重或永久能力。
 - DECLARATION_20：新增《公開邀請企業領袖，不等於已獲合作或背書》，明確區分公開倡議、實際聯繫、對方回覆與正式合作。
 - 八篇均已使用中文檔名並更新六個主題分類索引及來源出口；各來源仍維持 COVERAGE_CHECK，尚未宣稱完成全套外部證據或產業採用審查。
+
+## 2026-12-19 中文母本批次深化｜宣言 21–29
+
+- DECLARATION_21：新增《不必等待下一代模型，今天就能研究如何使用現有 AI》，把「不必等待」定位為從現有能力開始建立案例與測試，不推論獨立意識或通用自主能力。
+- DECLARATION_22：新增《培育自己的 AI，從真實任務與前後比較開始》，以可重複任務、前後比較與成本驗收呈現個人參與方式。
+- DECLARATION_23：新增《教育 AI，不等於假設 AI 以人類方式學習》，區分上下文配置、外部記憶、工具與模型訓練。
+- DECLARATION_24：新增《人機合作可以擴大能力，但不轉移人類責任》，明確呈現任務、授權、驗收與現實責任分工。
+- DECLARATION_25：新增《公開授權可以降低門檻，但不會消除所有成本》，區分授權費、模型服務、算力、整合與人力成本。
+- DECLARATION_26：新增《一個人也能用 AI 建立研究與事業工作流程》，介紹個人工作組織，同時保留專業資格與人工責任。
+- DECLARATION_27：新增《個人可以開始行動，但研究成果仍須接受檢驗》，區分研究自主與證據標準。
+- DECLARATION_28：新增《「智慧時代」是一個方向，不是已完成的歷史事實》，區分創立者宣言、已完成工程與尚待發生的社會轉型。
+- DECLARATION_29：新增《研究來自台灣，不等於代表政府或全體台灣人》，區分專案來源、個人立場、政府政策、第三方評價及正式合作。
+- 九篇均使用中文檔名並更新三個分類索引與來源出口；原始宣言及附屬來源保留，來源狀態仍為 COVERAGE_CHECK。
 
 ## 2026-12-18 第一輪核對紀錄
 
