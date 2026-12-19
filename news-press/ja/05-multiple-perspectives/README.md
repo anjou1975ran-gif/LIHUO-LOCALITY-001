@@ -41,6 +41,9 @@
 - [クロスモーダル変換では関係構造を保持すべきである](human-ai-communication/08_cross_modal_translation_should_preserve_structure_not_surface_style.md)
 - [思考連鎖と Light Trace は再構成資料である](human-ai-communication/09_chain_of_thought_and_light_trace_are_reconstructions_not_windows_into_the_model.md)
 
+- [関連研究が支持するのは個別の方法であり、AI の存在論全体ではない](human-ai-communication/03_related_research_supports_methods_not_the_entire_ontology.md)
+- [入力・タスク・前提族の曖昧さは異なる問題である](human-ai-communication/10_input_ambiguity_task_ambiguity_and_premise_family_ambiguity_are_distinct.md)
+
 ## 他の論点群
 
 仕事と運用者、人間と AI のコミュニケーション、知能と計算資源、信頼性と論理、社会とガバナンスに関する記事は、中国語原典と英語版の対応関係を確認しながら順次追加します。未翻訳の記事を日本語版が存在するものとして表示しません。
