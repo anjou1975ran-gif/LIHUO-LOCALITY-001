@@ -42,6 +42,12 @@ def method(**overrides):
             "creation_method": "human-authored",
         },
         "validation_state": "VALIDATED_WITHIN_SCOPE",
+        "validation_evidence": {
+            "evidence_refs": ["replay-001"],
+            "reviewer_ref": "independent-reviewer",
+            "scope_ref": "scope-project-1",
+            "decision_ref": "review-decision-001",
+        },
         "access_policy_ref": "policy-001",
         "sharing_scope": "PROJECT_SCOPED",
         "integrity_ref": "sha256:abc",
@@ -506,6 +512,37 @@ class CognitivePortTests(unittest.TestCase):
             action="DISCOVER", data_domain="PROJECT_SCOPED",
             data_scope="project-1", destination="SELF", now_ms=True,
         ))
+
+    def test_validated_method_requires_validation_evidence_record(self):
+        value = method()
+        value.pop("validation_evidence")
+        with self.assertRaisesRegex(PortError, "METHOD_MISSING_FIELDS:validation_evidence"):
+            validate_method_descriptor(value)
+
+    def test_validated_method_requires_nonempty_evidence_refs(self):
+        evidence = dict(method()["validation_evidence"])
+        evidence["evidence_refs"] = []
+        with self.assertRaisesRegex(PortError, "VALIDATION_EVIDENCE_REQUIRED"):
+            validate_method_descriptor(method(validation_evidence=evidence))
+
+    def test_validation_reviewer_must_not_be_a_declared_contributor(self):
+        evidence = dict(method()["validation_evidence"])
+        evidence["reviewer_ref"] = "actor-a"
+        with self.assertRaisesRegex(PortError, "VALIDATION_REVIEWER_NOT_INDEPENDENT"):
+            validate_method_descriptor(method(validation_evidence=evidence))
+
+    def test_candidate_method_may_remain_unvalidated_without_review_claim(self):
+        evidence = {
+            "evidence_refs": [], "reviewer_ref": None,
+            "scope_ref": None, "decision_ref": None,
+        }
+        candidate = method(validation_state="CANDIDATE_DRAFT",
+                           validation_evidence=evidence)
+        validate_method_descriptor(candidate)
+        proposal = propose_selection(selection_brief(), [candidate], [])
+        self.assertEqual(proposal["candidates"][0]["status"], "POTENTIAL_REQUIRES_REVIEW")
+        self.assertIn("METHOD_NOT_VALIDATED_WITHIN_SCOPE",
+                      proposal["candidates"][0]["unknowns"])
 
 if __name__ == "__main__":
     unittest.main()
