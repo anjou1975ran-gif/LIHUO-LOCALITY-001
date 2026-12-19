@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   cognitive-port-increment-002:
-    name: Exact-source 62-test replay (${{ matrix.os }})
+    name: Exact-source 64-test replay (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -34,8 +34,8 @@ jobs:
         run: |
           set -euo pipefail
           declare -A expected=(
-            ["rana_cognitive_port/cognitive_port.py"]="5ab42df006b961ea7a91697040980c1126136253"
-            ["rana_cognitive_port/test_cognitive_port.py"]="497c70e4996d62748aafee8f2e99bd39dc1ccf2a"
+            ["rana_cognitive_port/cognitive_port.py"]="fdb4ae5ce53ed9832647f0f81d1af6ff9f39c2e8"
+            ["rana_cognitive_port/test_cognitive_port.py"]="888d17ddce33cef1d1b30339b8e917214e09381b"
             ["rana_cognitive_port/cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235"
             ["rana_cognitive_port/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
           )
@@ -61,7 +61,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: rana-cognitive-port-authority-input-evidence-${{ matrix.os }}
+          name: rana-cognitive-port-retired-method-evidence-${{ matrix.os }}
           path: rana_cognitive_port/cognitive-port-test-output.log
           if-no-files-found: warn
           retention-days: 90
