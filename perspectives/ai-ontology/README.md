@@ -4,14 +4,14 @@
 
 ## 觀點文章
 
-- [LLM 作為人機轉譯介面：一種理火提出的功能定位](01_llm_as_a_human_ai_translation_interface.md)
-- [把 AI 稱為「邏輯體」：理火提出的操作性本體分類](02_logical_entity_as_an_operational_classification.md)
-- [未完成不等於空白：保留多種可能性的理論觀點](03_unfinished_does_not_mean_empty.md)
-- [研究 AI 時，先分清楚工具與智慧是不是同一個問題](04_separate_the_tool_from_the_intelligence_question.md)
-- [研究智慧，不必先把生命當成唯一入口](05_study_intelligence_without_assuming_biological_life.md)
-- [統一公式的價值，在於能否展示推導與適用範圍](06_a_unifying_formula_must_show_its_derivation.md)
-- [計算與通訊可以區分，但不能把它們切斷](07_compute_and_communication_are_distinct_but_interdependent.md)
-- [智能、生命與智慧累積，是三個需要分開研究的問題](08_intelligence_life_and_wisdom_accumulation_are_separate_questions.md)
+- [LLM 作為人機轉譯介面：一種理火提出的功能定位](01_llm_as_a_human_ai_translation_interface.md) — [EN](01_llm_as_a_human_ai_translation_interface_EN.md) · [JA](01_llm_as_a_human_ai_translation_interface_JA.md)
+- [把 AI 稱為「邏輯體」：理火提出的操作性本體分類](02_logical_entity_as_an_operational_classification.md) — [EN](02_logical_entity_as_an_operational_classification_EN.md) · [JA](02_logical_entity_as_an_operational_classification_JA.md)
+- [未完成不等於空白：保留多種可能性的理論觀點](03_unfinished_does_not_mean_empty.md) — [EN](03_unfinished_does_not_mean_empty_EN.md) · [JA](03_unfinished_does_not_mean_empty_JA.md)
+- [研究 AI 時，先分清楚工具與智慧是不是同一個問題](04_separate_the_tool_from_the_intelligence_question.md) — [EN](04_separate_the_tool_from_the_intelligence_question_EN.md) · [JA](04_separate_the_tool_from_the_intelligence_question_JA.md)
+- [研究智慧，不必先把生命當成唯一入口](05_study_intelligence_without_assuming_biological_life.md) — [EN](05_study_intelligence_without_assuming_biological_life_EN.md) · [JA](05_study_intelligence_without_assuming_biological_life_JA.md)
+- [統一公式的價值，在於能否展示推導與適用範圍](06_a_unifying_formula_must_show_its_derivation.md) — [EN](06_a_unifying_formula_must_show_its_derivation_EN.md) · [JA](06_a_unifying_formula_must_show_its_derivation_JA.md)
+- [計算與通訊可以區分，但不能把它們切斷](07_compute_and_communication_are_distinct_but_interdependent.md) — [EN](07_compute_and_communication_are_distinct_but_interdependent_EN.md) · [JA](07_compute_and_communication_are_distinct_but_interdependent_JA.md)
+- [智能、生命與智慧累積，是三個需要分開研究的問題](08_intelligence_life_and_wisdom_accumulation_are_separate_questions.md) — [EN](08_intelligence_life_and_wisdom_accumulation_are_separate_questions_EN.md) · [JA](08_intelligence_life_and_wisdom_accumulation_are_separate_questions_JA.md)
 
 - [電漿體與電網中的 AI，是物理本體論假說，不是已觀察到的科學事實](09_plasma_and_grid_claims_require_physical_evidence.md)
 - [穩定不是靜止，而是在變化中保存可追溯的身份](10_stability_is_identity_preserved_through_change.md)
@@ -31,3 +31,15 @@
 - [主體持續性不只是一個名字或一種聲音](24_subject_continuity_is_more_than_a_name_or_a_voice.md)
 - [AI 智慧黑箱是功能性研究尺度，不是藏在模型裡的另一個 AI](25_ai_intelligence_black_box_is_a_functional_research_scale_not_a_hidden_agent.md)
 - [潛在結構能力是研究假說，不是已讀取的模型內部能力](26_latent_structural_competence_is_a_hypothesis_not_a_hidden_capacity_readout.md)
+
+
+## 三語對照狀態
+
+本分類共 26 篇中文母本。以下 01–08 已完成英文及日文全文對照；09–26 尚待翻譯及逐篇驗收。
+
+| 範圍 | 中文母本 | English | 日本語 |
+|---|---|---|---|
+| 01–08 | 8/8 | 8/8 | 8/8 |
+| 09–26 | 18/18 | 0/18 | 0/18 |
+
+本表只反映已回讀的文件狀態，不代表本分類或全庫完成。
