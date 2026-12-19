@@ -672,5 +672,54 @@ class CognitivePortTests(unittest.TestCase):
                     validate_method_descriptor(value)
 
 
+    def test_grant_allows_rejects_non_string_expected_context(self):
+        expected = {
+            "actor_id": "actor-a", "resource_ref": "math.formal@1.0.0",
+            "action": "DISCOVER", "data_domain": "PROJECT_SCOPED",
+            "data_scope": "project-1", "destination": "SELF", "now_ms": 1000,
+        }
+        for field in ("actor_id", "resource_ref", "action", "data_domain",
+                      "data_scope", "destination"):
+            malformed = dict(expected)
+            malformed[field] = object()
+            with self.subTest(field=field):
+                self.assertFalse(grant_allows(grant(), **malformed))
+
+    def test_authorize_selection_rejects_non_string_context_before_comparison(self):
+        brief = selection_brief()
+        catalog = [method()]
+        proposal = propose_selection(brief, catalog, [])
+
+        class ExplosiveEquality:
+            def __eq__(self, other):
+                raise AssertionError("untrusted equality must not execute")
+
+        with self.assertRaisesRegex(PortError, "INVALID_ACTOR_ID"):
+            authorize_selection(
+                proposal, [grant(action="INVOKE")], task_brief=brief,
+                methods=catalog, equipment=[], actor_id=ExplosiveEquality(),
+                data_domain="PROJECT_SCOPED", data_scope="project-1",
+                destination="SELF", now_ms=1000,
+            )
+
+    def test_authorize_selection_rejects_non_json_proposal_content(self):
+        brief = selection_brief()
+        catalog = [method()]
+        proposal = propose_selection(brief, catalog, [])
+
+        class ExplosiveEquality:
+            def __eq__(self, other):
+                raise AssertionError("untrusted equality must not execute")
+
+        proposal["untrusted"] = ExplosiveEquality()
+        with self.assertRaisesRegex(PortError, "INVALID_SELECTION_PROPOSAL_CONTENT"):
+            authorize_selection(
+                proposal, [grant(action="INVOKE")], task_brief=brief,
+                methods=catalog, equipment=[], actor_id="actor-a",
+                data_domain="PROJECT_SCOPED", data_scope="project-1",
+                destination="SELF", now_ms=1000,
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
