@@ -1,0 +1,66 @@
+name: RANA Stage 2 REC-L2 exact-source tests
+
+on:
+  push:
+    branches:
+      - feat/rana-stage2-rec-l2-exact-ci
+    paths:
+      - ".github/workflows/rana-stage2-rec-l2.yml"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rec-l2-exact-source:
+    name: REC-L2 exact source (Python 3.12)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout runner repository
+        uses: actions/checkout@v4
+
+      - name: Verify exact source blobs
+        shell: bash
+        working-directory: vendor/rana-stage2-rec-l2
+        run: |
+          set -euo pipefail
+          actual_rec_l2="$(git rev-parse "HEAD:vendor/rana-stage2-rec-l2/rec_l2.py")"
+          actual_tests="$(git rev-parse "HEAD:vendor/rana-stage2-rec-l2/test_rec_l2.py")"
+          echo "rec_l2.py expected=cc48483d74ca9b00249477873fd279ed27da2462 actual=$actual_rec_l2"
+          echo "test_rec_l2.py expected=d618ce3652cd71807140710bb56b1e86e3a52d51 actual=$actual_tests"
+          test "$actual_rec_l2" = "cc48483d74ca9b00249477873fd279ed27da2462"
+          test "$actual_tests" = "d618ce3652cd71807140710bb56b1e86e3a52d51"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Record runtime and SQLite profile
+        run: |
+          python --version
+          python -c "import sqlite3,platform; print('SQLite',sqlite3.sqlite_version); print('Platform',platform.platform())"
+
+      - name: Compile exact REC-L2 source
+        working-directory: vendor/rana-stage2-rec-l2
+        run: python -m py_compile rec_l2.py test_rec_l2.py
+
+      - name: Execute exact REC-L2 tests
+        working-directory: vendor/rana-stage2-rec-l2
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest -v test_rec_l2 2>&1 | tee rec-l2-test-output.log
+
+      - name: Upload exact-source execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rana-stage2-rec-l2-exact-source-evidence
+          path: vendor/rana-stage2-rec-l2/rec-l2-test-output.log
+          if-no-files-found: warn
+          retention-days: 90
