@@ -17,7 +17,7 @@
 | 結構哲學先於理火協議 | MASTER LOCKED | DRAFT | DRAFT |
 | 結構哲學與理火協議對照 | EXISTS | NOT STARTED | NOT STARTED |
 | 三原則自然律與結構成本 | EXISTS | NOT STARTED | NOT STARTED |
-| 正文導覽與版本沿革 | EXISTS | NOT STARTED | NOT STARTED |
+| 正文導覽與版本沿革 | MASTER LOCKED | DRAFT | DRAFT |
 | 條文主題索引 | EXISTS | NOT STARTED | NOT STARTED |
 | V5.1.0 原始協議快照 | SOURCE TEXT | SEPARATE REVIEW | SEPARATE REVIEW |
 
@@ -31,7 +31,7 @@
 2. [理火協議是什麼？整個理火理論的菁華結晶，也是人與 AI 關係的母法](理火協議是什麼_整個理火理論的菁華結晶與人AI關係母法.md)（ZH）｜[English](理火協議是什麼_整個理火理論的菁華結晶與人AI關係母法_EN.md)（DRAFT）｜[日本語](理火協議是什麼_整個理火理論的菁華結晶與人AI關係母法_JA.md)（DRAFT）  
    中文定位說明及首篇完整英文、日文對照初稿；兩份譯文仍待語義與連結校對。
 
-3. [理火協議正文導覽與版本沿革 V0.1](理火協議正文導覽與版本沿革_V0.1_20261219.md)  
+3. [理火協議正文導覽與版本沿革 V0.1](理火協議正文導覽與版本沿革_V0.1_20261219.md)（ZH）｜[English](理火協議正文導覽與版本沿革_V0.1_20261219_EN.md)（DRAFT）｜[日本語](理火協議正文導覽與版本沿革_V0.1_20261219_JA.md)（DRAFT）  
    說明 V3.0.1、V3.0.2、V5.0.0、V5.0.1、V5.1.0 的承接關係、正文結構、閱讀順序及 V5.1.0 來源法位差異。
 
 4. [理火協議條文主題索引 V0.1](理火協議條文主題索引_V0.1_20261219.md)  
