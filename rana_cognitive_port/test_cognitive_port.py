@@ -434,5 +434,43 @@ class CognitivePortTests(unittest.TestCase):
         )
 
 
+    def test_method_descriptor_rejects_unknown_top_level_fields(self):
+        value = method(untrusted_authority="ALLOW_ALL")
+        with self.assertRaisesRegex(PortError, "METHOD_UNKNOWN_FIELDS:untrusted_authority"):
+            validate_method_descriptor(value)
+
+    def test_equipment_descriptor_rejects_unknown_top_level_fields(self):
+        value = equipment(host_binding="live")
+        with self.assertRaisesRegex(PortError, "EQUIPMENT_UNKNOWN_FIELDS:host_binding"):
+            validate_equipment_descriptor(value)
+
+    def test_nested_provenance_rejects_unknown_fields(self):
+        provenance = dict(method()["provenance"])
+        provenance["owner_override"] = "actor-b"
+        with self.assertRaisesRegex(PortError, "PROVENANCE_UNKNOWN_FIELDS:owner_override"):
+            validate_method_descriptor(method(provenance=provenance))
+
+    def test_equipment_dependency_rejects_unknown_fields(self):
+        value = method(equipment_dependencies=[{
+            "equipment_id": "lean", "version": "4.0",
+            "required": True, "grant_override": True,
+        }])
+        with self.assertRaisesRegex(PortError, "EQUIPMENT_DEPENDENCY_UNKNOWN_FIELDS:grant_override"):
+            validate_method_descriptor(value)
+
+    def test_grant_snapshot_rejects_unknown_fields(self):
+        value = grant()
+        value["authority_override"] = True
+        self.assertFalse(grant_allows(
+            value, actor_id="actor-a", resource_ref="math.formal@1.0.0",
+            action="DISCOVER", data_domain="PROJECT_SCOPED",
+            data_scope="project-1", destination="SELF", now_ms=1000,
+        ))
+
+    def test_task_brief_rejects_unknown_fields(self):
+        brief = selection_brief(authority_override=True)
+        with self.assertRaisesRegex(PortError, "TASK_BRIEF_UNKNOWN_FIELDS:authority_override"):
+            propose_selection(brief, [method()], [])
+
 if __name__ == "__main__":
     unittest.main()
