@@ -2,7 +2,7 @@ name: RANA Cognitive Port Proposal Integrity Remediation Tests
 
 on:
   push:
-    branches: ["rana-cognitive-port-canonical-json-tree-guard-20261220"]
+    branches: ["rana-cognitive-port-schema-nonempty-parity-20261220"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   cognitive-port-increment-002:
-    name: Exact-source 56-test replay (${{ matrix.os }})
+    name: Exact-source 58-test replay (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -35,8 +35,8 @@ jobs:
           set -euo pipefail
           declare -A expected=(
             ["rana_cognitive_port/cognitive_port.py"]="7be6a0f4f2c5500d672df519f76a61e88285546f"
-            ["rana_cognitive_port/test_cognitive_port.py"]="cf2f58861cd93bdcc18a3510866c86de0d5e1ee9"
-            ["rana_cognitive_port/cognitive_resource.schema.json"]="3ec766176894bf179f952072c721f50e24bd9c32"
+            ["rana_cognitive_port/test_cognitive_port.py"]="a8e383f6b35d6b8c3d0ffbe7aac2a193b83f234f"
+            ["rana_cognitive_port/cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235"
             ["rana_cognitive_port/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
           )
           for path in "${!expected[@]}"; do
@@ -61,7 +61,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: rana-cognitive-port-canonical-json-tree-evidence-${{ matrix.os }}
+          name: rana-cognitive-port-schema-nonempty-evidence-${{ matrix.os }}
           path: rana_cognitive_port/cognitive-port-test-output.log
           if-no-files-found: warn
           retention-days: 90
