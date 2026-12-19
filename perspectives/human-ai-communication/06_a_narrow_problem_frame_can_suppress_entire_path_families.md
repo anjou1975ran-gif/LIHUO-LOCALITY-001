@@ -38,6 +38,7 @@ Kobalczyk、Astorga、Liu 與 van der Schaar 的研究 *Active Task Disambiguati
 
 - `press/theory/V3/LIHUO_THEORY_V3_ZH_OFFICIAL.md`，PART C 第十八至第二十節。
 - `perspectives/human-ai-communication/01_logical_communication_as_a_testable_method.md`
-- `perspectives/reliability-and-logic/11_proto_structures_form_and_dissipate_before_a_path_exists.md`\n- Kobalczyk, K., Astorga, N., Liu, T., & van der Schaar, M. (2025). [*Active Task Disambiguation with LLMs*](https://arxiv.org/abs/2502.04485). arXiv:2502.04485.
+- `perspectives/reliability-and-logic/11_proto_structures_form_and_dissipate_before_a_path_exists.md`
+- Kobalczyk, K., Astorga, N., Liu, T., & van der Schaar, M. (2025). [*Active Task Disambiguation with LLMs*](https://arxiv.org/abs/2502.04485). arXiv:2502.04485.
 
 *本文為問題框架研究觀點，不是對模型內部候選生成的直接觀察。*
