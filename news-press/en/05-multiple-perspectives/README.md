@@ -27,12 +27,16 @@ The English AI-ontology series includes articles on the human–AI translation i
 - [Natural Language as a New Interface to Machine Work](human-ai-communication/04_natural_language_is_a_new_interface_to_machine_work.md)
 - [The Source Text Controls Meaning; AI Owns Translation Quality Checks](human-ai-communication/05_the_authoritative_source_controls_translation_and_ai_owns_quality_checks.md)
 - [Human–AI Dialogue as a Shared Thinking Space](human-ai-communication/07_human_ai_dialogue_can_create_a_shared_thinking_workspace.md)
+- [Cross-Modal Translation Should Preserve Structure](human-ai-communication/08_cross_modal_translation_should_preserve_structure_not_surface_style.md)
+- [CoT and Light Trace Are Reconstructions, Not Windows into a Model](human-ai-communication/09_chain_of_thought_and_light_trace_are_reconstructions_not_windows_into_the_model.md)
+- [Input, Task, and Premise-Family Ambiguity Are Distinct](human-ai-communication/10_input_ambiguity_task_ambiguity_and_premise_family_ambiguity_are_distinct.md)
 
 ### Intelligence and compute
 - [Compute Is Not a Complete Measure of Intelligence](intelligence-and-compute/01_compute_is_not_a_complete_measure_of_intelligence.md)
 - [The AI Industry Has Distinct Layers of Value](intelligence-and-compute/05_ai_industry_has_distinct_value_layers.md)
 - [Lower Token Prices Do Not Guarantee Lower Total Work Cost](intelligence-and-compute/09_lower_token_prices_do_not_guarantee_lower_total_work_cost.md)
 - [Three Ledgers for Compute Demand](intelligence-and-compute/10_separate_compute_demand_into_necessary_optimizable_and_pending_audit.md)
+- [Probability and Generation Dynamics Answer Different Questions](intelligence-and-compute/11_probability_and_generation_dynamics_answer_different_questions.md)
 
 ### Reliability and logic
 - [Language Intervention Can Change Outputs Without Proving Internal Change](reliability-and-logic/05_language_intervention_can_change_outputs_without_proving_internal_change.md)
