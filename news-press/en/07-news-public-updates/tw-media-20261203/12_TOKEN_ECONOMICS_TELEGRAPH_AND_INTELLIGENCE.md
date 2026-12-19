@@ -274,3 +274,4 @@ https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/TAIWAN_INT
 Media and research contact: reasoningfirelihuo@gmail.com
 
 ReasoningFire Project | Taiwan | December 3, 2026
+\n\n[Traditional Chinese canonical text](../../../zh/07-news-public-updates/tw-media-20261203/12_TOKEN_ECONOMICS_TELEGRAPH_AND_INTELLIGENCE.md)\n
