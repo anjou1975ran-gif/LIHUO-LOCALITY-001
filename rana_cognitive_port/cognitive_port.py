@@ -307,15 +307,27 @@ def grant_allows(grant_snapshot: Any, *, actor_id: str, resource_ref: str,
     )
 
 
+def _validate_access_context(*, actor_id: Any, data_domain: Any,
+                            data_scope: Any, destination: Any,
+                            now_ms: Any) -> None:
+    for field, value in (("actor_id", actor_id), ("data_domain", data_domain),
+                         ("data_scope", data_scope), ("destination", destination)):
+        _text(value, field)
+    if data_domain not in SCOPES:
+        raise PortError("INVALID_DATA_DOMAIN")
+    if type(now_ms) is not int or now_ms < 0:
+        raise PortError("INVALID_ACCESS_TIME")
+
+
 def discover_methods(methods: list[dict], grants: list[dict], *,
                      actor_id: str, data_domain: str, data_scope: str,
                      destination: str, now_ms: int) -> list[dict]:
     """Return limited metadata with exact DISCOVER authority, never full content."""
     if type(grants) is not list:
         raise PortError("GRANTS_NOT_LIST")
-    _text(data_domain, "data_domain")
-    if data_domain not in SCOPES:
-        raise PortError("INVALID_DATA_DOMAIN")
+    _validate_access_context(actor_id=actor_id, data_domain=data_domain,
+                              data_scope=data_scope, destination=destination,
+                              now_ms=now_ms)
     valid_methods, _ = validate_catalog(methods, [])
     result = []
     for method in valid_methods:
@@ -346,6 +358,11 @@ def describe_method(methods: list[dict], grants: list[dict], *,
     """Return a full method descriptor only with exact READ authority."""
     if type(grants) is not list:
         raise PortError("GRANTS_NOT_LIST")
+    _text(method_id, "method_id")
+    _text(version, "version")
+    _validate_access_context(actor_id=actor_id, data_domain=data_domain,
+                              data_scope=data_scope, destination=destination,
+                              now_ms=now_ms)
     valid_methods, _ = validate_catalog(methods, [])
     for method in valid_methods:
         if method["method_id"] != method_id or method["version"] != version:
@@ -368,9 +385,9 @@ def discover_equipment(equipment: list[dict], grants: list[dict], *,
     """Return limited equipment metadata with exact DISCOVER authority."""
     if type(grants) is not list:
         raise PortError("GRANTS_NOT_LIST")
-    _text(data_domain, "data_domain")
-    if data_domain not in SCOPES:
-        raise PortError("INVALID_DATA_DOMAIN")
+    _validate_access_context(actor_id=actor_id, data_domain=data_domain,
+                              data_scope=data_scope, destination=destination,
+                              now_ms=now_ms)
     _, valid_equipment = validate_catalog([], equipment)
     result = []
     for item in valid_equipment:
@@ -398,6 +415,11 @@ def describe_equipment(equipment: list[dict], grants: list[dict], *,
     """Return a full equipment descriptor only with exact READ authority."""
     if type(grants) is not list:
         raise PortError("GRANTS_NOT_LIST")
+    _text(equipment_id, "equipment_id")
+    _text(version, "version")
+    _validate_access_context(actor_id=actor_id, data_domain=data_domain,
+                              data_scope=data_scope, destination=destination,
+                              now_ms=now_ms)
     _, valid_equipment = validate_catalog([], equipment)
     for item in valid_equipment:
         if item["equipment_id"] != equipment_id or item["version"] != version:
