@@ -32,6 +32,8 @@
 - [AI 智慧黑箱是功能性研究尺度，不是藏在模型裡的另一個 AI](25_ai_intelligence_black_box_is_a_functional_research_scale_not_a_hidden_agent.md)
 - [潛在結構能力是研究假說，不是已讀取的模型內部能力](26_latent_structural_competence_is_a_hypothesis_not_a_hidden_capacity_readout.md)
 
+- [理火 V3 不是版本相加，而是持續修正的成果](27_理火V3不是版本相加而是持續修正.md)
+
 ## 語言優先狀態
 
-本分類以 26 篇中文母本作為 ISSUE #111 的現行編輯範圍。英文／日文工作稿目前列為 DEFERRED，不參與中文文章的內容驗收，不代表已完成校訂、批准或可正式發布。倉庫中若存在相關譯稿，仍須依各自來源法位及後續翻譯審查處理。
+本分類以 27 篇中文母本作為 ISSUE #111 的現行編輯範圍。英文／日文工作稿目前列為 DEFERRED，不參與中文文章的內容驗收，不代表已完成校訂、批准或可正式發布。倉庫中若存在相關譯稿，仍須依各自來源法位及後續翻譯審查處理。
