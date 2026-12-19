@@ -18,9 +18,10 @@
 - [LIHUO Theory V3｜180 Questions and Answers｜English Translation, Part 15 (Q141–Q150)](LIHUO_THEORY_V3_180_ANSWERS_EN_PART_15_Q141-Q150.md)
 - [LIHUO Theory V3｜180 Questions and Answers｜English Translation, Part 16 (Q151–Q160)](LIHUO_THEORY_V3_180_ANSWERS_EN_PART_16_Q151-Q160.md)
 - [LIHUO Theory V3｜180 Questions and Answers｜English Translation, Part 17 (Q161–Q170)](LIHUO_THEORY_V3_180_ANSWERS_EN_PART_17_Q161-Q170.md)
+- [LIHUO Theory V3｜180 Questions and Answers｜English Translation, Part 18 (Q171–Q180)](LIHUO_THEORY_V3_180_ANSWERS_EN_PART_18_Q171-Q180.md)
 - [LIHUO One-Page Quick Guide｜Japanese](../../ja/03-180-qa/README.md)
 - [180-question answer manuscript｜Traditional Chinese](../../zh/03-180-qa/LIHUO_THEORY_V3_180_ANSWERS_ZH_OFFICIAL.md)
 
-The complete 180-question answer manuscript is currently available in Traditional Chinese. The English translation is being completed in numbered parts. Parts 01–17 cover Q001–Q170; Q171–Q180 have not yet been translated. Do not treat this partial translation as the complete English manuscript.
+The complete 180-question answer manuscript is available in Traditional Chinese and has now been translated into English in 18 numbered parts (Q001–Q180). This marks completion of the first-pass English translation only. Terminology harmonization, full editorial review, systematic external literature review, independent experiments, cross-model validation, and peer review remain separate and incomplete work. The Traditional Chinese manuscript remains the semantic master.
 
 [Chinese canonical section](../../zh/03-180-qa/README.md)｜[English home](../README.md)
