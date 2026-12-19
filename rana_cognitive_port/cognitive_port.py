@@ -263,6 +263,18 @@ def grant_allows(grant_snapshot: Any, *, actor_id: str, resource_ref: str,
                  action: str, data_domain: str, data_scope: str,
                  destination: str, now_ms: int) -> bool:
     """Evaluate an explicit exact-context grant snapshot; NOT a grant authority."""
+    expected_context = {
+        "actor_id": actor_id, "resource_ref": resource_ref, "action": action,
+        "data_domain": data_domain, "data_scope": data_scope,
+        "destination": destination,
+    }
+    for value in expected_context.values():
+        if type(value) is not str or not value.strip() or len(value) > 512:
+            return False
+    if action not in {"DISCOVER", "READ", "INVOKE"} or data_domain not in SCOPES:
+        return False
+    if type(now_ms) is not int or now_ms < 0:
+        return False
     if type(grant_snapshot) is not dict:
         return False
     required = {"actor_id", "resource_ref", "action", "data_domain", "data_scope",
@@ -281,8 +293,7 @@ def grant_allows(grant_snapshot: Any, *, actor_id: str, resource_ref: str,
         return False
     if type(grant_snapshot["revoked"]) is not bool:
         return False
-    if (type(grant_snapshot["expires_at_ms"]) is not int or type(now_ms) is not int
-            or grant_snapshot["expires_at_ms"] < 0 or now_ms < 0):
+    if type(grant_snapshot["expires_at_ms"]) is not int or grant_snapshot["expires_at_ms"] < 0:
         return False
     return (
         grant_snapshot["actor_id"] == actor_id
@@ -532,6 +543,17 @@ def authorize_selection(proposal: dict, grants: list[dict], *,
         raise PortError("INVALID_SELECTION_PROPOSAL")
     if type(task_brief) is not dict or type(methods) is not list or type(equipment) is not list:
         raise PortError("INVALID_SELECTION_SOURCE_INPUTS")
+    try:
+        _validate_canonical_json_tree(proposal)
+    except PortError:
+        raise PortError("INVALID_SELECTION_PROPOSAL_CONTENT")
+    for field, value in (("actor_id", actor_id), ("data_domain", data_domain),
+                         ("data_scope", data_scope), ("destination", destination)):
+        _text(value, field)
+    if data_domain not in SCOPES:
+        raise PortError("INVALID_DATA_DOMAIN")
+    if type(now_ms) is not int or now_ms < 0:
+        raise PortError("INVALID_SELECTION_TIME")
     canonical_proposal = propose_selection(task_brief, methods, equipment)
     if proposal != canonical_proposal:
         raise PortError("SELECTION_PROPOSAL_MISMATCH")
