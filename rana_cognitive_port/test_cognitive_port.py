@@ -2,6 +2,7 @@ import unittest
 
 from cognitive_port import (
     PortError,
+    compute_integrity_ref,
     authorize_selection,
     discover_equipment,
     discover_methods,
@@ -50,11 +51,12 @@ def method(**overrides):
         },
         "access_policy_ref": "policy-001",
         "sharing_scope": "PROJECT_SCOPED",
-        "integrity_ref": "sha256:abc",
         "supersedes": [],
         "derived_from": [],
     }
     value.update(overrides)
+    if "integrity_ref" not in overrides:
+        value["integrity_ref"] = compute_integrity_ref(value)
     return value
 
 
@@ -74,6 +76,8 @@ def equipment(**overrides):
         "sharing_scope": "PROJECT_SCOPED",
     }
     value.update(overrides)
+    if "integrity_ref" not in overrides:
+        value["integrity_ref"] = compute_integrity_ref(value)
     return value
 
 
@@ -570,6 +574,24 @@ class CognitivePortTests(unittest.TestCase):
         self.assertEqual(proposal["candidates"][0]["status"], "POTENTIAL_REQUIRES_REVIEW")
         self.assertIn("METHOD_NOT_VALIDATED_WITHIN_SCOPE",
                       proposal["candidates"][0]["unknowns"])
+
+    def test_method_integrity_digest_detects_nested_mutation(self):
+        value = method()
+        value["procedure_contract"]["mode"] = "tampered"
+        with self.assertRaisesRegex(PortError, "METHOD_INTEGRITY_MISMATCH"):
+            validate_method_descriptor(value)
+
+    def test_equipment_integrity_digest_detects_mutation(self):
+        value = equipment()
+        value["data_handling"]["retention"] = "indefinite"
+        with self.assertRaisesRegex(PortError, "EQUIPMENT_INTEGRITY_MISMATCH"):
+            validate_equipment_descriptor(value)
+
+    def test_integrity_ref_requires_canonical_sha256_format(self):
+        with self.assertRaisesRegex(PortError, "METHOD_INTEGRITY_REF_FORMAT_INVALID"):
+            validate_method_descriptor(method(integrity_ref="artifact:unverified"))
+        with self.assertRaisesRegex(PortError, "EQUIPMENT_INTEGRITY_REF_FORMAT_INVALID"):
+            validate_equipment_descriptor(equipment(integrity_ref="sha256:abc"))
 
 if __name__ == "__main__":
     unittest.main()
