@@ -98,7 +98,7 @@
 
 - [公開新聞資料站](../README.md)
 - [產品下載](../../contact/RELEASE_DESK.md)
-- [完整商業使用授權](../../fireseed/LICENSE.md)
-- [獨立複現測試](../../fireseed/REPLICATION_CHALLENGE.md)
+- [完整商業使用授權](../../structural_philosophy/fireseed/LICENSE.md)
+- [獨立複現測試](../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
 
 **媒體、研究、產業交流：** reasoningfirelihuo@gmail.com
