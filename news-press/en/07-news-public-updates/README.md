@@ -1,5 +1,14 @@
 # 07｜News & Public Updates
 
-This section contains existing English-language materials corresponding to the Chinese canonical section. Only existing source documents are included. Translation, review and publication status remain as stated in each document.
+## English public statements and explainers
+
+- [The AI War Is Over: A Path to Better AI Without New Hardware Investment](global-ai-war/en.md)
+- [What Is AI, Why Does It Fail, and How Can We Work With It Logically?](global-explainer/en.md)
+- [Intelligence Black Box｜Full Statement](INTELLIGENCE_BLACK_BOX_FULL_STATEMENT_EN_20261203.md)
+- [Amit Kukreja｜Five-Story Pack](AMIT_KUKREJA_COMPLETE_FIVE_STORY_PACK.md)
+- [Roland Vogl｜Five-Part LIHUO Argument](ROLAND_VOGL_FIVE_PART_LIHUO_ARGUMENT.md)
+- [What Is AI?｜Independent Creators' Full Statement](WHAT_IS_AI_Independent_Creators_Full_Statement_20261202_EN.md)
+
+This section includes public statements, campaign materials, and research invitations. A public statement is not automatically an independent verification of the claims it presents. Check each document's date, source, version, and stated evidence limits.
 
 [Chinese canonical section](../../zh/07-news-public-updates/README.md)｜[English home](../README.md)
