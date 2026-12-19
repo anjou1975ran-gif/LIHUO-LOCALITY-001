@@ -135,6 +135,7 @@
         "model_compatibility",
         "provenance",
         "validation_state",
+        "validation_evidence",
         "access_policy_ref",
         "sharing_scope",
         "integrity_ref",
@@ -219,9 +220,49 @@
         },
         "derived_from": {
           "$ref": "#/$defs/StringList"
+        },
+        "validation_evidence": {
+          "$ref": "#/$defs/ValidationEvidence"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "validation_state": {
+                "enum": [
+                  "VALIDATED_WITHIN_SCOPE",
+                  "SHAREABLE_WITH_AUTHORIZATION"
+                ]
+              }
+            },
+            "required": [
+              "validation_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "validation_evidence": {
+                "properties": {
+                  "evidence_refs": {
+                    "minItems": 1
+                  },
+                  "reviewer_ref": {
+                    "$ref": "#/$defs/NonEmptyString"
+                  },
+                  "scope_ref": {
+                    "$ref": "#/$defs/NonEmptyString"
+                  },
+                  "decision_ref": {
+                    "$ref": "#/$defs/NonEmptyString"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "EquipmentDescriptor": {
       "type": "object",
@@ -335,6 +376,42 @@
         },
         "revoked": {
           "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ValidationEvidence": {
+      "type": "object",
+      "required": [
+        "evidence_refs",
+        "reviewer_ref",
+        "scope_ref",
+        "decision_ref"
+      ],
+      "properties": {
+        "evidence_refs": {
+          "$ref": "#/$defs/StringList"
+        },
+        "reviewer_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512
+        },
+        "scope_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512
+        },
+        "decision_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512
         }
       },
       "additionalProperties": false
