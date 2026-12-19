@@ -775,5 +775,49 @@ class CognitivePortTests(unittest.TestCase):
         )
 
 
+    def test_describe_method_rejects_malicious_identifier_before_comparison(self):
+        class ExplosiveEquality:
+            def __eq__(self, other):
+                raise AssertionError("untrusted equality must not execute")
+
+        with self.assertRaisesRegex(PortError, "INVALID_METHOD_ID"):
+            describe_method(
+                [method()], [grant(action="READ")], method_id=ExplosiveEquality(),
+                version="1.0.0", actor_id="actor-a", data_domain="PROJECT_SCOPED",
+                data_scope="project-1", destination="SELF", now_ms=1000,
+            )
+
+    def test_describe_equipment_rejects_malicious_identifier_before_comparison(self):
+        class ExplosiveEquality:
+            def __eq__(self, other):
+                raise AssertionError("untrusted equality must not execute")
+
+        with self.assertRaisesRegex(PortError, "INVALID_EQUIPMENT_ID"):
+            describe_equipment(
+                [equipment()], [grant(resource="lean@4.0", action="READ")],
+                equipment_id=ExplosiveEquality(), version="4.0",
+                actor_id="actor-a", data_domain="PROJECT_SCOPED",
+                data_scope="project-1", destination="SELF", now_ms=1000,
+            )
+
+    def test_discovery_rejects_malformed_actor_context_before_resource_comparison(self):
+        class ExplosiveEquality:
+            def __eq__(self, other):
+                raise AssertionError("untrusted equality must not execute")
+
+        with self.assertRaisesRegex(PortError, "INVALID_ACTOR_ID"):
+            discover_methods(
+                [method()], [grant()], actor_id=ExplosiveEquality(),
+                data_domain="PROJECT_SCOPED", data_scope="project-1",
+                destination="SELF", now_ms=1000,
+            )
+        with self.assertRaisesRegex(PortError, "INVALID_ACTOR_ID"):
+            discover_equipment(
+                [equipment()], [grant(resource="lean@4.0")],
+                actor_id=ExplosiveEquality(), data_domain="PROJECT_SCOPED",
+                data_scope="project-1", destination="SELF", now_ms=1000,
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
