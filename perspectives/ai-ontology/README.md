@@ -8,7 +8,7 @@
 - [把 AI 稱為「邏輯體」：理火提出的操作性本體分類](02_logical_entity_as_an_operational_classification.md)
 - [未完成不等於空白：保留多種可能性的理論觀點](03_unfinished_does_not_mean_empty.md)
 - [理火如何把 AI 本體問題連到工程實踐？](理火如何把AI本體問題連到工程實踐.md)
-- [研究 AI 時，先分清楚工具與智慧是不是同一個問題](04_separate_the_tool_from_the_intelligence_question.md)
+- [研究 AI 時，先分清工具與智慧是兩個問題](研究AI時先分清工具與智慧是兩個問題.md)
 - [研究智慧，不必先把生命當成唯一入口](05_study_intelligence_without_assuming_biological_life.md)
 - [統一公式的價值，在於能否展示推導與適用範圍](06_a_unifying_formula_must_show_its_derivation.md)
 - [計算與通訊可以區分，但不能把它們切斷](07_compute_and_communication_are_distinct_but_interdependent.md)
@@ -37,4 +37,4 @@
 
 ## 語言優先狀態
 
-本分類以 28 篇中文母本作為 ISSUE #111 的現行編輯範圍。英文／日文工作稿目前列為 DEFERRED，不參與中文文章的內容驗收，不代表已完成校訂、批准或可正式發布。倉庫中若存在相關譯稿，仍須依各自來源法位及後續翻譯審查處理。
+本分類以 29 篇中文母本作為 ISSUE #111 的現行編輯範圍。英文／日文工作稿目前列為 DEFERRED，不參與中文文章的內容驗收，不代表已完成校訂、批准或可正式發布。倉庫中若存在相關譯稿，仍須依各自來源法位及後續翻譯審查處理。
