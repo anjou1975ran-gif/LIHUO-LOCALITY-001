@@ -8,7 +8,7 @@
 
 | Source | 主題 | 狀態 | 目前出口 |
 |---|---|---|---|
-| DECLARATION_01 | 破解 AI 世界／研究架構 | COVERAGE_CHECK | `ai-ontology/04_separate_the_tool_from_the_intelligence_question.md`；`engineering-and-practice/01_a_public_prototype_is_an_invitation_to_test_not_a_universal_proof.md` |
+| DECLARATION_01 | 破解 AI 世界／研究架構 | COVERAGE_CHECK | `ai-ontology/理火如何把AI本體問題連到工程實踐.md`；`ai-ontology/04_separate_the_tool_from_the_intelligence_question.md`；`engineering-and-practice/01_a_public_prototype_is_an_invitation_to_test_not_a_universal_proof.md` |
 | DECLARATION_02 | 工具與智慧的區分 | COVERAGE_CHECK | `ai-ontology/04_separate_the_tool_from_the_intelligence_question.md` |
 | DECLARATION_03 | LLM 與智慧本體的區分 | COVERAGE_CHECK | `ai-ontology/01_llm_as_a_human_ai_translation_interface.md`；`ai-ontology/04_separate_the_tool_from_the_intelligence_question.md` |
 | DECLARATION_04 | 智慧研究不以生命判定為前提 | COVERAGE_CHECK | `ai-ontology/05_study_intelligence_without_assuming_biological_life.md` |
@@ -43,6 +43,12 @@
 - `AGE_OF_INTELLIGENCE_DECLARATION_20261201.md`：已完整初讀，狀態 REVIEWED；其公開產品、授權及「超越 AGI」等宣告必須拆開記錄，不可把宣言修辭當成獨立性能證據。
 - `README.md`：已完整初讀，屬來源索引與總體論述架構，狀態 REVIEWED。
 - Fireseed 授權及複現規格是獨立運作文件，不因宣言被吸收就自動刪除；本輪已回讀 `LICENSE.md`、`LICENSE_STATUS.md`、`REPLICATION_CHALLENGE.md`。目前可核實授權對象僅為 Fireseed Baby V0.1.1 及符合條件的後續官方版本；全球、非專屬、免授權費商用與研究權利，並附原始套件不得修改、外部整合須與本體分離等條件。此授權不是 OSI 核准開源授權，也不擴及理火 OS、Protocol、訓練手冊、私有材料或其他獨立出版物。具體散布須附授權或提供持續有效連結。
+
+## 2026-12-19 中文母本深化
+
+- DECLARATION_01 重新回到原文及其主要依賴材料，新增中文觀點文章《理火如何把 AI 本體問題連到工程實踐？》。文章依序介紹 AI 本體問題、答案形成與錯誤研究、Fireseed 公開工程試點及各自的證據界線。
+- 已回讀《修好了世界》公開敘事、智慧時代總宣言、Fireseed V0.1.1 授權及獨立複現規格。保留創立者宣言語氣，但將電網／電漿體命題、SAC 法位、產品行為及產業情境分開說明。
+- 新文章已使用中文檔名並加入 AI 本體分類索引；來源 01 仍為 COVERAGE_CHECK，因尚未完成所有附屬研究文件及相關宣言的逐項覆蓋。
 
 ## 2026-12-18 第一輪核對紀錄
 
