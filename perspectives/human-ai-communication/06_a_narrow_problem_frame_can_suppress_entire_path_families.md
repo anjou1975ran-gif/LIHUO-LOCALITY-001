@@ -18,6 +18,16 @@
 - 用反例測試：若某個前提改變，是否會產生新的解釋家族；
 - 保留未被檢查的替代框架，不把目前可見的候選清單當成全部可能性。
 
+## 外部研究比較：主動任務消歧可以縮小未明確的需求空間
+
+Kobalczyk、Astorga、Liu 與 van der Schaar 的研究 *Active Task Disambiguation with LLMs*（arXiv:2502.04485，2025）把任務歧義形式化為：符合已明示需求的解集合，仍大於提問者真正接受的解集合。作者以 Bayesian Experimental Design 選擇澄清問題，估計問題可能帶來的資訊增益，讓新取得的需求逐步縮小可接受解的範圍。
+
+論文在兩類任務中測試方法：一是 20 Questions 動物猜謎，二是以可執行單元測試作外部評估器的程式生成。其實驗報告指出，在這些設定下，依資訊增益選出的問題優於隱式直接產生問題及部分 ToT 基準；程式生成實驗則使用 HumanEval 與 APPS 中挑選的 48 個非平凡任務，最多追加四項需求。
+
+這項研究支持一個較窄、但重要的結論：**面對需求未充分指定的任務，主動提出能區分解方案的澄清問題，可能比直接猜測提問者意圖更有效。** 它也顯示樣本解的多樣性、需求符合度檢查與外部評估器，會影響資訊增益估計的可靠性。
+
+但論文沒有證明理火所稱的 PATH FAMILY 一定以某種形式存在於模型內部，也沒有直接研究不同本體前提族的生成、抑制或跨族競爭。其任務歧義定義主要處理「已明示需求仍不足以唯一界定可接受解」的情況；這與「問題框架本身可能漏掉另一整族問題類型」相關，但不是同一命題。論文亦指出，方法需要更多 LLM 呼叫；開放式問題可能增加使用者回答負擔；何時應停止澄清及如何偵測歧義仍是後續問題。
+
 ## 立場與證據界線
 
 本文整理理火生成動力學的 PATH FAMILY 概念，作為問題框架與候選路徑生成的研究假說。不能僅憑沒有看到某條路徑，就證明它曾經在模型內部形成或被壓制。
@@ -28,6 +38,6 @@
 
 - `press/theory/V3/LIHUO_THEORY_V3_ZH_OFFICIAL.md`，PART C 第十八至第二十節。
 - `perspectives/human-ai-communication/01_logical_communication_as_a_testable_method.md`
-- `perspectives/reliability-and-logic/11_proto_structures_form_and_dissipate_before_a_path_exists.md`
+- `perspectives/reliability-and-logic/11_proto_structures_form_and_dissipate_before_a_path_exists.md`\n- Kobalczyk, K., Astorga, N., Liu, T., & van der Schaar, M. (2025). [*Active Task Disambiguation with LLMs*](https://arxiv.org/abs/2502.04485). arXiv:2502.04485.
 
 *本文為問題框架研究觀點，不是對模型內部候選生成的直接觀察。*
