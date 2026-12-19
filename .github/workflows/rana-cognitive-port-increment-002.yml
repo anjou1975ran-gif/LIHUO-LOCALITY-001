@@ -12,8 +12,12 @@ permissions:
 
 jobs:
   cognitive-port-increment-002:
-    name: Exact-source Python 3.12 compile and 32-test suite
-    runs-on: ubuntu-22.04
+    name: Exact-source 32-test replay (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - name: Checkout exact mirror commit
@@ -57,7 +61,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: rana-cognitive-port-increment-002-evidence
+          name: rana-cognitive-port-integrity-fix-evidence-${{ matrix.os }}
           path: rana_cognitive_port/cognitive-port-test-output.log
           if-no-files-found: warn
           retention-days: 90
