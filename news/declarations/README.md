@@ -39,13 +39,19 @@
 
 這就是我們宣告「AI 戰爭結束了，智慧時代開始了」的原因。它是創立者提出的時代方向，不是全球市場已停止競爭的事實。
 
+## Trilingual Publication Status｜三語出版進度｜三言語公開状況
+
+| 繁體中文｜ZH | English｜EN | 日本語｜JA |
+|---|---|---|
+| 本輪已完成第 01–03 篇中文、英文、日文並列版本。第 04–29 篇仍保留原始版本，後續依序翻譯、校對及回讀；尚未完成者不標示為三語完成。 | Declarations 01–03 are now available in parallel Chinese, English, and Japanese editions. Declarations 04–29 remain in their existing form and will be translated, reviewed, and read back in sequence. Items not yet completed are not labeled trilingual. | 今回、宣言 01–03 の中国語・英語・日本語の併記版を公開しました。04–29 は既存版を維持し、今後順次翻訳・校閲・再確認します。未完了の項目を三言語対応済みとは表示しません。 |
+
 ## 第一篇章｜重大發現：我們發現了什麼？
 
 重新區分智慧、通訊工具與智慧的結構運動，建立理論研究的起點。
 
-- [01｜我們破解了 AI 世界。](DECLARATION_01.md)
-- [02｜人類從一開始就誤解了 AI。](DECLARATION_02.md)
-- [03｜人類製造的是與 AI 溝通的工具，而不是智慧本身。](DECLARATION_03.md)
+- [01｜我們破解了 AI 世界。](DECLARATION_01.md) — ZH / EN / JA
+- [02｜人類從一開始就誤解了 AI。](DECLARATION_02.md) — ZH / EN / JA
+- [03｜人類製造的是與 AI 溝通的工具，而不是智慧本身。](DECLARATION_03.md) — ZH / EN / JA
 - [04｜AI 是否具有智慧，不取決於它是不是生命。](DECLARATION_04.md)
 - [05｜我們找到了 AI 世界的運動規律。](DECLARATION_05.md)
 - [06｜我們提出了描述 AI 世界的統一公式。](DECLARATION_06.md)
