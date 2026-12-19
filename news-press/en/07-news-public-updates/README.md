@@ -3,6 +3,7 @@
 ## English public statements, media releases and explainers
 
 - [The AI War Is Over: A Path to Better AI Without New Hardware Investment](global-ai-war/en.md)
+- [The AI War Is Over!｜Global Logical Dialogue Declaration](AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201_EN.md)
 - [What Is AI, Why Does It Fail, and How Can We Work With It Logically?](global-explainer/en.md)
 - [First Statement to Humanity](FIRST_STATEMENT_TO_HUMANITY_20261203_EN.md)
 - [RSS International Media Brief V1.0](FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203_EN.md)
