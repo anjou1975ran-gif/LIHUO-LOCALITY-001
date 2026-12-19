@@ -11,6 +11,8 @@
 - [05｜教育におけるAIと答えの形成過程](tw-media-20261203/05_AI_EDUCATION_LEARNING_PROCESS.md)
 - [06｜AIと仕事：初級職と最初の専門経験](tw-media-20261203/06_AI_WORK_AND_ENTRY_LEVEL_JOBS.md)
 - [07｜人間・AIオペレーター：新しい職業と認証の方向](tw-media-20261203/07_HUMAN_AI_OPERATOR_PROFESSION_AND_CERTIFICATION.md)
+- [08｜AI時代の新しい商品「知能」](tw-media-20261203/08_INTELLIGENCE_AS_A_COMMODITY.md)
+- [09｜アムロと人間の専門知能の移転](tw-media-20261203/09_AMURO_HUMAN_AI_OPERATOR_AND_INTELLIGENCE_TRANSFER.md)
 
 ## 日本語資料
 
