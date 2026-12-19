@@ -9,8 +9,8 @@
 | 01 | 半導體與智慧價值鏈 | COVERAGE_CHECK | `intelligence-economy/台灣AI產業不只提供算力也能發展智慧服務.md` | 已回讀中文觀點文章；補入理火對 AI 邏輯體、結構競爭與合法閉合的核心介紹，並清楚區分理論主張與半導體產業案例；仍待經濟日報外部連結及活動背景核對 |
 | 02 | 同預算下的可靠智慧競爭 | COVERAGE_CHECK | `intelligence-and-compute/每一筆AI預算應該換到多少可靠成果.md` | 已回讀中文觀點文章；補入理火核心理論觀點，並保留同模型、同資料、同任務的可比測試及任務成功／重大錯誤／總成本指標；仍待 TVBS 外部背景來源核對 |
 | 03 | AI 投資價值衡量 | COVERAGE_CHECK | `intelligence-and-compute/評估AI投資除了資本支出也要檢查技術成果.md` | 已回讀中文觀點文章；補入理火核心理論觀點，並分開財務指標與技術盡職調查；仍待聯合新聞網及富邦投顧論壇外部來源核對 |
-| 04 | 中小企業 AI 導入實際效益 | COVERAGE_CHECK | `intelligence-economy/AI導入要看工作流程是否真正改善.md` | 回讀及覆蓋檢查 |
-| 05 | AI 教育與答案形成 | COVERAGE_CHECK | `education-and-formation/教育不只教答案也要教如何形成與檢查答案.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 教育觀點及「配置既有模型形成工作流程」工程觀點已分流；原稿中曜衡自述另受個人案例與證據界線檢查，仍待逐篇回讀 |
+| 04 | 中小企業 AI 導入實際效益 | COVERAGE_CHECK | `intelligence-economy/AI導入要看工作流程是否真正改善.md` | 已回讀中文觀點文章，補入理火對生成結構的簡明介紹；原稿的中企署統計與輔導家數仍待回到官方來源核對。 |
+| 05 | AI 教育與答案形成 | COVERAGE_CHECK | `education-and-formation/教育不只教答案也要教如何形成與檢查答案.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 已回讀中文教育觀點文章，補入理火對智慧生成的簡明介紹；原稿中的曜衡工作自述未混入教育主文，教育部計畫、教學方案及研討會報導仍待外部來源核對。 |
 | 06 | AI 與初階工作入口 | COVERAGE_CHECK | `work-and-operator/AI改變工作也要保留新人的專業入門.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 已分開新人職涯入口與既有 AI 工作流程配置；原稿勞動市場統計及歸因限制仍待外部來源逐項核對 |
 | 07 | 人機操作師能力及認證提案 | COVERAGE_CHECK | `work-and-operator/人機操作是一種專業能力不只是提示詞.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 能力框架／認證倡議與工作環境配置工程觀點分開；原稿的既有政策與職缺數據仍待外部來源核對，未宣稱正式證照 |
 | 08 | 專業智慧商品化 | COVERAGE_CHECK | `intelligence-economy/專業經驗如何成為可重用的智慧資產.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 已分開智慧資產商品化與既有模型配置的工程主張；需進一步核對權利、同意、著作權、營業秘密及授權依賴 |
@@ -22,8 +22,8 @@
 
 ## 本輪覆蓋回讀
 
-- 來源 01–03 的中文觀點文章已逐篇回讀，並補足理火理論核心主張的簡明介紹；保留產業應用、技術比較與理論主張之間的界線。
-- 三篇文章均未使用公式堆疊，也未將產業案例寫成理論驗證。來源外部新聞連結、活動背景與引用資料仍待核對，因此三筆維持 COVERAGE_CHECK，不升格為 CONSUMED。
+- 來源 01–05 的中文觀點文章已逐篇回讀；01–05 均補足與各自主題相關的理火理論核心介紹，並保留產業應用、教育設計、技術比較與理論主張之間的界線。
+- 來源 01–05 的文章均未使用公式堆疊，也未將產業或教育案例寫成理論驗證。來源外部新聞連結、官方統計、活動背景與引用資料仍待核對，因此五筆維持 COVERAGE_CHECK，不升格為 CONSUMED。
 
 ## 來源層級與刪除判斷
 
