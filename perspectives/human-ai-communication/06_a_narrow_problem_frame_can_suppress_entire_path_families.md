@@ -18,7 +18,29 @@
 - 用反例測試：若某個前提改變，是否會產生新的解釋家族；
 - 保留未被檢查的替代框架，不把目前可見的候選清單當成全部可能性。
 
-## 外部研究比較：主動任務消歧可以縮小未明確的需求空間
+## 外部研究比較：選擇性澄清與主動任務消歧
+
+### CLAM：先判斷是否歧義，再選擇性澄清
+
+Kuhn、Gal 與 Farquhar 的 *CLAM: Selective Clarification for Ambiguous Questions with Generative Language Models*（arXiv:2212.07769，2022；v2 修訂於 2023）提出四階段方法：分類問題是否歧義、產生澄清問題、取得使用者補充、再回答原問題。其實驗使用 Ambiguous TriviaQA、ClariQ 及 CLAQUA 等資料；主要模型為 text-davinci-002 與 davinci。作者報告，CLAM 在混合歧義與非歧義的 TriviaQA 任務上，使其 adjusted accuracy 提升約 20 個百分點，並避免對清楚問題一律追問所造成的使用者負擔。
+
+但該實驗的端到端評估主要依賴 200 組 Ambiguous TriviaQA 問題；自動化使用者由取得特權資訊的語言模型模擬；實作只進行一輪澄清，作者將反覆澄清留作未來研究。其基準模型與 API 版本亦屬 2022 年時期。這些限制使結果不能直接外推至所有現代模型或複雜的多前提問題。
+
+### Active Task Disambiguation：以資訊增益選擇問題
+
+Kobalczyk、Astorga、Liu 與 van der Schaar 的研究 *Active Task Disambiguation with LLMs*（arXiv:2502.04485，2025）把任務歧義形式化為：符合已明示需求的解集合，仍大於提問者真正接受的解集合。作者以 Bayesian Experimental Design 選擇澄清問題，估計問題可能帶來的資訊增益，讓新取得的需求逐步縮小可接受解的範圍。
+
+論文在兩類任務中測試方法：一是 20 Questions 動物猜謎，二是以可執行單元測試作外部評估器的程式生成。其實驗報告指出，在這些設定下，依資訊增益選出的問題優於隱式直接產生問題及部分 ToT 基準；程式生成實驗使用 HumanEval 與 APPS 中挑選的 48 個非平凡任務，最多追加四項需求。
+
+這項研究支持一個較窄、但重要的結論：**面對需求未充分指定的任務，主動提出能區分解方案的澄清問題，可能比直接猜測提問者意圖更有效。** 它也顯示樣本解的多樣性、需求符合度檢查與外部評估器，會影響資訊增益估計的可靠性。
+
+### 對 PATH FAMILY 主張的邊界
+
+兩篇研究都沒有證明理火所稱的 PATH FAMILY 一定以某種形式存在於模型內部，也沒有直接研究不同本體前提族的生成、抑制或跨族競爭。CLAM 主要處理單一問題中的指涉／語義歧義與是否需要澄清；Active Task Disambiguation 主要處理「已明示需求仍不足以唯一界定可接受解」的情況。這些問題與「問題框架本身可能漏掉另一整族問題類型」相關，但不是同一命題。
+
+Active Task Disambiguation 亦指出方法需要更多 LLM 呼叫；開放式問題可能增加使用者回答負擔；歧義偵測及停止詢問條件仍是後續問題。故外部研究可作方法比較及設計參照，不可被借用為理火 PATH FAMILY 的內部機制證明。
+
+## 立場與證據界線
 
 Kobalczyk、Astorga、Liu 與 van der Schaar 的研究 *Active Task Disambiguation with LLMs*（arXiv:2502.04485，2025）把任務歧義形式化為：符合已明示需求的解集合，仍大於提問者真正接受的解集合。作者以 Bayesian Experimental Design 選擇澄清問題，估計問題可能帶來的資訊增益，讓新取得的需求逐步縮小可接受解的範圍。
 
@@ -39,6 +61,7 @@ Kobalczyk、Astorga、Liu 與 van der Schaar 的研究 *Active Task Disambiguati
 - `press/theory/V3/LIHUO_THEORY_V3_ZH_OFFICIAL.md`，PART C 第十八至第二十節。
 - `perspectives/human-ai-communication/01_logical_communication_as_a_testable_method.md`
 - `perspectives/reliability-and-logic/11_proto_structures_form_and_dissipate_before_a_path_exists.md`
+- Kuhn, L., Gal, Y., & Farquhar, S. (2022; revised 2023). [*CLAM: Selective Clarification for Ambiguous Questions with Generative Language Models*](https://arxiv.org/abs/2212.07769). arXiv:2212.07769.
 - Kobalczyk, K., Astorga, N., Liu, T., & van der Schaar, M. (2025). [*Active Task Disambiguation with LLMs*](https://arxiv.org/abs/2502.04485). arXiv:2502.04485.
 
 *本文為問題框架研究觀點，不是對模型內部候選生成的直接觀察。*
