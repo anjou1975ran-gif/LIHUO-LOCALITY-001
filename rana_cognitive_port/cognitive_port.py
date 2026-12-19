@@ -87,6 +87,9 @@ def _required_fields(value: Any, required: set[str], code: str) -> dict:
     missing = required - value.keys()
     if missing:
         raise PortError(code + "_MISSING_FIELDS:" + ",".join(sorted(missing)))
+    unexpected = value.keys() - required
+    if unexpected:
+        raise PortError(code + "_UNKNOWN_FIELDS:" + ",".join(sorted(unexpected)))
     return value
 
 
@@ -167,7 +170,7 @@ def grant_allows(grant_snapshot: Any, *, actor_id: str, resource_ref: str,
         return False
     required = {"actor_id", "resource_ref", "action", "data_domain", "data_scope",
                 "destination", "expires_at_ms", "revoked"}
-    if not required.issubset(grant_snapshot):
+    if grant_snapshot.keys() != required:
         return False
     for field in ("actor_id", "resource_ref", "action", "data_domain",
                   "data_scope", "destination"):
@@ -314,6 +317,15 @@ def propose_selection(task_brief: Any, methods: list[dict],
                   "hard_excluded_method_kinds"):
         if field not in task_brief:
             raise PortError("TASK_BRIEF_MISSING:" + field)
+    allowed_fields = {
+        "task_ref", "actor_id", "data_domain", "data_scope", "destination",
+        "problem_classes", "available_inputs", "available_equipment",
+        "task_tags", "model_id", "hard_excluded_method_ids",
+        "hard_excluded_method_kinds",
+    }
+    unexpected_fields = task_brief.keys() - allowed_fields
+    if unexpected_fields:
+        raise PortError("TASK_BRIEF_UNKNOWN_FIELDS:" + ",".join(sorted(unexpected_fields)))
     for field in ("task_ref", "actor_id", "data_domain", "data_scope", "destination", "model_id"):
         _text(task_brief[field], field)
     if task_brief["data_domain"] not in SCOPES:
