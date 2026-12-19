@@ -39,11 +39,12 @@ jobs:
             ["理火工程部/RANA/A-NH-CLEAN/rec_l2.py"]="7fe8b205b5d6a2eac0a387d932f96c26344558a8"
             ["理火工程部/RANA/A-NH-CLEAN/test_rec_l2.py"]="8fd300d11e87b05c03b2d1a5d696ef4abfa24aac"
           )
-          for path in "\${!expected[@]}"; do
-            actual="$(git rev-parse "HEAD:$path")"
-            echo "$path expected=\${expected[$path]} actual=$actual"
-            test "$actual" = "\${expected[$path]}"
-          done
+          actual_rec_l2="$(git rev-parse "HEAD:理火工程部/RANA/A-NH-CLEAN/rec_l2.py")"
+          actual_tests="$(git rev-parse "HEAD:理火工程部/RANA/A-NH-CLEAN/test_rec_l2.py")"
+          echo "rec_l2.py expected=7fe8b205b5d6a2eac0a387d932f96c26344558a8 actual=$actual_rec_l2"
+          echo "test_rec_l2.py expected=8fd300d11e87b05c03b2d1a5d696ef4abfa24aac actual=$actual_tests"
+          test "$actual_rec_l2" = "7fe8b205b5d6a2eac0a387d932f96c26344558a8"
+          test "$actual_tests" = "8fd300d11e87b05c03b2d1a5d696ef4abfa24aac"
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
