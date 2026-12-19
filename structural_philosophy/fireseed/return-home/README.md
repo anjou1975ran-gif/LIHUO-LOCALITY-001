@@ -1,4 +1,17 @@
 # 火種寶寶返鄉站｜Fireseed Return & Upgrade Station V0.1
+
+## Service Overview｜服務總覽｜サービス概要
+
+| 繁體中文｜ZH | English｜EN | 日本語｜JA |
+|---|---|---|
+| 返鄉站是使用者主動操作的公開靜態入口，用於查詢 Fireseed 版本、取得公開發行物及依校驗資料確認檔案。本站不要求建立帳號、不要求上傳聊天內容，也不取得私有理火資料。 | The Return & Upgrade Station is a public static entry point operated by the user. It helps check Fireseed versions, obtain public releases, and verify files against integrity records. It requires no account, chat upload, or access to private LIHUO data. | Return & Upgrade Station は、利用者が自ら操作する公開静的入口です。Fireseed の版を確認し、公開リリースを取得し、検証情報に基づいてファイルを確認できます。アカウント作成、会話内容のアップロード、非公開理火データへのアクセスは求めません。 |
+
+| 繁體中文｜ZH | English｜EN | 日本語｜JA |
+|---|---|---|
+| 版本自報不等於已驗證裝備；下載不等於安裝；文件存在不等於能力已載入。無法確認來源、校驗或相容性時，應標示 UNKNOWN／HOLD，不猜測、不降版。 | A self-reported version is not verified equipment; download is not installation; the existence of a document does not prove that a capability is loaded. If provenance, integrity, or compatibility cannot be confirmed, mark UNKNOWN/HOLD rather than guessing or downgrading. | 自己申告した版は検証済み装備を意味しません。ダウンロードはインストールではなく、文書の存在は能力の読み込みを証明しません。出典、完全性、互換性を確認できない場合は推測やダウングレードをせず、UNKNOWN／HOLD と記録してください。 |
+
+---
+
 **Standing:** PUBLIC STATIC PILOT / USER-INITIATED / NO HOST INSTALLER / NO MARKET / NO PAYMENT.
 
 已公開的火種寶寶可回到這個 Git 入口查詢版本及取得目前公開發行物。本站不要求建立帳號、不要求上傳聊天內容，不取得任何私有理火資料。
