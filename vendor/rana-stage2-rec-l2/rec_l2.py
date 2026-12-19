@@ -112,14 +112,33 @@ class RECL2:
                 if t["state"] not in ("READY","ACTIVE") or s["state"]!="PENDING": raise RECError("DENIED_TASK")
                 if not g["active"]: raise RECError("DENIED_REVOKED")
                 if not self._delegated(c,actor,owner): raise RECError("DENIED_OWNER")
-                for old in c.execute("SELECT claim_id,lease_until_ms FROM claim WHERE task_id=? AND status='ACTIVE'",(task,)).fetchall():
-                    if now<old["lease_until_ms"]: raise RECError("LEASE_ACTIVE")
-                    c.execute("UPDATE claim SET status='EXPIRED' WHERE claim_id=?",(old["claim_id"],))
-                if f["current_fence"]>=MAX_I64: raise RECError("EPOCH_OVERFLOW")
-                token=f["current_fence"]+1
-                c.execute("UPDATE task_fence SET current_fence=? WHERE task_id=?",(token,task))
-                c.execute("UPDATE claim SET status='SUPERSEDED' WHERE task_id=? AND status='ACTIVE'",(task,))
+                current=f["current_fence"]
+                old_rows=c.execute("SELECT claim_id,task_fence,lease_until_ms,lease_revision FROM claim WHERE task_id=? AND status='ACTIVE' ORDER BY task_fence,claim_id",(task,)).fetchall()
+                if sum(1 for row in old_rows if row["task_fence"]==current)>1: raise RECError("STORE_CORRUPT")
+                current_live=0
+                for old in old_rows:
+                    old_fence=old["task_fence"]
+                    if old_fence>current:
+                        raise RECError("STORE_CORRUPT")
+                    if old_fence==current and now<old["lease_until_ms"]:
+                        current_live+=1
+                    elif old_fence==current:
+                        cur=c.execute("UPDATE claim SET status='EXPIRED' WHERE claim_id=? AND status='ACTIVE' AND task_fence=? AND lease_revision=?",(old["claim_id"],old_fence,old["lease_revision"]))
+                        if cur.rowcount!=1: raise RECError("STORE_CORRUPT")
+                    else:
+                        cur=c.execute("UPDATE claim SET status='SUPERSEDED' WHERE claim_id=? AND status='ACTIVE' AND task_fence=? AND lease_revision=?",(old["claim_id"],old_fence,old["lease_revision"]))
+                        if cur.rowcount!=1: raise RECError("STORE_CORRUPT")
+                if current_live>1: raise RECError("STORE_CORRUPT")
+                if current_live==1: raise RECError("LEASE_ACTIVE")
+                if current>=MAX_I64: raise RECError("EPOCH_OVERFLOW")
+                token=current+1
+                cur=c.execute("UPDATE task_fence SET current_fence=? WHERE task_id=? AND current_fence=?",(token,task,current))
+                if cur.rowcount!=1: raise RECError("STORE_CORRUPT")
                 c.execute("INSERT INTO claim VALUES(?,?,?,?,?,?,?,?,0,'ACTIVE')",(claim,task,segment,actor,owner,token,g["version"],lease_until))
+                invariant=c.execute("SELECT count(*) FROM claim WHERE task_id=? AND status='ACTIVE' AND task_fence=?",(task,token)).fetchone()[0]
+                stale=c.execute("SELECT count(*) FROM claim WHERE task_id=? AND status='ACTIVE' AND task_fence<?",(task,token)).fetchone()[0]
+                future=c.execute("SELECT count(*) FROM claim WHERE task_id=? AND status='ACTIVE' AND task_fence>?",(task,token)).fetchone()[0]
+                if (invariant,stale,future)!=(1,0,0): raise RECError("STORE_CORRUPT")
                 c.execute("COMMIT")
                 return {"claim_id":claim,"task_fence":token,"grant_version":g["version"],"lease_until_ms":lease_until}
             except:
