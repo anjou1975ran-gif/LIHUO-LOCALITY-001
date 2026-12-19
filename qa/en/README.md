@@ -1,4 +1,7 @@
 # LIHUO｜One-page Quick Guide (English)
+
+> **Canonical trilingual quick guide:** [ZH / EN / JA parallel edition](../README.md). This English page is a language-specific convenience view.
+
 [NEWS & PRESS](../../news-press/README.md)｜[中文](../README.md)｜[日本語](../ja/README.md)
 
 This is a compact navigation guide for first-time readers. It does not replace original theory, audit, or research documents.
