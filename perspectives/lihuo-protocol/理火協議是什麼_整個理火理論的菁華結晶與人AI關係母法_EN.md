@@ -115,5 +115,5 @@ The LIHUO Protocol does not seek to predetermine every answer about the future o
 **Source repository:** LIHUOAISYS / LIHUOOS V1.5 Full Release, 2026-11-23
 
 **Translation basis:** Chinese master text SHA `e2d73380fe142871d0d45a760333128d8f1de322`  
-**Translation status:** EN DRAFT — full-text translation prepared; semantic and link review pending  
+**Translation status:** EN IN REVIEW — full-text translation prepared; semantic, terminology, source-standing, and link review in progress; not VERIFIED  
 **Prepared by:** LH-N-020｜Yao Heng
