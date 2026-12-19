@@ -639,5 +639,38 @@ class CognitivePortTests(unittest.TestCase):
             validate_method_descriptor(value)
 
 
+    def test_json_schema_rejects_whitespace_only_nonempty_string(self):
+        import json
+        import jsonschema
+        from pathlib import Path
+        schema = json.loads(Path(__file__).with_name("cognitive_resource.schema.json").read_text())
+        validator = jsonschema.Draft202012Validator(schema)
+        value = method(title="   ")
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(value)
+        with self.assertRaisesRegex(PortError, "INVALID_TITLE"):
+            validate_method_descriptor(value)
+
+    def test_json_schema_rejects_empty_validation_evidence_strings(self):
+        import json
+        import jsonschema
+        from pathlib import Path
+        schema = json.loads(Path(__file__).with_name("cognitive_resource.schema.json").read_text())
+        validator = jsonschema.Draft202012Validator(schema)
+        for field in ("reviewer_ref", "scope_ref", "decision_ref"):
+            evidence = {
+                "evidence_refs": [], "reviewer_ref": None,
+                "scope_ref": None, "decision_ref": None,
+            }
+            evidence[field] = ""
+            value = method(validation_state="CANDIDATE_DRAFT",
+                           validation_evidence=evidence)
+            with self.subTest(field=field):
+                with self.assertRaises(jsonschema.ValidationError):
+                    validator.validate(value)
+                with self.assertRaises(PortError):
+                    validate_method_descriptor(value)
+
+
 if __name__ == "__main__":
     unittest.main()
