@@ -113,7 +113,7 @@ class RECL2Tests(unittest.TestCase):
         self.assertEqual(e.exception.code,"CONFLICT")
         with self.r.session() as c: self.assertEqual(c.execute("SELECT count(*) FROM local_effect").fetchone()[0],1)
     def test_m7_stale_snapshot_fails_closed(self):
-        self.r.acquire_claim("C1","T","S","A","W",100,300)
+        self.r.acquire_claim("C1","T","S","A","W",100,2000)
         attempt=self.activate_attempt()
         self.r.fixture_l1_snapshot("L1",1,"E1","a"*64,"T","S",0,"ACTIVE","IN_PROGRESS","RUNNING",attempt,"scope","WRITE","K",True)
         with self.assertRaises(RECError) as e:
