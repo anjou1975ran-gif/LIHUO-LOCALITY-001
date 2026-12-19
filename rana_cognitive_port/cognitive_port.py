@@ -83,6 +83,15 @@ def _string_list(value: Any, field: str) -> list[str]:
     return result
 
 
+def _unknown_fields_code(code: str, fields: Any) -> str:
+    # Do not sort, stringify, or repr attacker-controlled non-string mapping keys.
+    # JSON object keys are strings, but the in-memory Python API can receive any
+    # hashable key. Preserve detailed diagnostics only for exact built-in strings.
+    if any(type(field) is not str for field in fields):
+        return code + "_UNKNOWN_FIELDS"
+    return code + "_UNKNOWN_FIELDS:" + ",".join(sorted(fields))
+
+
 def _required_fields(value: Any, required: set[str], code: str) -> dict:
     if type(value) is not dict:
         raise PortError(code + "_NOT_OBJECT")
@@ -91,7 +100,7 @@ def _required_fields(value: Any, required: set[str], code: str) -> dict:
         raise PortError(code + "_MISSING_FIELDS:" + ",".join(sorted(missing)))
     unexpected = value.keys() - required
     if unexpected:
-        raise PortError(code + "_UNKNOWN_FIELDS:" + ",".join(sorted(unexpected)))
+        raise PortError(_unknown_fields_code(code, unexpected))
     return value
 
 
@@ -379,7 +388,7 @@ def propose_selection(task_brief: Any, methods: list[dict],
     }
     unexpected_fields = task_brief.keys() - allowed_fields
     if unexpected_fields:
-        raise PortError("TASK_BRIEF_UNKNOWN_FIELDS:" + ",".join(sorted(unexpected_fields)))
+        raise PortError(_unknown_fields_code("TASK_BRIEF", unexpected_fields))
     for field in ("task_ref", "actor_id", "data_domain", "data_scope", "destination", "model_id"):
         _text(task_brief[field], field)
     if task_brief["data_domain"] not in SCOPES:
