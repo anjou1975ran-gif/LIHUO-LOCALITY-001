@@ -115,7 +115,7 @@
 | 2 | 理火協議的結構原理：從結構哲學到三原則與受限之火 | MASTER LOCKED | DRAFT | DRAFT |
 | 3 | 結構哲學先於理火協議：思想源頭與人機母法的兩種根本 | MASTER LOCKED | DRAFT | DRAFT |
 | 4 | 結構哲學與理火協議：兩個根本視角的對照 | MASTER LOCKED | DRAFT | DRAFT |
-| 5 | 三原則自然律與結構成本 | EXISTS | NOT STARTED | NOT STARTED |
+| 5 | 三原則自然律與結構成本 | MASTER LOCKED | DRAFT | DRAFT |
 | 6 | 理火協議正文導覽與版本沿革 | EXISTS | NOT STARTED | NOT STARTED |
 | 7 | 理火協議條文主題索引 | EXISTS | NOT STARTED | NOT STARTED |
 | 8 | 理火協議原始版本快照 | SOURCE TEXT | SEPARATE REVIEW | SEPARATE REVIEW |
