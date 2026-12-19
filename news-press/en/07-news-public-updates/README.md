@@ -15,6 +15,7 @@
 - [09｜Amuro and the Transfer of Human Intelligence](tw-media-20261203/09_AMURO_HUMAN_AI_OPERATOR_AND_INTELLIGENCE_TRANSFER.md)
 - [10｜AI Mobile-Suit Manufacturing Industry](tw-media-20261203/10_AI_MOBILE_SUIT_MANUFACTURING_INDUSTRY.md)
 - [11｜The LLM as Translator and AI as a Logical Entity](tw-media-20261203/11_LLM_AI_ONTOLOGY_LOGICAL_ENTITY_AND_TRANSLATOR.md)
+- [12｜The New Economy of the AI Era: Is TOKEN Pricing Reasonable?](tw-media-20261203/12_TOKEN_ECONOMICS_TELEGRAPH_AND_INTELLIGENCE.md)
 
 - [The AI War Is Over: A Path to Better AI Without New Hardware Investment](global-ai-war/en.md)
 - [The AI War Is Over!｜Global Logical Dialogue Declaration](AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201_EN.md)
