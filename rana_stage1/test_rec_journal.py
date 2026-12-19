@@ -30,6 +30,12 @@ class TestAuditAdapter:
             raise RuntimeError("injected audit failure")
 
 
+def restore_event_update_trigger(db):
+    db.execute("""CREATE TRIGGER rec_events_no_update
+        BEFORE UPDATE ON rec_events
+        BEGIN SELECT RAISE(ABORT, 'REC_EVENT_APPEND_ONLY'); END""")
+
+
 class MutatingAuditRecordAdapter:
     def append(self, db, record):
         record["subject_id"] = "forged-subject"
@@ -335,7 +341,7 @@ class JournalTests(unittest.TestCase):
 
     def test_adapter_cannot_update_existing_audit_rows(self):
         with sqlite3.connect(self.path) as db:
-            db.execute("INSERT INTO test_audit_sink VALUES(1,'A','S','RECORDED')")
+            db.execute("INSERT INTO test_audit_sink(audit_id,action,subject_id,outcome) VALUES(1,'A','S','RECORDED')")
         with self.assertRaises(JournalError):
             RECJournal(self.path, audit_table="test_audit_sink",
                        audit_adapter=AuditUpdateAdapter()).append(self.event())
@@ -344,7 +350,7 @@ class JournalTests(unittest.TestCase):
 
     def test_adapter_cannot_delete_existing_audit_rows(self):
         with sqlite3.connect(self.path) as db:
-            db.execute("INSERT INTO test_audit_sink VALUES(1,'A','S','RECORDED')")
+            db.execute("INSERT INTO test_audit_sink(audit_id,action,subject_id,outcome) VALUES(1,'A','S','RECORDED')")
         with self.assertRaises(JournalError):
             RECJournal(self.path, audit_table="test_audit_sink",
                        audit_adapter=AuditDeleteAdapter()).append(self.event())
@@ -353,7 +359,7 @@ class JournalTests(unittest.TestCase):
 
     def test_adapter_cannot_replace_existing_audit_rows(self):
         with sqlite3.connect(self.path) as db:
-            db.execute("INSERT INTO test_audit_sink VALUES(1,'A','S','RECORDED')")
+            db.execute("INSERT INTO test_audit_sink(audit_id,action,subject_id,outcome) VALUES(1,'A','S','RECORDED')")
         with self.assertRaises(JournalError):
             RECJournal(self.path, audit_table="test_audit_sink",
                        audit_adapter=AuditReplaceAdapter()).append(self.event())
@@ -365,7 +371,7 @@ class JournalTests(unittest.TestCase):
 
     def test_adapter_cannot_upsert_existing_audit_rows(self):
         with sqlite3.connect(self.path) as db:
-            db.execute("INSERT INTO test_audit_sink VALUES(1,'A','S','RECORDED')")
+            db.execute("INSERT INTO test_audit_sink(audit_id,action,subject_id,outcome) VALUES(1,'A','S','RECORDED')")
         with self.assertRaises(JournalError):
             RECJournal(self.path, audit_table="test_audit_sink",
                        audit_adapter=AuditUpsertAdapter()).append(self.event())
@@ -720,7 +726,8 @@ class JournalTests(unittest.TestCase):
             with sqlite3.connect("relative.sqlite3") as db:
                 db.execute("""CREATE TABLE test_audit_sink (
                     audit_id INTEGER PRIMARY KEY, action TEXT NOT NULL,
-                    subject_id TEXT NOT NULL, outcome TEXT NOT NULL)""")
+                    subject_id TEXT NOT NULL, outcome TEXT NOT NULL,
+                    detail_json TEXT NOT NULL DEFAULT '{}')""")
             journal = RECJournal("relative.sqlite3", audit_table="test_audit_sink", audit_adapter=self.adapter)
             expected = str((Path(self.temp.name) / "relative.sqlite3").resolve())
             self.assertEqual(journal.db_path, expected)
@@ -758,6 +765,7 @@ class JournalTests(unittest.TestCase):
                    WHERE stream_id=? AND sequence=2""",
                 (verify_event(forged), canonical_json_bytes(forged), "stream-1"),
             )
+            restore_event_update_trigger(db)
         with self.assertRaisesRegex(JournalError, "PARTIAL_BUNDLE_PREDECESSOR_MISMATCH"):
             self.journal.read_bundle("stream-1", first_sequence=2, last_sequence=2)
 
@@ -834,6 +842,7 @@ class JournalTests(unittest.TestCase):
                    WHERE stream_id=? AND sequence=1""",
                 (verify_event(forged_first), canonical_json_bytes(forged_first), "stream-1"),
             )
+            restore_event_update_trigger(db)
         third = self.event(sequence=3, previous=verify_event(second))
         with self.assertRaises(JournalError):
             self.journal.append(third)
@@ -898,6 +907,7 @@ class JournalTests(unittest.TestCase):
             raw = db.execute("SELECT canonical_event FROM rec_events WHERE sequence=1").fetchone()[0]
             db.execute("UPDATE rec_events SET canonical_event=? WHERE sequence=1",
                        (b" " + bytes(raw),))
+            restore_event_update_trigger(db)
         with self.assertRaisesRegex(JournalError, "NON_CANONICAL_STORED_EVENT"):
             self.journal.verify_stream("stream-1")
 
@@ -987,6 +997,7 @@ class JournalTests(unittest.TestCase):
                    WHERE stream_id=? AND sequence=1""",
                 (verify_event(forged), canonical_json_bytes(forged), "stream-1"),
             )
+            restore_event_update_trigger(db)
         with self.assertRaisesRegex(JournalError, "STORED_EVENT_METADATA_MISMATCH"):
             self.journal.verify_stream("stream-1")
 
@@ -995,6 +1006,7 @@ class JournalTests(unittest.TestCase):
         with sqlite3.connect(self.path) as db:
             db.execute("DROP TRIGGER rec_events_no_update")
             db.execute("UPDATE rec_events SET task_id='other-task' WHERE sequence=1")
+            restore_event_update_trigger(db)
         with self.assertRaisesRegex(JournalError, "STORED_EVENT_METADATA_MISMATCH"):
             self.journal.verify_stream("stream-1")
 
@@ -1021,6 +1033,7 @@ class JournalTests(unittest.TestCase):
                 "UPDATE rec_events SET canonical_event=? WHERE sequence=1",
                 (sqlite3.Binary(b"x" * (MAX_EVENT_BYTES + 1)),),
             )
+            restore_event_update_trigger(db)
         with self.assertRaisesRegex(JournalError, "STORED_EVENT_EXCEEDS_MAX_EVENT_BYTES"):
             self.journal.read_bundle("stream-1", first_sequence=2, last_sequence=2)
 
@@ -1043,6 +1056,7 @@ class JournalTests(unittest.TestCase):
                 "UPDATE rec_events SET canonical_event=? WHERE sequence=1",
                 (sqlite3.Binary(b"x" * (MAX_EVENT_BYTES + 1)),),
             )
+            restore_event_update_trigger(db)
         with patch("rec_journal.create_bundle", side_effect=AssertionError("Bundle construction reached")):
             with self.assertRaisesRegex(JournalError, "JOURNAL_READ_EVENT_TOO_LARGE"):
                 self.journal.read_bundle("stream-1")
@@ -1056,6 +1070,7 @@ class JournalTests(unittest.TestCase):
                 "UPDATE rec_events SET canonical_event=? WHERE sequence=1",
                 (oversized_text,),
             )
+            restore_event_update_trigger(db)
         with patch("rec_journal.create_bundle", side_effect=AssertionError("Bundle construction reached")):
             with self.assertRaisesRegex(JournalError, "JOURNAL_READ_EVENT_TOO_LARGE"):
                 self.journal.read_bundle("stream-1")
@@ -1068,6 +1083,7 @@ class JournalTests(unittest.TestCase):
                 "UPDATE rec_events SET canonical_event=? WHERE sequence=1",
                 (sqlite3.Binary(b"x" * (MAX_EVENT_BYTES + 1)),),
             )
+            restore_event_update_trigger(db)
         with self.assertRaisesRegex(JournalError, "STORED_EVENT_EXCEEDS_MAX_EVENT_BYTES"):
             self.journal.verify_stream("stream-1")
 
@@ -1076,6 +1092,7 @@ class JournalTests(unittest.TestCase):
         with sqlite3.connect(self.path) as db:
             db.execute("DROP TRIGGER rec_events_no_update")
             db.execute("UPDATE rec_events SET canonical_event='not-a-blob' WHERE sequence=1")
+            restore_event_update_trigger(db)
         with self.assertRaisesRegex(JournalError, "STORED_EVENT_BLOB_TYPE_INVALID"):
             self.journal.verify_stream("stream-1")
 
@@ -1085,6 +1102,7 @@ class JournalTests(unittest.TestCase):
             db.execute("DROP TRIGGER rec_events_no_update")
             db.execute("UPDATE rec_events SET event_hash=? WHERE sequence=1",
                        (sqlite3.Binary(b"x" * 64),))
+            restore_event_update_trigger(db)
         with self.assertRaisesRegex(JournalError, "STORED_EVENT_METADATA_TYPE_INVALID"):
             self.journal.verify_stream("stream-1")
 
@@ -1093,6 +1111,7 @@ class JournalTests(unittest.TestCase):
         with sqlite3.connect(self.path) as db:
             db.execute("DROP TRIGGER rec_events_no_update")
             db.execute("UPDATE rec_events SET event_hash=? WHERE sequence=1", ("0" * 64,))
+            restore_event_update_trigger(db)
         with self.assertRaisesRegex(JournalError, "STORED_EVENT_HASH_COLUMN_MISMATCH"):
             self.journal.verify_stream("stream-1")
 
@@ -1101,7 +1120,8 @@ class JournalTests(unittest.TestCase):
         with sqlite3.connect(path) as db:
             db.execute("""CREATE TABLE test_audit_sink (
                 audit_id INTEGER PRIMARY KEY, action TEXT NOT NULL,
-                subject_id TEXT NOT NULL, outcome TEXT NOT NULL)""")
+                subject_id TEXT NOT NULL, outcome TEXT NOT NULL,
+                detail_json TEXT NOT NULL DEFAULT '{}')""")
             db.execute("PRAGMA journal_mode=WAL")
         barrier = threading.Barrier(2)
         results = []
