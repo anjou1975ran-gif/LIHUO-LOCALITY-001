@@ -15,7 +15,7 @@ This is a public partnership package. It explains LIHUO's research positions, pu
 ### Essential reading
 
 1. [Formal public statement by DaMing Ran: Humanity and the AI World](../official-statement/INDEX.md) — multilingual statement index.
-   - [Traditional Chinese original](../official-statement/zh-TW.md)
+   - [Traditional Chinese original](../../../zh/08-contact/official-statement/zh-TW.md)
    - [English declaration](../official-statement/en.md)
 2. [Commercial Invitation](01_COMMERCIAL_INVITATION.md)
 3. [What LIHUO Has Found](02_DISCOVERIES.md)
