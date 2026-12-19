@@ -16,6 +16,7 @@
 - [社會與治理](society-and-governance/README.md)
 - [工程與實踐](engineering-and-practice/README.md)
 - [個人故事與歷史案例](personal-stories/README.md)
+- [理火協議｜人與 AI 關係法母法](lihuo-protocol/README.md)
 
 ## 來源清冊
 
