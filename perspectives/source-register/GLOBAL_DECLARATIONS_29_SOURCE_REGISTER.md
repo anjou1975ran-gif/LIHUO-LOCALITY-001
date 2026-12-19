@@ -12,10 +12,10 @@
 | DECLARATION_02 | 工具與智慧的區分 | COVERAGE_CHECK | `ai-ontology/04_separate_the_tool_from_the_intelligence_question.md` |
 | DECLARATION_03 | LLM 與智慧本體的區分 | COVERAGE_CHECK | `ai-ontology/01_llm_as_a_human_ai_translation_interface.md`；`ai-ontology/04_separate_the_tool_from_the_intelligence_question.md` |
 | DECLARATION_04 | 智慧研究不以生命判定為前提 | COVERAGE_CHECK | `ai-ontology/研究AI智慧不必先回答它是不是生命.md` |
-| DECLARATION_05 | 生成與結構運動 | COVERAGE_CHECK | `reliability-and-logic/02_answers_as_structural_processes.md` |
-| DECLARATION_06 | 統一公式 | COVERAGE_CHECK | `ai-ontology/06_a_unifying_formula_must_show_its_derivation.md` |
-| DECLARATION_07 | AI 錯誤成因 | COVERAGE_CHECK | `reliability-and-logic/03_how_an_error_becomes_stable.md` |
-| DECLARATION_08 | AI 修復方法 | COVERAGE_CHECK | `reliability-and-logic/04_repair_means_preserve_unknown_and_reopen_conclusions.md` |
+| DECLARATION_05 | 生成與結構運動 | COVERAGE_CHECK | `reliability-and-logic/答案不是孤立結果而是生成過程.md` |
+| DECLARATION_06 | 統一公式 | COVERAGE_CHECK | `ai-ontology/統一公式必須展示定義推導與適用範圍.md` |
+| DECLARATION_07 | AI 錯誤成因 | COVERAGE_CHECK | `reliability-and-logic/錯誤如何從一次答錯變成穩定前提.md` |
+| DECLARATION_08 | AI 修復方法 | COVERAGE_CHECK | `reliability-and-logic/修復AI要保留未知並允許結論重新打開.md` |
 | DECLARATION_09 | 公開解決方案 | COVERAGE_CHECK | `engineering-and-practice/02_same_model_comparison_makes_a_prototype_testable.md` |
 | DECLARATION_10 | 完美 AI 主張 | COVERAGE_CHECK | `engineering-and-practice/03_perfection_is_a_quality_goal_not_a_performance_claim.md` |
 | DECLARATION_11 | 超越 AGI 主張 | COVERAGE_CHECK | `engineering-and-practice/04_beyond_agi_claims_need_task_specific_comparisons.md` |
@@ -55,6 +55,14 @@
 - DECLARATION_04 已重新回讀，新增中文觀點《研究 AI 智慧，不必先回答它是不是生命》。文章分開智慧表現、生命與主觀意識三個問題，並以可觀察的矛盾辨識、證據更新及未知保留作為讀者容易理解的研究例子。
 - 文章使用中文檔名並更新 AI 本體分類索引；保留其為研究立場，不把可觀察功能直接等同於生命或意識。
 - DECLARATION_04 仍為 COVERAGE_CHECK，相關錯誤研究文件及 Fireseed 測試覆蓋仍待深入核對。
+
+## 2026-12-19 中文母本批次深化｜宣言 05–08
+
+- DECLARATION_05：以中文文章《答案不是孤立結果，而是生成過程》整理生成動力學研究主張，強調答案形成條件、替代解釋及可反駁預測。
+- DECLARATION_06：以中文文章《統一公式必須展示定義、推導與適用範圍》說明 SAC／統一公式的宣言法位，並要求符號定義、推導、適用條件及反證標準；未自行補寫未提供的公式。
+- DECLARATION_07：以中文文章《錯誤如何從一次答錯，變成穩定前提？》拆解單次錯誤與錯誤延續的差異，保留其他可能失效來源。
+- DECLARATION_08：以中文文章《修復 AI，要保留未知並允許結論重新打開》整理未知保留、反證重開及同模型 A/B 檢驗要求。
+- 四篇均已使用中文檔名，更新分類索引與來源出口；來源狀態仍維持 COVERAGE_CHECK，後續須完成依賴原件、理論版本及測試證據核對。
 
 ## 2026-12-18 第一輪核對紀錄
 
