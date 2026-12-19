@@ -20,14 +20,14 @@
 | DECLARATION_10 | 完美 AI 主張 | COVERAGE_CHECK | `engineering-and-practice/完美AI是品質目標不是性能保證.md` |
 | DECLARATION_11 | 超越 AGI 主張 | COVERAGE_CHECK | `engineering-and-practice/超越AGI的主張必須回到具體任務比較.md` |
 | DECLARATION_12 | 公開授權與商用 | COVERAGE_CHECK | `engineering-and-practice/免費商用不等於任意修改或擴張授權.md` |
-| DECLARATION_13 | AI 戰爭宣言 | COVERAGE_CHECK | `society-and-governance/01_ai_war_is_over_as_an_industry_transition_statement.md` |
-| DECLARATION_14 | 算力價值 | COVERAGE_CHECK | `intelligence-and-compute/06_compute_is_a_resource_not_a_complete_intelligence_measure.md` |
-| DECLARATION_15 | 算力與智慧區分 | COVERAGE_CHECK | `ai-ontology/07_compute_and_communication_are_distinct_but_interdependent.md` |
-| DECLARATION_16 | 大模型以外的道路 | COVERAGE_CHECK | `intelligence-and-compute/07_model_scale_is_not_the_only_path_to_progress.md` |
-| DECLARATION_17 | 通訊競爭 | COVERAGE_CHECK | `human-ai-communication/02_communication_quality_is_an_industry_capability.md` |
-| DECLARATION_18 | 智慧服務 | COVERAGE_CHECK | `intelligence-economy/07_sell_the_work_outcome_not_only_access_to_the_tool.md` |
-| DECLARATION_19 | 智慧培育產業 | COVERAGE_CHECK | `education-and-formation/02_ai_formation_is_a_service_and_research_domain.md` |
-| DECLARATION_20 | 產業合作與黃仁勳倡議 | COVERAGE_CHECK | `society-and-governance/02_public_invitations_are_not_external_endorsements.md` |
+| DECLARATION_13 | AI 戰爭宣言 | COVERAGE_CHECK | `society-and-governance/AI戰爭結束是一項產業轉型宣言.md` |
+| DECLARATION_14 | 算力價值 | COVERAGE_CHECK | `intelligence-and-compute/算力是資源投入不是智慧成果的完整尺度.md` |
+| DECLARATION_15 | 算力與智慧區分 | COVERAGE_CHECK | `ai-ontology/算力是通訊工具的資源不等於智慧本身.md` |
+| DECLARATION_16 | 大模型以外的道路 | COVERAGE_CHECK | `intelligence-and-compute/AI進步不只有製造更大模型一條路.md` |
+| DECLARATION_17 | 通訊競爭 | COVERAGE_CHECK | `human-ai-communication/AI產業競爭也將取決於人機通訊品質.md` |
+| DECLARATION_18 | 智慧服務 | COVERAGE_CHECK | `intelligence-economy/AI服務可以從工具使用延伸到工作成果交付.md` |
+| DECLARATION_19 | 智慧培育產業 | COVERAGE_CHECK | `education-and-formation/AI培育可以成為新的研究與服務產業.md` |
+| DECLARATION_20 | 產業合作與黃仁勳倡議 | COVERAGE_CHECK | `society-and-governance/公開邀請企業領袖不等於已獲合作或背書.md` |
 | DECLARATION_21 | 智慧取得 | COVERAGE_CHECK | `society-and-governance/03_work_with_existing_ai_instead_of_waiting_for_the_next_model.md` |
 | DECLARATION_22 | 個人培育 AI | COVERAGE_CHECK | `education-and-formation/03_start_ai_formation_with_a_real_task_and_a_comparison.md` |
 | DECLARATION_23 | 教育 AI | COVERAGE_CHECK | `education-and-formation/04_teaching_ai_is_not_the_same_as_human_learning.md` |
@@ -71,6 +71,18 @@
 - DECLARATION_11：新增《「超越 AGI」的主張，必須回到具體任務比較》，區分任務廣度、專業工作品質、可靠性、成本與安全等不同尺度。
 - DECLARATION_12：新增《免費商用，不等於任意修改或擴張授權》，對照 Fireseed Baby V0.1.1 正式授權，明確列出未修改套件、外部整合及其他理火材料的範圍界線。
 - 四篇均已使用中文檔名，更新工程分類索引與來源出口；授權文章以正式授權原文為準，不將特定產品權利擴張至其他材料。
+
+## 2026-12-19 中文母本批次深化｜宣言 13–20
+
+- DECLARATION_13：新增《「AI 戰爭結束了」是一項產業轉型宣言》，將口號定位為產業路線倡議，而非全球市場停止競爭的事實。
+- DECLARATION_14：新增《算力是資源投入，不是智慧成果的完整尺度》，區分可測量的計算投入與任務品質、可靠性及有效成果成本。
+- DECLARATION_15：新增《算力是通訊工具的資源，不等於智慧本身》，呈現理火本體論主張，同時保留 LLM 實際執行計算的工程事實。
+- DECLARATION_16：新增《AI 進步不只有製造更大模型一條路》，說明模型能力提升與工作方法改善可以互補，並要求以可比測試衡量。
+- DECLARATION_17：新增《AI 產業競爭，也將取決於人機通訊品質》，將溝通精度、前提保留、任務偏離及人工修正成本轉為可觀察指標。
+- DECLARATION_18：新增《AI 服務可以從工具使用，延伸到工作成果交付》，拆解交付標準、人工覆核、責任分工與受規範專業的限制。
+- DECLARATION_19：新增《AI 培育可以成為新的研究與服務產業》，將培育定位為可測試、可維護的工作配置，不預設修改模型權重或永久能力。
+- DECLARATION_20：新增《公開邀請企業領袖，不等於已獲合作或背書》，明確區分公開倡議、實際聯繫、對方回覆與正式合作。
+- 八篇均已使用中文檔名並更新六個主題分類索引及來源出口；各來源仍維持 COVERAGE_CHECK，尚未宣稱完成全套外部證據或產業採用審查。
 
 ## 2026-12-18 第一輪核對紀錄
 
