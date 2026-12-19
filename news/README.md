@@ -2,7 +2,17 @@
 
 [返回 LIHUO NEWS & PRESS｜公共資訊與思想發布中心](../news-press/README.md)｜[繁體中文](../news-press/zh/README.md)｜[日本語](../news-press/ja/README.md)｜[English](../news-press/en/README.md)
 
-本區是統合 NEWS & PRESS 中心下的 NEWS 職能區，收錄新聞、事件、公開聲明、新聞稿、媒體資料包與 RSS。它保留新聞檔案與時間脈絡，但不再作為與 PRESS 並列的獨立總入口。
+## NEWS Function｜NEWS 職能｜NEWS の役割
+
+| 繁體中文｜ZH | English｜EN | 日本語｜JA |
+|---|---|---|
+| NEWS 是統合 NEWS & PRESS 中心下的新聞與公共資訊職能區，收錄新聞、事件、公開聲明、新聞稿、媒體資料包及 RSS。此處保留新聞檔案與時間脈絡，不再作為獨立總入口。 | NEWS is the news and public-information function within the unified NEWS & PRESS center. It contains news, events, public statements, press releases, media kits, and RSS feeds. It preserves the news archive and chronology but is no longer a separate top-level gateway. | NEWS は統合 NEWS & PRESS センター内のニュース・公共情報機能です。ニュース、出来事、公開声明、プレスリリース、メディア資料、RSS を収録します。ニュース記録と時系列を保持しますが、独立した総合入口ではありません。 |
+
+| 繁體中文｜ZH | English｜EN | 日本語｜JA |
+|---|---|---|
+| 本索引的歷史新聞及新聞資料依原始發布語言與版本保存。各篇文章未必同時具備三語版本；請以文件內實際標示為準，不以三語並列的索引頁推定文章已完成翻譯。 | Historical news items and media materials are retained in their original publication languages and versions. Not every item is available in all three languages; consult each document's actual language and version labels. A trilingual index does not imply that every article has been translated. | 過去のニュース記事とメディア資料は、原公開時の言語・版を保持します。すべての記事が三言語で提供されるわけではありません。各文書に記載された言語と版を確認してください。索引が三言語併記であっても、全記事の翻訳完了を意味しません。 |
+
+
 
 **其他主要專區：** [理火理論](../press/theory/V3/README.md)｜[十二篇審計](../research/audits/README.md)｜[多觀點論述（ISSUE #111 工作分支）](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/tree/issue-111-timeless-perspectives/perspectives)｜[QA 快速入口](../qa/README.md)
 
