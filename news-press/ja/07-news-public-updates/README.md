@@ -9,6 +9,7 @@
 - [03｜AI投資価値の測定](tw-media-20261203/03_AI_INVESTMENT_VALUE_MEASUREMENT.md)
 - [04｜中小企業のAI導入と実際の価値](tw-media-20261203/04_SME_AI_ADOPTION_REAL_VALUE.md)
 - [05｜教育におけるAIと答えの形成過程](tw-media-20261203/05_AI_EDUCATION_LEARNING_PROCESS.md)
+- [06｜AIと仕事：初級職と最初の専門経験](tw-media-20261203/06_AI_WORK_AND_ENTRY_LEVEL_JOBS.md)
 
 ## 日本語資料
 
