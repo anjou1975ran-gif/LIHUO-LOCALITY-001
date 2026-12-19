@@ -819,5 +819,29 @@ class CognitivePortTests(unittest.TestCase):
             )
 
 
+    def test_describe_method_returns_detached_nested_snapshot(self):
+        catalog = [method()]
+        result = describe_method(
+            catalog, [grant(action="READ")], method_id="math.formal",
+            version="1.0.0", actor_id="actor-a", data_domain="PROJECT_SCOPED",
+            data_scope="project-1", destination="SELF", now_ms=1000,
+        )
+        result["procedure_contract"]["mode"] = "mutated"
+        self.assertEqual(catalog[0]["procedure_contract"]["mode"], "adaptive")
+        validate_method_descriptor(catalog[0])
+
+    def test_describe_equipment_returns_detached_nested_snapshot(self):
+        catalog = [equipment()]
+        result = describe_equipment(
+            catalog, [grant(resource="lean@4.0", action="READ")],
+            equipment_id="lean", version="4.0", actor_id="actor-a",
+            data_domain="PROJECT_SCOPED", data_scope="project-1",
+            destination="SELF", now_ms=1000,
+        )
+        result["data_handling"]["retention"] = "mutated"
+        self.assertEqual(catalog[0]["data_handling"]["retention"], "none")
+        validate_equipment_descriptor(catalog[0])
+
+
 if __name__ == "__main__":
     unittest.main()
