@@ -261,3 +261,32 @@ class RECL2:
             raise rejected
         raise RECError("RECONCILIATION_REQUIRED")
 
+    def reconcile(self,scope,task,segment,actor,operation,key,payload):
+        vals=tuple(map(ident,(scope,task,segment,actor,operation,key))); dg=digest(payload)
+        with self.session() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                r=c.execute("SELECT * FROM idempotency WHERE scope=? AND task_id=? AND segment_id=? AND actor_id=? AND operation=? AND idem_key=?",vals).fetchone()
+                if r and r["request_digest"]!=dg: raise RECError("CONFLICT")
+                if not r:
+                    # No idempotency row means the single T3 transaction did not commit.
+                    # Consume the key as REJECTED so it cannot be repurposed.
+                    idem=c.execute("INSERT INTO idempotency(scope,task_id,segment_id,actor_id,operation,idem_key,request_digest,state) VALUES(?,?,?,?,?,?,?,'REJECTED')",(*vals,dg)).lastrowid
+                    c.execute("COMMIT")
+                    return {"state":"REJECTED","resolution":"RECONCILED_NOT_APPLIED","idempotency_id":idem}
+                e=c.execute("SELECT * FROM local_effect WHERE idem_id=?",(r["id"],)).fetchone()
+                if r["state"]=="APPLIED" and e and e["request_digest"]==dg and r["receipt"]:
+                    receipt=json.loads(r["receipt"]); c.execute("COMMIT")
+                    return {"state":"APPLIED","receipt":receipt}
+                if r["state"]=="REJECTED" and not e:
+                    c.execute("COMMIT")
+                    return {"state":"REJECTED","resolution":"RECONCILED_NOT_APPLIED"}
+                if r["state"]=="RESERVED" and not e:
+                    # Legacy durable reservation from the pre-correction implementation.
+                    c.execute("UPDATE idempotency SET state='REJECTED' WHERE id=? AND state='RESERVED'",(r["id"],))
+                    c.execute("COMMIT")
+                    return {"state":"REJECTED","resolution":"RECONCILED_NOT_APPLIED"}
+                raise RECError("RECONCILIATION_REQUIRED")
+            except:
+                if c.in_transaction: c.execute("ROLLBACK")
+                raise
