@@ -31,6 +31,12 @@
 - [AI Intelligence Black Box は隠れた Agent ではなく機能的研究尺度である](ai-ontology/25_ai_intelligence_black_box_is_a_functional_research_scale_not_a_hidden_agent_JA.md)
 - [潜在的な構造能力は仮説であり、隠れた能力の読出しではない](ai-ontology/26_latent_structural_competence_is_a_hypothesis_not_a_hidden_capacity_readout_JA.md)
 
+
+## 日本語資料｜人間と AI のコミュニケーション
+
+- [人間と AI のコミュニケーションを検証可能な方法として扱う](human-ai-communication/01_logical_communication_as_a_testable_method.md)
+- [自然言語は、人間に機械の世界を操作する新たな入口をもたらす](human-ai-communication/04_natural_language_is_a_new_interface_to_machine_work.md)
+
 ## 他の論点群
 
 仕事と運用者、人間と AI のコミュニケーション、知能と計算資源、信頼性と論理、社会とガバナンスに関する記事は、中国語原典と英語版の対応関係を確認しながら順次追加します。未翻訳の記事を日本語版が存在するものとして表示しません。
