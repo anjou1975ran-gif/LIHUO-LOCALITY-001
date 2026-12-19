@@ -405,22 +405,35 @@ def propose_selection(task_brief: Any, methods: list[dict],
 
 
 def authorize_selection(proposal: dict, grants: list[dict], *,
-                        actor_id: str, data_domain: str, data_scope: str,
+                        task_brief: dict, methods: list[dict],
+                        equipment: list[dict], actor_id: str,
+                        data_domain: str, data_scope: str,
                         destination: str, now_ms: int) -> list[str]:
-    """Return refs with exact INVOKE grants; does not invoke them."""
+    """Check exact INVOKE grants against a freshly recomputed proposal.
+
+    The caller must supply the authoritative task brief and catalog snapshots,
+    not values copied from the mutable proposal. A changed candidate, status,
+    method reference or equipment dependency fails closed. This remains a
+    deterministic prototype: the Host must authenticate and bind those inputs.
+    """
     if type(proposal) is not dict or proposal.get("selection_state") != "PROPOSAL_ONLY":
         raise PortError("INVALID_SELECTION_PROPOSAL")
-    if (proposal.get("actor_id") != actor_id
-            or proposal.get("data_domain") != data_domain
-            or proposal.get("data_scope") != data_scope
-            or proposal.get("destination") != destination):
+    if type(task_brief) is not dict or type(methods) is not list or type(equipment) is not list:
+        raise PortError("INVALID_SELECTION_SOURCE_INPUTS")
+    canonical_proposal = propose_selection(task_brief, methods, equipment)
+    if proposal != canonical_proposal:
+        raise PortError("SELECTION_PROPOSAL_MISMATCH")
+    if (canonical_proposal.get("actor_id") != actor_id
+            or canonical_proposal.get("data_domain") != data_domain
+            or canonical_proposal.get("data_scope") != data_scope
+            or canonical_proposal.get("destination") != destination):
         raise PortError("SELECTION_PRINCIPAL_OR_SCOPE_MISMATCH")
     if data_domain not in SCOPES:
         raise PortError("INVALID_DATA_DOMAIN")
     if type(grants) is not list:
         raise PortError("GRANTS_NOT_LIST")
     authorized = []
-    candidates = proposal.get("candidates")
+    candidates = canonical_proposal.get("candidates")
     if type(candidates) is not list:
         raise PortError("INVALID_SELECTION_CANDIDATES")
     for candidate in candidates:
