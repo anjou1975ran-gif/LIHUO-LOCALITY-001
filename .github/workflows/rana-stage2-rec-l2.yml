@@ -1,0 +1,76 @@
+name: RANA Stage 2 REC-L2 exact-source tests
+
+on:
+  push:
+    branches:
+      - feat/rana-stage2-rec-l2-exact-ci
+    paths:
+      - ".github/workflows/rana-stage2-rec-l2.yml"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rec-l2-exact-source:
+    name: REC-L2 exact source (Python 3.12)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout runner repository
+        uses: actions/checkout@v4
+
+      - name: Checkout immutable RANA REC-L2 source
+        uses: actions/checkout@v4
+        with:
+          repository: anjou1975ran-gif/LIHUOAISYS
+          ref: 1caa97cffb7bd94dc076f3413bf5002099ac00e8
+          path: rana-stage2-source
+
+      - name: Verify exact source blobs
+        shell: bash
+        working-directory: rana-stage2-source
+        run: |
+          set -euo pipefail
+          declare -A expected=(
+            ["理火工程部/RANA/A-NH-CLEAN/rec_l2.py"]="7fe8b205b5d6a2eac0a387d932f96c26344558a8"
+            ["理火工程部/RANA/A-NH-CLEAN/test_rec_l2.py"]="8fd300d11e87b05c03b2d1a5d696ef4abfa24aac"
+          )
+          for path in "\${!expected[@]}"; do
+            actual="$(git rev-parse "HEAD:$path")"
+            echo "$path expected=\${expected[$path]} actual=$actual"
+            test "$actual" = "\${expected[$path]}"
+          done
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Record runtime and SQLite profile
+        run: |
+          python --version
+          python -c "import sqlite3,platform; print('SQLite',sqlite3.sqlite_version); print('Platform',platform.platform())"
+
+      - name: Compile exact REC-L2 source
+        working-directory: rana-stage2-source/理火工程部/RANA/A-NH-CLEAN
+        run: python -m py_compile rec_l2.py test_rec_l2.py
+
+      - name: Execute exact REC-L2 tests
+        working-directory: rana-stage2-source/理火工程部/RANA/A-NH-CLEAN
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest -v test_rec_l2 2>&1 | tee rec-l2-test-output.log
+
+      - name: Upload exact-source execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rana-stage2-rec-l2-exact-source-evidence
+          path: rana-stage2-source/理火工程部/RANA/A-NH-CLEAN/rec-l2-test-output.log
+          if-no-files-found: warn
+          retention-days: 90
