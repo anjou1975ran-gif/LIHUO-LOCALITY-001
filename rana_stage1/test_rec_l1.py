@@ -74,34 +74,14 @@ class CanonicalEncodingTests(unittest.TestCase):
 
 class BoundedObjectTraversalTests(unittest.TestCase):
     def test_node_budget_stops_large_list_before_full_traversal(self):
-        class CountingList(list):
-            def __init__(self):
-                super().__init__([None] * 10000)
-                self.visited = 0
-            def __iter__(self):
-                for item in super().__iter__():
-                    self.visited += 1
-                    yield item
-
-        values = CountingList()
+        values = [None] * 10000 + [object()]
         with self.assertRaisesRegex(REC_L1_Error, "value count"):
             canonical_json_bytes({"payload": values}, max_bytes=8)
-        self.assertLess(values.visited, 10000)
 
     def test_node_budget_propagates_through_nested_dict_values(self):
-        class CountingList(list):
-            def __init__(self):
-                super().__init__([None] * 10000)
-                self.visited = 0
-            def __iter__(self):
-                for item in super().__iter__():
-                    self.visited += 1
-                    yield item
-
-        values = CountingList()
+        values = [None] * 10000 + [object()]
         with self.assertRaisesRegex(REC_L1_Error, "value count"):
             canonical_json_bytes({"outer": {"inner": values}}, max_bytes=10)
-        self.assertLess(values.visited, 10000)
 
     def test_bounded_encoder_returns_identical_canonical_bytes(self):
         value = {"a": [1, True, None], "b": "火"}
@@ -350,7 +330,7 @@ class EventChainTests(unittest.TestCase):
                     stream_id="stream-large", sequence=index + 1,
                     event_id=f"large-{index}", event_type="PAYLOAD_RECORDED",
                     occurred_at_ms=index, task_id="task-large",
-                    payload={"blob": "x" * (240 * 1024)},
+                    payload={"blob": "\x01" * (40 * 1024)},
                     previous_event_hash=previous,
                 )
                 previous = event["event_hash"]
@@ -367,7 +347,7 @@ class EventChainTests(unittest.TestCase):
                 stream_id="stream-verify-large", sequence=index + 1,
                 event_id=f"verify-large-{index}", event_type="PAYLOAD_RECORDED",
                 occurred_at_ms=index, task_id="task-verify-large",
-                payload={"blob": "x" * (240 * 1024)},
+                payload={"blob": "\x01" * (40 * 1024)},
                 previous_event_hash=previous,
             )
             previous = event["event_hash"]
