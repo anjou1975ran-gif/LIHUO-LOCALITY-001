@@ -2,6 +2,12 @@
 
 ## English public statements, media releases and explainers
 
+### Taiwan media series｜December 3, 2026
+
+- [01｜Taiwan's Next Semiconductor Opportunity](tw-media-20261203/01_SEMICONDUCTOR_INTELLIGENCE_VALUE_CHAIN.md)
+- [02｜The Next AI Competition: Reliable Intelligence on the Same Budget](tw-media-20261203/02_AI_COMPETITION_RELIABLE_INTELLIGENCE.md)
+- [03｜Measuring the Value of AI Investment](tw-media-20261203/03_AI_INVESTMENT_VALUE_MEASUREMENT.md)
+
 - [The AI War Is Over: A Path to Better AI Without New Hardware Investment](global-ai-war/en.md)
 - [The AI War Is Over!｜Global Logical Dialogue Declaration](AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201_EN.md)
 - [What Is AI, Why Does It Fail, and How Can We Work With It Logically?](global-explainer/en.md)
