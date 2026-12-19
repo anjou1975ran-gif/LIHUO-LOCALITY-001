@@ -8,6 +8,14 @@ This collection presents distinct viewpoints and permits disagreement. Publicati
 The English AI-ontology series includes articles on the human–AI translation interface, logical entities as an operational classification, unfinished structures, tools versus intelligence, intelligence without presuming biological life, formula derivation, compute and communication, stability, relation-first explanation, subject continuity, constraints, and related topics.
 
 ### Society and governance
+- [AI Protocol Proposals Require Open Deliberation](society-and-governance/09_ai_agreement_proposals_require_open_deliberation_and_consent.md)
+- [Public Download Does Not Extend an Older License Automatically](society-and-governance/10_public_download_does_not_automatically_extend_a_license_to_a_new_package.md)
+- [Individual Academic Support Is Not Institutional Endorsement](society-and-governance/11_individual_academic_support_is_not_institutional_endorsement.md)
+- [Sunk Costs Do Not Prove Future Technical Necessity](society-and-governance/12_sunk_costs_do_not_prove_future_technical_necessity.md)
+- [Audit Public Decisions Without Claiming Private Motives](society-and-governance/13_audit_public_decisions_without_claiming_private_motives.md)
+- [One Open License Does Not Open Every Work in a Project](society-and-governance/14_one_open_license_does_not_open_every_work_in_a_project.md)
+- [A Social Guest Card Is Not an Identity Credential](society-and-governance/18_social_guest_cards_are_context_notes_not_identity_credentials.md)
+- [AI Can Help Externalize Thought, but It Is Not a Therapist](society-and-governance/19_ai_can_help_externalize_thought_but_is_not_a_therapist.md)
 - [A Better Answer Does Not Grant Authority to Change the World](society-and-governance/15_a_better_answer_does_not_grant_authority_to_change_the_world.md)
 - [Responsibility Is Distributed Across the Decision Chain](society-and-governance/16_responsibility_is_distributed_across_the_decision_chain.md)
 - [Revising a Conclusion Does Not Erase Its History](society-and-governance/17_revising_a_conclusion_does_not_erase_its_history.md)
