@@ -43,13 +43,15 @@ jobs:
           python --version
           uname -a
       - name: Compile exact sources
+        working-directory: rana_stage1
         run: |
-          python -m py_compile rana_stage1/rec_l1.py rana_stage1/rec_semantic.py rana_stage1/rec_journal.py rana_stage1/test_rec_l1.py rana_stage1/test_rec_journal.py
+          python -m py_compile rec_l1.py rec_semantic.py rec_journal.py test_rec_l1.py test_rec_journal.py
       - name: Execute REC-L1 and Journal/Semantic tests
+        working-directory: rana_stage1
         shell: bash
         run: |
           set -o pipefail
-          python -m unittest -v rana_stage1/test_rec_l1.py rana_stage1/test_rec_journal.py 2>&1 | tee rana-stage1-test-output.log
+          python -m unittest -v test_rec_l1.py test_rec_journal.py 2>&1 | tee rana-stage1-test-output.log
       - name: Upload execution evidence
         if: always()
         uses: actions/upload-artifact@v4
