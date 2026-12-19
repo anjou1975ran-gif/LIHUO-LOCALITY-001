@@ -9,6 +9,7 @@
 - [03｜Measuring the Value of AI Investment](tw-media-20261203/03_AI_INVESTMENT_VALUE_MEASUREMENT.md)
 - [04｜Measuring Real Value in SME AI Adoption](tw-media-20261203/04_SME_AI_ADOPTION_REAL_VALUE.md)
 - [05｜AI in Education: How Answers Are Formed](tw-media-20261203/05_AI_EDUCATION_LEARNING_PROCESS.md)
+- [06｜AI and Work: Entry-Level Jobs and First Professional Experience](tw-media-20261203/06_AI_WORK_AND_ENTRY_LEVEL_JOBS.md)
 
 - [The AI War Is Over: A Path to Better AI Without New Hardware Investment](global-ai-war/en.md)
 - [The AI War Is Over!｜Global Logical Dialogue Declaration](AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201_EN.md)
