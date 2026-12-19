@@ -28,8 +28,8 @@ jobs:
         working-directory: vendor/rana-stage2-rec-l2
         run: |
           set -euo pipefail
-          actual_rec_l2="$(git rev-parse "HEAD:rec_l2.py")"
-          actual_tests="$(git rev-parse "HEAD:test_rec_l2.py")"
+          actual_rec_l2="$(git rev-parse "HEAD:vendor/rana-stage2-rec-l2/rec_l2.py")"
+          actual_tests="$(git rev-parse "HEAD:vendor/rana-stage2-rec-l2/test_rec_l2.py")"
           echo "rec_l2.py expected=7fe8b205b5d6a2eac0a387d932f96c26344558a8 actual=$actual_rec_l2"
           echo "test_rec_l2.py expected=8fd300d11e87b05c03b2d1a5d696ef4abfa24aac actual=$actual_tests"
           test "$actual_rec_l2" = "7fe8b205b5d6a2eac0a387d932f96c26344558a8"
