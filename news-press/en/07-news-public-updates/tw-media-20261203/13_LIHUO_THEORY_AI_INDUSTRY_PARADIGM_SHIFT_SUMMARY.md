@@ -652,3 +652,6 @@ Taiwan | December 3, 2026
 **Research status statement:** This article summarizes ReasoningFire's research claims and proposed industry direction. ReasoningFire 5.0 V0.2 is an external academic review draft; it does not mean that peer review or independent validation has been completed. All engineering effects and industry impacts should be subjected to reproducible comparative research.
 
 Media and research contact: reasoningfirelihuo@gmail.com
+
+
+[Traditional Chinese canonical text](../../../zh/07-news-public-updates/tw-media-20261203/13_LIHUO_THEORY_AI_INDUSTRY_PARADIGM_SHIFT_SUMMARY.md)
