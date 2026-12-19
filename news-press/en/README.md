@@ -22,7 +22,7 @@ NEWS and PRESS are unified as LIHUO's single public gateway. Their functions rem
 - **Status:** Not yet merged into main; this remains a working-draft destination.
 
 ### 4. QA｜One-page quick guide
-- [A quick introduction to LIHUO](../../qa/README.md)
+- [A quick introduction to LIHUO](../../qa/en/README.md)
 
 ## NEWS｜News and public information
 - [News index](../../news/README.md)
