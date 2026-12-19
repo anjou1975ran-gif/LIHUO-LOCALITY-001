@@ -21,9 +21,17 @@
 
 | Source | 性質 | 狀態 | 觀點出口 |
 |---|---|---|---|
+| Kuhn, L., Gal, Y., & Farquhar, S. (2022; revised 2023), [CLAM: Selective Clarification for Ambiguous Questions with Generative Language Models](https://arxiv.org/abs/2212.07769), arXiv:2212.07769 | 選擇性澄清；歧義偵測、追問及澄清後回答 | FULL_TEXT_READ / HISTORICAL_BASELINE / SCOPE_LIMITED | `human-ai-communication/06_a_narrow_problem_frame_can_suppress_entire_path_families.md` |
 | Kobalczyk, K., Astorga, N., Liu, T., & van der Schaar, M. (2025), [Active Task Disambiguation with LLMs](https://arxiv.org/abs/2502.04485), arXiv:2502.04485 | 主動任務消歧；以 Bayesian Experimental Design／Expected Information Gain 選擇澄清問題 | FULL_TEXT_READ / COMPARATIVE_SUPPORT / SCOPE_LIMITED | `human-ai-communication/06_a_narrow_problem_frame_can_suppress_entire_path_families.md` |
 
-### 研究內容及範圍
+### CLAM 研究內容及範圍
+
+- CLAM 將澄清流程分為歧義分類、提出澄清問題、取得補充、再回答四步；使用 Ambiguous TriviaQA、ClariQ、CLAQUA，主要模型為 text-davinci-002 與 davinci。
+- 作者報告，CLAM 在混合歧義與非歧義的 TriviaQA 任務上，使 adjusted accuracy 提升約 20 個百分點；其指標對清楚問題上的不必要追問施加懲罰。
+- 端到端資料集主要為 200 組 Ambiguous TriviaQA；自動化使用者由取得特權資訊的語言模型模擬；實作只做一輪澄清，反覆澄清列為未來方向；模型／API 版本屬 2022 時期。
+- 因此，CLAM 是選擇性澄清的歷史基準，不是跨前提族探索或模型內部 PATH FAMILY 的證明。
+
+### Active Task Disambiguation 研究內容及範圍
 
 - 論文將任務歧義定義為：符合明示需求的解集合 `H` 大於提問者真正接受的解集合 `H*`；並以資訊增益選擇能有效區分候選解的澄清問題。
 - 實驗包含 20 Questions 動物猜謎，以及把可執行單元測試作為外部評估器的程式生成。作者報告，在其設定下，EIG 方法優於直接隱式生成問題及部分 ToT 基準；程式生成使用 HumanEval／APPS 中挑選的 48 個非平凡任務，最多追加四項需求。
