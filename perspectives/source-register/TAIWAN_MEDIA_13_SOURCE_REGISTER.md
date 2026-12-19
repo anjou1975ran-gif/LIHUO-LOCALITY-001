@@ -11,8 +11,8 @@
 | 03 | AI 投資價值衡量 | COVERAGE_CHECK | `intelligence-and-compute/評估AI投資除了資本支出也要檢查技術成果.md` | 已回讀中文觀點文章；補入理火核心理論觀點，並分開財務指標與技術盡職調查；仍待聯合新聞網及富邦投顧論壇外部來源核對 |
 | 04 | 中小企業 AI 導入實際效益 | COVERAGE_CHECK | `intelligence-economy/AI導入要看工作流程是否真正改善.md` | 已回讀中文觀點文章，補入理火對生成結構的簡明介紹；原稿的中企署統計與輔導家數仍待回到官方來源核對。 |
 | 05 | AI 教育與答案形成 | COVERAGE_CHECK | `education-and-formation/教育不只教答案也要教如何形成與檢查答案.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 已回讀中文教育觀點文章，補入理火對智慧生成的簡明介紹；原稿中的曜衡工作自述未混入教育主文，教育部計畫、教學方案及研討會報導仍待外部來源核對。 |
-| 06 | AI 與初階工作入口 | COVERAGE_CHECK | `work-and-operator/AI改變工作也要保留新人的專業入門.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 已分開新人職涯入口與既有 AI 工作流程配置；原稿勞動市場統計及歸因限制仍待外部來源逐項核對 |
-| 07 | 人機操作師能力及認證提案 | COVERAGE_CHECK | `work-and-operator/人機操作是一種專業能力不只是提示詞.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 能力框架／認證倡議與工作環境配置工程觀點分開；原稿的既有政策與職缺數據仍待外部來源核對，未宣稱正式證照 |
+| 06 | AI 與初階工作入口 | COVERAGE_CHECK | `work-and-operator/AI改變工作也要保留新人的專業入門.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 已回讀中文文章，補入人類配置既有 AI 的工作方向；OECD、勞動部、主計總處及資策會相關數據仍待逐項核對，並保留統計與 AI 因果歸因的界線。 |
+| 07 | 人機操作師能力及認證提案 | COVERAGE_CHECK | `work-and-operator/人機操作是一種專業能力不只是提示詞.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 已回讀中文文章，補入理火理論與人機操作工作層的關係；六項能力及認證提案已保留，並明確不宣稱官方職稱或證照；行政院、數發部、中央社、Gallup/Lumina、Stanford AI Index 數據待外部核對。 |
 | 08 | 專業智慧商品化 | COVERAGE_CHECK | `intelligence-economy/專業經驗如何成為可重用的智慧資產.md`；`engineering-and-practice/06_configuring_existing_ai_is_not_retraining_the_base_model.md` | 已分開智慧資產商品化與既有模型配置的工程主張；需進一步核對權利、同意、著作權、營業秘密及授權依賴 |
 | 09 | 阿姆羅意象與智慧移轉 | COVERAGE_CHECK | `intelligence-economy/智慧移轉不是複製一個人而是整理專業方法.md` | 已分離文化比喻、專業方法移轉及科幻設定；日本人工智慧學會文章屬科幻／AI 評論，不是現實技術實證，仍待逐篇回讀與來源核驗 |
 | 10 | AI 機體製造與專業產品 | COVERAGE_CHECK | `intelligence-economy/專業AI是一套可交付的工作配置.md`；`intelligence-and-compute/05_ai_industry_has_distinct_value_layers.md` | 已分開專業 AI 產品交付與產業價值層；曜衡是既有基礎模型上的配置案例，不等於新基礎模型，型號及產品狀態仍待核對 |
@@ -22,8 +22,8 @@
 
 ## 本輪覆蓋回讀
 
-- 來源 01–05 的中文觀點文章已逐篇回讀；01–05 均補足與各自主題相關的理火理論核心介紹，並保留產業應用、教育設計、技術比較與理論主張之間的界線。
-- 來源 01–05 的文章均未使用公式堆疊，也未將產業或教育案例寫成理論驗證。來源外部新聞連結、官方統計、活動背景與引用資料仍待核對，因此五筆維持 COVERAGE_CHECK，不升格為 CONSUMED。
+- 來源 01–07 的中文觀點文章已逐篇回讀；依各自主題補足理火理論與人機協作方向的必要介紹，並保留產業應用、教育設計、勞動市場與技術比較之間的界線。
+- 來源 01–07 的文章均未使用公式堆疊，也未將產業、教育或就業案例寫成理論驗證。外部新聞連結、官方統計、政策及市場數據仍待核對，因此七筆維持 COVERAGE_CHECK，不升格為 CONSUMED。
 
 ## 來源層級與刪除判斷
 
