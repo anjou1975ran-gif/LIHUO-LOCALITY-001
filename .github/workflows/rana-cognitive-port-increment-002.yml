@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   cognitive-port-increment-002:
-    name: Exact-source 45-test replay (${{ matrix.os }})
+    name: Exact-source 47-test replay (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -35,7 +35,7 @@ jobs:
           set -euo pipefail
           declare -A expected=(
             ["rana_cognitive_port/cognitive_port.py"]="83a320e24ab2c8382d8669ba2a671198bd040c7f"
-            ["rana_cognitive_port/test_cognitive_port.py"]="eae2c190cab02cf5c9eafb83119ea6b11c88f48c"
+            ["rana_cognitive_port/test_cognitive_port.py"]="316c6f1fb2eab8eb659a7e632a79ca593de55a9e"
             ["rana_cognitive_port/cognitive_resource.schema.json"]="063af9be6029a67cef6a2ac48c3d46c37e979418"
             ["rana_cognitive_port/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
           )
