@@ -211,6 +211,7 @@ class RECL2:
     def apply_effect(self,attempt,scope,operation,idem_key,payload,now):
         attempt,scope,operation,idem_key=map(ident,(attempt,scope,operation,idem_key)); now=integer(now)
         body=canon(payload); dg=hashlib.sha256(body.encode()).hexdigest()
+        rejected=None
         with self.session() as c:
             c.execute("BEGIN IMMEDIATE")
             try:
@@ -220,62 +221,75 @@ class RECL2:
                 old=c.execute("SELECT * FROM idempotency WHERE scope=? AND task_id=? AND segment_id=? AND actor_id=? AND operation=? AND idem_key=?",key).fetchone()
                 if old:
                     if old["request_digest"]!=dg: raise RECError("CONFLICT")
-                    if old["state"]=="UNKNOWN": raise RECError("RECONCILIATION_REQUIRED")
+                    if old["state"]=="UNKNOWN" or old["state"]=="RESERVED":
+                        raise RECError("RECONCILIATION_REQUIRED")
                     if old["state"]=="REJECTED": raise RECError("KEY_CONSUMED")
                     if old["state"]=="APPLIED":
-                        self._replay_gate(c,a); receipt=json.loads(old["receipt"]); c.execute("COMMIT")
+                        effect=c.execute("SELECT * FROM local_effect WHERE idem_id=?",(old["id"],)).fetchone()
+                        if not effect or effect["request_digest"]!=dg or not old["receipt"]:
+                            raise RECError("RECONCILIATION_REQUIRED")
+                        self._replay_gate(c,a); receipt=json.loads(old["receipt"])
+                        c.execute("COMMIT")
                         return {"code":"REPLAY_EXISTING_RECEIPT","receipt":receipt,"effect_created":False}
-                    idem=old["id"]
                 else:
                     idem=c.execute("INSERT INTO idempotency(scope,task_id,segment_id,actor_id,operation,idem_key,request_digest,state) VALUES(?,?,?,?,?,?,?,'RESERVED')",(*key,dg)).lastrowid
-                c.execute("COMMIT")
-            except:
-                if c.in_transaction: c.execute("ROLLBACK")
-                raise
-        # Reservation is durable before the effect transaction. A crash here leaves
-        # RESERVED with no effect; reconciliation can safely resolve it locally.
-        with self.session() as c:
-            c.execute("BEGIN IMMEDIATE")
-            try:
-                a=c.execute("SELECT * FROM run_attempt WHERE attempt_id=?",(attempt,)).fetchone()
-                r=c.execute("SELECT * FROM idempotency WHERE id=?",(idem,)).fetchone()
-                if not a or a["status"]!="RUNNING" or not r or r["request_digest"]!=dg:
-                    raise RECError("RECONCILIATION_REQUIRED")
-                if r["state"]=="APPLIED":
-                    self._replay_gate(c,a); receipt=json.loads(r["receipt"]); c.execute("COMMIT")
-                    return {"code":"REPLAY_EXISTING_RECEIPT","receipt":receipt,"effect_created":False}
-                if r["state"]!="RESERVED": raise RECError("RECONCILIATION_REQUIRED")
                 try:
                     self._effect_gate(c,a,now)
                 except RECError as e:
+                    if old:
+                        raise RECError("RECONCILIATION_REQUIRED")
                     c.execute("UPDATE idempotency SET state='REJECTED' WHERE id=? AND state='RESERVED'",(idem,))
+                    if c.execute("SELECT changes()").fetchone()[0]!=1:
+                        raise RECError("RECONCILIATION_REQUIRED")
+                    rejected=e
                     c.execute("COMMIT")
-                    raise e
-                receipt={"receipt_id":f"local:{idem}","request_digest":dg,"task_id":a["task_id"],"segment_id":a["segment_id"],"actor_id":a["actor_id"],"operation":operation}
-                c.execute("INSERT INTO local_effect(idem_id,task_id,segment_id,actor_id,operation,request_digest,payload_json,applied_at_ms) VALUES(?,?,?,?,?,?,?,?)",(idem,a["task_id"],a["segment_id"],a["actor_id"],operation,dg,body,now))
-                c.execute("UPDATE idempotency SET state='APPLIED',receipt=? WHERE id=? AND state='RESERVED'",(canon(receipt),idem))
-                if c.execute("SELECT changes()").fetchone()[0]!=1: raise RECError("RECONCILIATION_REQUIRED")
-                c.execute("COMMIT")
-                return {"code":"EFFECT_APPLIED","receipt":receipt,"effect_created":True}
+                    return_after_reject=True
+                else:
+                    return_after_reject=False
+                if not return_after_reject:
+                    receipt={"receipt_id":f"local:{idem}","request_digest":dg,"task_id":a["task_id"],"segment_id":a["segment_id"],"actor_id":a["actor_id"],"operation":operation}
+                    c.execute("INSERT INTO local_effect(idem_id,task_id,segment_id,actor_id,operation,request_digest,payload_json,applied_at_ms) VALUES(?,?,?,?,?,?,?,?)",(idem,a["task_id"],a["segment_id"],a["actor_id"],operation,dg,body,now))
+                    c.execute("UPDATE idempotency SET state='APPLIED',receipt=? WHERE id=? AND state='RESERVED'",(canon(receipt),idem))
+                    if c.execute("SELECT changes()").fetchone()[0]!=1: raise RECError("RECONCILIATION_REQUIRED")
+                    try:
+                        c.execute("COMMIT")
+                    except sqlite3.Error as e:
+                        if c.in_transaction: c.execute("ROLLBACK")
+                        raise RECError("RECONCILIATION_REQUIRED") from e
+                    return {"code":"EFFECT_APPLIED","receipt":receipt,"effect_created":True}
             except:
                 if c.in_transaction: c.execute("ROLLBACK")
                 raise
+        if rejected is not None:
+            raise rejected
+        raise RECError("RECONCILIATION_REQUIRED")
     def reconcile(self,scope,task,segment,actor,operation,key,payload):
         vals=tuple(map(ident,(scope,task,segment,actor,operation,key))); dg=digest(payload)
         with self.session() as c:
             c.execute("BEGIN IMMEDIATE")
             try:
                 r=c.execute("SELECT * FROM idempotency WHERE scope=? AND task_id=? AND segment_id=? AND actor_id=? AND operation=? AND idem_key=?",vals).fetchone()
-                if not r or r["request_digest"]!=dg: raise RECError("RECONCILIATION_REQUIRED")
+                if r and r["request_digest"]!=dg: raise RECError("CONFLICT")
+                if not r:
+                    # No idempotency row means the single T3 transaction did not commit.
+                    # Consume the key as REJECTED so the same key cannot be repurposed.
+                    idem=c.execute("INSERT INTO idempotency(scope,task_id,segment_id,actor_id,operation,idem_key,request_digest,state) VALUES(?,?,?,?,?,?,?,'REJECTED')",(*vals,dg)).lastrowid
+                    c.execute("COMMIT")
+                    return {"state":"REJECTED","resolution":"RECONCILED_NOT_APPLIED","idempotency_id":idem}
                 e=c.execute("SELECT * FROM local_effect WHERE idem_id=?",(r["id"],)).fetchone()
-                if r["state"]=="APPLIED" and e and e["request_digest"]==dg:
+                if r["state"]=="APPLIED" and e and e["request_digest"]==dg and r["receipt"]:
                     receipt=json.loads(r["receipt"]); c.execute("COMMIT")
                     return {"state":"APPLIED","receipt":receipt}
+                if r["state"]=="REJECTED" and not e:
+                    c.execute("COMMIT")
+                    return {"state":"REJECTED","resolution":"RECONCILED_NOT_APPLIED"}
                 if r["state"]=="RESERVED" and not e:
+                    # Legacy durable reservation from the pre-correction implementation.
                     c.execute("UPDATE idempotency SET state='REJECTED' WHERE id=? AND state='RESERVED'",(r["id"],))
                     c.execute("COMMIT")
-                    return {"state":"REJECTED","resolution":"PROVEN_NO_LOCAL_EFFECT"}
+                    return {"state":"REJECTED","resolution":"RECONCILED_NOT_APPLIED"}
                 raise RECError("RECONCILIATION_REQUIRED")
             except:
                 if c.in_transaction: c.execute("ROLLBACK")
                 raise
+
