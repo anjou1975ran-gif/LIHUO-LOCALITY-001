@@ -6,6 +6,8 @@ network/Host side effects. Grant records are explicit test/input snapshots.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 from typing import Any
 
 # Logical data domains from Issue #162 Design Increment 002.
@@ -50,7 +52,7 @@ METHOD_REQUIRED = {
 EQUIPMENT_REQUIRED = {
     "equipment_id", "version", "kind", "purpose", "capability_contract",
     "runtime_requirements", "capacity", "data_handling", "access_policy_ref",
-    "availability", "known_failure_modes", "sharing_scope",
+    "availability", "known_failure_modes", "sharing_scope", "integrity_ref",
 }
 PROVENANCE_REQUIRED = {
     "source_actor_refs", "contributor_refs", "source_experience_refs",
@@ -91,6 +93,35 @@ def _required_fields(value: Any, required: set[str], code: str) -> dict:
     if unexpected:
         raise PortError(code + "_UNKNOWN_FIELDS:" + ",".join(sorted(unexpected)))
     return value
+
+
+def compute_integrity_ref(descriptor: Any) -> str:
+    """Return the canonical SHA-256 content reference, excluding integrity_ref itself.
+
+    This detects content drift relative to a separately trusted digest. It does
+    not authenticate the author, provenance, reviewer, or authority of the digest.
+    """
+    if type(descriptor) is not dict:
+        raise PortError("INTEGRITY_DESCRIPTOR_NOT_OBJECT")
+    canonical = {key: value for key, value in descriptor.items() if key != "integrity_ref"}
+    try:
+        payload = json.dumps(
+            canonical, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":"), allow_nan=False,
+        ).encode("utf-8")
+    except (TypeError, ValueError, UnicodeEncodeError):
+        raise PortError("INTEGRITY_SERIALIZATION_FAILED")
+    return "sha256:" + hashlib.sha256(payload).hexdigest()
+
+
+def _verify_integrity_ref(descriptor: dict, code: str) -> None:
+    supplied = descriptor.get("integrity_ref")
+    if (type(supplied) is not str or len(supplied) != 71
+            or not supplied.startswith("sha256:")
+            or any(char not in "0123456789abcdef" for char in supplied[7:])):
+        raise PortError(code + "_INTEGRITY_REF_FORMAT_INVALID")
+    if supplied != compute_integrity_ref(descriptor):
+        raise PortError(code + "_INTEGRITY_MISMATCH")
 
 
 def validate_method_descriptor(descriptor: Any) -> dict:
@@ -145,6 +176,7 @@ def validate_method_descriptor(descriptor: Any) -> dict:
     _text(d["sharing_scope"], "sharing_scope")
     if d["sharing_scope"] not in SCOPES:
         raise PortError("INVALID_SHARING_SCOPE")
+    _verify_integrity_ref(d, "METHOD")
     return d
 
 
@@ -163,6 +195,7 @@ def validate_equipment_descriptor(descriptor: Any) -> dict:
     availability_state = _text(d["availability"].get("state"), "availability_state")
     if availability_state not in {"AVAILABLE", "UNAVAILABLE", "UNKNOWN"}:
         raise PortError("INVALID_EQUIPMENT_AVAILABILITY_STATE")
+    _verify_integrity_ref(d, "EQUIPMENT")
     return d
 
 
