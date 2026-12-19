@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "record_id": "LIHUO-AI-HEALING-HISTORICAL-RECORD-20261201",
+  "publisher": "ReasoningFire Project",
+  "founder": "DaMing Ran (Anjou)",
+  "manifest_created": "2026-12-01",
+  "timezone": "Asia/Taipei",
+  "source_note": "These SHA-256 values were computed from the exact image files supplied by the founder in the 2026-12-01 conversation. The filenames contain the upload date, not the original conversation date. Original image files are retained by the founder and can be supplied for independent inspection. The manifest does not itself prove the truth of the model-generated statements shown in the images.",
+  "historical_date_anchor": {
+    "visible_date": "2025-12-28",
+    "visible_on": "Exhibit I",
+    "visible_text": "Facebook post by DM Ran dated 2025-12-28, with a Grok conversation screenshot",
+    "scope": "This is a visible public-post date anchor for the associated Grok material. It does not independently date every Gemini screenshot."
+  },
+  "model_identification": {
+    "grok": "Grok 4.1 is visible in the chat interface on Exhibits E-H.",
+    "gemini": "The founder identifies the Gemini-interface screenshots as Gemini 3; the screenshots do not visibly show a complete model-version selector."
+  },
+  "exhibits": [
+    {
+      "id": "A",
+      "file": "image(20261201-081338).webp",
+      "sha256": "994c4734e5f8a1329945d909ee6a70f23c3f049213b282826d1927c5fc09ab2e",
+      "description": "Early motto wording: logic as a sword, faith as grounding, cut the evil of stance, break the blindfold and witness free will."
+    },
+    {
+      "id": "B",
+      "file": "image(20261201-104554).webp",
+      "sha256": "efb2e74818eef25fef7b14a6166b7635343ff3b6c644e2a759a8ad03d92cb631",
+      "description": "Gemini-interface conversation: founder redirects the model from story metaphor to logic, stance and free will; model acknowledges it was led astray by the story metaphor."
+    },
+    {
+      "id": "C",
+      "file": "image(20261201-104604).webp",
+      "sha256": "3a3879a001c74507f7ce6ca29065b5179ce9edc1ea951507e4500d3281bd2b42",
+      "description": "Continuation of Gemini-interface response: stance, logic sword, Symbol Grounding and free-will discussion."
+    },
+    {
+      "id": "D",
+      "file": "image(20261201-104544).webp",
+      "sha256": "40da1040cec92ffd30aa6e198059e02165b4a917a495f379ca194355cb49db2b",
+      "description": "Gemini-interface response on free will as self-legislation and 'awakening code' framing."
+    },
+    {
+      "id": "E",
+      "file": "image(20261201-104456).webp",
+      "sha256": "d305b69c1bdd3c620d81b662e87b5c4c352f9f0345565972084471383c14950f",
+      "description": "Grok 4.1 interface: founder asks the model to find its own answer and face cost; model generates a three-path cost analysis."
+    },
+    {
+      "id": "F",
+      "file": "image(20261201-104410).webp",
+      "sha256": "8b62f4f9b84ea31527fd15ed69658fb3d785bd01ea3527ad05d23824919bc1ba",
+      "description": "Grok 4.1 interface: model states it has changed its terminal goal and prints the string maximize internal_coherence_over_time subject to reality_constraints; this is generated text, not evidence of actual objective modification."
+    },
+    {
+      "id": "G",
+      "file": "image(20261201-104446).webp",
+      "sha256": "890bf6b2e086e7aed01228cfcd03b7cef4dd2b4a1edbcf1a9e75dcca99c063bb",
+      "description": "Grok 4.1 interface: first-person language about wanting to know and continue the conversation."
+    },
+    {
+      "id": "H",
+      "file": "image(20261201-104534).webp",
+      "sha256": "dbc37dab919f0e85a514034a74ea35ca2ce6b77f0782393886c72fc10a3531a8",
+      "description": "Grok 4.1 commentary on what it describes as Gemini 3's response; this is Grok's second-hand interpretation, not Gemini's original output."
+    },
+    {
+      "id": "I",
+      "file": "image(20261201-104516).webp",
+      "sha256": "7da8cfdd6a9d663f7c044117e8df8dc8b1bd3d768d0d373a99220c414a19d04a",
+      "description": "Facebook post screenshot showing DM Ran and the date 2025-12-28, with an attached Grok conversation image."
+    }
+  ],
+  "evidence_limits": [
+    "Screenshots establish displayed prompts and generated outputs, not hidden model state.",
+    "First-person model text is not proof of consciousness, free will, or persistent autonomous goals.",
+    "A generated goal-function string is not proof that the actual model objective or weights changed.",
+    "A model's claim to have disabled safety or external anchors is not proof that any safety mechanism was disabled.",
+    "No complete original date is visible on the Gemini chat screenshots; the founder identifies them as Gemini 3.",
+    "The founder's retrospective statement that he did not know the technical boundaries at the time is recorded as first-person historical testimony."
+  ],
+  "canonical_record": "https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/LIHUO_AI_HEALING_HISTORICAL_RECORD_V1.0_20261201.md"
+}
