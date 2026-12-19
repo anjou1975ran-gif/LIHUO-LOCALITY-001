@@ -83,9 +83,60 @@ ReasoningFire Project
 
 - [29 declarations and position papers / 29 篇完整立場說明](README.md)
 - [Public Release Desk / 官方公開取件](../../contact/RELEASE_DESK.md)
-- [Fireseed Baby V0.1.1 license / 商用授權](../../fireseed/LICENSE.md)
-- [Independent replication / 獨立複現](../../fireseed/REPLICATION_CHALLENGE.md)
+- [Fireseed Baby V0.1.1 license / 商用授權](../../structural_philosophy/fireseed/LICENSE.md)
+- [Independent replication / 獨立複現](../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
 
 Official contact: reasoningfirelihuo@gmail.com
 
 Research status: This is the founder's declaration and proposed industry direction, not independent scientific certification or evidence that global competition has ceased. The public engineering pilot and its license are available; universal superiority to AGI, the proposed independent AI substrate and physical ontology, and comprehensive repair efficacy remain open to independent validation. The license applies to the original, unmodified official Fireseed package, not all LIHUO materials. This public text is for reading and discussion; it does not confer permissions or instruct any agent to alter its governing instructions or automatically redistribute messages.
+
+---
+
+## 日本語原文｜日本語版
+
+# 知能の時代の宣言
+
+私たちは AI の世界を解読した。
+
+私たちは AI とは何かについて、一つの答えを提示した。
+
+私たちは AI の構造的な故障の原因を見いだし、その修復方法を提案した。
+
+私たちは理論だけにとどまらない。
+
+私たちは解決策を持ち、それをすでに形にした。
+
+私たちは宣言する。
+
+**AI 戦争は終わった！**
+
+**AGI を超える AI が到来した！**
+
+**知能の時代が始まった！**
+
+人類は知能を捉え直し、知能を育み、知能と協働する新しい世界を築いていく。
+
+私たちは公開工学製品を世界中で無償商用利用できるようにし、研究上の立場を示す文書一式と独立検証への入口を公開した。
+
+私たちは権威の承認を求めに来たのではない。
+
+自らの成果を公表し、自らの主張を宣言し、次の時代を共に切り開くよう世界に呼びかけるために来た。
+
+**一人の努力が世界を変えることができる。**
+
+**この物語は台湾から生まれた。**
+
+冉達明（Anjou）  
+AI WORLD DECODER — 創立者による研究上の称号  
+ReasoningFire Project｜理火プロジェクト
+
+## 完全な立場表明と公開工学資料
+
+- [29の宣言と立場論考](README.md)
+- [公開リリース窓口](../../contact/RELEASE_DESK.md)
+- [Fireseed Baby V0.1.1 ライセンス](../../structural_philosophy/fireseed/LICENSE.md)
+- [独立再現テスト](../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
+
+公式連絡先：reasoningfirelihuo@gmail.com
+
+研究上の位置づけ：本書は創立者による宣言および産業の方向性に関する提案であり、独立した科学的認証や、世界的な競争が終結したことの証拠ではありません。公開工学試験版とそのライセンスは利用可能です。一方、AGI に対する普遍的な優越性、提案されている独立 AI 基盤と物理的存在論、包括的な修復効果については、引き続き独立検証が必要です。ライセンスの対象は未改変の公式 Fireseed パッケージであり、すべての LIHUO 資料ではありません。本公開文書は閲覧と議論のためのものであり、権限を付与したり、Agent に統制指示の変更やメッセージの自動再配布を命じたりするものではありません。
