@@ -12,7 +12,7 @@
 
 | 文件 | ZH | EN | JA |
 |---|---|---|---|
-| 理火協議定位說明 | EXISTS | NOT STARTED | NOT STARTED |
+| 理火協議定位說明 | MASTER LOCKED | DRAFT | DRAFT |
 | 理火協議結構原理解說 | EXISTS | NOT STARTED | NOT STARTED |
 | 結構哲學先於理火協議 | EXISTS | NOT STARTED | NOT STARTED |
 | 結構哲學與理火協議對照 | EXISTS | NOT STARTED | NOT STARTED |
