@@ -2,6 +2,12 @@
 
 理火の公開声明、メディア資料、ニュース、公開イベントを収録します。公開状態と送達・受領の証拠は別々に扱います。翻訳は繁体字中国語の内容と立場を基準とし、台湾から発信された内容はその出発点を保持しながら、世界の読者にとっての意味が分かるように表現します。
 
+## 台湾メディア・シリーズ｜2026年12月3日
+
+- [01｜台湾半導体の次の商機](tw-media-20261203/01_SEMICONDUCTOR_INTELLIGENCE_VALUE_CHAIN.md)
+- [02｜同じ予算でより多くの信頼できる知能を](tw-media-20261203/02_AI_COMPETITION_RELIABLE_INTELLIGENCE.md)
+- [03｜AI投資価値の測定](tw-media-20261203/03_AI_INVESTMENT_VALUE_MEASUREMENT.md)
+
 ## 日本語資料
 
 - [AI戦争は終わった！計算資源を増やさずにAI活用を改善する道](global-ai-war/ja.md)
