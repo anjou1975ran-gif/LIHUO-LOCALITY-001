@@ -16,10 +16,10 @@
 | DECLARATION_06 | 統一公式 | COVERAGE_CHECK | `ai-ontology/統一公式必須展示定義推導與適用範圍.md` |
 | DECLARATION_07 | AI 錯誤成因 | COVERAGE_CHECK | `reliability-and-logic/錯誤如何從一次答錯變成穩定前提.md` |
 | DECLARATION_08 | AI 修復方法 | COVERAGE_CHECK | `reliability-and-logic/修復AI要保留未知並允許結論重新打開.md` |
-| DECLARATION_09 | 公開解決方案 | COVERAGE_CHECK | `engineering-and-practice/02_same_model_comparison_makes_a_prototype_testable.md` |
-| DECLARATION_10 | 完美 AI 主張 | COVERAGE_CHECK | `engineering-and-practice/03_perfection_is_a_quality_goal_not_a_performance_claim.md` |
-| DECLARATION_11 | 超越 AGI 主張 | COVERAGE_CHECK | `engineering-and-practice/04_beyond_agi_claims_need_task_specific_comparisons.md` |
-| DECLARATION_12 | 公開授權與商用 | COVERAGE_CHECK | `engineering-and-practice/05_free_commercial_use_is_not_unrestricted_open_source.md` |
+| DECLARATION_09 | 公開解決方案 | COVERAGE_CHECK | `engineering-and-practice/同模型前後對照讓工程主張可受檢驗.md` |
+| DECLARATION_10 | 完美 AI 主張 | COVERAGE_CHECK | `engineering-and-practice/完美AI是品質目標不是性能保證.md` |
+| DECLARATION_11 | 超越 AGI 主張 | COVERAGE_CHECK | `engineering-and-practice/超越AGI的主張必須回到具體任務比較.md` |
+| DECLARATION_12 | 公開授權與商用 | COVERAGE_CHECK | `engineering-and-practice/免費商用不等於任意修改或擴張授權.md` |
 | DECLARATION_13 | AI 戰爭宣言 | COVERAGE_CHECK | `society-and-governance/01_ai_war_is_over_as_an_industry_transition_statement.md` |
 | DECLARATION_14 | 算力價值 | COVERAGE_CHECK | `intelligence-and-compute/06_compute_is_a_resource_not_a_complete_intelligence_measure.md` |
 | DECLARATION_15 | 算力與智慧區分 | COVERAGE_CHECK | `ai-ontology/07_compute_and_communication_are_distinct_but_interdependent.md` |
@@ -63,6 +63,14 @@
 - DECLARATION_07：以中文文章《錯誤如何從一次答錯，變成穩定前提？》拆解單次錯誤與錯誤延續的差異，保留其他可能失效來源。
 - DECLARATION_08：以中文文章《修復 AI，要保留未知並允許結論重新打開》整理未知保留、反證重開及同模型 A/B 檢驗要求。
 - 四篇均已使用中文檔名，更新分類索引與來源出口；來源狀態仍維持 COVERAGE_CHECK，後續須完成依賴原件、理論版本及測試證據核對。
+
+## 2026-12-19 中文母本批次深化｜宣言 09–12
+
+- DECLARATION_09：新增《同模型前後對照，讓工程主張可以受檢驗》，將公開原型與實際測試完成狀態分開，整理固定模型／Host、相同任務、原始輸出、盲評與負面結果要求。
+- DECLARATION_10：新增《「完美 AI」是品質目標，不是性能保證》，把創立者產品宣言轉成未知標示、證據、反證修正及權限責任等可檢查項目。
+- DECLARATION_11：新增《「超越 AGI」的主張，必須回到具體任務比較》，區分任務廣度、專業工作品質、可靠性、成本與安全等不同尺度。
+- DECLARATION_12：新增《免費商用，不等於任意修改或擴張授權》，對照 Fireseed Baby V0.1.1 正式授權，明確列出未修改套件、外部整合及其他理火材料的範圍界線。
+- 四篇均已使用中文檔名，更新工程分類索引與來源出口；授權文章以正式授權原文為準，不將特定產品權利擴張至其他材料。
 
 ## 2026-12-18 第一輪核對紀錄
 
