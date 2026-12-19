@@ -13,6 +13,14 @@ The English AI-ontology series includes articles on the human–AI translation i
 - [Human–AI Operation Is a Professional Skill](work-and-operator/human_ai_operation_is_a_professional_skill_not_just_prompting.md)
 
 ### Society and governance
+- [A Local Decision Does Not Erase the Unselected World](society-and-governance/21_local_decisions_do_not_erase_the_unselected_world.md)
+- [“The AI War Is Over” Is an Industry-Transition Declaration](society-and-governance/AI_war_is_over_an_industry_transition_declaration.md)
+- [Study Current AI Without Waiting for the Next Model](society-and-governance/it_is_not_necessary_to_wait_for_the_next_model_to_study_current_ai.md)
+- [Human–AI Cooperation Does Not Transfer Human Responsibility](society-and-governance/human_ai_cooperation_expands_capability_without_transferring_human_responsibility.md)
+- [Individuals Can Act, but Research Must Be Tested](society-and-governance/individuals_can_act_but_research_results_must_be_tested.md)
+- [Open Licensing Lowers Barriers but Does Not Remove All Costs](society-and-governance/open_licensing_lowers_barriers_but_does_not_remove_all_costs.md)
+- [A Public Invitation Is Not a Partnership or Endorsement](society-and-governance/a_public_invitation_to_industry_leaders_is_not_a_partnership_or_endorsement.md)
+- [The Age of Intelligence Is a Direction, Not a Completed Fact](society-and-governance/the_age_of_intelligence_is_a_direction_not_a_completed_historical_fact.md)
 - [AI Protocol Proposals Require Open Deliberation](society-and-governance/09_ai_agreement_proposals_require_open_deliberation_and_consent.md)
 - [Public Download Does Not Extend an Older License Automatically](society-and-governance/10_public_download_does_not_automatically_extend_a_license_to_a_new_package.md)
 - [Individual Academic Support Is Not Institutional Endorsement](society-and-governance/11_individual_academic_support_is_not_institutional_endorsement.md)
