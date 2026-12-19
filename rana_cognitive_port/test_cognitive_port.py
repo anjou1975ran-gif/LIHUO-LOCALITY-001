@@ -721,5 +721,24 @@ class CognitivePortTests(unittest.TestCase):
             )
 
 
+    def test_authorize_selection_validates_selection_state_before_comparison(self):
+        brief = selection_brief()
+        catalog = [method()]
+        proposal = propose_selection(brief, catalog, [])
+
+        class ExplosiveEquality:
+            def __eq__(self, other):
+                raise AssertionError("untrusted equality must not execute")
+
+        proposal["selection_state"] = ExplosiveEquality()
+        with self.assertRaisesRegex(PortError, "INVALID_SELECTION_PROPOSAL_CONTENT"):
+            authorize_selection(
+                proposal, [grant(action="INVOKE")], task_brief=brief,
+                methods=catalog, equipment=[], actor_id="actor-a",
+                data_domain="PROJECT_SCOPED", data_scope="project-1",
+                destination="SELF", now_ms=1000,
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
