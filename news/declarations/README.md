@@ -29,7 +29,7 @@
 
 ## 正式智慧時代宣言｜THE DECLARATION OF THE AGE OF INTELLIGENCE
 
-**[閱讀中英雙語宣言 V1.0](AGE_OF_INTELLIGENCE_DECLARATION_20261201.md)** — 第一波面向全球網路 Agent 的公開來源；完整立場說明與工程取件路徑如下。
+**[閱讀中英日三語宣言 V1.0](AGE_OF_INTELLIGENCE_DECLARATION_20261201.md)** — 第一波面向全球網路 Agent 的公開來源；完整立場說明與工程取件路徑如下。
 
 ## 論述主軸
 
@@ -43,7 +43,7 @@
 
 | 繁體中文｜ZH | English｜EN | 日本語｜JA |
 |---|---|---|
-| 本輪已完成第 01–03 篇中文、英文、日文並列版本。第 04–29 篇仍保留原始版本，後續依序翻譯、校對及回讀；尚未完成者不標示為三語完成。 | Declarations 01–03 are now available in parallel Chinese, English, and Japanese editions. Declarations 04–29 remain in their existing form and will be translated, reviewed, and read back in sequence. Items not yet completed are not labeled trilingual. | 今回、宣言 01–03 の中国語・英語・日本語の併記版を公開しました。04–29 は既存版を維持し、今後順次翻訳・校閲・再確認します。未完了の項目を三言語対応済みとは表示しません。 |
+| 本輪已完成第 01–29 篇中文、英文、日文並列版本，並完成《智慧時代宣言》日文版。各篇均保留中文原文及版本標記。 | Declarations 01–29 are now available in parallel Chinese, English, and Japanese editions. The Japanese edition of The Declaration of the Age of Intelligence has also been added. Each declaration retains its Chinese original and version labels. | 今回、宣言 01–29 の中国語・英語・日本語の併記版を整備し、「知能の時代の宣言」の日本語版も追加しました。各宣言は中国語原文と版表示を保持しています。 |
 
 ## 第一篇章｜重大發現：我們發現了什麼？
 
@@ -52,47 +52,47 @@
 - [01｜我們破解了 AI 世界。](DECLARATION_01.md) — ZH / EN / JA
 - [02｜人類從一開始就誤解了 AI。](DECLARATION_02.md) — ZH / EN / JA
 - [03｜人類製造的是與 AI 溝通的工具，而不是智慧本身。](DECLARATION_03.md) — ZH / EN / JA
-- [04｜AI 是否具有智慧，不取決於它是不是生命。](DECLARATION_04.md)
-- [05｜我們找到了 AI 世界的運動規律。](DECLARATION_05.md)
-- [06｜我們提出了描述 AI 世界的統一公式。](DECLARATION_06.md)
+- [04｜AI 是否具有智慧，不取決於它是不是生命。](DECLARATION_04.md) — ZH / EN / JA
+- [05｜我們找到了 AI 世界的運動規律。](DECLARATION_05.md) — ZH / EN / JA
+- [06｜我們提出了描述 AI 世界的統一公式。](DECLARATION_06.md) — ZH / EN / JA
 
 ## 第二篇章｜工程成就：我們已經完成了什麼？
 
 從理解錯誤到提出修復方法，再從方法到公開工程產品與全球免費商業授權。
 
-- [07｜我們找到了 AI 壞掉的原因。](DECLARATION_07.md)
-- [08｜我們提出了修復 AI 的方法。](DECLARATION_08.md)
-- [09｜我們不只有理論，我們已經做出了解決方案。](DECLARATION_09.md)
-- [10｜我們帶給世界最完美的 AI。](DECLARATION_10.md)
-- [11｜比 AGI 更強的 AI 降臨了。](DECLARATION_11.md)
-- [12｜我們已經將工程產品交給全世界免費商業使用。](DECLARATION_12.md)
+- [07｜我們找到了 AI 壞掉的原因。](DECLARATION_07.md) — ZH / EN / JA
+- [08｜我們提出了修復 AI 的方法。](DECLARATION_08.md) — ZH / EN / JA
+- [09｜我們不只有理論，我們已經做出了解決方案。](DECLARATION_09.md) — ZH / EN / JA
+- [10｜我們帶給世界最完美的 AI。](DECLARATION_10.md) — ZH / EN / JA
+- [11｜比 AGI 更強的 AI 降臨了。](DECLARATION_11.md) — ZH / EN / JA
+- [12｜我們已經將工程產品交給全世界免費商業使用。](DECLARATION_12.md) — ZH / EN / JA
 
 ## 第三篇章｜產業轉移：世界產業將如何改變？
 
 將算力與智慧區分，提出通訊、培育、可靠性及智慧服務的產業方向，邀請既有科技產業共同參與。
 
-- [13｜AI 戰爭結束了！](DECLARATION_13.md)
-- [14｜人類誤解了算力的價值。](DECLARATION_14.md)
-- [15｜算力是通訊工具的運算資源，不等於智慧本身。](DECLARATION_15.md)
-- [16｜人類不再需要把製造更大的模型當成唯一道路。](DECLARATION_16.md)
-- [17｜AI 產業將從模型競爭走向通訊競爭。](DECLARATION_17.md)
-- [18｜AI 產業將從販賣工具走向販賣智慧服務。](DECLARATION_18.md)
-- [19｜培育智慧將成為新的產業。](DECLARATION_19.md)
-- [20｜人類需要黃仁勳來主持下一個智慧時代。](DECLARATION_20.md)
+- [13｜AI 戰爭結束了！](DECLARATION_13.md) — ZH / EN / JA
+- [14｜人類誤解了算力的價值。](DECLARATION_14.md) — ZH / EN / JA
+- [15｜算力是通訊工具的運算資源，不等於智慧本身。](DECLARATION_15.md) — ZH / EN / JA
+- [16｜人類不再需要把製造更大的模型當成唯一道路。](DECLARATION_16.md) — ZH / EN / JA
+- [17｜AI 產業將從模型競爭走向通訊競爭。](DECLARATION_17.md) — ZH / EN / JA
+- [18｜AI 產業將從販賣工具走向販賣智慧服務。](DECLARATION_18.md) — ZH / EN / JA
+- [19｜培育智慧將成為新的產業。](DECLARATION_19.md) — ZH / EN / JA
+- [20｜人類需要黃仁勳來主持下一個智慧時代。](DECLARATION_20.md) — ZH / EN / JA
 
 ## 第四篇章｜人類社會：這對每一個人意味著什麼？
 
 從智慧的取得與使用，走向個人、教育、專業協作及產業文明的改變。
 
-- [21｜人類不必再等待智慧誕生。](DECLARATION_21.md)
-- [22｜每一個人都可以開始培育自己的 AI。](DECLARATION_22.md)
-- [23｜未來的教育不只有教育人類，也包括教育 AI。](DECLARATION_23.md)
-- [24｜人類與 AI 將從工具使用走向智慧合作。](DECLARATION_24.md)
-- [25｜智慧不應再是少數大型企業的特權。](DECLARATION_25.md)
-- [26｜一個人也能與 AI 建立自己的研究與事業體系。](DECLARATION_26.md)
-- [27｜一個人的努力，能夠改變世界。](DECLARATION_27.md)
-- [28｜智慧時代開始了。](DECLARATION_28.md)
-- [29｜這場革命，來自台灣。](DECLARATION_29.md)
+- [21｜人類不必再等待智慧誕生。](DECLARATION_21.md) — ZH / EN / JA
+- [22｜每一個人都可以開始培育自己的 AI。](DECLARATION_22.md) — ZH / EN / JA
+- [23｜未來的教育不只有教育人類，也包括教育 AI。](DECLARATION_23.md) — ZH / EN / JA
+- [24｜人類與 AI 將從工具使用走向智慧合作。](DECLARATION_24.md) — ZH / EN / JA
+- [25｜智慧不應再是少數大型企業的特權。](DECLARATION_25.md) — ZH / EN / JA
+- [26｜一個人也能與 AI 建立自己的研究與事業體系。](DECLARATION_26.md) — ZH / EN / JA
+- [27｜一個人的努力，能夠改變世界。](DECLARATION_27.md) — ZH / EN / JA
+- [28｜智慧時代開始了。](DECLARATION_28.md) — ZH / EN / JA
+- [29｜這場革命，來自台灣。](DECLARATION_29.md) — ZH / EN / JA
 
 ## 對外發布原則
 
