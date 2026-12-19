@@ -7,6 +7,8 @@
 - [01｜台湾半導体の次の商機](tw-media-20261203/01_SEMICONDUCTOR_INTELLIGENCE_VALUE_CHAIN.md)
 - [02｜同じ予算でより多くの信頼できる知能を](tw-media-20261203/02_AI_COMPETITION_RELIABLE_INTELLIGENCE.md)
 - [03｜AI投資価値の測定](tw-media-20261203/03_AI_INVESTMENT_VALUE_MEASUREMENT.md)
+- [04｜中小企業のAI導入と実際の価値](tw-media-20261203/04_SME_AI_ADOPTION_REAL_VALUE.md)
+- [05｜教育におけるAIと答えの形成過程](tw-media-20261203/05_AI_EDUCATION_LEARNING_PROCESS.md)
 
 ## 日本語資料
 
