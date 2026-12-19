@@ -1,5 +1,18 @@
 # 理火火種寶寶｜LIHUO FIRESEED BABY
 
+## Public Package Overview｜公開套件總覽｜公開パッケージ概要
+
+| 繁體中文｜ZH | English｜EN | 日本語｜JA |
+|---|---|---|
+| 本區保存理火火種寶寶各版本的公開套件、啟動文件、測試、授權、校驗資料及歷史版本。下載、載入、測試與部署是不同狀態，必須依證據分別認定。 | This section preserves public Fireseed packages, start-here documents, tests, licenses, integrity records, and historical editions. Download, loading, testing, and deployment are distinct states and must be evidenced separately. | 本区画には理火 Fireseed の公開パッケージ、導入文書、テスト、ライセンス、検証情報、旧版を保存します。ダウンロード、読み込み、テスト、導入はそれぞれ異なる状態であり、証拠に基づいて区別します。 |
+
+| 繁體中文｜ZH | English｜EN | 日本語｜JA |
+|---|---|---|
+| 各版本的授權範圍分別適用，不得將 V0.1.1 的授權自動延伸到 V0.2.1。公開下載不代表新增商用權利、Host 安裝或 Runtime 部署。 | Each version has its own licensing scope. The V0.1.1 license does not automatically extend to V0.2.1. Public download does not create additional commercial rights or establish Host installation or Runtime deployment. | 各版のライセンス範囲は個別に適用されます。V0.1.1 のライセンスが V0.2.1 に自動的に拡張されることはありません。公開ダウンロードは追加の商用権、Host へのインストール、Runtime 導入を意味しません。 |
+
+---
+
+
 ## 最新公開下載｜火種寶寶 V0.2.1｜LIHUOOS V1.5.2
 
 **[下載最新火種寶寶 ZIP｜V0.2.1（LIHUOOS V1.5.2）](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/43bbc699057cb97f464472c1b2bd0d0096f08d4f/structural_philosophy/fireseed/dist/%E7%81%AB%E7%A8%AE%E5%AF%B6%E5%AF%B6_V0.2.1.zip)** · [SHA-256 校驗檔](dist/火種寶寶_V0.2.1.zip.sha256)
