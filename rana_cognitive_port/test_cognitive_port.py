@@ -472,5 +472,40 @@ class CognitivePortTests(unittest.TestCase):
         with self.assertRaisesRegex(PortError, "TASK_BRIEF_UNKNOWN_FIELDS:authority_override"):
             propose_selection(brief, [method()], [])
 
+    def test_grant_snapshot_rejects_overlong_identity_fields(self):
+        value = grant(actor="a" * 513)
+        self.assertFalse(grant_allows(
+            value, actor_id="a" * 513, resource_ref="math.formal@1.0.0",
+            action="DISCOVER", data_domain="PROJECT_SCOPED",
+            data_scope="project-1", destination="SELF", now_ms=1000,
+        ))
+
+    def test_grant_snapshot_rejects_negative_expiry_and_clock(self):
+        negative_expiry = grant(expires=-1)
+        self.assertFalse(grant_allows(
+            negative_expiry, actor_id="actor-a", resource_ref="math.formal@1.0.0",
+            action="DISCOVER", data_domain="PROJECT_SCOPED",
+            data_scope="project-1", destination="SELF", now_ms=-2,
+        ))
+        self.assertFalse(grant_allows(
+            grant(), actor_id="actor-a", resource_ref="math.formal@1.0.0",
+            action="DISCOVER", data_domain="PROJECT_SCOPED",
+            data_scope="project-1", destination="SELF", now_ms=-1,
+        ))
+
+    def test_grant_snapshot_rejects_boolean_timestamps(self):
+        value = grant()
+        value["expires_at_ms"] = True
+        self.assertFalse(grant_allows(
+            value, actor_id="actor-a", resource_ref="math.formal@1.0.0",
+            action="DISCOVER", data_domain="PROJECT_SCOPED",
+            data_scope="project-1", destination="SELF", now_ms=1000,
+        ))
+        self.assertFalse(grant_allows(
+            grant(), actor_id="actor-a", resource_ref="math.formal@1.0.0",
+            action="DISCOVER", data_domain="PROJECT_SCOPED",
+            data_scope="project-1", destination="SELF", now_ms=True,
+        ))
+
 if __name__ == "__main__":
     unittest.main()
