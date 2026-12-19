@@ -14,7 +14,7 @@ NEWS 與 PRESS 統合為理火唯一公共資訊中心，兩者保留不同職�
 1. [LIHUO Theory｜理火理論](../press/theory/V3/README.md) — V3 中、日、英版本。
 2. [Twelve Audits｜十二篇審計](../research/audits/README.md) — AUDIT-000–011 原件與語言封包。
 3. [Perspectives｜多觀點論述](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/tree/issue-111-timeless-perspectives/perspectives) — ISSUE #111 工作分支；正式主線入口待合併後啟用。
-4. [QA｜One-page Quick Guide](../qa/README.md) — 一頁快速理解理火及公開資料。
+4. [QA｜One-page Quick Guide](../qa/README.md) — [EN](../qa/en/README.md)｜[JA](../qa/ja/README.md) — 一頁快速理解理火及公開資料。
 
 ## NEWS and PRESS｜職能分工
 - [NEWS｜新聞與公共資訊](../news/README.md)：新聞、事件、公開聲明、新聞稿、新聞資料包及 RSS。
