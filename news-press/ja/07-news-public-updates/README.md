@@ -10,6 +10,7 @@
 - [RSS 国際メディア向けブリーフ V1.0](FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203_JA.md)
 - [台湾 RSS ニュースブリーフ｜AI Intelligence Black Box 論の初公開](TAIWAN_INTELLIGENCE_BLACK_BOX_MEDIA_BRIEF_20261203_JA.md)
 - [AI Intelligence Black Box 論｜台湾特別声明・全文](TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203_JA.md)
+- [AIをめぐる混乱は、対話から解決する｜台湾メディア資料パッケージ](LIHUO_AI_LOGIC_DIALOGUE_TAIWAN_MEDIA_BRIEF_V1.0_20261201_JA.md)
 
 ## 中国語原典と他言語版
 
