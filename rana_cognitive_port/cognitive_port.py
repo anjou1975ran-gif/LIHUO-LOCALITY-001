@@ -6,6 +6,7 @@ network/Host side effects. Grant records are explicit test/input snapshots.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 from typing import Any
@@ -375,7 +376,7 @@ def describe_method(methods: list[dict], grants: list[dict], *,
                                 data_scope=data_scope, destination=destination,
                                 now_ms=now_ms) for g in grants):
             raise PortError("READ_AUTHORIZATION_DENIED")
-        return dict(method)
+        return copy.deepcopy(method)
     raise PortError("METHOD_VERSION_NOT_FOUND")
 
 
@@ -432,7 +433,7 @@ def describe_equipment(equipment: list[dict], grants: list[dict], *,
                                 data_scope=data_scope, destination=destination,
                                 now_ms=now_ms) for g in grants):
             raise PortError("READ_AUTHORIZATION_DENIED")
-        return dict(item)
+        return copy.deepcopy(item)
     raise PortError("EQUIPMENT_VERSION_NOT_FOUND")
 
 def propose_selection(task_brief: Any, methods: list[dict],
