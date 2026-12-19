@@ -1,13 +1,19 @@
 # 07｜News & Public Updates
 
-## English public statements and explainers
+## English public statements, media releases and explainers
 
 - [The AI War Is Over: A Path to Better AI Without New Hardware Investment](global-ai-war/en.md)
 - [What Is AI, Why Does It Fail, and How Can We Work With It Logically?](global-explainer/en.md)
+- [First Statement to Humanity](FIRST_STATEMENT_TO_HUMANITY_20261203_EN.md)
+- [RSS International Media Brief V1.0](FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203_EN.md)
 - [Intelligence Black Box｜Full Statement](INTELLIGENCE_BLACK_BOX_FULL_STATEMENT_EN_20261203.md)
+- [Can AI Get More Intelligent Without a Bigger Model?](AI_NEXT_COMPETITION_INTELLIGENCE_PER_COMPUTE_20261203_EN.md)
+- [AI Reliability May Have a Low-Cost Starting Point: Speak to AI Logically](AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201_EN.md)
 - [Amit Kukreja｜Five-Story Pack](AMIT_KUKREJA_COMPLETE_FIVE_STORY_PACK.md)
 - [Roland Vogl｜Five-Part LIHUO Argument](ROLAND_VOGL_FIVE_PART_LIHUO_ARGUMENT.md)
 - [What Is AI?｜Independent Creators' Full Statement](WHAT_IS_AI_Independent_Creators_Full_Statement_20261202_EN.md)
+- [Second Wave｜AI's Next Market: Low-Cost Human–Machine Communication](SECOND_WAVE_AI_NEXT_MARKET_LOW_COST_HUMAN_MACHINE_COMMUNICATION_EN.md)
+- [Third Wave｜The LLM as a Human–Machine Translator](THIRD_WAVE_LLM_AS_HUMAN_MACHINE_TRANSLATOR_COMMUNICATION_EN.md)
 
 This section includes public statements, campaign materials, and research invitations. A public statement is not automatically an independent verification of the claims it presents. Check each document's date, source, version, and stated evidence limits.
 
