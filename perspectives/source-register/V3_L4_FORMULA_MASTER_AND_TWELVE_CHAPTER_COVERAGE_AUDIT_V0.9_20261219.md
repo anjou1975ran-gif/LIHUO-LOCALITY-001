@@ -67,7 +67,7 @@
 | F15 | w_k ∝ |A_k|² | CANDIDATE_FORMALISM / HOLD | QSIH V1.0 §4.4 | 第518–524行 | 最強類量子候選；未推導、未實驗建立，不是已成立理火 Born rule。 |
 | F16 | p(C_k)=w_k / Σ_j w_j | CANDIDATE_FORMALISM | QSIH V1.0 §4.4 | 第528–533行 | 只適用於指定互斥且完備候選集合的結果層。 |
 | F17 | Σ_k p(C_k)=1 | CANDIDATE_FORMALISM | QSIH V1.0 §4.4 | 第536行 | 結果層歸一化，不屬於 PATH 存在／亮度層。 |
-| F18 | |𝔏⟩ ~ Σ_i a_i|P_i⟩ | CANDIDATE_FORMALISM | V3 C.4；PART E 第3章原式 | PART E 第3章第8335–8359行 | PART E 原件為 |𝒮⟩=Σ_i a_i|P_i⟩；V3 C.4 左側符號不同。兩者不應被說成逐字同式，且不是物理波函數。 |
+| F18 | |𝔏⟩ ~ Σ_i a_i|P_i⟩ | CANDIDATE_FORMALISM | QSIH V1.0 §5.1；PART E 第3章早期形式 | QSIH V1.0 第545行起；PART E 第8335–8359行 | QSIH V1.0 §5.1 直接使用 |𝔏⟩；PART E 較早版本使用 |𝒮⟩。故 V3 C.4 的 |𝔏⟩ 有 QSIH V1.0 直接來源；符號更換的編輯理由仍未定位。不是物理波函數。 |
 | F19 | QUANTUM STATE = CONSTRAINED RELATIONAL STRUCTURE | CANDIDATE_FORMALISM / QSIH | V3 PART A QSIH 定義 | V3 PART A 約第949–952行；QSIH V1.0 §2.5、§7 | QSIH 本體候選，不是已驗證物理量子理論。 |
 | F20 | PATH brightness ≠ PATH qualification ≠ final selection probability | BOUNDARY_EQUATION | V3 PART A、PART E 第3、10章 | V3 PART A；PART E 第3、10章 | 亮度、資格、最終選擇機率分層；三者不可互換。 |
 | F21 | Observation ≠ Qualification ≠ Output ≠ Execution | BOUNDARY_EQUATION | PART E 公理表 A6、第10章 | V1.0 公理表；第10、12章 | 可見不等於成立，成立不等於應輸出，可輸出不等於可執行；執行另有授權與責任條件。 |
@@ -119,7 +119,7 @@
 
 1. **獨立 V0.1 原件重定位：** V1.0 整合稿內附 13 個歷史來源項目的 SHA-256 清單；本輪未在 LIHUOAISYS main tree 找到全部 13 個同名獨立原件，故未獨立重算。需從歷史備份或來源倉庫重新取得，才可完成原件級 checksum 驗證。
 2. **F10 公式表措辭：** 建議將「B_i ≠ |a_i|²」法位說明改為「B_i = |a_i|² NOT ESTABLISHED」，保留原 C.4 歷史文字，不靜默改寫正式合訂本。
-3. **F18 記號差異：** 需查明 |𝒮⟩ 改為 |𝔏⟩ 的版本決策與首次出現位置。
+3. **F18 記號差異：** 已在 QSIH V1.0 §5.1 定位 |𝔏⟩ 疊加式，符號不再屬於無來源；但從 PART E |𝒮⟩ 改為 QSIH |𝔏⟩ 的編輯理由仍 UNKNOWN。
 4. **F09／F11／F14 操作化：** 缺少明確函數、觀測量、估計器、資料與可重複測量協議。
 5. **F15 Born-like 候選：** 未由公理推導，也未由實驗支持；維持 HOLD。
 6. **F16／F17 結果集合：** 互斥性與完備性如何在實際任務中判定，仍需形式化。
@@ -145,7 +145,7 @@
 下一輪不再重複已完成的十二章全文相同性比對。優先處理：
 
 1. 取得並核驗 13 個 V0.1 獨立來源原件，重算 SHA-256。
-2. 追查 F18 符號由 |𝒮⟩ 至 |𝔏⟩ 的歷史變化。
+2. 追查 F18 符號由 |𝒮⟩ 至 |𝔏⟩ 的編輯理由；其 QSIH V1.0 直接來源已定位。
 3. 對 F09、F11、F14 的工作函數提出可操作測量草案；先寫測量定義，不先填入虛構數值。
 4. 對 F15 建立明確的可否證門檻，或維持 HOLD。
 5. 以 QSIH V1.0 的七項失敗條件逐項建立反證測試矩陣。
