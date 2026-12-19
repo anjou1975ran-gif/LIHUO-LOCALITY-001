@@ -30,10 +30,10 @@ jobs:
           set -euo pipefail
           actual_rec_l2="$(git rev-parse "HEAD:vendor/rana-stage2-rec-l2/rec_l2.py")"
           actual_tests="$(git rev-parse "HEAD:vendor/rana-stage2-rec-l2/test_rec_l2.py")"
-          echo "rec_l2.py expected=c64d04c8d4ed961d76b44a6894dfde9e584597b8 actual=$actual_rec_l2"
-          echo "test_rec_l2.py expected=4ba635a3a647b095dcf1fb3d234847318b03b6b6 actual=$actual_tests"
-          test "$actual_rec_l2" = "c64d04c8d4ed961d76b44a6894dfde9e584597b8"
-          test "$actual_tests" = "4ba635a3a647b095dcf1fb3d234847318b03b6b6"
+          echo "rec_l2.py expected=6445e8174d28a7492ef9b4b0fb42afe50be79f8b actual=$actual_rec_l2"
+          echo "test_rec_l2.py expected=5e545e83c370615b3c4f2e24b6feb948d156a6cd actual=$actual_tests"
+          test "$actual_rec_l2" = "6445e8174d28a7492ef9b4b0fb42afe50be79f8b"
+          test "$actual_tests" = "5e545e83c370615b3c4f2e24b6feb948d156a6cd"
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
