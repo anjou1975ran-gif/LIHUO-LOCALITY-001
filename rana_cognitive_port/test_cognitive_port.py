@@ -121,6 +121,33 @@ class CognitivePortTests(unittest.TestCase):
         with self.assertRaises(jsonschema.ValidationError):
             validator.validate(method(sharing_scope="PARTNER_SHARED"))
 
+    def test_json_schema_rejects_mature_method_without_validation_evidence(self):
+        import json
+        import jsonschema
+        from pathlib import Path
+        schema = json.loads(Path(__file__).with_name("cognitive_resource.schema.json").read_text())
+        validator = jsonschema.Draft202012Validator(schema)
+        evidence = {
+            "evidence_refs": [], "reviewer_ref": None,
+            "scope_ref": None, "decision_ref": None,
+        }
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(method(validation_evidence=evidence))
+
+    def test_json_schema_accepts_candidate_without_validation_attestation(self):
+        import json
+        import jsonschema
+        from pathlib import Path
+        schema = json.loads(Path(__file__).with_name("cognitive_resource.schema.json").read_text())
+        validator = jsonschema.Draft202012Validator(schema)
+        evidence = {
+            "evidence_refs": [], "reviewer_ref": None,
+            "scope_ref": None, "decision_ref": None,
+        }
+        candidate = method(validation_state="CANDIDATE_DRAFT",
+                           validation_evidence=evidence)
+        validator.validate(candidate)
+
     def test_valid_method_descriptor(self):
         self.assertEqual(validate_method_descriptor(method())["method_id"], "math.formal")
 
