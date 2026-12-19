@@ -650,3 +650,6 @@ AIとは何か、知能はどのように形成されるのか、生成構造は
 **研究状況に関する声明：** 本稿は理火の研究上の主張と産業方向の総括です。理火5.0 V0.2は外部学術審査用の草稿であり、査読や独立実証の完了を意味しません。すべての工学的効果と産業的影響は、再現可能な比較研究による検証を受けるべきです。
 
 メディア・研究連絡先：reasoningfirelihuo@gmail.com
+
+
+[繁体字中国語の原文](../../../zh/07-news-public-updates/tw-media-20261203/13_LIHUO_THEORY_AI_INDUSTRY_PARADIGM_SHIFT_SUMMARY.md)
