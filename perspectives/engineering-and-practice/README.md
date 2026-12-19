@@ -10,7 +10,7 @@
 - [超越 AGI 的主張，必須回到具體任務比較](04_beyond_agi_claims_need_task_specific_comparisons.md)
 - [免費商業使用，不等於可以任意修改或轉授權](05_free_commercial_use_is_not_unrestricted_open_source.md)
 
-- [配置既有 AI 執行專業工作，不等於重新訓練底層模型](06_configuring_existing_ai_is_not_retraining_the_base_model.md)
+- [配置既有 AI 執行專業工作，不等於重新訓練底層模型](配置既有AI執行專業工作不等於重新訓練底層模型.md)
 - [「零幻覺」是可以測試的產品主張，不是未經驗證的保證](07_zero_hallucination_is_a_testable_claim_not_a_guarantee.md)
 - [正在進行 AI 輔助研究，不等於已取得藥物或臨床成果](08_ongoing_ai_assisted_research_is_not_a_clinical_result.md)
 - [AI 參與研究，需要可追溯的角色分工與修正紀錄](09_ai_research_participation_needs_traceable_roles_and_corrections.md)
