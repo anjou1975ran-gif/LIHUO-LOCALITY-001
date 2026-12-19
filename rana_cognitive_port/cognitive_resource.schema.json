@@ -213,7 +213,7 @@
           "$ref": "#/$defs/DataDomain"
         },
         "integrity_ref": {
-          "$ref": "#/$defs/NonEmptyString"
+          "$ref": "#/$defs/IntegrityRef"
         },
         "supersedes": {
           "$ref": "#/$defs/StringList"
@@ -278,7 +278,8 @@
         "access_policy_ref",
         "availability",
         "known_failure_modes",
-        "sharing_scope"
+        "sharing_scope",
+        "integrity_ref"
       ],
       "properties": {
         "equipment_id": {
@@ -330,6 +331,9 @@
         },
         "sharing_scope": {
           "$ref": "#/$defs/DataDomain"
+        },
+        "integrity_ref": {
+          "$ref": "#/$defs/IntegrityRef"
         }
       },
       "additionalProperties": false
@@ -415,6 +419,10 @@
         }
       },
       "additionalProperties": false
+    },
+    "IntegrityRef": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
     }
   }
 }
