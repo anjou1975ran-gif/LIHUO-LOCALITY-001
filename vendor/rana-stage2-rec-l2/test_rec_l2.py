@@ -4,7 +4,7 @@ from rec_l2 import RECL2, RECError
 class RECL2Tests(unittest.TestCase):
     def setUp(self):
         fd,self.path=tempfile.mkstemp(suffix=".sqlite"); os.close(fd)
-        self.r=RECL2(self.path); self.r.init()
+        self.r=RECL2(self.path,max_l1_snapshot_age_ms=1000); self.r.init()
         self.r.seed_fixtures("T","READY","S","PENDING","A",True,1,"W")
     def tearDown(self):
         for p in (self.path,self.path+"-wal",self.path+"-shm"):
@@ -15,6 +15,7 @@ class RECL2Tests(unittest.TestCase):
         self.r.fixture_segment_state("S","CLAIMED")
         self.r.create_attempt("AT-"+claim_id,claim_id,110)
         self.r.start_attempt("AT-"+claim_id,110)
+        self.r.fixture_l1_snapshot("L1",1,"E1","a"*64,"T","S",110,"ACTIVE","IN_PROGRESS","RUNNING","AT-"+claim_id,"scope","WRITE","K",True)
         return "AT-"+claim_id
     def test_actual_connection_pragmas(self):
         c=self.r.connect()
@@ -111,6 +112,59 @@ class RECL2Tests(unittest.TestCase):
         with self.assertRaises(RECError) as e: self.r.apply_effect(attempt,"scope","WRITE","K",{"x":2},122)
         self.assertEqual(e.exception.code,"CONFLICT")
         with self.r.session() as c: self.assertEqual(c.execute("SELECT count(*) FROM local_effect").fetchone()[0],1)
+    def test_m7_stale_snapshot_fails_closed(self):
+        self.r.acquire_claim("C1","T","S","A","W",100,300)
+        attempt=self.activate_attempt()
+        self.r.fixture_l1_snapshot("L1",1,"E1","a"*64,"T","S",0,"ACTIVE","IN_PROGRESS","RUNNING",attempt,"scope","WRITE","K",True)
+        with self.assertRaises(RECError) as e:
+            self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},1200)
+        self.assertEqual(e.exception.code,"L1_SNAPSHOT_STALE")
+        with self.r.session() as c:
+            self.assertEqual(c.execute("SELECT count(*) FROM local_effect").fetchone()[0],0)
+
+    def test_m7_future_dated_snapshot_fails_closed(self):
+        self.r.acquire_claim("C1","T","S","A","W",100,300)
+        attempt=self.activate_attempt()
+        self.r.fixture_l1_snapshot("L1",1,"E1","a"*64,"T","S",121,"ACTIVE","IN_PROGRESS","RUNNING",attempt,"scope","WRITE","K",True)
+        with self.assertRaises(RECError) as e:
+            self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},120)
+        self.assertEqual(e.exception.code,"L1_SNAPSHOT_STALE")
+
+    def test_m7_missing_snapshot_fails_closed(self):
+        self.r.acquire_claim("C1","T","S","A","W",100,300)
+        attempt=self.activate_attempt()
+        with self.r.session() as c:
+            c.execute("DELETE FROM l1_snapshot_fixture WHERE singleton=1")
+        with self.assertRaises(RECError) as e:
+            self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},120)
+        self.assertEqual(e.exception.code,"L1_STATE_UNAVAILABLE")
+
+    def test_m7_revision_regression_fails_closed(self):
+        self.r.acquire_claim("C1","T","S","A","W",100,300)
+        attempt=self.activate_attempt()
+        with self.r.session() as c:
+            c.execute("INSERT INTO l1_stream_checkpoint VALUES(?,?,?,?,?)",("L1",2,"E2","b"*64,"c"*64))
+        with self.assertRaises(RECError) as e:
+            self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},120)
+        self.assertEqual(e.exception.code,"L1_REVISION_REGRESSION")
+
+    def test_m7_same_sequence_equivocation_fails_closed(self):
+        self.r.acquire_claim("C1","T","S","A","W",100,300)
+        attempt=self.activate_attempt()
+        with self.r.session() as c:
+            c.execute("INSERT INTO l1_stream_checkpoint VALUES(?,?,?,?,?)",("L1",1,"E1","b"*64,"c"*64))
+        with self.assertRaises(RECError) as e:
+            self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},120)
+        self.assertEqual(e.exception.code,"L1_STATE_INVALID")
+
+    def test_m7_semantic_snapshot_mismatch_fails_closed(self):
+        self.r.acquire_claim("C1","T","S","A","W",100,300)
+        attempt=self.activate_attempt()
+        self.r.fixture_l1_snapshot("L1",1,"E1","a"*64,"T","S",110,"ACTIVE","CLAIMED","RUNNING",attempt,"scope","WRITE","K",True)
+        with self.assertRaises(RECError) as e:
+            self.r.apply_effect(attempt,"scope","WRITE","K",{"x":1},120)
+        self.assertEqual(e.exception.code,"L1_STATE_INVALID")
+
     def test_owner_delegation_revocation_blocks_effect(self):
         self.r.acquire_claim("C1","T","S","A","W",100,300); attempt=self.activate_attempt()
         self.r.set_delegation("A","W",False)
@@ -175,7 +229,7 @@ class RECL2Tests(unittest.TestCase):
             def connect(self):
                 self.last=super().connect()
                 return self.last
-        r=TrackingRECL2(self.path)
+        r=TrackingRECL2(self.path,max_l1_snapshot_age_ms=1000)
         with r.session() as c:
             self.assertIsNotNone(c.execute("SELECT 1").fetchone())
         with self.assertRaises(sqlite3.ProgrammingError):
