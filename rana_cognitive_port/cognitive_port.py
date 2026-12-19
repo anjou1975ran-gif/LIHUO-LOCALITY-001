@@ -539,14 +539,16 @@ def authorize_selection(proposal: dict, grants: list[dict], *,
     method reference or equipment dependency fails closed. This remains a
     deterministic prototype: the Host must authenticate and bind those inputs.
     """
-    if type(proposal) is not dict or proposal.get("selection_state") != "PROPOSAL_ONLY":
+    if type(proposal) is not dict:
         raise PortError("INVALID_SELECTION_PROPOSAL")
-    if type(task_brief) is not dict or type(methods) is not list or type(equipment) is not list:
-        raise PortError("INVALID_SELECTION_SOURCE_INPUTS")
     try:
         _validate_canonical_json_tree(proposal)
     except PortError:
         raise PortError("INVALID_SELECTION_PROPOSAL_CONTENT")
+    if proposal.get("selection_state") != "PROPOSAL_ONLY":
+        raise PortError("INVALID_SELECTION_PROPOSAL")
+    if type(task_brief) is not dict or type(methods) is not list or type(equipment) is not list:
+        raise PortError("INVALID_SELECTION_SOURCE_INPUTS")
     for field, value in (("actor_id", actor_id), ("data_domain", data_domain),
                          ("data_scope", data_scope), ("destination", destination)):
         _text(value, field)
