@@ -86,6 +86,18 @@ def grant(actor="actor-a", resource="math.formal@1.0.0", action="DISCOVER",
     }
 
 
+def selection_brief(**overrides):
+    value = {
+        "task_ref": "task-1", "actor_id": "actor-a", "data_domain": "PROJECT_SCOPED",
+        "data_scope": "project-1", "destination": "SELF",
+        "problem_classes": ["proof"], "available_inputs": ["problem"],
+        "available_equipment": [], "task_tags": ["formal"], "model_id": "model-x",
+        "hard_excluded_method_ids": [], "hard_excluded_method_kinds": [],
+    }
+    value.update(overrides)
+    return value
+
+
 class CognitivePortTests(unittest.TestCase):
     def test_versioned_json_schema_accepts_valid_resources(self):
         try:
@@ -225,46 +237,75 @@ class CognitivePortTests(unittest.TestCase):
         self.assertEqual(proposal["candidates"][0]["status"], "POTENTIAL_REQUIRES_REVIEW")
 
     def test_invoke_authorization_requires_proposal_actor_and_scope(self):
-        proposal = propose_selection({
-            "task_ref": "task-1", "actor_id": "actor-a", "data_domain": "PROJECT_SCOPED",
-            "data_scope": "project-1", "destination": "SELF",
-            "problem_classes": ["proof"], "available_inputs": ["problem"], "task_tags": ["formal"],
-            "available_equipment": [], "model_id": "model-x",
-            "hard_excluded_method_ids": [], "hard_excluded_method_kinds": [],
-        }, [method()], [])
+        brief = selection_brief()
+        catalog = [method()]
+        proposal = propose_selection(brief, catalog, [])
         g = grant(action="INVOKE")
-        self.assertEqual(authorize_selection(proposal, [g], actor_id="actor-a",
-                                             data_domain="PROJECT_SCOPED", data_scope="project-1",
-                                             destination="SELF", now_ms=1000),
-                         ["math.formal@1.0.0"])
+        self.assertEqual(
+            authorize_selection(proposal, [g], task_brief=brief, methods=catalog, equipment=[],
+                                actor_id="actor-a", data_domain="PROJECT_SCOPED",
+                                data_scope="project-1", destination="SELF", now_ms=1000),
+            ["math.formal@1.0.0"],
+        )
         with self.assertRaisesRegex(PortError, "PRINCIPAL_OR_SCOPE_MISMATCH"):
-            authorize_selection(proposal, [g], actor_id="actor-b",
-                                data_domain="PROJECT_SCOPED", data_scope="project-1",
-                                destination="SELF", now_ms=1000)
+            authorize_selection(proposal, [g], task_brief=brief, methods=catalog, equipment=[],
+                                actor_id="actor-b", data_domain="PROJECT_SCOPED",
+                                data_scope="project-1", destination="SELF", now_ms=1000)
 
     def test_required_equipment_needs_its_own_invoke_grant(self):
         m = method(equipment_dependencies=[{
             "equipment_id": "lean", "version": "4.0", "required": True
         }])
-        proposal = propose_selection({
-            "task_ref": "task-1", "actor_id": "actor-a", "data_domain": "PROJECT_SCOPED",
-            "data_scope": "project-1", "destination": "SELF",
-            "problem_classes": ["proof"], "available_inputs": ["problem"],
-            "available_equipment": ["lean@4.0"], "task_tags": ["formal"],
-            "model_id": "model-x", "hard_excluded_method_ids": [],
-            "hard_excluded_method_kinds": [],
-        }, [m], [equipment()])
+        brief = selection_brief(available_equipment=["lean@4.0"])
+        catalog = [m]
+        gear = [equipment()]
+        proposal = propose_selection(brief, catalog, gear)
         method_grant = grant(action="INVOKE")
-        self.assertEqual(authorize_selection(proposal, [method_grant], actor_id="actor-a",
-                                             data_domain="PROJECT_SCOPED", data_scope="project-1",
-                                             destination="SELF", now_ms=1000), [])
+        self.assertEqual(
+            authorize_selection(proposal, [method_grant], task_brief=brief,
+                                methods=catalog, equipment=gear, actor_id="actor-a",
+                                data_domain="PROJECT_SCOPED", data_scope="project-1",
+                                destination="SELF", now_ms=1000),
+            [],
+        )
         equipment_grant = grant(resource="lean@4.0", action="INVOKE")
         self.assertEqual(
-            authorize_selection(proposal, [method_grant, equipment_grant], actor_id="actor-a",
+            authorize_selection(proposal, [method_grant, equipment_grant], task_brief=brief,
+                                methods=catalog, equipment=gear, actor_id="actor-a",
                                 data_domain="PROJECT_SCOPED", data_scope="project-1",
                                 destination="SELF", now_ms=1000),
             ["math.formal@1.0.0"],
         )
+
+    def test_tampered_proposal_cannot_drop_required_equipment_grant(self):
+        m = method(equipment_dependencies=[{
+            "equipment_id": "lean", "version": "4.0", "required": True
+        }])
+        brief = selection_brief(available_equipment=["lean@4.0"])
+        catalog = [m]
+        gear = [equipment()]
+        proposal = propose_selection(brief, catalog, gear)
+        proposal["candidates"][0]["required_equipment_refs"] = []
+        with self.assertRaisesRegex(PortError, "SELECTION_PROPOSAL_MISMATCH"):
+            authorize_selection(
+                proposal, [grant(action="INVOKE")], task_brief=brief,
+                methods=catalog, equipment=gear, actor_id="actor-a",
+                data_domain="PROJECT_SCOPED", data_scope="project-1",
+                destination="SELF", now_ms=1000,
+            )
+
+    def test_tampered_candidate_status_cannot_bypass_selection_blockers(self):
+        brief = selection_brief(hard_excluded_method_ids=["math.formal"])
+        catalog = [method()]
+        proposal = propose_selection(brief, catalog, [])
+        proposal["candidates"][0]["status"] = "ELIGIBLE_FOR_AUTHORIZATION_CHECK"
+        with self.assertRaisesRegex(PortError, "SELECTION_PROPOSAL_MISMATCH"):
+            authorize_selection(
+                proposal, [grant(action="INVOKE")], task_brief=brief,
+                methods=catalog, equipment=[], actor_id="actor-a",
+                data_domain="PROJECT_SCOPED", data_scope="project-1",
+                destination="SELF", now_ms=1000,
+            )
 
     def test_method_read_is_separate_from_discovery(self):
         with self.assertRaisesRegex(PortError, "READ_AUTHORIZATION_DENIED"):
