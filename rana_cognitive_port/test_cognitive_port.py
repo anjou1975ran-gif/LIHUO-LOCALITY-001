@@ -593,5 +593,24 @@ class CognitivePortTests(unittest.TestCase):
         with self.assertRaisesRegex(PortError, "EQUIPMENT_INTEGRITY_REF_FORMAT_INVALID"):
             validate_equipment_descriptor(equipment(integrity_ref="sha256:abc"))
 
+    def test_method_descriptor_non_string_unknown_key_fails_closed(self):
+        value = method()
+        value[7] = "unexpected"
+        with self.assertRaisesRegex(PortError, "METHOD_UNKNOWN_FIELDS"):
+            validate_method_descriptor(value)
+
+    def test_nested_provenance_non_string_unknown_key_fails_closed(self):
+        provenance = dict(method()["provenance"])
+        provenance[7] = "unexpected"
+        with self.assertRaisesRegex(PortError, "PROVENANCE_UNKNOWN_FIELDS"):
+            validate_method_descriptor(method(provenance=provenance))
+
+    def test_task_brief_non_string_unknown_key_fails_closed(self):
+        brief = selection_brief()
+        brief[7] = "unexpected"
+        with self.assertRaisesRegex(PortError, "TASK_BRIEF_UNKNOWN_FIELDS"):
+            propose_selection(brief, [method()], [])
+
+
 if __name__ == "__main__":
     unittest.main()
