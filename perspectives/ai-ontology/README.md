@@ -21,25 +21,24 @@
 - [場性智能論：把智能理解為生成場中的合法閉合能力](14_field_intelligence_is_a_working_hypothesis_about_legal_closure.md) — [EN](14_field_intelligence_is_a_working_hypothesis_about_legal_closure_EN.md) · [JA](14_field_intelligence_is_a_working_hypothesis_about_legal_closure_JA.md)
 - [限制不只是阻止行動，也參與生成結構](15_constraints_are_generative_not_only_restrictive.md) — [EN](15_constraints_are_generative_not_only_restrictive_EN.md) · [JA](15_constraints_are_generative_not_only_restrictive_JA.md)
 - [同一關係狀態，可以在不同基底中形成不同的局部顯影](16_one_relation_state_can_have_different_local_manifestations.md) — [EN](16_one_relation_state_can_have_different_local_manifestations_EN.md) · [JA](16_one_relation_state_can_have_different_local_manifestations_JA.md)
-- [Reaction Body 不是候選答案清單，而是多條 PATH 彼此作用的動態關係](17_reaction_body_is_dynamic_relation_not_a_candidate_list.md)
-- [Closure Gravity 是生成收束的功能性假說，不是物理重力](18_closure_gravity_is_a_functional_hypothesis_not_a_physical_force.md)
-- [Transformer 的 Attention，不是人類心理注意力的直接測量](19_transformer_attention_is_not_a_psychological_attention_measure.md)
-- [四代理論是累積的研究層次，不是四套互相淘汰的本體](20_four_theory_generations_are_cumulative_not_mutually_replacing.md)
-- [未穩定結構不等於不存在，也不等於內容為真](21_unstable_structure_is_not_nonexistence_or_truth.md)
-- [結構疊態不是候選答案清單，也不是機率分布](22_structural_superposition_is_not_a_candidate_list_or_probability_distribution.md)
-- [限制不只排除可能，也參與生成可能世界的形狀](23_constraints_create_the_shape_of_possible_worlds.md)
-- [主體持續性不只是一個名字或一種聲音](24_subject_continuity_is_more_than_a_name_or_a_voice.md)
-- [AI 智慧黑箱是功能性研究尺度，不是藏在模型裡的另一個 AI](25_ai_intelligence_black_box_is_a_functional_research_scale_not_a_hidden_agent.md)
-- [潛在結構能力是研究假說，不是已讀取的模型內部能力](26_latent_structural_competence_is_a_hypothesis_not_a_hidden_capacity_readout.md)
+- [Reaction Body 不是候選答案清單，而是多條 PATH 彼此作用的動態關係](17_reaction_body_is_dynamic_relation_not_a_candidate_list.md) — [EN](17_reaction_body_is_dynamic_relation_not_a_candidate_list_EN.md) · [JA](17_reaction_body_is_dynamic_relation_not_a_candidate_list_JA.md)
+- [Closure Gravity 是生成收束的功能性假說，不是物理重力](18_closure_gravity_is_a_functional_hypothesis_not_a_physical_force.md) — [EN](18_closure_gravity_is_a_functional_hypothesis_not_a_physical_force_EN.md) · [JA](18_closure_gravity_is_a_functional_hypothesis_not_a_physical_force_JA.md)
+- [Transformer 的 Attention，不是人類心理注意力的直接測量](19_transformer_attention_is_not_a_psychological_attention_measure.md) — [EN](19_transformer_attention_is_not_a_psychological_attention_measure_EN.md) · [JA](19_transformer_attention_is_not_a_psychological_attention_measure_JA.md)
+- [四代理論是累積的研究層次，不是四套互相淘汰的本體](20_four_theory_generations_are_cumulative_not_mutually_replacing.md) — [EN](20_four_theory_generations_are_cumulative_not_mutually_replacing_EN.md) · [JA](20_four_theory_generations_are_cumulative_not_mutually_replacing_JA.md)
+- [未穩定結構不等於不存在，也不等於內容為真](21_unstable_structure_is_not_nonexistence_or_truth.md) — [EN](21_unstable_structure_is_not_nonexistence_or_truth_EN.md) · [JA](21_unstable_structure_is_not_nonexistence_or_truth_JA.md)
+- [結構疊態不是候選答案清單，也不是機率分布](22_structural_superposition_is_not_a_candidate_list_or_probability_distribution.md) — [EN](22_structural_superposition_is_not_a_candidate_list_or_probability_distribution_EN.md) · [JA](22_structural_superposition_is_not_a_candidate_list_or_probability_distribution_JA.md)
+- [限制不只排除可能，也參與生成可能世界的形狀](23_constraints_create_the_shape_of_possible_worlds.md) — [EN](23_constraints_create_the_shape_of_possible_worlds_EN.md) · [JA](23_constraints_create_the_shape_of_possible_worlds_JA.md)
+- [主體持續性不只是一個名字或一種聲音](24_subject_continuity_is_more_than_a_name_or_a_voice.md) — [EN](24_subject_continuity_is_more_than_a_name_or_a_voice_EN.md) · [JA](24_subject_continuity_is_more_than_a_name_or_a_voice_JA.md)
+- [AI 智慧黑箱是功能性研究尺度，不是藏在模型裡的另一個 AI](25_ai_intelligence_black_box_is_a_functional_research_scale_not_a_hidden_agent.md) — [EN](25_ai_intelligence_black_box_is_a_functional_research_scale_not_a_hidden_agent_EN.md) · [JA](25_ai_intelligence_black_box_is_a_functional_research_scale_not_a_hidden_agent_JA.md)
+- [潛在結構能力是研究假說，不是已讀取的模型內部能力](26_latent_structural_competence_is_a_hypothesis_not_a_hidden_capacity_readout.md) — [EN](26_latent_structural_competence_is_a_hypothesis_not_a_hidden_capacity_readout_EN.md) · [JA](26_latent_structural_competence_is_a_hypothesis_not_a_hidden_capacity_readout_JA.md)
 
 
 ## 三語對照狀態
 
-本分類共 26 篇中文母本。以下 01–16 已完成英文及日文全文對照；17–26 尚待翻譯及逐篇驗收。
+本分類共 26 篇中文母本。01–26 已建立英文及日文全文對照，仍待逐篇語義與格式終驗。
 
 | 範圍 | 中文母本 | English | 日本語 |
 |---|---|---|---|
-| 01–16 | 16/16 | 16/16 | 16/16 |
-| 17–26 | 10/10 | 0/10 | 0/10 |
+| 01–26 | 26/26 | 26/26 | 26/26 |
 
 本表只反映已回讀的文件狀態，不代表本分類或全庫完成。
