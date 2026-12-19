@@ -15,3 +15,20 @@
 - Chain-of-Thought、Logic-LM、Chain-of-Verification、FollowBench、Human–LLM Grounding 及 Premise Critique 各自研究不同問題，不得合併宣稱已證明理火完整本體論。
 - 「低成本」指不必先增加硬體資本支出即可開始比較，不代表模型推論、Token、訂閱或人力時間沒有成本。
 - 自然語言介面降低部分操作門檻，不代表使用者不再需要任務定義、權限設定及驗收。
+
+
+## 外部研究補充核驗｜2026-12-19
+
+| Source | 性質 | 狀態 | 觀點出口 |
+|---|---|---|---|
+| Kobalczyk, K., Astorga, N., Liu, T., & van der Schaar, M. (2025), [Active Task Disambiguation with LLMs](https://arxiv.org/abs/2502.04485), arXiv:2502.04485 | 主動任務消歧；以 Bayesian Experimental Design／Expected Information Gain 選擇澄清問題 | FULL_TEXT_READ / COMPARATIVE_SUPPORT / SCOPE_LIMITED | `human-ai-communication/06_a_narrow_problem_frame_can_suppress_entire_path_families.md` |
+
+### 研究內容及範圍
+
+- 論文將任務歧義定義為：符合明示需求的解集合 `H` 大於提問者真正接受的解集合 `H*`；並以資訊增益選擇能有效區分候選解的澄清問題。
+- 實驗包含 20 Questions 動物猜謎，以及把可執行單元測試作為外部評估器的程式生成。作者報告，在其設定下，EIG 方法優於直接隱式生成問題及部分 ToT 基準；程式生成使用 HumanEval／APPS 中挑選的 48 個非平凡任務，最多追加四項需求。
+- 方法依賴候選解的代表性／多樣性、需求符合度檢查及回答評估品質；若只靠 LLM 自評，幻覺可能污染資訊增益估計。
+- 論文明示增加 LLM 呼叫成本；開放式問題雖可能更有資訊量，也可能增加使用者回答負擔；歧義偵測及停止詢問條件仍需後續研究。
+- 論文支持「未充分指定的任務可透過主動澄清縮小可接受解空間」這一方法性主張；不證明理火 PATH FAMILY 的內部存在、整族路徑被模型抑制，或不同本體前提族必然存在。
+
+**證據法位：** 一篇 2025 arXiv 全文研究，提供特定任務與方法的比較證據；不是對理火完整理論的背書，也不是 PATH FAMILY 的直接實證。後續若要作更強的新穎性主張，仍須與 CLAM、Task Ambiguity in Humans and Language Models、STar-GATE、Bayesian preference elicitation 及其他澄清／主動資訊蒐集方法比較。
