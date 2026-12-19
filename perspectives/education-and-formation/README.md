@@ -6,6 +6,6 @@
 
 - [教育不只教學生取得答案，也要教他們檢查答案如何形成](教育不只教答案也要教如何形成與檢查答案.md)
 - [AI 培育可以成為新的研究與服務產業](AI培育可以成為新的研究與服務產業.md)
-- [培育自己的 AI，從一項真實任務與前後比較開始](03_start_ai_formation_with_a_real_task_and_a_comparison.md)
-- [教育 AI，不等於假設 AI 以人類方式學習](04_teaching_ai_is_not_the_same_as_human_learning.md)
+- [培育自己的 AI，從真實任務與前後比較開始](培育自己的AI從真實任務與前後比較開始.md)
+- [教育 AI，不等於假設 AI 以人類方式學習](教育AI不等於假設AI以人類方式學習.md)
 
