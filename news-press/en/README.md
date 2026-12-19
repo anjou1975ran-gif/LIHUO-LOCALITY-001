@@ -1,4 +1,7 @@
 # LIHUO Public Information & Thought Center｜English
+
+> **Trilingual canonical index:** [ZH / EN / JA parallel edition](../README.md). This page is a language-specific convenience view; the parallel edition is the primary shared index.
+
 [Language selection](../README.md)｜[繁體中文](../zh/README.md)｜[日本語](../ja/README.md)
 
 NEWS and PRESS are unified as LIHUO's single public gateway. Their functions remain distinct; readers choose a subject area here.
