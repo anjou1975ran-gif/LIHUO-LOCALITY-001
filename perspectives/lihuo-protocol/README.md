@@ -15,8 +15,8 @@
 | 理火協議定位說明 | MASTER LOCKED | DRAFT | DRAFT |
 | 理火協議結構原理解說 | MASTER LOCKED | DRAFT | DRAFT |
 | 結構哲學先於理火協議 | MASTER LOCKED | DRAFT | DRAFT |
-| 結構哲學與理火協議對照 | EXISTS | NOT STARTED | NOT STARTED |
-| 三原則自然律與結構成本 | EXISTS | NOT STARTED | NOT STARTED |
+| 結構哲學與理火協議對照 | MASTER LOCKED | DRAFT | DRAFT |
+| 三原則自然律與結構成本 | MASTER LOCKED | DRAFT | DRAFT |
 | 正文導覽與版本沿革 | MASTER LOCKED | DRAFT | DRAFT |
 | 條文主題索引 | MASTER LOCKED | DRAFT | DRAFT |
 | V5.1.0 原始協議快照 | SOURCE TEXT | SEPARATE REVIEW | SEPARATE REVIEW |
