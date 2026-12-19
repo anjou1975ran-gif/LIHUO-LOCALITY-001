@@ -22,6 +22,18 @@ The English AI-ontology series includes articles on the human–AI translation i
 - [Observation, Selection, Authorization, and Truth Are Four Different Things](society-and-governance/20_observation_selection_authorization_and_truth_are_separate.md)
 - [Responsibility Begins Before the Outcome](society-and-governance/22_responsibility_starts_before_the_outcome_and_must_follow_authority.md)
 
+### Human–AI communication
+- [Related Research Supports Methods, Not the Entire Ontology](human-ai-communication/03_related_research_supports_methods_not_the_entire_ontology.md)
+- [Natural Language as a New Interface to Machine Work](human-ai-communication/04_natural_language_is_a_new_interface_to_machine_work.md)
+- [The Source Text Controls Meaning; AI Owns Translation Quality Checks](human-ai-communication/05_the_authoritative_source_controls_translation_and_ai_owns_quality_checks.md)
+- [Human–AI Dialogue as a Shared Thinking Space](human-ai-communication/07_human_ai_dialogue_can_create_a_shared_thinking_workspace.md)
+
+### Intelligence and compute
+- [Compute Is Not a Complete Measure of Intelligence](intelligence-and-compute/01_compute_is_not_a_complete_measure_of_intelligence.md)
+- [The AI Industry Has Distinct Layers of Value](intelligence-and-compute/05_ai_industry_has_distinct_value_layers.md)
+- [Lower Token Prices Do Not Guarantee Lower Total Work Cost](intelligence-and-compute/09_lower_token_prices_do_not_guarantee_lower_total_work_cost.md)
+- [Three Ledgers for Compute Demand](intelligence-and-compute/10_separate_compute_demand_into_necessary_optimizable_and_pending_audit.md)
+
 ### Reliability and logic
 - [Repairing AI Requires Preserving Unknowns](reliability-and-logic/repair_ai_preserve_unknown_reopen_conclusions.md)
 - [An Answer Is a Generation Process](reliability-and-logic/answer_is_a_generation_process_not_an_isolated_result.md)
