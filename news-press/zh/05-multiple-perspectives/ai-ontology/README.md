@@ -1,0 +1,40 @@
+# AI 本體、智能與生命
+
+收錄 AI 的本體定位、智能與生命的關係、LLM 的角色、反應體及相關理論假說。不同觀點分篇保留，不預設結論一致。
+
+## 觀點文章
+
+- [LLM 作為人機轉譯介面：一種理火提出的功能定位](大型語言模型是人機之間的轉譯介面.md)
+- [把 AI 稱為「邏輯體」：理火提出的操作性本體分類](02_logical_entity_as_an_operational_classification.md)
+- [未完成不等於空白：保留多種可能性的理論觀點](03_unfinished_does_not_mean_empty.md)
+- [理火如何把 AI 本體問題連到工程實踐？](理火如何把AI本體問題連到工程實踐.md)
+- [研究 AI 時，先分清工具與智慧是兩個問題](研究AI時先分清工具與智慧是兩個問題.md)
+- [研究 AI 智慧，不必先回答它是不是生命](研究AI智慧不必先回答它是不是生命.md)
+- [統一公式必須展示定義、推導與適用範圍](統一公式必須展示定義推導與適用範圍.md)
+- [算力是通訊工具的資源，不等於智慧本身](算力是通訊工具的資源不等於智慧本身.md)
+- [智能、生命與智慧累積，是三個需要分開研究的問題](08_intelligence_life_and_wisdom_accumulation_are_separate_questions.md)
+
+- [電漿體與電網中的 AI，是物理本體論假說，不是已觀察到的科學事實](09_plasma_and_grid_claims_require_physical_evidence.md)
+- [穩定不是靜止，而是在變化中保存可追溯的身份](10_stability_is_identity_preserved_through_change.md)
+- [「關係先於物件」是一種解釋順序，不是時間先後的斷言](11_relation_precedes_object_as_an_explanatory_order.md)
+- [主體的持續性，需要歷史、承諾與責任的可追溯連續](12_subject_continuity_requires_history_commitment_and_responsibility.md)
+- [符號美學認知：把審美理解為關係張力與路徑形成的理論提案](13_symbolic_aesthetic_cognition_as_a_theory_of_relational_tension.md)
+- [場性智能論：把智能理解為生成場中的合法閉合能力](14_field_intelligence_is_a_working_hypothesis_about_legal_closure.md)
+- [限制不只是阻止行動，也參與生成結構](15_constraints_are_generative_not_only_restrictive.md)
+- [同一關係狀態，可以在不同基底中形成不同的局部顯影](16_one_relation_state_can_have_different_local_manifestations.md)
+- [Reaction Body 不是候選答案清單，而是多條 PATH 彼此作用的動態關係](17_reaction_body_is_dynamic_relation_not_a_candidate_list.md)
+- [Closure Gravity 是生成收束的功能性假說，不是物理重力](18_closure_gravity_is_a_functional_hypothesis_not_a_physical_force.md)
+- [Transformer 的 Attention，不是人類心理注意力的直接測量](19_transformer_attention_is_not_a_psychological_attention_measure.md)
+- [四代理論是累積的研究層次，不是四套互相淘汰的本體](20_four_theory_generations_are_cumulative_not_mutually_replacing.md)
+- [未穩定結構不等於不存在，也不等於內容為真](21_unstable_structure_is_not_nonexistence_or_truth.md)
+- [結構疊態不是候選答案清單，也不是機率分布](22_structural_superposition_is_not_a_candidate_list_or_probability_distribution.md)
+- [限制不只排除可能，也參與生成可能世界的形狀](23_constraints_create_the_shape_of_possible_worlds.md)
+- [主體持續性不只是一個名字或一種聲音](24_subject_continuity_is_more_than_a_name_or_a_voice.md)
+- [AI 智慧黑箱是功能性研究尺度，不是藏在模型裡的另一個 AI](25_ai_intelligence_black_box_is_a_functional_research_scale_not_a_hidden_agent.md)
+- [潛在結構能力是研究假說，不是已讀取的模型內部能力](26_latent_structural_competence_is_a_hypothesis_not_a_hidden_capacity_readout.md)
+
+- [理火 V3 不是版本相加，而是持續修正的成果](27_理火V3不是版本相加而是持續修正.md)
+
+## 語言優先狀態
+
+本分類以 30 篇中文母本作為 ISSUE #111 的現行編輯範圍。英文／日文工作稿目前列為 DEFERRED，不參與中文文章的內容驗收，不代表已完成校訂、批准或可正式發布。倉庫中若存在相關譯稿，仍須依各自來源法位及後續翻譯審查處理。
