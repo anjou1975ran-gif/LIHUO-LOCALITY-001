@@ -239,7 +239,7 @@ PART A 第一輪分段閱讀完成；原始來源文件逐一定位、公式推�
 
 V4.0 Appendix C 的部分 ORIGINAL_EQUATION 標籤尚未由目前定位的獨立原件完全證實：
 
-- L1-F01 的乘積式存在於公式總集，但已識別《結構哲學中文.md》原文只找到「世界是結構，智能是結構之間的互動」，未找到同一乘積式；來源位置維持 SOURCE_LINEAGE_UNRESOLVED。
+- L1-F01 的三項結構交會語義已在來源衍生詞義清冊 V0.1 第 364 行找到支持；但已識別《結構哲學中文.md》原文未找到完全相同的「智能 = ...」等式形式。故由 SOURCE_LINEAGE_UNRESOLVED 修正為 SOURCE_SEMANTIC_SUPPORT_CONFIRMED / ORIGINAL_EQUATION_FORM_UNVERIFIED。
 - L2-F06 的英文式存在於公式總集及 V1.0 合訂本，V1.0 同時記錄其為 2.0 對早期幻覺描述的後來精確化；目前已讀的 CG 會議報告、AI 黑箱論 V0.7 與前段補充未找到該精確英文式，最初原件位置仍 UNKNOWN。
 - L2-F07 的定義性文字出現在 V1.0 合訂本，但「原典直接以等式提出」尚未確認，暫記 ORIGINAL_FORM_UNVERIFIED。
 
