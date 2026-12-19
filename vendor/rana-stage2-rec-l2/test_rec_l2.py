@@ -35,6 +35,56 @@ class RECL2Tests(unittest.TestCase):
         self.assertEqual((first["task_fence"],second["task_fence"]),(1,2))
         with self.r.session() as c:
             self.assertEqual(c.execute("SELECT status FROM claim WHERE claim_id='C1'").fetchone()[0],"EXPIRED")
+    def test_stale_active_claim_is_superseded_atomically(self):
+        self.r.acquire_claim("C1","T","S","A","W",100,500)
+        with self.r.session() as c:
+            c.execute("UPDATE task_fence SET current_fence=2 WHERE task_id='T'")
+        result=self.r.acquire_claim("C2","T","S","A","W",120,600)
+        self.assertEqual(result["task_fence"],3)
+        with self.r.session() as c:
+            self.assertEqual(c.execute("SELECT status FROM claim WHERE claim_id='C1'").fetchone()[0],"SUPERSEDED")
+            self.assertEqual(c.execute("SELECT status FROM claim WHERE claim_id='C2'").fetchone()[0],"ACTIVE")
+            self.assertEqual(c.execute("SELECT current_fence FROM task_fence WHERE task_id='T'").fetchone()[0],3)
+
+    def test_future_fence_claim_is_store_corrupt_without_mutation(self):
+        self.r.acquire_claim("C1","T","S","A","W",100,500)
+        with self.r.session() as c:
+            c.execute("UPDATE task_fence SET current_fence=0 WHERE task_id='T'")
+        with self.assertRaises(RECError) as e:
+            self.r.acquire_claim("C2","T","S","A","W",120,600)
+        self.assertEqual(e.exception.code,"STORE_CORRUPT")
+        with self.r.session() as c:
+            self.assertEqual(c.execute("SELECT status FROM claim WHERE claim_id='C1'").fetchone()[0],"ACTIVE")
+            self.assertEqual(c.execute("SELECT current_fence FROM task_fence WHERE task_id='T'").fetchone()[0],0)
+            self.assertEqual(c.execute("SELECT count(*) FROM claim WHERE claim_id='C2'").fetchone()[0],0)
+
+    def test_m8_fence_update_failure_rolls_back_stale_claim_update(self):
+        self.r.acquire_claim("C1","T","S","A","W",100,500)
+        with self.r.session() as c:
+            c.execute("UPDATE task_fence SET current_fence=2 WHERE task_id='T'")
+            c.execute("""CREATE TRIGGER reject_fence_update BEFORE UPDATE ON task_fence
+                         BEGIN SELECT RAISE(ABORT,'injected fence update failure'); END""")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.r.acquire_claim("C2","T","S","A","W",120,600)
+        with self.r.session() as c:
+            self.assertEqual(c.execute("SELECT status FROM claim WHERE claim_id='C1'").fetchone()[0],"ACTIVE")
+            self.assertEqual(c.execute("SELECT current_fence FROM task_fence WHERE task_id='T'").fetchone()[0],2)
+            self.assertEqual(c.execute("SELECT count(*) FROM claim WHERE claim_id='C2'").fetchone()[0],0)
+
+    def test_m8_new_claim_insert_failure_rolls_back_fence_and_supersession(self):
+        self.r.acquire_claim("C1","T","S","A","W",100,500)
+        with self.r.session() as c:
+            c.execute("UPDATE task_fence SET current_fence=2 WHERE task_id='T'")
+            c.execute("""CREATE TRIGGER reject_new_claim BEFORE INSERT ON claim
+                         WHEN NEW.claim_id='C2'
+                         BEGIN SELECT RAISE(ABORT,'injected new claim failure'); END""")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.r.acquire_claim("C2","T","S","A","W",120,600)
+        with self.r.session() as c:
+            self.assertEqual(c.execute("SELECT status FROM claim WHERE claim_id='C1'").fetchone()[0],"ACTIVE")
+            self.assertEqual(c.execute("SELECT current_fence FROM task_fence WHERE task_id='T'").fetchone()[0],2)
+            self.assertEqual(c.execute("SELECT count(*) FROM claim WHERE claim_id='C2'").fetchone()[0],0)
+
     def test_renew_compare_and_set_and_release_terminal(self):
         q=self.r.acquire_claim("C1","T","S","A","W",100,200)
         self.assertEqual(self.r.renew_claim("C1","W","A",1,0,110,250),1)
