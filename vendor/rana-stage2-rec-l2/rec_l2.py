@@ -1,5 +1,5 @@
 """REC-L2 isolated Stage-2 SQLite component; grant/delegation rows are test fixtures only."""
-import hashlib, json, sqlite3
+import hashlib, json, os, sqlite3
 from contextlib import contextmanager
 MAX_I64=(1<<63)-1
 class RECError(Exception):
@@ -324,31 +324,81 @@ class RECL2:
         raise RECError("RECONCILIATION_REQUIRED")
 
     def reconcile(self,scope,task,segment,actor,operation,key,payload):
+        """Reconcile only from a freshly opened, verified authoritative SQLite store.
+
+        Absence is retry-authorizing only after integrity, FK, database-identity,
+        and same-transaction stable-key/effect checks all succeed.
+        """
         vals=tuple(map(ident,(scope,task,segment,actor,operation,key))); dg=digest(payload)
-        with self.session() as c:
+        c=None
+        try:
+            c=self.connect()
             c.execute("BEGIN IMMEDIATE")
-            try:
-                r=c.execute("SELECT * FROM idempotency WHERE scope=? AND task_id=? AND segment_id=? AND actor_id=? AND operation=? AND idem_key=?",vals).fetchone()
-                if r and r["request_digest"]!=dg: raise RECError("CONFLICT")
-                if not r:
-                    # No idempotency row means the single T3 transaction did not commit.
-                    # Consume the key as REJECTED so it cannot be repurposed.
-                    idem=c.execute("INSERT INTO idempotency(scope,task_id,segment_id,actor_id,operation,idem_key,request_digest,state) VALUES(?,?,?,?,?,?,?,'REJECTED')",(*vals,dg)).lastrowid
-                    c.execute("COMMIT")
-                    return {"state":"REJECTED","resolution":"RECONCILED_NOT_APPLIED","idempotency_id":idem}
-                e=c.execute("SELECT * FROM local_effect WHERE idem_id=?",(r["id"],)).fetchone()
-                if r["state"]=="APPLIED" and e and e["request_digest"]==dg and r["receipt"]:
-                    receipt=json.loads(r["receipt"]); c.execute("COMMIT")
-                    return {"state":"APPLIED","receipt":receipt}
-                if r["state"]=="REJECTED" and not e:
-                    c.execute("COMMIT")
-                    return {"state":"REJECTED","resolution":"RECONCILED_NOT_APPLIED"}
-                if r["state"]=="RESERVED" and not e:
-                    # Legacy durable reservation from the pre-correction implementation.
-                    c.execute("UPDATE idempotency SET state='REJECTED' WHERE id=? AND state='RESERVED'",(r["id"],))
-                    c.execute("COMMIT")
-                    return {"state":"REJECTED","resolution":"RECONCILED_NOT_APPLIED"}
+            dbs=c.execute("PRAGMA database_list").fetchall()
+            main=next((r["file"] for r in dbs if r["name"]=="main"),None)
+            if not main or os.path.realpath(main)!=os.path.realpath(self.path):
                 raise RECError("RECONCILIATION_REQUIRED")
-            except:
-                if c.in_transaction: c.execute("ROLLBACK")
+            integrity=[r[0] for r in c.execute("PRAGMA integrity_check").fetchall()]
+            if integrity!=["ok"]:
+                raise RECError("RECONCILIATION_REQUIRED")
+            fk_violations=c.execute("PRAGMA foreign_key_check").fetchall()
+            if fk_violations:
+                raise RECError("RECONCILIATION_REQUIRED")
+            r=c.execute("SELECT * FROM idempotency WHERE scope=? AND task_id=? AND segment_id=? AND actor_id=? AND operation=? AND idem_key=?",vals).fetchone()
+            if r:
+                if r["request_digest"]!=dg:
+                    raise RECError("CONFLICT")
+                effects=c.execute("SELECT * FROM local_effect WHERE idem_id=?",(r["id"],)).fetchall()
+                if r["state"]=="RESERVED":
+                    raise RECError("STORE_CORRUPT")
+                if r["state"]=="UNKNOWN":
+                    raise RECError("RECONCILIATION_REQUIRED")
+                if r["state"]=="APPLIED":
+                    if len(effects)!=1 or effects[0]["request_digest"]!=dg:
+                        raise RECError("STORE_CORRUPT")
+                    e=effects[0]
+                    if (e["task_id"],e["segment_id"],e["actor_id"],e["operation"])!=(task,segment,actor,operation):
+                        raise RECError("STORE_CORRUPT")
+                    try:
+                        stored_payload=json.loads(e["payload_json"])
+                        receipt=json.loads(r["receipt"]) if r["receipt"] else None
+                        if (canon(stored_payload)!=e["payload_json"] or digest(stored_payload)!=dg or
+                            not receipt or canon(receipt)!=r["receipt"] or receipt.get("request_digest")!=dg or
+                            receipt.get("task_id")!=task or receipt.get("segment_id")!=segment or
+                            receipt.get("actor_id")!=actor or receipt.get("operation")!=operation):
+                            raise RECError("STORE_CORRUPT")
+                    except (TypeError,ValueError,json.JSONDecodeError,AttributeError):
+                        raise RECError("STORE_CORRUPT")
+                    c.execute("COMMIT")
+                    return {"state":"APPLIED","receipt":receipt,"evidence":{"integrity_check":"ok","foreign_key_check":"clean","authoritative_db":"verified"}}
+                if r["state"]=="REJECTED":
+                    if effects or r["receipt"] is not None:
+                        raise RECError("STORE_CORRUPT")
+                    c.execute("COMMIT")
+                    return {"state":"REJECTED","resolution":"KEY_CONSUMED"}
+                raise RECError("STORE_CORRUPT")
+            # Absence alone is not proof. Check for a matching orphan/mismatched
+            # local effect in the same authoritative, integrity-verified snapshot.
+            orphan=c.execute("SELECT count(*) FROM local_effect WHERE task_id=? AND segment_id=? AND actor_id=? AND operation=?",(task,segment,actor,operation)).fetchone()[0]
+            if orphan:
+                raise RECError("STORE_CORRUPT")
+            c.execute("COMMIT")
+            return {"state":"NOT_COMMITTED_VERIFIED","resolution":"RETRY_ALLOWED_AFTER_FRESH_GATE_REVALIDATION",
+                    "evidence":{"integrity_check":"ok","foreign_key_check":"clean","authoritative_db":"verified",
+                                "stable_key":"absent","matching_effect":"absent","transaction":"BEGIN IMMEDIATE snapshot"}}
+        except RECError as e:
+            if c is not None and c.in_transaction:
+                try: c.execute("ROLLBACK")
+                except sqlite3.Error: pass
+            if e.code in ("CONFLICT","STORE_CORRUPT"):
                 raise
+            return {"state":"UNKNOWN","resolution":"RECONCILIATION_REQUIRED","reason":e.code}
+        except (sqlite3.Error,OSError):
+            if c is not None and c.in_transaction:
+                try: c.execute("ROLLBACK")
+                except sqlite3.Error: pass
+            return {"state":"UNKNOWN","resolution":"RECONCILIATION_REQUIRED","reason":"AUTHORITATIVE_STORE_UNVERIFIED"}
+        finally:
+            if c is not None:
+                try: c.close()
+                except sqlite3.Error: pass
