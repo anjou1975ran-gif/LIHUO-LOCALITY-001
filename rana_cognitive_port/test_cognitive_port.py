@@ -740,5 +740,40 @@ class CognitivePortTests(unittest.TestCase):
             )
 
 
+    def test_revoked_method_is_hard_blocked_from_selection_and_authorization(self):
+        brief = selection_brief()
+        catalog = [method(validation_state="REVOKED")]
+        proposal = propose_selection(brief, catalog, [])
+        candidate = proposal["candidates"][0]
+        self.assertEqual(candidate["status"], "INCOMPATIBLE")
+        self.assertIn("METHOD_REVOKED", candidate["blockers"])
+        self.assertEqual(
+            authorize_selection(
+                proposal, [grant(action="INVOKE")], task_brief=brief,
+                methods=catalog, equipment=[], actor_id="actor-a",
+                data_domain="PROJECT_SCOPED", data_scope="project-1",
+                destination="SELF", now_ms=1000,
+            ),
+            [],
+        )
+
+    def test_deprecated_method_is_hard_blocked_from_selection_and_authorization(self):
+        brief = selection_brief()
+        catalog = [method(validation_state="DEPRECATED")]
+        proposal = propose_selection(brief, catalog, [])
+        candidate = proposal["candidates"][0]
+        self.assertEqual(candidate["status"], "INCOMPATIBLE")
+        self.assertIn("METHOD_DEPRECATED", candidate["blockers"])
+        self.assertEqual(
+            authorize_selection(
+                proposal, [grant(action="INVOKE")], task_brief=brief,
+                methods=catalog, equipment=[], actor_id="actor-a",
+                data_domain="PROJECT_SCOPED", data_scope="project-1",
+                destination="SELF", now_ms=1000,
+            ),
+            [],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
