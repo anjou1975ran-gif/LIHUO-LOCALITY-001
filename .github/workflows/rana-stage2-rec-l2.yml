@@ -32,8 +32,8 @@ jobs:
           actual_tests="$(git rev-parse "HEAD:vendor/rana-stage2-rec-l2/test_rec_l2.py")"
           echo "rec_l2.py expected=c64d04c8d4ed961d76b44a6894dfde9e584597b8 actual=$actual_rec_l2"
           echo "test_rec_l2.py expected=4ba635a3a647b095dcf1fb3d234847318b03b6b6 actual=$actual_tests"
-          test "$actual_rec_l2" = "7fe8b205b5d6a2eac0a387d932f96c26344558a8"
-          test "$actual_tests" = "8fd300d11e87b05c03b2d1a5d696ef4abfa24aac"
+          test "$actual_rec_l2" = "c64d04c8d4ed961d76b44a6894dfde9e584597b8"
+          test "$actual_tests" = "4ba635a3a647b095dcf1fb3d234847318b03b6b6"
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
