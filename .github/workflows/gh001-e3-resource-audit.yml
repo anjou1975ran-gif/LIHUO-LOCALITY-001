@@ -1,0 +1,66 @@
+name: GH-001 Independent E3 Resource Audit
+
+on:
+  push:
+    branches: ["gh001-e3-resource-audit-20261220"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  independent-e3:
+    name: GH-001 E3 audit (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: Checkout isolated audit branch
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify frozen four-blob source manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          declare -A expected=(
+            ["rana_cognitive_port/cognitive_port.py"]="948d2c1d7aa6acf74bd587593e6171fc5ae81549"
+            ["rana_cognitive_port/test_cognitive_port.py"]="c5e491b9ca0f6d664e9c5c66606ed6c305d6e773"
+            ["rana_cognitive_port/cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235"
+            ["rana_cognitive_port/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
+          )
+          for path in "${!expected[@]}"; do
+            actual="$(git rev-parse "HEAD:$path")"
+            echo "$path expected=${expected[$path]} actual=$actual"
+            test "$actual" = "${expected[$path]}"
+          done
+      - name: Record runner and Python environment
+        run: |
+          python --version
+          uname -a
+          git rev-parse HEAD
+      - name: Install pinned development dependency
+        working-directory: rana_cognitive_port
+        run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
+      - name: Compile frozen source and independent tests
+        working-directory: rana_cognitive_port
+        run: python -m py_compile cognitive_port.py test_cognitive_port.py gh001_e3_resource_audit.py
+      - name: Run baseline and independent E3 tests
+        working-directory: rana_cognitive_port
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest -v test_cognitive_port.py gh001_e3_resource_audit.py 2>&1 | tee gh001-e3-audit-output.log
+      - name: Upload independent E3 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gh001-e3-resource-audit-evidence-${{ matrix.os }}
+          path: rana_cognitive_port/gh001-e3-audit-output.log
+          if-no-files-found: warn
+          retention-days: 90
