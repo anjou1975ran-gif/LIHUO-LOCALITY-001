@@ -254,6 +254,10 @@ def validate_equipment_descriptor(descriptor: Any) -> dict:
     _text(d["sharing_scope"], "sharing_scope")
     if d["sharing_scope"] not in SCOPES:
         raise PortError("INVALID_EQUIPMENT_SHARING_SCOPE")
+    # Validate nested availability keys before .get() can compare against
+    # attacker-defined str-subclass keys.
+    if any(type(key) is not str for key in d["availability"]):
+        raise PortError("INVALID_AVAILABILITY")
     availability_state = _text(d["availability"].get("state"), "availability_state")
     if availability_state not in {"AVAILABLE", "UNAVAILABLE", "UNKNOWN"}:
         raise PortError("INVALID_EQUIPMENT_AVAILABILITY_STATE")
