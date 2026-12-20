@@ -55,3 +55,5 @@
 - [English｜The Fifth Story: LIHUO Has Already Begun Building a New Era](../../en/07-news-public-updates/US_WAVE_5_LIHUO_NEW_AI_ERA_EN.md)
 
 - [English｜Distribution Receipt: Global AI Logic Audit Challenge](../../en/07-news-public-updates/DISTRIBUTION_RECEIPT_GLOBAL_LOGIC_AUDIT_20261202_EN.md)
+
+- [English｜Let Your AI Audit My Claim: Global Logic Challenge](../../en/07-news-public-updates/LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202_EN.md)
