@@ -4,6 +4,8 @@
 
 ## 日本語資料
 
+- [第五の物語：理火はすでに新しい時代を築き始めている](FIFTH_WAVE_LIHUO_AI_NEW_WORLD_JA.md)
+
 - [彼は今日になって始めたのではない：台湾の研究者は自らの格言でどのようにAIに働きかけたのか](LIHUO_EIGHT_LINES_AI_REPAIR_STORY_20261201_JA.md)
 
 
