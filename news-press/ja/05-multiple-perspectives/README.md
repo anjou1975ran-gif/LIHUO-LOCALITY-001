@@ -51,6 +51,7 @@
 ## 日本語資料｜社会とガバナンス
 
 - [人間と AI の協働は能力を広げるが、人間の責任を移転しない](society-and-governance/human_ai_cooperation_expands_capability_without_transferring_human_responsibility_JA.md)
+- [「AI 戦争は終わった」は産業転換の宣言である](society-and-governance/AI_war_is_over_an_industry_transition_declaration_JA.md)
 
 ## 他の論点群
 
