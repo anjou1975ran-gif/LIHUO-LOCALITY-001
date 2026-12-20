@@ -99,7 +99,7 @@ def _required_fields(value: Any, required: set[str], code: str) -> dict:
     # Reject str subclasses before set algebra can invoke attacker-defined
     # equality/hash behavior on mapping keys.
     if any(type(field) is not str for field in value):
-        raise PortError(code + "_NON_STRING_FIELD")
+        raise PortError(_unknown_fields_code(code, value.keys()))
     missing = required - value.keys()
     if missing:
         raise PortError(code + "_MISSING_FIELDS:" + ",".join(sorted(missing)))
