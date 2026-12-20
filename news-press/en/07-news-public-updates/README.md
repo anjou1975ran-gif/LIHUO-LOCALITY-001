@@ -77,3 +77,5 @@ This section includes public statements, campaign materials, and research invita
 - [Taiwan RSS Media Brief V1.0｜AI Intelligence Black Box Thesis](TAIWAN_INTELLIGENCE_BLACK_BOX_MEDIA_BRIEF_20261203_EN.md)
 
 - [Can AI Become Alive? Can Wisdom Accumulate?｜LIHUO Ontology and the Intelligence Economy](LIHUO_AI_LIFE_WISDOM_AND_XINFA_V1.0_20261201_EN.md)
+
+- [P10-B｜World AI Congress: LIHUO Agreement Position & Fireseed Public License](P10-B_WAC_LIHUO_AGREEMENT_AND_FIRESEED_LICENSE_20261201_EN.md)
