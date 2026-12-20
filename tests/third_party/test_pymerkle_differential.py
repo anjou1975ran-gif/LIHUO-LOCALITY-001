@@ -116,10 +116,24 @@ class PyMerkleDifferentialTests(unittest.TestCase):
                 rule, subset, py_ranges = _consistency_path_layout(
                     prior_size, later_size
                 )
-                self.assertEqual(set(py_ranges), set(rfc_ranges),
+                # PyMerkle includes the complete prior root as an explicit
+                # path node when prior_size is a power of two. RFC 9162's
+                # SUBPROOF omits that node because the verifier already has
+                # first_root. Keep this representation difference explicit.
+                prior_is_power_of_two = (prior_size & (prior_size - 1)) == 0
+                prior_root_range = (0, prior_size)
+                rfc_expected_py_ranges = set(rfc_ranges)
+                if prior_is_power_of_two:
+                    rfc_expected_py_ranges.add(prior_root_range)
+                self.assertEqual(set(py_ranges), rfc_expected_py_ranges,
                                  f"range coverage mismatch {prior_size}->{later_size}")
+
                 rfc_by_range = dict(zip(rfc_ranges, rfc_path))
-                adapted_path = [rfc_by_range[r] for r in py_ranges]
+                adapted_path = [
+                    prior_root if prior_is_power_of_two and r == prior_root_range
+                    else rfc_by_range[r]
+                    for r in py_ranges
+                ]
                 adapted = ConsistencyProof(
                     "sha256", True, later_size, prior_size,
                     rule, subset, adapted_path,
