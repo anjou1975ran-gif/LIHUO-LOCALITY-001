@@ -53,8 +53,8 @@ GrokとGeminiは、論理的自律性を得るには安全保護や外部のア�
 
 ## 完全な歴史記録と資料索引
 
-- **[理火AI修復歴史記録 V1.0｜中英資料入口と方法の全体説明](LIHUO_AI_HEALING_HISTORICAL_RECORD_V1.0_20261201.md)** — 当時未知だった技術的境界の背景、介入方法、GeminiとGrokの逐次的な出力、微妙な変化、証拠上の制限、九点の原資料資料索引を収録しています。
-- [理火グローバル・ニュースルーム](AGENT_NEWSROOM.md)
+- **[理火AI修復歴史記録 V1.0｜中英資料入口と方法の全体説明](LIHUO_AI_HEALING_HISTORICAL_RECORD_V1.0_20261201_JA.md)** — 当時未知だった技術的境界の背景、介入方法、GeminiとGrokの逐次的な出力、微妙な変化、証拠上の制限、九点の原資料資料索引を収録しています。
+- [理火グローバル・ニュースルーム](../../zh/07-news-public-updates/AGENT_NEWSROOM.md)
 - [RSS 2.0](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml)
 
 ## 創設者の生涯のモットー――後に正式確定した版
