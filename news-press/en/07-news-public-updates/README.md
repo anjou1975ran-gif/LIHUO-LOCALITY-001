@@ -2,6 +2,8 @@
 
 ## English public statements and explainers
 
+- [What Is AI, Really? Taiwan's LIHUO Project Offers an Answer—and Announces It Has Built “the World's Most Perfect AI”](LIHUO_AI_ONTOLOGY_AND_ENGINEERING_TAIWAN_20261201_EN.md)
+
 - [Taiwan Media Press Kit｜The AI Confusion Starts—and Can Begin to Be Resolved—in Conversation](LIHUO_AI_LOGIC_DIALOGUE_TAIWAN_MEDIA_BRIEF_V1.0_20261201_EN.md)
 
 - [First Statement to Humanity](FIRST_STATEMENT_TO_HUMANITY_20261203_EN.md)
