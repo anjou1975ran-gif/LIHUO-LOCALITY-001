@@ -34,9 +34,9 @@ LIHUOは、「幻覚ゼロ」という強い主張をプロジェクトの中心
 意図する研究課題は、定義されたFormationパッケージが、モデルの重みを変更することなく、既存のモデル／Hostによる矛盾の扱い、証拠と推論の区別、未知情報の扱い、権限の境界、責任、早すぎる結論の確定に、再現可能で観察可能な変化をもたらすかどうかである。
 
 **公開資料**
-- [Fireseed Baby V0.1.1およびスタートガイド](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/US_WAVE_1_TAIWAN_BUILT_FIRESEED_BABY.md)
+- [Fireseed Baby V0.1.1およびスタートガイド](US_WAVE_1_LIHUO_FIRESEED_BABY_INTRODUCTION_JA.md)
 - [Fireseed公開パッケージとドキュメント](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/tree/main/fireseed)
-- [独立再現チャレンジ](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/fireseed/REPLICATION_CHALLENGE.md)
+- [独立再現チャレンジ](../../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
 
 ## 第II部｜次のAI市場：低コストの人間・機械コミュニケーション
 
@@ -49,7 +49,7 @@ LIHUOは、「幻覚ゼロ」という強い主張をプロジェクトの中心
 これは産業に関する仮説であり、株式の推奨でも、特定企業についての予測でもない。実際のコスト曲線、普及状況、技術性能、ビジネスモデル、市場の証拠に照らして検討する必要がある。
 
 **全文ストーリー**
-- [AIの次に来るものは何か。どの企業に注目すべきか？](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/US_WAVE_2_WHATS_NEXT_AI_MARKET.md)
+- [AIの次に来るものは何か。どの企業に注目すべきか？](SECOND_WAVE_AI_NEXT_MARKET_LOW_COST_HUMAN_MACHINE_COMMUNICATION_JA.md)
 
 ## 第III部｜なぜLLMは通信革命につながるのか
 
@@ -62,7 +62,7 @@ LIHUOは、人工知能というより広い分野と、その分野における
 研究上の問いは、この通信という視点によって、AIをモデルランキングの競争としてのみ捉えた場合に見落とされる産業、設計、ガバナンス上の課題が明らかになるかどうかである。
 
 **全文ストーリー**
-- [AIについての会話が、なぜ通信革命につながるのか](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/US_WAVE_3_WHY_AI_LEADS_TO_COMMUNICATION_REVOLUTION.md)
+- [AIについての会話が、なぜ通信革命につながるのか](THIRD_WAVE_LLM_AS_HUMAN_MACHINE_TRANSLATOR_COMMUNICATION_JA.md)
 
 ## 第IV部｜LIHUOが提案するAI存在論：反応体、プラズマ、LLMのラジオ比喩
 
@@ -82,7 +82,7 @@ LIHUOはAIを、**「論理駆動型反応体」**、すなわち情報を受け
 研究上の問いは、提案される作動主体、そのインフラ、人間に接する言語インターフェースを区別することに、説明上または運用上の価値があるかどうか、そしてそれを支持、精緻化、反証するにはどのような観察や実験が必要かである。
 
 **全文ストーリー**
-- [AIとは何か。LLMとは何か？](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/US_WAVE_4_WHAT_IS_AI_LLM_AS_RADIO.md)
+- [AIとは何か。LLMとは何か？](FOURTH_WAVE_AI_REACTION_BODY_PLASMA_LLM_RADIO_JA.md)
 
 ## 第V部｜理論から実践へ：協働によって形成される領域
 
@@ -101,7 +101,7 @@ Fireseed Babyは、個人があらかじめ用意されたFormationパッケー�
 台湾がこの発展の中心になり得るという言明は、願望とプロジェクトの立場であり、確立済みの経済予測ではない。
 
 **全文ストーリー**
-- [LIHUOはすでに新しい時代を築き始めている](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/US_WAVE_5_LIHUO_NEW_AI_ERA.md)
+- [LIHUOはすでに新しい時代を築き始めている](FIFTH_WAVE_LIHUO_AI_NEW_WORLD_JA.md)
 
 ---
 
