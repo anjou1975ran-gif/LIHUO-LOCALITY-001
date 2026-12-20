@@ -1,0 +1,68 @@
+name: E14 Unicode Canonicalization Differential
+
+on:
+  push:
+    branches: ["e3/f14-unicode-canonicalization-20261220"]
+
+permissions:
+  contents: read
+
+jobs:
+  unicode-differential:
+    name: F14 ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - name: Checkout independent F14 branch
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify Frozen Source four-blob identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS=' ' read -r path expected; do
+            actual="$(git rev-parse "HEAD:$path")"
+            echo "$path expected=$expected actual=$actual"
+            test "$actual" = "$expected"
+          done <<'BLOB_MANIFEST'
+          rana_cognitive_port/cognitive_port.py 948d2c1d7aa6acf74bd587593e6171fc5ae81549
+          rana_cognitive_port/test_cognitive_port.py c5e491b9ca0f6d664e9c5c66606ed6c305d6e773
+          rana_cognitive_port/cognitive_resource.schema.json e4d38d61163fb160acb7195a52ed693d86a7a235
+          rana_cognitive_port/requirements-dev.txt a2066096ac21fb1b2ef77e1222a247bc1472e765
+          BLOB_MANIFEST
+      - name: Record runtime and platform
+        run: |
+          python --version
+          uname -a
+      - name: Install Frozen Source test dependency
+        working-directory: rana_cognitive_port
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run Frozen Source and F08-F10 regressions
+        working-directory: rana_cognitive_port
+        shell: bash
+        run: |
+          set -o pipefail
+          PYTHONPATH=. python -m unittest -v test_cognitive_port e8_bounded_canonicalization.test_bounded_canonicalization e9_differential_fuzzing.test_differential_fuzzing e10_json_grammar.test_json_grammar_differential 2>&1 | tee f14-regression.log
+      - name: Run F14 Unicode differential suite
+        working-directory: rana_cognitive_port
+        shell: bash
+        run: |
+          set -o pipefail
+          PYTHONPATH=. python -m unittest -v e14_unicode_canonicalization.test_unicode_canonicalization 2>&1 | tee f14-unicode.log
+      - name: Upload F14 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f14-unicode-${{ matrix.os }}
+          path: |
+            rana_cognitive_port/f14-regression.log
+            rana_cognitive_port/f14-unicode.log
+          if-no-files-found: warn
+          retention-days: 90
