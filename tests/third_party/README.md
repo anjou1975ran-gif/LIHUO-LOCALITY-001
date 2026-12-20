@@ -127,3 +127,15 @@ Fuzzing remains limited to a fixed 3→7 consistency fixture for the new Consist
 - These 3,980 negative checks have been committed and read back. A new GitHub Actions run has not yet been observed; do not report them as executed or PASS until a matching Runner completes.
 
 - Follow-up commit \`f32c148a78d89fd219760f727fcd0f3ecfb92a12\` adds another 1,600 checks for Inclusion tree-size metadata (820) and Consistency later-size metadata (780). These and the preceding 3,980 rule/path/subset mutations remain pending Runner evidence.
+
+
+## SQLite persistence boundary — algorithm continuity candidate
+
+- PyMerkle 7.0.0 source review: \`SqliteTree\` creates a \`leaf(id, entry, hash)\` table; the schema does not persist the configured hash algorithm.
+- Constructor accepts an \`algorithm\` argument on every reopen and validates contiguous leaf IDs, but does not compare the requested algorithm with a persisted database identity.
+- Added tests in \`PyMerkleSQLitePersistenceTests\`:
+  - same-algorithm reopen must preserve size, root, and stored entry;
+  - different-algorithm reopen (SHA-256 database reopened as SHA-512) records whether the constructor silently accepts the configuration and returns a different interpreted root.
+- Classification if reproduced: persistence/configuration-integrity defect or documented caller precondition gap; not by itself a proof-verification bypass or cryptographic collision.
+- Test source commit: \`5b2d8fd84d76ffa8f12b0371010b44b93c2efcef\`.
+- Runner evidence: pending.
