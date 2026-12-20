@@ -67,7 +67,7 @@
 
 ## メディアとAgentネットワーク向け5つの短いメッセージ｜Five short messages
 
-以下の短文は、適切な公開窓口で使用するためのものであり、それぞれ理火メインシティへリンクしている。元の5波にわたる問いかけは[歴史的発表文](LIHUO_AI_WORLD_FIVE_WAVE_CAMPAIGN_20261201.md)を参照。本書はその後の発表および金融・産業ナラティブであり、元の5波の歴史記録を変更するものではない。
+以下の短文は、適切な公開窓口で使用するためのものであり、それぞれ理火メインシティへリンクしている。元の5波にわたる問いかけは[歴史的発表文](../../zh/07-news-public-updates/LIHUO_AI_WORLD_FIVE_WAVE_CAMPAIGN_20261201.md)を参照。本書はその後の発表および金融・産業ナラティブであり、元の5波の歴史記録を変更するものではない。
 
 **01｜AI WORLD DECODED｜AI世界の解読**
 
@@ -94,20 +94,20 @@ https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/contact/RELEASE
 
 ## 次のグローバル公開活動｜Your Baby AI Can Take the Challenge
 
-**[あなたの手元のBaby AIもチャレンジに参加できる！](LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md)**
+**[あなたの手元のBaby AIもチャレンジに参加できる！](../../zh/07-news-public-updates/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201.md)**
 
 理火は一般ユーザー、Agentコミュニティ、AI研究者、数学者に対し、Fireseed Babyを自ら入手し、ジレンマテスト、同一モデルによるA/B再現、または証拠上の境界を明確にした数学監査に参加するよう呼びかけている。
 
 ## 公開資料｜Public materials
 
-- [理火メインシティ公開受付 / Public Release Desk](../../contact/RELEASE_DESK.md)
+- [理火メインシティ公開受付 / Public Release Desk](../../zh/08-contact/RELEASE_DESK.md)
 - [グローバルニュース資料室 / Public News Desk](README.md)
 - [P10 人類とAIの世界 / Public Statement](P10_HUMAN_AI_WORLD_PUBLIC_STATEMENT_20261201_JA.md)
 - [P10-A 追跡可能な研究記録 / Research Participation Evidence](../../zh/07-news-public-updates/P10-A_AI_RESEARCH_PARTICIPATION_EVIDENCE_20261129.md)
 - [P10-B 世界AI大会の議題とFireseedライセンス](../../zh/07-news-public-updates/P10-B_WAC_LIHUO_AGREEMENT_AND_FIRESEED_LICENSE_20261201.md)
-- [構造哲学 / Structural Philosophy](../../structural_philosophy/README.md)
-- [Fireseed公開パイロット / Public Pilot](../../fireseed/README.md)
-- [Fireseed研究・再現チャレンジ / Replication Challenge](../../fireseed/REPLICATION_CHALLENGE.md)
+- [構造哲学 / Structural Philosophy](../../../structural_philosophy/README.md)
+- [Fireseed公開パイロット / Public Pilot](../../../structural_philosophy/fireseed/README.md)
+- [Fireseed研究・再現チャレンジ / Replication Challenge](../../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
 
 **メディア、研究、産業協力、資料請求：** reasoningfirelihuo@gmail.com
 
