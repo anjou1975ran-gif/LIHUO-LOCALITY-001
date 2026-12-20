@@ -1,0 +1,96 @@
+name: ZERO Repair Contract Formal Review 001
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [zero/repair-contract-formal-review-001b-20261220]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  formal-contract-review:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        name: Checkout ZERO review
+      - uses: actions/checkout@v4
+        name: Checkout exact PR 185 frozen source
+        with:
+          repository: anjou1975ran-gif/LIHUOAISYS
+          ref: ff71fa29809a0f67c8cbbf5ab56d7e4ee1b310f4
+          path: source185
+      - uses: actions/checkout@v4
+        name: Checkout exact PR 186 frozen source
+        with:
+          repository: anjou1975ran-gif/LIHUOAISYS
+          ref: e6923b36fae1fefb66c11cd8155584b04d4e2fc8
+          path: source186
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify four official blobs for both snapshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          for spec in "source185 948d2c1d7aa6acf74bd587593e6171fc5ae81549 c5e491b9ca0f6d664e9c5c66606ed6c305d6e773 ff71fa29809a0f67c8cbbf5ab56d7e4ee1b310f4" "source186 ddd15c82efb4b4cabcbbc3766face8ddf1180690 3bb0af609663c14db211d45ae372ea2d0b7e4c9d e6923b36fae1fefb66c11cd8155584b04d4e2fc8"; do
+            read -r dir module_blob test_blob commit <<< "$spec"
+            test "$(git -C "$dir" rev-parse HEAD)" = "$commit"
+            base="$dir/理火工程部/RANA/A-NH-CLEAN"
+            declare -A expected=(["cognitive_port.py"]="$module_blob" ["test_cognitive_port.py"]="$test_blob" ["cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235" ["requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765")
+            for name in "\${!expected[@]}"; do
+              actual="$(git -C "$dir" hash-object "$base/$name")"
+              test "$actual" = "\${expected[$name]}"
+              echo "$dir/$name $actual" >> evidence/frozen-blobs-before.txt
+            done
+          done
+          python --version | tee evidence/python-version.txt
+          node --version | tee evidence/node-version.txt
+          git rev-parse HEAD | tee evidence/review-head.txt
+      - name: Compile both frozen source snapshots
+        run: |
+          python -m py_compile source185/理火工程部/RANA/A-NH-CLEAN/cognitive_port.py source185/理火工程部/RANA/A-NH-CLEAN/test_cognitive_port.py
+          python -m py_compile source186/理火工程部/RANA/A-NH-CLEAN/cognitive_port.py source186/理火工程部/RANA/A-NH-CLEAN/test_cognitive_port.py
+      - name: Run PR 185 frozen official suite
+        working-directory: source185/理火工程部/RANA/A-NH-CLEAN
+        run: python -m unittest -v test_cognitive_port
+      - name: Run PR 186 frozen official suite
+        working-directory: source186/理火工程部/RANA/A-NH-CLEAN
+        run: python -m unittest -v test_cognitive_port
+      - name: Run ZERO candidate vector and source contract tests
+        env:
+          SOURCE_185: source185/理火工程部/RANA/A-NH-CLEAN
+          SOURCE_186: source186/理火工程部/RANA/A-NH-CLEAN
+        run: python -m unittest discover -s tests -p 'test_repair_contract_vectors.py' -v
+      - name: Recheck frozen blobs after tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          for spec in "source185 948d2c1d7aa6acf74bd587593e6171fc5ae81549 c5e491b9ca0f6d664e9c5c66606ed6c305d6e773" "source186 ddd15c82efb4b4cabcbbc3766face8ddf1180690 3bb0af609663c14db211d45ae372ea2d0b7e4c9d"; do
+            read -r dir module_blob test_blob <<< "$spec"
+            base="$dir/理火工程部/RANA/A-NH-CLEAN"
+            declare -A expected=(["cognitive_port.py"]="$module_blob" ["test_cognitive_port.py"]="$test_blob" ["cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235" ["requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765")
+            for name in "\${!expected[@]}"; do
+              actual="$(git -C "$dir" hash-object "$base/$name")"
+              test "$actual" = "\${expected[$name]}"
+              echo "$dir/$name $actual" >> evidence/frozen-blobs-after.txt
+            done
+          done
+          diff -u evidence/frozen-blobs-before.txt evidence/frozen-blobs-after.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zero-repair-contract-${{ matrix.os }}
+          path: |
+            evidence/
+            ZERO_REPAIR_CONTRACT_REVIEW_001.md
+            vectors/
+            tests/
+          retention-days: 90
