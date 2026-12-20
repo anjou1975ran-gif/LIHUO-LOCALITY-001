@@ -1,0 +1,74 @@
+name: E24 Official Integrity Reference Trust Boundary Audit
+
+on:
+  push:
+    branches: ["e3/f24-integrity-reference-trust-boundary-20261220"]
+
+permissions:
+  contents: read
+
+jobs:
+  trust-boundary:
+    name: F24 official source / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout pinned official-source mirror
+        uses: actions/checkout@v4
+      - name: Verify pinned official source snapshot blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Official repository: anjou1975ran-gif/LIHUOAISYS"
+          echo "Official branch: rana/cognitive-port-contract-20261220"
+          echo "Official source snapshot HEAD: a1c076a952acb8569392b15ebcb009a6ba28d23d"
+          while IFS='|' read -r mirror_path expected; do
+            actual="$(git rev-parse "HEAD:$mirror_path")"
+            echo "$mirror_path mirror=$actual expected_official_source=$expected"
+            test "$actual" = "$expected"
+          done <<'BLOB_MANIFEST'
+          rana_cognitive_port_official/cognitive_port.py|9d2bb20d978d7375fd58a012930264e0bd6b45e2
+          rana_cognitive_port_official/test_cognitive_port.py|affa907420af41439618a694f530b8e78df533c6
+          rana_cognitive_port_official/cognitive_resource.schema.json|2d47c5f19cc39cf15bccd7ce8f12a1a8666fd648
+          rana_cognitive_port_official/requirements-dev.txt|a2066096ac21fb1b2ef77e1222a247bc1472e765
+          BLOB_MANIFEST
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Record runtime
+        run: |
+          python --version
+          uname -a
+      - name: Install pinned source dependency
+        working-directory: rana_cognitive_port_official
+        run: python -m pip install -r requirements-dev.txt
+      - name: Compile official source and F24 tests
+        working-directory: rana_cognitive_port_official
+        run: python -m py_compile cognitive_port.py test_cognitive_port.py test_f24_integrity_reference_trust_boundary.py
+      - name: Run official source regression suite
+        working-directory: rana_cognitive_port_official
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest -v test_cognitive_port 2>&1 | tee official-source-regression.log
+      - name: Run F24 integrity trust-boundary audit
+        working-directory: rana_cognitive_port_official
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest -v test_f24_integrity_reference_trust_boundary 2>&1 | tee f24-trust-boundary.log
+      - name: Upload F24 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f24-trust-boundary-${{ matrix.os }}
+          path: |
+            rana_cognitive_port_official/official-source-regression.log
+            rana_cognitive_port_official/f24-trust-boundary.log
+          if-no-files-found: warn
+          retention-days: 90
