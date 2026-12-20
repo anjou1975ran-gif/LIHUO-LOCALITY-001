@@ -31,3 +31,5 @@
 This section includes public statements, campaign materials, and research invitations. A public statement is not automatically an independent verification of the claims it presents. Check each document's date, source, version, and stated evidence limits.
 
 [Chinese canonical section](../../zh/07-news-public-updates/README.md)｜[English home](../README.md)
+
+- [YOUR BABY AI CAN TAKE THE CHALLENGE!｜LIHUO Fireseed Baby Global Open Challenge](LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201_EN.md)
