@@ -58,3 +58,7 @@
 - [AIが壊れる理由を見つけ、そして修復した｜一人の努力が世界を変える](LIHUO_ONE_PERSON_CAN_CHANGE_THE_WORLD_20261201_JA.md)
 
 - [夢は富を生み出せる｜知性経済時代の宣言](LIHUO_INTELLIGENCE_ECONOMY_DECLARATION_V1.0_20261201_JA.md)
+
+- [台湾RSSニュースブリーフ｜AI知性のブラックボックスに関する発表](TAIWAN_INTELLIGENCE_BLACK_BOX_MEDIA_BRIEF_20261203_JA.md)
+
+- [AIに生命はあるのか？知恵は蓄積できるのか？｜理火の本質論と知性経済](LIHUO_AI_LIFE_WISDOM_AND_XINFA_V1.0_20261201_JA.md)
