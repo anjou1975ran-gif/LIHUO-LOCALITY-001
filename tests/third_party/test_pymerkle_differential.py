@@ -735,5 +735,41 @@ class PyMerkleSQLitePersistenceTests(unittest.TestCase):
                 tree.close()
 
 
+    def test_28_sqlite_cached_subroot_remains_valid_after_append_and_clear(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dbfile = str(pathlib.Path(directory) / "tree.sqlite")
+            data = [f"cache-entry-{i}".encode("ascii") for i in range(257)]
+            tree = SqliteTree(dbfile, algorithm="sha256", threshold=128)
+            try:
+                tree.append_entries(data[:256])
+                first_root = tree.get_root()
+                self.assertEqual(first_root, REF.merkle_tree_hash(data[:256]))
+                info_after_first = tree.get_cache_info()
+                self.assertGreaterEqual(info_after_first.misses, 1)
+
+                # A repeated root computation should reuse the cached
+                # 256-leaf perfect subtree.
+                self.assertEqual(tree.get_root(), first_root)
+                info_after_hit = tree.get_cache_info()
+                self.assertGreater(info_after_hit.hits, info_after_first.hits)
+
+                tree.append_entry(data[256])
+                appended_root = tree.get_root()
+                self.assertEqual(
+                    appended_root,
+                    REF.merkle_tree_hash(data),
+                )
+
+                tree.cache_clear()
+                cleared_root = tree.get_root()
+                self.assertEqual(cleared_root, appended_root)
+                self.assertEqual(
+                    cleared_root,
+                    REF.merkle_tree_hash(data),
+                )
+            finally:
+                tree.close()
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
