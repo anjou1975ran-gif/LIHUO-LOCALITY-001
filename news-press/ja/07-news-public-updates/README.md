@@ -73,6 +73,8 @@
 
 - [『AI知性ブラックボックス論』世界初公開｜台湾特別声明](TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203_JA.md)
 
+- [AI知性ブラックボックス論｜世界向け公式発表・台湾特別声明の全文日本語版](INTELLIGENCE_BLACK_BOX_FULL_STATEMENT_JA_20261203.md)
+
 - [AIはなぜ壊れるのか？ 私たちはどのように修復しようとしているのか？](LIHUO_WHY_AI_BREAKS_MEDIA_EXPOSITION_V1.0_20261201_JA.md)
 
 - [AI戦争は終わった！戦犯はいない。黄仁勳に仕事へ戻ってもらおう！｜理火の公式見解](LIHUO_AI_WAR_NO_WAR_CRIMINAL_HUANG_POSITION_20261201_JA.md)
