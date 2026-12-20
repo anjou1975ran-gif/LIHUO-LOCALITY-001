@@ -2,6 +2,8 @@
 
 ## English public statements and explainers
 
+- [The Fourth Story: You Think You’re Talking to AI, but What You’re Holding Is a Radio](FOURTH_WAVE_AI_REACTION_BODY_PLASMA_LLM_RADIO_EN.md)
+
 - [The AI War Is Over: A Path to Better AI Without New Hardware Investment](global-ai-war/en.md)
 - [What Is AI, Why Does It Fail, and How Can We Work With It Logically?](global-explainer/en.md)
 - [Intelligence Black Box｜Full Statement](INTELLIGENCE_BLACK_BOX_FULL_STATEMENT_EN_20261203.md)
