@@ -131,7 +131,26 @@
 
 這些依賴未定，不阻止本候選作為有限範圍的研究與測試起點；但不得在依賴未成立時宣稱全域 CLEAR 或 ACCEPT。
 
-## 10. 法位與下一步
+## 10. Post-Clear Challenge 與追溯性失效
+
+本候選初版的額外自我審查缺口：CLEAR_AUTHORIZED 之後，可能才收到延遲的撤銷事件、上位授權修正、被回滾的 authority snapshot 證據，或證明原解除者當時其實無權的材料。若系統把 CLEAR_AUTHORIZED 視為不可再質疑的終局狀態，便可能把錯誤解除永久化。
+
+因此：
+- CLEAR_AUTHORIZED 是一個有來源、有 cut、有授權依據的解除決定，不是不可撤銷的真理宣告。
+- 新證據若指向解除授權在其適用時間／scope 上無效，必須追加 POST_CLEAR_CHALLENGE，不得刪改原 CLEAR_AUTHORIZED 事件。
+- Challenge 在獨立核驗完成前，相關 Claim 的當前接受狀態須降為 CLEAR_UNDER_CHALLENGE／NOT CLEARED；歷史上曾發出 clear 的事實仍保留。
+- Challenge 被駁回，必須記錄理由、證據及有權裁定者；Challenge 被確認，必須建立新的 ACTIVE negative state 或撤銷原 clear 的有效性，並保留完整事件鏈。
+- 不得僅因收到較晚時間的撤銷訊息，就推定其對較早 cut 具有追溯效力；必須由適用的治理／時間規則判定其 effective time 與 scope。
+- 若無法判斷新證據是否追溯影響原 clear，狀態保持 UNKNOWN／CLEAR_UNDER_CHALLENGE，不得默認維持 ACCEPT。
+
+新增候選事件：
+9. POST_CLEAR_CHALLENGE
+10. CLEAR_CHALLENGE_UPHELD
+11. CLEAR_CHALLENGE_REJECTED
+
+此規則避免「先解除、後到的撤銷永遠無法影響」與「任何晚到事件都任意追溯」兩種相反錯誤。具體時間／finality 規則仍屬治理依賴，本文件不自行決定。
+
+## 11. 法位與下一步
 
 **本文件狀態：** DESIGN CANDIDATE / PARTIAL / NOT ACCEPTED / NOT READY TO FREEZE。
 
