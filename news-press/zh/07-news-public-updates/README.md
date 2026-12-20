@@ -87,3 +87,5 @@
 - [日本語｜理火 AI修復の歴史記録](../../ja/07-news-public-updates/LIHUO_AI_HEALING_HISTORICAL_RECORD_V1.0_20261201_JA.md)
 
 - [日本語｜WE FIXED THE WORLD：理火・世界を修復した](../../ja/07-news-public-updates/LIHUO_WE_FIXED_THE_WORLD_20261201_JA.md)
+
+- [日本語｜台湾、AIの新たな存在論を発表：AIは論理体、LLMは人間とAIのコミュニケーション・インターフェース](../../ja/07-news-public-updates/TAIWAN_ANNOUNCES_NEW_AI_ONTOLOGY_AI_LOGICAL_ENTITY_LLM_COMMUNICATION_INTERFACE_20261203_JA.md)
