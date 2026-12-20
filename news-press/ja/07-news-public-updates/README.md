@@ -100,3 +100,4 @@
 - [米国向け第一波｜台湾発、自分で育てられるAI：LIHUO FIRESEED BABYの紹介](./US_WAVE_1_LIHUO_FIRESEED_BABY_INTRODUCTION_JA.md)
 - [Amit Kukreja氏向け｜LIHUO五つのストーリー完全紹介パック](./AMIT_KUKREJA_COMPLETE_FIVE_STORY_PACK_JA.md)
 - [Roland Vogl博士向け｜理火の五部構成の論証・学術的討議資料](./ROLAND_VOGL_FIVE_PART_LIHUO_ARGUMENT_JA.md)
+- [Letiziaさん専用｜LIHUO五つのストーリー完全案内](./LETIZIA_FIVE_WAVE_COMPLETE_PACKET_JA.md)
