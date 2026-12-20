@@ -42,9 +42,15 @@ jobs:
         run: |
           python --version
           uname -a
+      - name: Install Frozen Source test dependency
+        working-directory: rana_cognitive_port
+        run: python -m pip install -r requirements-dev.txt
       - name: Run frozen-source regression suite
         working-directory: rana_cognitive_port
-        run: PYTHONPATH=. python -m unittest -v test_cognitive_port
+        shell: bash
+        run: |
+          set -o pipefail
+          PYTHONPATH=. python -m unittest -v test_cognitive_port 2>&1 | tee f08-frozen-regression.log
       - name: Run F08 independent reference suite
         working-directory: rana_cognitive_port
         shell: bash
@@ -56,6 +62,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: f08-bounded-canonicalization-${{ matrix.os }}
-          path: rana_cognitive_port/f08-reference.log
+          path: |
+            rana_cognitive_port/f08-frozen-regression.log
+            rana_cognitive_port/f08-reference.log
           if-no-files-found: warn
           retention-days: 90
