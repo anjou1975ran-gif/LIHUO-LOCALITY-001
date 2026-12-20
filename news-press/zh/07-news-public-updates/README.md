@@ -116,3 +116,6 @@
 - [第十一波｜LLMは翻訳器、AIは論理体](../../ja/07-news-public-updates/tw-media-20261203/11_LLM_AI_ONTOLOGY_LOGICAL_ENTITY_AND_TRANSLATOR_JA.md)
 - [第十二波｜TOKEN経済と電報の比喩](../../ja/07-news-public-updates/tw-media-20261203/12_TOKEN_ECONOMICS_TELEGRAPH_AND_INTELLIGENCE_JA.md)
 - [第十三波｜理火理論とAI産業のパラダイム転換](../../ja/07-news-public-updates/tw-media-20261203/13_LIHUO_THEORY_AI_INDUSTRY_PARADIGM_SHIFT_SUMMARY_JA.md)
+
+- [日本語｜知性経済・国家級メディア発信計画 V1.0](../../ja/07-news-public-updates/LIHUO_INTELLIGENCE_ECONOMY_NATIONAL_MEDIA_CAMPAIGN_V1.0_20261201_JA.md)
+- [日本語｜グローバル・メディア発信計画：人類は台帳を間違え、物差しも間違えた V1.0](../../ja/07-news-public-updates/LIHUO_WRONG_LEDGER_WRONG_MEASURE_GLOBAL_MEDIA_CAMPAIGN_V1.0_20261201_JA.md)
