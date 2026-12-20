@@ -61,7 +61,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pymerkle-third-party-differential-\${{ github.sha }}
+          name: pymerkle-third-party-differential-${{ github.sha }}
           path: |
             runner-environment.log
             dependency-packages.log
@@ -101,7 +101,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: atheris-proof-deserializer-\${{ github.sha }}
+          name: atheris-proof-deserializer-${{ github.sha }}
           path: |
             atheris-environment.log
             atheris-dependencies.log
@@ -142,7 +142,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: atheris-verifier-differential-\${{ github.sha }}
+          name: atheris-verifier-differential-${{ github.sha }}
           path: |
             verifier-fuzz-environment.log
             verifier-fuzz-dependencies.log
