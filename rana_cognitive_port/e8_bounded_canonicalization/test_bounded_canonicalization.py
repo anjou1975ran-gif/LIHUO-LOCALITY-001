@@ -3,7 +3,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-import bounded_canonicalization as bc
+from . import bounded_canonicalization as bc
 from cognitive_port import compute_integrity_ref
 
 
