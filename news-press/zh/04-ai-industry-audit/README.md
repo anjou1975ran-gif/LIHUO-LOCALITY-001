@@ -6,3 +6,5 @@
 ## 已發布語言版本
 
 - [AUDIT-011 日本語版](../../ja/04-ai-industry-audit/AUDIT-011_Final_Human_Nature_Audit_V0.1_JA_20261213.md)
+
+- [AUDIT-001 日本語版](../../ja/04-ai-industry-audit/AUDIT-001_Scaling_Laws_GPU追加購入の必要性を証明しない_V1.0_JA_20261220.md)
