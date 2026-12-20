@@ -2,6 +2,8 @@
 
 ## English materials
 
+- [AUDIT-001｜Scaling Laws Do Not Establish the Necessity of Buying More GPUs V1.0](AUDIT-001_Scaling_Laws_V1.0_EN_20261205.md)
+
 - [AUDIT-002｜Chain-of-Thought: Causality, Faithfulness, and Compute Necessity V1.0](AUDIT-002_CoT_CAUSALITY_FAITHFULNESS_AND_COMPUTE_AUDIT_V1.0_EN_20261204.md)
 - [AUDIT-003｜Emergent Abilities: Measurement and Compute Requirements V1.0](AUDIT-003_EMERGENT_ABILITIES_MEASUREMENT_AND_COMPUTE_AUDIT_V1.0_EN_20261204.md)
 - [Post-Audit Administrative Handover V0.1](00_POST_AUDIT_COORDINATION_V0.1_20261204_EN.md) — internal administrative record, not a research judgment or publication authorization.
