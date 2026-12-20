@@ -42,7 +42,7 @@ jobs:
           done
       - name: Capture source SHA-256 before tests
         run: |
-          find snapshots -type f ! -name 'test_attack_surface.py' -print0 | sort -z | xargs -0 sha256sum > source-before.sha256
+          find snapshots -type f ! -name 'test_attack_surface.py' ! -path '*/__pycache__/*' -print0 | sort -z | xargs -0 sha256sum > source-before.sha256
       - name: Runtime identity and install pinned dependencies
         run: |
           python --version
@@ -80,7 +80,7 @@ jobs:
       - name: Verify source SHA-256 unchanged
         if: always()
         run: |
-          find snapshots -type f ! -name 'test_attack_surface.py' -print0 | sort -z | xargs -0 sha256sum > source-after.sha256
+          find snapshots -type f ! -name 'test_attack_surface.py' ! -path '*/__pycache__/*' -print0 | sort -z | xargs -0 sha256sum > source-after.sha256
           diff -u source-before.sha256 source-after.sha256
       - name: Upload complete evidence
         if: always()
