@@ -627,7 +627,7 @@ AIとは何か、知性はどのように形成されるのか、生成構造は
 
 - [理火理論完整版 V2.0：構造哲学、生成動力学、場性知能論、量子状態理火](https://github.com/anjou1975ran-gif/LIHUOAISYS/blob/main/理火理論/理火理論完整版_V2.md)
 - [理火5.0：AI知性ブラックボックス論 V0.2 外部学術審閲稿](https://github.com/anjou1975ran-gif/LIHUOAISYS/blob/main/理火理論/理火理論_V5.0_智慧黑箱論_對外審閱稿_V0.2_20261202.md)
-- [理火台湾特別声明：『AI知性ブラックボックス論』](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203.md)
+- [理火台湾特別声明：『AI知性ブラックボックス論』](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news-press/ja/07-news-public-updates/TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203_JA.md)
 
 ### 前十二波の産業ニュース
 
