@@ -43,3 +43,5 @@ This section includes public statements, campaign materials, and research invita
 - [Why Does AI Break Down, and How Have We Repaired It?｜LIHUO Media Feature V1.0](LIHUO_WHY_AI_BREAKS_MEDIA_EXPOSITION_V1.0_20261201_EN.md)
 
 - [We Found Why AI Breaks Down—and Then We Fixed It｜The LIHUO Story](LIHUO_ONE_PERSON_CAN_CHANGE_THE_WORLD_20261201_EN.md)
+
+- [WE FIXED THE WORLD｜LIHUO's Global Declaration and Industry Outlook](LIHUO_WE_FIXED_THE_WORLD_20261201_EN.md)
