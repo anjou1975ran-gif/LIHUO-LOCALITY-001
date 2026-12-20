@@ -2,6 +2,8 @@
 
 ## English public statements and explainers
 
+- [Taiwan Media Press Kit｜The AI Confusion Starts—and Can Begin to Be Resolved—in Conversation](LIHUO_AI_LOGIC_DIALOGUE_TAIWAN_MEDIA_BRIEF_V1.0_20261201_EN.md)
+
 - [First Statement to Humanity](FIRST_STATEMENT_TO_HUMANITY_20261203_EN.md)
 - [RSS International Media Brief V1.0](FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203_EN.md)
 
