@@ -665,6 +665,13 @@ class CognitivePortTests(unittest.TestCase):
         with self.assertRaisesRegex(PortError, "INTEGRITY_NON_JSON_VALUE"):
             validate_method_descriptor(value)
 
+    def test_integrity_rejects_oversized_aggregate_string_payload(self):
+        value = method()
+        value["procedure_contract"]["payload"] = "x" * 1_000_001
+        with self.assertRaisesRegex(PortError, "INTEGRITY_STRING_LIMIT"):
+            validate_method_descriptor(value)
+
+
     def test_integrity_rejects_nested_list_subclass_iteration_override(self):
         class DeceptiveList(list):
             def __iter__(self):
