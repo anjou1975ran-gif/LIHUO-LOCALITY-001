@@ -79,3 +79,5 @@ This section includes public statements, campaign materials, and research invita
 - [Can AI Become Alive? Can Wisdom Accumulate?｜LIHUO Ontology and the Intelligence Economy](LIHUO_AI_LIFE_WISDOM_AND_XINFA_V1.0_20261201_EN.md)
 
 - [P10-B｜World AI Congress: LIHUO Agreement Position & Fireseed Public License](P10-B_WAC_LIHUO_AGREEMENT_AND_FIRESEED_LICENSE_20261201_EN.md)
+
+- [RSS International Media Brief V1.0｜Two Fundamental Questions of AI](FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203_EN.md)
