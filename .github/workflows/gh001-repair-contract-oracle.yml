@@ -1,0 +1,139 @@
+name: GH-001 Repair Contract Source Oracle Review
+
+on:
+  push:
+    branches: ["gh001/repair-contract-oracle-review-20261220"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  oracle-review:
+    name: GH-001 Repair Contract (${{ matrix.os }} / Python 3.12.16)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
+      - name: Record runner identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence frozen
+          {
+            echo "requested_image=${{ matrix.os }}"
+            python --version
+            python -c 'import sys; print(sys.version)'
+            uname -a
+            cat /etc/os-release
+            echo "test_commit=$(git rev-parse HEAD)"
+          } | tee evidence/runtime.txt
+      - name: Fetch exact official PR 185 and 186 frozen commits
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="$RUNNER_TEMP/lihuoaisys-source"
+          mkdir -p "$SRC"
+          git -C "$SRC" init
+          git -C "$SRC" remote add origin https://github.com/anjou1975ran-gif/LIHUOAISYS.git
+          git -C "$SRC" fetch --no-tags --depth=1 origin refs/pull/185/head:refs/remotes/origin/pr185
+          git -C "$SRC" fetch --no-tags --depth=1 origin refs/pull/186/head:refs/remotes/origin/pr186
+          C185="$(git -C "$SRC" rev-parse refs/remotes/origin/pr185)"
+          C186="$(git -C "$SRC" rev-parse refs/remotes/origin/pr186)"
+          test "$C185" = "ff71fa29809a0f67c8cbbf5ab56d7e4ee1b310f4"
+          test "$C186" = "e6923b36fae1fefb66c11cd8155584b04d4e2fc8"
+          echo "PR185_COMMIT=$C185" | tee evidence/frozen-commits.txt
+          echo "PR186_COMMIT=$C186" | tee -a evidence/frozen-commits.txt
+          for pair in "pr185:$C185" "pr186:$C186"; do
+            name="${pair%%:*}"
+            commit="${pair#*:}"
+            out="$GITHUB_WORKSPACE/frozen/$name"
+            mkdir -p "$out"
+            for file in cognitive_port.py test_cognitive_port.py cognitive_resource.schema.json requirements-dev.txt; do
+              git -C "$SRC" show "$commit:理火工程部/RANA/A-NH-CLEAN/$file" > "$out/$file"
+            done
+          done
+      - name: Verify all four official Git blobs for both frozen snapshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          verify() {
+            snapshot="$1"
+            file="$2"
+            expected="$3"
+            actual="$(python -c 'import hashlib,sys; b=open(sys.argv[1],"rb").read(); print(hashlib.sha1(b"blob "+str(len(b)).encode()+b"\\0"+b).hexdigest())' "frozen/$snapshot/$file")"
+            echo "$snapshot/$file expected=$expected actual=$actual" | tee -a evidence/frozen-blobs.txt
+            test "$actual" = "$expected"
+          }
+          verify pr185 cognitive_port.py 948d2c1d7aa6acf74bd587593e6171fc5ae81549
+          verify pr185 test_cognitive_port.py c5e491b9ca0f6d664e9c5c66606ed6c305d6e773
+          verify pr185 cognitive_resource.schema.json e4d38d61163fb160acb7195a52ed693d86a7a235
+          verify pr185 requirements-dev.txt a2066096ac21fb1b2ef77e1222a247bc1472e765
+          verify pr186 cognitive_port.py ddd15c82efb4b4cabcbbc3766face8ddf1180690
+          verify pr186 test_cognitive_port.py 3bb0af609663c14db211d45ae372ea2d0b7e4c9d
+          verify pr186 cognitive_resource.schema.json e4d38d61163fb160acb7195a52ed693d86a7a235
+          verify pr186 requirements-dev.txt a2066096ac21fb1b2ef77e1222a247bc1472e765
+      - name: Install pinned dependency
+        run: python -m pip install --disable-pip-version-check -r frozen/pr186/requirements-dev.txt
+      - name: Compile both frozen source snapshots and GH-001 probes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m py_compile frozen/pr185/cognitive_port.py frozen/pr185/test_cognitive_port.py
+          python -m py_compile frozen/pr186/cognitive_port.py frozen/pr186/test_cognitive_port.py
+          python -m py_compile tests/test_repair_contract_gh001.py
+          echo "compile=PASS" | tee evidence/compile.txt
+      - name: Run official V0.1 regression suites against both snapshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          for snapshot in pr185 pr186; do
+            echo "===== OFFICIAL REGRESSION $snapshot =====" | tee -a evidence/official-regression.log
+            (cd "frozen/$snapshot" && python -m unittest -v test_cognitive_port) 2>&1 | tee -a evidence/official-regression.log
+          done
+      - name: Run independent GH-001 boundary and oracle probes
+        env:
+          FROZEN_ROOT: ${{ github.workspace }}/frozen
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest -v tests/test_repair_contract_gh001.py 2>&1 | tee evidence/gh001-oracle-probes.log
+      - name: Re-verify frozen source identities after all tests
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          : > evidence/frozen-blobs-after.txt
+          for spec in \
+            "pr185 cognitive_port.py 948d2c1d7aa6acf74bd587593e6171fc5ae81549" \
+            "pr185 test_cognitive_port.py c5e491b9ca0f6d664e9c5c66606ed6c305d6e773" \
+            "pr185 cognitive_resource.schema.json e4d38d61163fb160acb7195a52ed693d86a7a235" \
+            "pr185 requirements-dev.txt a2066096ac21fb1b2ef77e1222a247bc1472e765" \
+            "pr186 cognitive_port.py ddd15c82efb4b4cabcbbc3766face8ddf1180690" \
+            "pr186 test_cognitive_port.py 3bb0af609663c14db211d45ae372ea2d0b7e4c9d" \
+            "pr186 cognitive_resource.schema.json e4d38d61163fb160acb7195a52ed693d86a7a235" \
+            "pr186 requirements-dev.txt a2066096ac21fb1b2ef77e1222a247bc1472e765"; do
+            read -r snapshot file expected <<< "$spec"
+            actual="$(python -c 'import hashlib,sys; b=open(sys.argv[1],"rb").read(); print(hashlib.sha1(b"blob "+str(len(b)).encode()+b"\\0"+b).hexdigest())' "frozen/$snapshot/$file")"
+            echo "$snapshot/$file expected=$expected actual=$actual" | tee -a evidence/frozen-blobs-after.txt
+            test "$actual" = "$expected"
+          done
+          diff -u evidence/frozen-blobs.txt evidence/frozen-blobs-after.txt
+          echo "pre_post_frozen_blob_identity=PASS" | tee evidence/frozen-identity-result.txt
+      - name: Upload independent GH-001 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gh001-repair-contract-${{ matrix.os }}-py31216
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90
