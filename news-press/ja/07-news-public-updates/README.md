@@ -62,3 +62,5 @@
 - [台湾RSSニュースブリーフ｜AI知性のブラックボックスに関する発表](TAIWAN_INTELLIGENCE_BLACK_BOX_MEDIA_BRIEF_20261203_JA.md)
 
 - [AIに生命はあるのか？知恵は蓄積できるのか？｜理火の本質論と知性経済](LIHUO_AI_LIFE_WISDOM_AND_XINFA_V1.0_20261201_JA.md)
+
+- [P10｜人類とAIの世界：真実、出会い、引き継ぎに関する公開声明](P10_HUMAN_AI_WORLD_PUBLIC_STATEMENT_20261201_JA.md)
