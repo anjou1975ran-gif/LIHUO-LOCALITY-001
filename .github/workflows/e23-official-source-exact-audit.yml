@@ -1,0 +1,81 @@
+name: E23 Official Cognitive Port Exact-Source Audit
+
+on:
+  push:
+    branches: ["e3/f23-official-source-exact-mirror-20261220"]
+
+permissions:
+  contents: read
+
+jobs:
+  exact-source:
+    name: Official source / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout isolated mirror
+        uses: actions/checkout@v4
+      - name: Fetch official LIHUOAISYS source branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags https://github.com/anjou1975ran-gif/LIHUOAISYS.git \
+            +refs/heads/rana/cognitive-port-contract-20261220:refs/remotes/official/cognitive-port-contract
+          echo "OFFICIAL_HEAD=$(git rev-parse refs/remotes/official/cognitive-port-contract)"
+      - name: Verify official and mirror four-blob identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          official_ref="refs/remotes/official/cognitive-port-contract"
+          while IFS='|' read -r source_path mirror_path expected; do
+            source_blob="$(git rev-parse "$official_ref:$source_path")"
+            mirror_blob="$(git rev-parse "HEAD:$mirror_path")"
+            echo "$source_path source=$source_blob mirror=$mirror_blob expected=$expected"
+            test "$source_blob" = "$expected"
+            test "$mirror_blob" = "$expected"
+          done <<'BLOB_MANIFEST'
+          理火工程部/RANA/A-NH-CLEAN/cognitive_port.py|rana_cognitive_port_official/cognitive_port.py|9d2bb20d978d7375fd58a012930264e0bd6b45e2
+          理火工程部/RANA/A-NH-CLEAN/test_cognitive_port.py|rana_cognitive_port_official/test_cognitive_port.py|affa907420af41439618a694f530b8e78df533c6
+          理火工程部/RANA/A-NH-CLEAN/cognitive_resource.schema.json|rana_cognitive_port_official/cognitive_resource.schema.json|2d47c5f19cc39cf15bccd7ce8f12a1a8666fd648
+          理火工程部/RANA/A-NH-CLEAN/requirements-dev.txt|rana_cognitive_port_official/requirements-dev.txt|a2066096ac21fb1b2ef77e1222a247bc1472e765
+          BLOB_MANIFEST
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Record runtime
+        run: |
+          python --version
+          uname -a
+      - name: Install pinned source dependency
+        working-directory: rana_cognitive_port_official
+        run: python -m pip install -r requirements-dev.txt
+      - name: Compile official source
+        working-directory: rana_cognitive_port_official
+        run: python -m py_compile cognitive_port.py test_cognitive_port.py
+      - name: Run official source regression suite
+        working-directory: rana_cognitive_port_official
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest -v test_cognitive_port 2>&1 | tee official-source-regression.log
+      - name: Run F23 official integrity-reference audit
+        working-directory: rana_cognitive_port_official
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest -v test_official_integrity_reference 2>&1 | tee f23-integrity-reference.log
+      - name: Upload exact-source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f23-official-source-${{ matrix.os }}
+          path: |
+            rana_cognitive_port_official/official-source-regression.log
+            rana_cognitive_port_official/f23-integrity-reference.log
+          if-no-files-found: warn
+          retention-days: 90
