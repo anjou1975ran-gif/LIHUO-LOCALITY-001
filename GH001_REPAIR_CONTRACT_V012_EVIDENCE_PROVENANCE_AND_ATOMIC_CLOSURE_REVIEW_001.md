@@ -299,3 +299,278 @@ The V0.12 order explicitly includes RC-20 Authority-at-Time and Reinstatement Cl
 ### Supplemental disposition
 
 These two modules remain **PARTIAL**. The contract correctly identifies historical time/causal evidence and transitive reinstatement closure as required, but the actual authority for time ordering, dependency-universe completeness and invalidation policy remains OPEN. Neither fixture was executed against engineering source, Runner, Host or E3; they are contract-level adversarial oracles only.
+
+
+---
+
+# 10. V0.13 Thirteenth-Round Independent Review — GH-001
+
+**Review target:** LIHUOAISYS Issue #161, Comment 7885024480 (Repair Contract V0.13).  
+**Order:** Issue #161, Comment 7885027433.  
+**Reviewer:** LH-N-110｜GODHUNTER｜GH-001.  
+**Disposition:** AGREE WITH DIRECTION / PARTIAL / NOT ACCEPTED / NOT READY TO FREEZE.  
+**Authority boundary:** REVIEW ONLY. No implementation authority; no engineering Source modification; no Runner/Host/E3 execution.
+
+## 10.1 Scope and evidence boundary
+
+This review addresses all eight GODHUNTER attack surfaces in the order: recursive source-universe completeness; single-cut consistency; global transfer witness uniqueness; producer/consumer closure and failure-set authority; measurement-channel coverage and semantic consumption; manifest semantic lock and predicate evidence laundering; atomic join lifecycle; external consumer/reinstatement anti-resurrection.
+
+V0.13 materially improves the V0.12 contract by making relative completeness, bootstrap premises, snapshot-bound enumeration, cut compatibility, common-mode dependencies and non-accepting outcomes explicit. This review does **not** treat those textual requirements as proof that a real source universe, independent trust root, global witness service, instrumentation boundary, storage failure universe or consumer inventory exists.
+
+Evidence classes:
+- **FORMAL:** logical oracle under explicitly stated assumptions; no implementation claim.
+- **SOURCE:** static inspection of exact source revision and its actual enforcement paths; not performed.
+- **RUNNER:** executed deterministic fixtures against an identified build/source snapshot; not performed.
+- **HOST:** observed deployed host/provider state, external channels and real recovery/egress behavior; not performed.
+- **E3:** independently bound end-to-end evidence with exact source, operation, attempt, transaction, replica and cut; not performed.
+
+No result below is a discovered production vulnerability. Fixtures are adversarial contract oracles, not observations of deployed behavior.
+
+## 10.2 Findings
+
+### GH-V13-01 — Recursive frontier proves returned pages, not the expected universe
+
+**V0.13 mapping:** §§2–3; Normative Artifact Register items 1–3.
+
+**Fixture:** A source-universe authority manifest declares shards S1 and S2. The page service returns all pages for S1, exhausts its cursor, and signs a final enumeration commitment. S2 is omitted from the authority manifest itself, or a new S3 membership edge is committed while the manifest is being enumerated. A verifier sees no page gap and accepts the frontier as complete.
+
+**Minimal oracle:**
+1. Supply expected-universe commitment U0, with page coverage complete relative to U0.
+2. Supply an independently authorized meta-universe commitment M0 that either omits a required shard or changes during enumeration.
+3. Assert complete(U0) does **not** imply complete(global expected universe).
+4. If the authority/cut for M0 is absent, mutable, revoked or inconsistent, assert UNIVERSE_UNAUTHORIZED, META_UNIVERSE_UNKNOWN, SOURCE_MUTATED_DURING_ENUMERATION or UNKNOWN_FRONTIER, never ACCEPT.
+5. Replay with reordered pages, repeated cursor, omitted shard and late membership edge; no permutation may turn an unresolved frontier into ACCEPT.
+
+**False-positive risk:** Cursor exhaustion, page signatures and gap-free page indexes are mistaken for proof that the page source represents every required shard/member.
+
+**Evidence:** FORMAL oracle specified here. SOURCE requires verifying that implementation binds expected-universe and meta-universe commitments. RUNNER requires omitted-shard, late-member, cursor-replay and mutation fixtures. HOST/E3 require actual authority and source cut.  
+**NOT TESTABLE:** No authorized bootstrap premise, meta-universe source, membership authority or source-cut proof is available. The contract correctly leaves these OPEN; it does not identify an effective authority.
+
+**Disposition:** PARTIAL. Relative-completeness warning is sound, but a verifier still needs an externally authorized premise and an explicit failure mapping for the premise itself.
+
+### GH-V13-02 — Snapshot-bound pagination can still mix cuts through cursor continuation
+
+**V0.13 mapping:** §§3–4.
+
+**Fixture:** Page 1 is read from source cut C1. A source mutation occurs. The continuation token is accepted by a replica now serving C2, and page 2 is individually signed and internally valid. A verifier checks each page signature and sees a cursor chain with no duplicate IDs, but combines C1 and C2.
+
+**Minimal oracle:**
+1. Create two source snapshots C1 and C2 with a membership/edge difference.
+2. Return page 1 with source/cut C1 and page 2 with source/cut C2.
+3. Assert per-page signature validity is insufficient; require equality of committed source/cut/epoch or an already-authorized, verifiable delta-closure relation.
+4. If neither condition holds, assert SNAPSHOT_MISMATCH / INCOMPLETE_CUT.
+5. Repeat with page order reversed, duplicate continuation, cursor replay and a late append. All incompatible-cut variants remain non-accepting.
+
+**False-positive risk:** A cryptographically valid continuation token is treated as a promise that the next page came from the same immutable snapshot.
+
+**Evidence:** FORMAL oracle specified. SOURCE/RUNNER needed for cursor binding and mutation behavior. HOST/E3 needed for replica routing, source epoch and actual snapshot guarantees.  
+**NOT TESTABLE:** The contract does not define the authority that issues snapshot identity or whether continuation tokens are snapshot-pinned; these remain OPEN and must not be inferred from token syntax.
+
+**Disposition:** PARTIAL. V0.13 states the invariant but needs exact negative behavior for cross-replica continuation and unavailable historical snapshots.
+
+### GH-V13-03 — Single-cut witness can be internally consistent but stale relative to a late append
+
+**V0.13 mapping:** §4.
+
+**Fixture:** A witness binds membership, writer set, append universe, replica inventory and checkpoint to cut C. After C is issued, a late append with an event timestamp earlier than the apparent horizon becomes visible on a replica omitted from the snapshot. All witness fields still agree on C.
+
+**Minimal oracle:**
+1. Construct a complete-looking witness for cut C and bind all listed components to C.
+2. Add a late event or newly visible replica whose causal position is before the claimed terminal horizon but whose publication is after witness creation.
+3. Assert matching cut labels alone do not prove finality; the witness must include an authorized late-event horizon/finality premise and source-universe coverage at that horizon.
+4. If late-event disposition or replica universe is unknown, assert INCOMPLETE_CUT / UNKNOWN_FRONTIER, not terminal closure.
+5. Reorder arrival and publication across replicas; any event causally within the claimed horizon must not disappear solely because it arrived after witness assembly.
+
+**False-positive risk:** Same-cut identifiers are mistaken for a complete temporal boundary, while delayed visibility is ignored.
+
+**Evidence:** FORMAL for causal compatibility assumptions; SOURCE/RUNNER for late-append and replica-order behavior; HOST/E3 for real replication, publication and finality guarantees.  
+**NOT TESTABLE:** No authorized cut/finality or late-arrival policy is selected by this review.
+
+**Disposition:** PARTIAL. Single-cut binding is necessary, not sufficient, unless the cut closure horizon is itself justified.
+
+### GH-V13-04 — Global transfer witness set can be unique only inside a truncated recovery universe
+
+**V0.13 mapping:** §6 RC-16.
+
+**Fixture:** A transfer from predecessor P to successor S1 is recorded in the primary ledger. During partition/recovery, a replica or restored backup emits a second valid witness for P→S2. The queried witness registry returns only the primary ledger record and reports one result. Both witnesses are signed by an issuer valid at the presented local cut.
+
+**Minimal oracle:**
+1. Seed a witness registry with one valid witness W1 for operation O and predecessor P.
+2. Add a second valid witness W2 for the same O/P but a different successor, on a replica/recovery branch omitted from the enumerated universe.
+3. Assert count(returned witnesses)=1 does not establish global uniqueness.
+4. If replica/recovery universe authority or coverage is incomplete, assert IN_DOUBT; do not assign a settled owner or infer that W1 is globally unique.
+5. Repeat with replayed W1, restored older generation, reordered witness arrival and competing successors. Any unresolved conflict remains non-accepting.
+
+**False-positive risk:** A single returned witness is treated as a unique global linearization result even though the search universe is incomplete or an older recovery generation can reappear.
+
+**Evidence:** FORMAL oracle specified. SOURCE/RUNNER required for conflict detection and generation binding. HOST/E3 required for actual ledger, replica, restore and issuer authority behavior.  
+**NOT TESTABLE:** No authorized global witness universe, recovery-generation authority, fencing rule or linearization policy is selected here.
+
+**Disposition:** PARTIAL. V0.13 correctly requires non-equivocation/fencing but leaves actual witness-universe and recovery authority OPEN.
+
+### GH-V13-05 — Producer and consumer closures can match a trace label while referring to different obligation histories
+
+**V0.13 mapping:** §7 RC-21.
+
+**Fixture:** Producer closure for trace T is complete through epoch E2. Consumer obligation closure for the same trace label T is complete through E1, where one consumer was removed or restored between E1 and E2. ACK and commit receipt are each valid, but ACK refers to a different attempt or replica generation than commit/read-back.
+
+**Minimal oracle:**
+1. Supply producer closure (trace T, epoch E2, cut C2).
+2. Supply consumer closure (trace T, epoch E1, cut C1) and individually valid ACK/commit/read-back records with mismatched attempt or replica-generation identifiers.
+3. Assert equal trace labels and local closure PASS are insufficient.
+4. Require exact same terminal epoch/cut or a pre-authorized, verifiable causal-compatibility relation, plus exact transaction/attempt/replica binding across ACK, commit and read-back.
+5. If any binding differs or consumer/failure universe is incomplete, assert non-terminal INCOMPLETE_CLOSURE / NOT_TESTABLE.
+
+**False-positive risk:** A shared trace identifier masks divergent membership histories, or individually valid receipts are assembled from different transactions.
+
+**Evidence:** FORMAL oracle specified; SOURCE/RUNNER for binding enforcement and epoch permutations; HOST/E3 for actual consumer registry, ACK durability and replica generation.  
+**NOT TESTABLE:** The contract leaves causal compatibility, consumer membership authority and transaction identity semantics OPEN.
+
+**Disposition:** PARTIAL. Required bindings are identified, but no normative rule yet determines compatibility or the complete consumer universe.
+
+### GH-V13-06 — Failure-set coverage is vacuous when the declared failure universe excludes the failure under test
+
+**V0.13 mapping:** §7 RC-21 durability paragraph.
+
+**Fixture:** A test declares failure universe F={process restart}. Every member of F is tested and passes. Actual storage topology also has replica rollback, stale-volume restore and region-level loss, none of which are in F. The test report says all failure cases passed.
+
+**Minimal oracle:**
+1. Provide caller-defined failure set F0 and complete PASS evidence for every member of F0.
+2. Provide an independently authorized failure-domain universe F1 where F0 is a strict subset, or leave F1 authority unknown.
+3. Assert coverage(F0) cannot imply coverage(F1).
+4. If F1 is unknown or not authorized, assert durability result NOT_TESTABLE; if a known member of F1 is omitted, assert FAILURE_UNIVERSE_INCOMPLETE.
+5. A process restart result must not be generalized to storage/replica/region failure.
+
+**False-positive risk:** Exhaustive testing of a self-selected list is presented as exhaustive durability coverage.
+
+**Evidence:** FORMAL oracle specified; SOURCE/RUNNER for failure-matrix enforcement; HOST/E3 for real topology, storage and recovery domains.  
+**NOT TESTABLE:** The responsible authority for failure-domain universe and its scope is not selected by V0.13 and remains OPEN.
+
+**Disposition:** PARTIAL. Fail-closed language is correct; actual failure-universe authority and scope remain unresolved.
+
+### GH-V13-07 — Measurement coverage can be complete for declared channels while a semantically relevant path bypasses observation
+
+**V0.13 mapping:** §8 RC-17.
+
+**Fixture:** Measurement covers all declared file/network APIs. The writer obtains input through a plugin/native extension or shared-memory/device path that bypasses the measured API boundary. Publication digest is valid and bound to attempt ID, but the consumed input set is incomplete.
+
+**Minimal oracle:**
+1. Declare measured channel universe M and provide complete measurements for every m∈M.
+2. Inject a semantically relevant input through path H outside M that changes output.
+3. Assert measurement completeness relative to M does not establish actual consumption completeness.
+4. Require an independently justified expected-channel universe or a proof that H is impossible/irrelevant to the claimed operation.
+5. If H cannot be observed or excluded, assert COVERAGE_UNKNOWN / non-accepting; a valid attempt ID and output digest do not override it.
+6. Repeat with aliases, prefetch/cache, asynchronous callback and late-bound plugin paths.
+
+**False-positive risk:** API-level coverage or signed instrumentation reports are mistaken for semantic consumption truth.
+
+**Evidence:** FORMAL oracle specified; SOURCE/RUNNER for code-path and fixture coverage; HOST for native/plugin/IPC/device and runtime behavior; E3 for exact input-to-attempt-to-publication binding.  
+**NOT TESTABLE:** No authorized runtime/input-channel universe or semantic-relevance policy is supplied. The review does not choose one.
+
+**Disposition:** PARTIAL. V0.13 explicitly names hidden channels, but proof of channel-universe completeness and semantic irrelevance remains open.
+
+### GH-V13-08 — Manifest bytes are stable while verifier semantics drift through schema alias/default migration
+
+**V0.13 mapping:** §9.1–9.2.
+
+**Fixture:** Two verifiers receive identical manifest bytes and digest. Verifier A uses schema V1, where a missing field is invalid. Verifier B uses schema V2, where the same field has a default or alias mapping. Both report digest match but derive different predicate inputs and accept different evidence sets.
+
+**Minimal oracle:**
+1. Supply byte-identical manifest M and digest D to verifier A and B.
+2. Supply distinct schema/canonicalization/required-field registry versions that interpret M differently.
+3. Assert digest(M) equality does not imply semantic equivalence.
+4. Require exact schema identity/version, canonicalization semantics, required-field authority/version, alias/unknown handling and migration lineage to be bound to the claim.
+5. If any semantic component is absent, ambiguous, revoked or mismatched, assert MANIFEST_SEMANTICS_UNBOUND / non-accepting.
+
+**False-positive risk:** Cryptographic integrity of bytes is confused with integrity of verifier interpretation.
+
+**Evidence:** FORMAL oracle specified; SOURCE/RUNNER for schema selection, canonicalization and default handling; E3 for exact verifier/configuration and manifest binding.  
+**NOT TESTABLE:** No authorized digest grammar, schema evolution authority or canonicalization policy is chosen in this review.
+
+**Disposition:** PARTIAL. Semantic-lock direction is necessary; authority/version binding remains a required deliverable, not an established fact.
+
+### GH-V13-09 — Predicate-specific evidence can be laundered through a shared upstream assertion
+
+**V0.13 mapping:** §9.2.
+
+**Fixture:** Five ACCEPT-critical predicates each receive a different signed artifact and producer identity. All five artifacts derive their decisive value from the same upstream checkpoint or measurement claim. That upstream claim is stale or false, and downstream artifacts do not independently re-observe their propositions.
+
+**Minimal oracle:**
+1. Create five distinct signed artifacts P1–P5 with distinct IDs and producers.
+2. Record a shared decisive dependency D for all five.
+3. Corrupt or revoke D while leaving signatures on P1–P5 valid.
+4. Assert signature count and producer count do not imply five independent proofs.
+5. Require each predicate to have its own proposition/premises/source universe and predicate-specific sufficiency rule; if D is common-mode and no authorized sufficiency basis resolves it, all affected predicates remain PARTIAL/non-accepting.
+
+**False-positive risk:** Provenance diversity is mistaken for epistemic independence; a single stale source is amplified into multiple apparent confirmations.
+
+**Evidence:** FORMAL oracle specified; SOURCE/RUNNER for dependency-graph propagation and revocation; HOST/E3 for actual producer provenance and observation independence.  
+**NOT TESTABLE:** Predicate sufficiency and acceptable common-mode dependency policy remain governance decisions.
+
+**Disposition:** PARTIAL. V0.13 properly separates disclosure from sufficiency but does not provide authority to decide sufficiency.
+
+### GH-V13-10 — Atomic join can expose an accepted prefix during crash/retry despite a shared manifest digest
+
+**V0.13 mapping:** §9.3.
+
+**Fixture:** A join requires proofs P1–P5 under manifest D. The writer persists join header and P1–P3, publishes an ACCEPT-visible index entry, then crashes before P4–P5 and final audit record are durable. A retry with the same idempotency key reads the visible prefix and returns success, or a competing join for a superseding manifest publishes concurrently.
+
+**Minimal oracle:**
+1. Configure a join requiring exact set {P1,…,P5} and manifest D.
+2. Inject crash after any strict subset has persisted but before all required proof references and final commit record are durable.
+3. Assert no reader can observe ACCEPT for any strict prefix.
+4. Retry/replay the same operation and race a competing/superseding join; assert exactly one complete authorized result may become visible, or state remains non-accepting/IN_DOUBT.
+5. Verify read-after-commit and recovery bind to same operation, manifest, attempt and storage generation; partial visibility or stale replay must never be upgraded to ACCEPT.
+
+**False-positive risk:** A shared digest or idempotency key is mistaken for atomicity; a partially durable join becomes externally visible as a complete decision.
+
+**Evidence:** FORMAL state-machine oracle specified; SOURCE/RUNNER for crash injection, visibility and retry; HOST for storage transaction/recovery behavior; E3 for exact operation/attempt/replica and read-back binding.  
+**NOT TESTABLE:** V0.13 explicitly leaves transaction semantics and primitive selection OPEN. This review does not choose a primitive or claim atomic behavior exists.
+
+**Disposition:** PARTIAL. Lifecycle checklist is useful, but atomicity cannot be accepted until an authorized transaction contract and evidence exist.
+
+### GH-V13-11 — Reinstatement closes the registered consumer graph but misses an egress copy that remains usable
+
+**V0.13 mapping:** §10.
+
+**Fixture:** A revoked ACCEPT is consumed by registered internal consumers, all of which are invalidated. An external webhook, exported signed bundle, downstream mirror or offline client holds a usable copy and reconnects after E2 reinstatement. Registry reports KNOWN-SUBGRAPH-CLOSED while external copy can still be presented as valid.
+
+**Minimal oracle:**
+1. Revoke claim A in E1 and publish a derived output to at least one registered consumer and one unregistered/egress path.
+2. Reinstatement E2 invalidates every registered node and reports KNOWN-SUBGRAPH-CLOSED.
+3. Attempt to consume E1 output through the unregistered/offline/reconnected path.
+4. Assert KNOWN-SUBGRAPH-CLOSED must never be interpreted as GLOBAL-REINSTATEMENT-CLOSED; old E1 claims remain revoked and cannot be revalidated by E2 absent a new authorized decision lineage.
+5. If egress universe or offline-consumer disposition is unknown, global closure remains NOT TESTABLE.
+
+**False-positive risk:** Registry-local cleanup is presented as global revocation or reinstatement closure while a signed/exported copy remains actionable.
+
+**Evidence:** FORMAL oracle specified; SOURCE/RUNNER for token/cache/epoch validation; HOST for real egress, webhook, mirror and offline consumer behavior; E3 for external-consumer universe and exact claim lineage.  
+**NOT TESTABLE:** No authorized egress/consumer universe or enforcement boundary is identified. The review does not assume all external copies can be recalled.
+
+**Disposition:** PARTIAL. Distinction between known-subgraph and global closure is correct; global consumer coverage remains an external governance and host-evidence gap.
+
+## 10.3 Cross-cutting review matrix
+
+| V0.13 area | GH-001 finding | Disposition | Minimum missing proof |
+|---|---|---|---|
+| Universe-of-universes / bootstrap | GH-V13-01 | PARTIAL | Authorized bootstrap premise and meta-universe coverage |
+| Snapshot pagination/frontier | GH-V13-02 | PARTIAL | Same-cut continuation or authorized delta closure |
+| Single-cut / late event | GH-V13-03 | PARTIAL | Finality horizon and late-event/replica completeness |
+| RC-16 transfer | GH-V13-04 | PARTIAL | Complete witness/recovery universe and authorized fencing/linearization |
+| RC-21 closure | GH-V13-05 | PARTIAL | Same epoch/cut or authorized causal compatibility; exact receipt binding |
+| Failure-set authority | GH-V13-06 | PARTIAL | Independently authorized failure-domain universe |
+| RC-17 measurement | GH-V13-07 | PARTIAL | Expected channel universe and semantic relevance proof |
+| Manifest semantics | GH-V13-08 | PARTIAL | Authorized schema/canonicalization/required-field version binding |
+| Predicate evidence | GH-V13-09 | PARTIAL | Predicate-specific sufficiency and common-mode policy |
+| Atomic join | GH-V13-10 | PARTIAL | Authorized transaction semantics plus crash/recovery evidence |
+| Reinstatement / egress | GH-V13-11 | PARTIAL | External consumer/egress universe and anti-resurrection evidence |
+
+## 10.4 Overall disposition
+
+**AGREE WITH DIRECTION / PARTIAL / NOT ACCEPTED / NOT READY TO FREEZE.**
+
+V0.13 is a substantive improvement over V0.12: it no longer treats a complete returned set as a complete world, explicitly separates governance bootstrap premises from system-verifiable evidence, rejects page/cut splicing, rejects a lone witness as global uniqueness, distinguishes producer and consumer closure, and separates byte integrity from semantic interpretation.
+
+The remaining blockers are not solved by adding more field names or requiring more signatures. They require authority-bearing premises and evidence that bind the expected universe, exact cut, operation/attempt/transaction/replica, semantic interpretation and external consumer boundary. Where those premises are absent, the correct outcome is NOT TESTABLE / NON-ACCEPTING. This review deliberately does not select their owners, policies, primitives, time/finality mechanisms, failure models, digest grammar or normative vectors.
+
+**Execution statement:** 11 contract-level adversarial fixtures/oracles authored in this review. No engineering Source was inspected or modified; no Runner, Host or E3 fixture was executed. No finding is represented as a reproduced implementation defect. No other seat V0.13 report was read. No MAIN file, PR #96/#99, PR #185/#186, or another seat branch was modified. No merge, deployment, Core integration or Host integration occurred.
