@@ -1,0 +1,13 @@
+# 台湾メディア向けニュースリリース｜2026年12月3日
+
+繁体字中国語の台湾メディア向け第一波から第五波までの日本語訳。各記事は対応する中国語原典の論点、日付、情報源、研究上の留保を保持する。
+
+1. [台湾半導体産業の次の商機：計算能力の製造と知性の形成](01_SEMICONDUCTOR_INTELLIGENCE_VALUE_CHAIN_JA.md)
+2. [AI投資ブームの次の競争：同じ予算でより多くの信頼できる知性を](02_AI_COMPETITION_RELIABLE_INTELLIGENCE_JA.md)
+3. [AI投資と「利用可能な知性」の価値測定](03_AI_INVESTMENT_VALUE_MEASUREMENT_JA.md)
+4. [中小企業のAI導入：業務プロセスの実価値を測る](04_SME_AI_ADOPTION_REAL_VALUE_JA.md)
+5. [AI教育：答えが形成される過程を生徒に見せる](05_AI_EDUCATION_LEARNING_PROCESS_JA.md)
+
+繁体字中国語原典：[台湾メディア第一波～第十三波](../../../zh/07-news-public-updates/tw-media-20261203/)。
+
+本資料は理火プロジェクトによる第一者のニュースリリースである。引用した報道機関・政府機関・イベント主催者が理火の研究を支持または保証するものではない。研究上の主張は独立検証に開かれている。
