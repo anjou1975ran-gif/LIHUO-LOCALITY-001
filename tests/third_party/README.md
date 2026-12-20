@@ -96,3 +96,13 @@ Fuzzing remains limited to a fixed 3→7 consistency fixture for the new Consist
 - Artifact: [Atheris corpus and logs](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50650791471/artifacts/17375788895).
 - Initial attempt [Run #50650683473](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50650683473) failed because Atheris 2.3.0 native code references Python 3.11 PRECALL opcode, removed in Python 3.12. Atheris was isolated in a Python 3.11 job; failure retained.
 - Note: libFuzzer cov/ft counters are not source-code coverage percentages. This is a bounded deserializer campaign, not a full-package security audit or production approval.
+
+
+## V0.7 verifier-boundary differential fuzz — initial candidate
+
+- New target: \`fuzz/pymerkle_proof_verifier.py\`.
+- Seed generation: all InclusionProof indexes for tree sizes 1..40 and all ConsistencyProof pairs for later sizes 2..40 (1,600 valid envelopes).
+- Target: deserialize proof, invoke PyMerkle's public verifier with the proof's claimed parameters, and compare acceptance with the independent RFC 9162 reference verifier.
+- Consistency adapter maps PyMerkle proof-node ranges into RFC SUBPROOF ranges; this adapter uses PyMerkle's private \`_consistency_path_layout\` helper and is version-coupled.
+- Atheris runs in Python 3.11, separate from the Python 3.12 differential suite.
+- Status at this commit: harness and workflow added; execution result pending. This is not a verified V0.7 result, complete audit, or production approval.
