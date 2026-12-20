@@ -50,3 +50,9 @@
 - [知性の時代｜グローバル宣言ドシエ V1.0](LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201_JA.md)
 
 - [AI戦争は終わった｜理火の計算資源の取り違え論 V0.2](LIHUO_AI_WAR_IS_OVER_COMPUTE_MISPLACEMENT_V0.2_20261201_JA.md)
+
+- [優秀なAIが、なぜこんな初歩的な間違いをするのか？｜簡単なテスト](WHY_AI_CAN_SOUND_RIGHT_AND_BE_WRONG_20261203_JA.md)
+
+- [AI戦争は終わった！｜論理対話による世界宣言](AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201_JA.md)
+
+- [AIが壊れる理由を見つけ、そして修復した｜一人の努力が世界を変える](LIHUO_ONE_PERSON_CAN_CHANGE_THE_WORLD_20261201_JA.md)
