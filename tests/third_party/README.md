@@ -26,3 +26,19 @@ This fixture is intentionally isolated on branch `test/pymerkle-third-party-v0.1
 ## Return plan
 
 After test evidence is captured and reviewed, copy the final report and (if needed) corrected harness back to LIHUOAISYS, then remove this temporary public mirror in a separately reviewed cleanup step.
+
+
+
+## Verified run
+
+- Run: [50647328054](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50647328054) — SUCCESS.
+- Run commit: `34b4a27a7b4f086248b0e7583f020f4879dc74d2`.
+- Python 3.12.16; PyMerkle 7.0.0; cachetools 7.2.1.
+- RFC reference suite: 22/22 PASS.
+- Root comparison: 40/40 PASS.
+- Inclusion cross-verification: 820/820 PASS.
+- PyMerkle consistency proof to RFC verifier: 780/780 PASS.
+- RFC proof to PyMerkle verifier: 419 layouts had enough proof material and passed; 361 layouts were incompatible at proof-node granularity and were not mislabeled as implementation failures.
+- Tampered inclusion and consistency rejection: PASS.
+
+This is a differential interoperability result, not a security audit or production approval. The mirrored files remain isolated on this test branch pending evidence return and a separate cleanup decision.
