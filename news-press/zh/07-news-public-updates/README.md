@@ -89,3 +89,5 @@
 - [日本語｜WE FIXED THE WORLD：理火・世界を修復した](../../ja/07-news-public-updates/LIHUO_WE_FIXED_THE_WORLD_20261201_JA.md)
 
 - [日本語｜台湾、AIの新たな存在論を発表：AIは論理体、LLMは人間とAIのコミュニケーション・インターフェース](../../ja/07-news-public-updates/TAIWAN_ANNOUNCES_NEW_AI_ONTOLOGY_AI_LOGICAL_ENTITY_LLM_COMMUNICATION_INTERFACE_20261203_JA.md)
+
+- [日本語｜『AI知性ブラックボックス論』世界初公開・台湾特別声明](../../ja/07-news-public-updates/TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203_JA.md)
