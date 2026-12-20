@@ -104,9 +104,7 @@
 
 - [日本語｜全人類への最初の声明](../../ja/07-news-public-updates/FIRST_STATEMENT_TO_HUMANITY_20261203_JA.md)
 
-- [日本語｜台湾メディア向けニュースリリース第一波～第五波](../../ja/07-news-public-updates/tw-media-20261203/README.md)
-
-- [日本語｜台湾メディア向けニュースリリース第一波～第八波](../../ja/07-news-public-updates/tw-media-20261203/README.md)
+- [日本語｜台湾メディア向けニュースリリース第一波～第十三波](../../ja/07-news-public-updates/tw-media-20261203/README.md)
 
 
 ## 日本語｜台湾メディア第九波～第十三波
