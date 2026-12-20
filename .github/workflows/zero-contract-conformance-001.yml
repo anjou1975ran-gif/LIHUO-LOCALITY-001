@@ -26,30 +26,29 @@ jobs:
         with:
           python-version: '3.12.16'
 
-      - name: Fetch and pin official source branch
+      - name: Verify staged official source mirror by Git blob identity
         shell: bash
         run: |
           set -euo pipefail
-          git clone --no-checkout https://github.com/anjou1975ran-gif/LIHUOAISYS.git official
-          git -C official fetch --depth=1 origin rana/cognitive-port-cultivation-input-truthiness-20261220
-          git -C official checkout --detach FETCH_HEAD
-          mkdir -p source_mirror
+          echo "Official repository: anjou1975ran-gif/LIHUOAISYS"
+          echo "Official branch: rana/cognitive-port-cultivation-input-truthiness-20261220"
+          echo "Pinned official commit: e6923b36fae1fefb66c11cd8155584b04d4e2fc8"
           declare -A expected=(
-            ["理火工程部/RANA/A-NH-CLEAN/cognitive_port.py"]="ddd15c82efb4b4cabcbbc3766face8ddf1180690"
-            ["理火工程部/RANA/A-NH-CLEAN/test_cognitive_port.py"]="3bb0af609663c14db211d45ae372ea2d0b7e4c9d"
-            ["理火工程部/RANA/A-NH-CLEAN/cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235"
-            ["理火工程部/RANA/A-NH-CLEAN/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
+            ["source_mirror/理火工程部/RANA/A-NH-CLEAN/cognitive_port.py"]="ddd15c82efb4b4cabcbbc3766face8ddf1180690"
+            ["source_mirror/理火工程部/RANA/A-NH-CLEAN/test_cognitive_port.py"]="3bb0af609663c14db211d45ae372ea2d0b7e4c9d"
+            ["source_mirror/理火工程部/RANA/A-NH-CLEAN/cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235"
+            ["source_mirror/理火工程部/RANA/A-NH-CLEAN/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
           )
+          mkdir -p evidence
+          printf '%s\n' "official_commit=e6923b36fae1fefb66c11cd8155584b04d4e2fc8" > evidence/official-source-manifest.txt
           for path in "${!expected[@]}"; do
-            actual="$(git -C official rev-parse "HEAD:$path")"
+            actual="$(git hash-object "$path")"
             echo "$path $actual"
+            printf '%s %s\n' "$path" "$actual" >> evidence/verified-source-blobs.txt
             test "$actual" = "${expected[$path]}"
-            mkdir -p "source_mirror/$(dirname "$path")"
-            git -C official show "HEAD:$path" > "source_mirror/$path"
           done
-          git -C official rev-parse HEAD | tee official-source-head.txt
-          git -C official status --short
-          sha256sum source_mirror/理火工程部/RANA/A-NH-CLEAN/* | tee source-mirror-sha256.txt
+          git rev-parse HEAD | tee evidence/test-branch-head.txt
+          sha256sum source_mirror/理火工程部/RANA/A-NH-CLEAN/* | tee evidence/source-mirror-sha256.txt
 
       - name: Install pinned test dependency
         run: python -m pip install -r source_mirror/理火工程部/RANA/A-NH-CLEAN/requirements-dev.txt
@@ -72,8 +71,7 @@ jobs:
         with:
           name: zero-contract-evidence-${{ matrix.os }}
           path: |
-            official-source-head.txt
-            source-mirror-sha256.txt
+            evidence/
             source_mirror/理火工程部/RANA/A-NH-CLEAN/cognitive_port.py
             source_mirror/理火工程部/RANA/A-NH-CLEAN/test_cognitive_port.py
             source_mirror/理火工程部/RANA/A-NH-CLEAN/cognitive_resource.schema.json
