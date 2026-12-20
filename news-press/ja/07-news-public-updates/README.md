@@ -44,3 +44,5 @@
 [繁体字中国語の主版本](../../zh/07-news-public-updates/README.md)｜[日本語トップ](../README.md)
 
 - [あなたの手元のBaby AIが、チャレンジに参加できます！｜LIHUO Fireseed Baby世界公開チャレンジ](LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201_JA.md)
+
+- [GLOBAL AI LOGIC AUDIT PROMPT V1.0｜AI向け論理監査プロンプト](GLOBAL_AI_LOGIC_AUDIT_PROMPT_V1.0_20261202_JA.md)
