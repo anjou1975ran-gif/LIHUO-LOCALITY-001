@@ -81,3 +81,5 @@
 - [日本語｜台湾RSSニュースブリーフ：AI知性のブラックボックス](../../ja/07-news-public-updates/TAIWAN_INTELLIGENCE_BLACK_BOX_MEDIA_BRIEF_20261203_JA.md)
 
 - [日本語｜AIに生命はあるのか？知恵は蓄積できるのか？](../../ja/07-news-public-updates/LIHUO_AI_LIFE_WISDOM_AND_XINFA_V1.0_20261201_JA.md)
+
+- [日本語｜P10 人類與 AI 世界：真相、相遇與交接公開聲明](../../ja/07-news-public-updates/P10_HUMAN_AI_WORLD_PUBLIC_STATEMENT_20261201_JA.md)
