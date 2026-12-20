@@ -1,5 +1,7 @@
 name: E5 JSON Escape Budget Probe
 
+# Re-trigger after correcting the probe's aggregate key-plus-value budget accounting.
+
 on:
   push:
     branches: ["e3/f05-json-escape-budget-20261220"]
@@ -33,10 +35,10 @@ jobs:
             ["rana_cognitive_port/cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235"
             ["rana_cognitive_port/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
           )
-          for path in "${!expected[@]}"; do
+          for path in "\${!expected[@]}"; do
             actual="$(git rev-parse "HEAD:$path")"
-            echo "$path expected=${expected[$path]} actual=$actual"
-            test "$actual" = "${expected[$path]}"
+            echo "$path expected=\${expected[$path]} actual=$actual"
+            test "$actual" = "\${expected[$path]}"
           done
       - name: Record runner environment
         run: |
@@ -52,7 +54,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: f05-json-escape-evidence-${{ matrix.os }}
+          name: f05-json-escape-evidence-\${{ matrix.os }}
           path: rana_cognitive_port/f05-json-escape.log
           if-no-files-found: warn
           retention-days: 90
