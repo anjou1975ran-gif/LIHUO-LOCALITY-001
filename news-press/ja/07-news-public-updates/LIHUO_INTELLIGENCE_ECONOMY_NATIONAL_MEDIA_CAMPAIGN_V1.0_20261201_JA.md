@@ -19,12 +19,12 @@
 ## 2. 正式な公開資料
 
 - [主宣言：夢は富を生み出せる](LIHUO_INTELLIGENCE_ECONOMY_DECLARATION_V1.0_20261201_JA.md)
-- [Public Release Desk](../contact/RELEASE_DESK.md)
-- [Global Newsroom](AGENT_NEWSROOM.md)
+- [Public Release Desk](../../zh/08-contact/RELEASE_DESK.md)
+- [Global Newsroom](../../zh/07-news-public-updates/AGENT_NEWSROOM.md)
 - [RSS feed](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml)
 - [Agent JSON feed](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/agent-feed.json)
-- [Fireseed Baby V0.1.1 製品限定ライセンス](../fireseed/LICENSE.md)
-- [独立再現チャレンジ](../fireseed/REPLICATION_CHALLENGE.md)
+- [Fireseed Baby V0.1.1 製品限定ライセンス](../../../structural_philosophy/fireseed/LICENSE.md)
+- [独立再現チャレンジ](../../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
 
 **ライセンスの境界：** Fireseed Baby V0.1.1のライセンスは、未改変の公式パッケージにのみ適用される。ReasoningFireのすべての方法、講座、出版物、研究資料、ブランド、その他の製品を利用する権利を付与するものではない。
 
