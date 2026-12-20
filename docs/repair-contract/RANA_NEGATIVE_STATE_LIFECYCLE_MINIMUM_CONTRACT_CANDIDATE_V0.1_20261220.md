@@ -146,6 +146,30 @@
 
 **重要限制：** generation counter 本身若可被 rollback、分叉或重用，並不能提供充分防護。其持久性、唯一性、authority 與 recovery lineage 仍需由上位契約處理。
 
+## 8.2 Recovery Lineage Completeness 與 Generation Fencing
+
+第三輪模型研究辨認出：只把 Generation 提高，不能證明舊 Snapshot 中遺失的後續事件已被恢復。舊 Snapshot 可能保留 CLEAR_AUTHORIZED，卻漏掉 Snapshot 之後提交的 Challenge／Revocation。
+
+最低候選要求：
+- Recovery 必須同時驗證 generation/fencing 與 event lineage completeness；兩者不能互相代替。
+- Recovery lineage 必須綁定 snapshot event high-water mark、恢復目標 cut、可驗證的後續事件連續範圍及權威來源。
+- 若無法證明 Snapshot 之後的事件完整，所有受影響的 Claim／Negative State 必須進入 UNKNOWN／NOT CLEARED；不得只因 generation 已遞增就恢復舊 CLEAR。
+- 若後續事件完整且可驗證，必須依序重播／reconcile，讓任何 Challenge、Revocation、Clear、Supersede 及 recovery event 反映在恢復後狀態。
+- 外生 fencing epoch／high-water mark 必須能抵抗同一 recovery domain 的 rollback、fork 與 reuse；若其本身與 Snapshot 同源回滾，不能作為獨立 fencing 證據。
+- 恢復後的 generation 必須前進，但前進本身只表示新恢復世代，不表示內容已完成 reconciliation。
+
+## 8.3 Consumer Acceptance Token 與 Freshness
+
+接受決定不得只以可重播的 ACCEPT 布林值或舊 receipt 傳遞給 Consumer。
+
+最低候選要求：
+- ACCEPT token 至少綁定 Claim、scope、Exact Cut、Claim generation、authority epoch 與 decision lineage。
+- Consumer 必須依其適用政策核對 token generation／authority epoch 是否仍為當前有效值，並確認該 Claim 在該 generation 沒有 ACTIVE、UNKNOWN 或 CLEAR_UNDER_CHALLENGE 狀態。
+- 若 Consumer 無法取得當前 freshness／revocation 狀態，必須拒絕、暫停或標記 UNKNOWN；不得將舊 token 當成永久有效。
+- Recovery、Challenge、Revocation 或其他會改變接受資格的事件，必須使舊 token 失效或要求重新驗證。
+- Consumer 本身若離線，重新上線時必須先完成 freshness／lineage reconciliation，再恢復接受；不得先使用快取 ACCEPT 再補查。
+- 此候選不指定同步協定、快取 TTL 或一致性 primitive；其政策與可用性取捨仍待明確決定。
+
 ## 9. 非目標與未決事項
 
 本候選不決定：
