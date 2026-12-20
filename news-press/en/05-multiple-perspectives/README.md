@@ -52,6 +52,7 @@ The English AI-ontology series includes articles on the human–AI translation i
 - [Probability and Generation Dynamics Answer Different Questions](intelligence-and-compute/11_probability_and_generation_dynamics_answer_different_questions.md)
 
 ### Reliability and logic
+- [Getting an Answer Does Not Mean Having Sufficient Grounds to Believe It](reliability-and-logic/01_an_answer_is_not_evidence.md)
 - [Language Intervention Can Change Outputs Without Proving Internal Change](reliability-and-logic/05_language_intervention_can_change_outputs_without_proving_internal_change.md)
 - [AI Self-Descriptions Are Not Architecture Evidence](reliability-and-logic/06_ai_self_descriptions_are_outputs_not_architecture_evidence.md)
 - [Repair Is Not Disabling Safety Boundaries](reliability-and-logic/07_repair_is_not_disabling_safety_boundaries.md)
