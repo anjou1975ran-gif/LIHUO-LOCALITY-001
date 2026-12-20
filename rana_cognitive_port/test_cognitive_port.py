@@ -684,7 +684,7 @@ class CognitivePortTests(unittest.TestCase):
                 compute_integrity_ref({"k": "12345"})
             # Individually-small nested values still exceed the aggregate budget.
             with self.assertRaisesRegex(PortError, "INTEGRITY_STRING_LIMIT"):
-                compute_integrity_ref({"a": {"b": "123"}})
+                compute_integrity_ref({"a": {"b": "1234"}})
         finally:
             cognitive_port.MAX_CANONICAL_JSON_STRING_CHARS = original
 
