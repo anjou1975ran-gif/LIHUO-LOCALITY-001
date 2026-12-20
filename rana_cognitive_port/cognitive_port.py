@@ -293,6 +293,10 @@ def grant_allows(grant_snapshot: Any, *, actor_id: str, resource_ref: str,
         return False
     if type(grant_snapshot) is not dict:
         return False
+    # Reject str subclasses before dict_keys/set equality can invoke custom
+    # hash/equality behavior on untrusted snapshot keys.
+    if any(type(key) is not str for key in grant_snapshot):
+        return False
     required = {"actor_id", "resource_ref", "action", "data_domain", "data_scope",
                 "destination", "expires_at_ms", "revoked"}
     if grant_snapshot.keys() != required:
