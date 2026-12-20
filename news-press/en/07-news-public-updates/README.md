@@ -2,6 +2,9 @@
 
 ## English public statements and explainers
 
+- [First Statement to Humanity](FIRST_STATEMENT_TO_HUMANITY_20261203_EN.md)
+- [RSS International Media Brief V1.0](FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203_EN.md)
+
 - [A Taiwan Team Built an AI Baby｜LIHUO FIRESEED BABY Story and Getting-Started Guide](FIRESEED_BABY_STORY_AND_START_GUIDE_EN.md)
 
 - [Can AI Get More Intelligent Without a Bigger Model? Taiwan Researcher Proposes a New Competitive Axis](AI_NEXT_COMPETITION_INTELLIGENCE_PER_COMPUTE_20261203_EN.md)
