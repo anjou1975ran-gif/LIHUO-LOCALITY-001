@@ -58,6 +58,19 @@
 
 事件應追加，不得以覆寫舊紀錄的方式模擬生命週期。若底層儲存不支援 append-only，必須另有可驗證的版本鏈／防竄改機制；本候選不指定其技術實作。
 
+## 3.1 Event Identity、Idempotency 與 Replay 防護
+
+第十五輪後續純模型測試發現：若 Challenge 被駁回後允許重用同一 Challenge ID，舊請求可被重新提交並再次改變狀態。因此本候選補入以下最低要求：
+
+- 每一筆 lifecycle event 必須有唯一的 event_id；同一 append-only log domain 內不得重用。
+- 每一個 challenge request 必須有唯一 challenge_id，並綁定 claim_id、negative_state_id、scope、decision_cut 與提出者。
+- challenge_id 一經接收即消耗；無論該請求後續被接受或拒絕，都不得以同一 ID 再次觸發狀態轉移。
+- 重複 event_id／challenge_id 必須記錄為 replay/duplicate rejection，不得重複執行原狀態轉移。
+- 同一 ID 的重送若需取得原處理結果，只能回傳原事件的既有處理結果，不得產生第二次狀態變更。
+- ID 唯一性範圍、跨節點協調方式、保留期間及儲存 rollback 後的防重放能力仍待規格化；在無法證明唯一性時，不得宣稱 replay protection 已成立。
+
+這是契約候選補強，不代表已證明分散式 ID 唯一性或生產環境的 exactly-once semantics。
+
 ## 4. 不可互相冒充的四種結果
 
 | 結果 | 可表示的事實 | 不可推導 |
