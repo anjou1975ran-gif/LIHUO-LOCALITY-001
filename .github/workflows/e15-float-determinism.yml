@@ -47,9 +47,11 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Run Frozen Source regression
         working-directory: rana_cognitive_port
+        shell: bash
         run: PYTHONPATH=. python -m unittest -v test_cognitive_port
       - name: Run F08 reference suite
         working-directory: rana_cognitive_port
+        shell: bash
         run: PYTHONPATH=. python -m unittest -v e8_bounded_canonicalization.test_bounded_canonicalization
       - name: Run F15 float determinism suite
         working-directory: rana_cognitive_port
