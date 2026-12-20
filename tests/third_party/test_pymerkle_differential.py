@@ -569,5 +569,45 @@ class PyMerkleDifferentialTests(unittest.TestCase):
         self.assertEqual(checked, 2340)
 
 
+    def test_21_multi_layout_inclusion_tree_size_metadata_tampering_is_rejected(self):
+        checked = 0
+        for size in range(1, self.max_size + 1):
+            root = REF.merkle_tree_hash(self.data[:size])
+            for index1 in range(1, size + 1):
+                leaf = REF.hash_leaf(self.data[index1 - 1])
+                wire = json.loads(json.dumps(
+                    self.tree.prove_inclusion(index1, size).serialize()
+                ))
+                wire["metadata"]["size"] = size + 1
+                candidate = MerkleProof.deserialize(wire)
+                with self.assertRaises(InvalidProof):
+                    verify_inclusion(
+                        leaf, root, candidate,
+                        index=index1, size=size, algorithm="sha256",
+                    )
+                checked += 1
+        self.assertEqual(checked, 820)
+
+    def test_22_multi_layout_consistency_later_size_metadata_tampering_is_rejected(self):
+        checked = 0
+        for later_size in range(2, self.max_size + 1):
+            later_root = REF.merkle_tree_hash(self.data[:later_size])
+            for prior_size in range(1, later_size):
+                prior_root = REF.merkle_tree_hash(self.data[:prior_size])
+                wire = json.loads(json.dumps(
+                    self.tree.prove_consistency(prior_size, later_size).serialize()
+                ))
+                wire["metadata"]["size"] = later_size + 1
+                candidate = MerkleProof.deserialize(wire)
+                with self.assertRaises(InvalidProof):
+                    verify_consistency(
+                        prior_root, later_root, candidate,
+                        prior_size=prior_size, later_size=later_size,
+                        algorithm="sha256",
+                    )
+                checked += 1
+        self.assertEqual(checked, 780)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
