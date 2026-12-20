@@ -2,7 +2,7 @@
 
 **Final status:** FAIL TO CONFORM TO V0.2 DESIGN CANDIDATE / V0.1 BASELINE REGRESSION PASS  
 **Role:** V0.1 ↔ V0.2 contract conformance  
-**Target:** LIHOUAISYS PR #186 exact source  
+**Target:** LIHUOAISYS PR #186 exact source  
 **Environment:** LIHUO-LOCALITY-001  
 **Branch:** zero/independent-contract-conformance-001-20261220  
 **Test PR:** https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/pull/93
@@ -93,7 +93,7 @@ Reason: the pinned source is V0.1. The V0.2 schema/package/migration/evidence-ma
 
 ## 7. Evidence policy and boundaries
 
-- No source changes to LIHOUAISYS.
+- No source changes to LIHUOAISYS.
 - No edits to PR #186 or official branches.
 - No merge, Core integration, Host binding, external source access or live side effects.
 - Exact-source identity failure would mean NO TEST EXECUTION; it did not occur in the successful run.
