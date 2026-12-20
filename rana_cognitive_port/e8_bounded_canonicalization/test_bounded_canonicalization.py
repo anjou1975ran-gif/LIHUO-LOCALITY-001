@@ -8,6 +8,12 @@ from cognitive_port import compute_integrity_ref
 
 
 class BoundedCanonicalizationTests(unittest.TestCase):
+    def test_known_canonical_vector_is_stable(self):
+        self.assertEqual(
+            bc.canonical_sha256(b'{"b":"\\xe4\\xb8\\xad","a":1}', omit_integrity_ref=False),
+            "sha256:2831299868169bc527f55f88ebbdcd8b785d78d9e7dc64e6887dfbd2825dd247",
+        )
+
     def test_matches_frozen_source_for_ordinary_json_descriptor(self):
         descriptor = {
             "method_id": "math.formal",
@@ -48,11 +54,21 @@ class BoundedCanonicalizationTests(unittest.TestCase):
         finally:
             sys.set_int_max_str_digits(original)
 
-    def test_control_character_escape_expansion_is_streamed_within_byte_cap(self):
+    def test_control_character_escape_expansion_is_streamed_in_bounded_chunks(self):
         count = 200_000
         raw = b'{"payload":"' + (b"\\u0000" * count) + b'"}'
-        digest = bc.canonical_sha256(raw, omit_integrity_ref=False)
-        self.assertTrue(digest.startswith("sha256:"))
+        expected = compute_integrity_ref({"payload": "\x00" * count})
+        original_write = bc._HashWriter.write
+        max_chunk = [0]
+
+        def observe_write(writer, chunk):
+            max_chunk[0] = max(max_chunk[0], len(chunk))
+            return original_write(writer, chunk)
+
+        with patch.object(bc._HashWriter, "write", observe_write):
+            digest = bc.canonical_sha256(raw, omit_integrity_ref=False)
+        self.assertEqual(digest, expected)
+        self.assertLessEqual(max_chunk[0], 12_288)
 
     def test_canonical_output_byte_budget_is_enforced_incrementally(self):
         original = bc.MAX_CANONICAL_BYTES
