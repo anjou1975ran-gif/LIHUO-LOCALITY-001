@@ -843,5 +843,26 @@ class CognitivePortTests(unittest.TestCase):
         validate_equipment_descriptor(catalog[0])
 
 
+    def test_canonical_tree_node_budget_bounds_wide_list_work_stack(self):
+        import cognitive_port
+        original = cognitive_port.MAX_CANONICAL_JSON_NODES
+        try:
+            cognitive_port.MAX_CANONICAL_JSON_NODES = 16
+            with self.assertRaisesRegex(PortError, "INTEGRITY_NODE_LIMIT"):
+                compute_integrity_ref({"wide": list(range(10000))})
+        finally:
+            cognitive_port.MAX_CANONICAL_JSON_NODES = original
+
+    def test_canonical_tree_node_budget_bounds_wide_object_work_stack(self):
+        import cognitive_port
+        original = cognitive_port.MAX_CANONICAL_JSON_NODES
+        try:
+            cognitive_port.MAX_CANONICAL_JSON_NODES = 16
+            with self.assertRaisesRegex(PortError, "INTEGRITY_NODE_LIMIT"):
+                compute_integrity_ref({"wide": {f"k{i}": i for i in range(10000)}})
+        finally:
+            cognitive_port.MAX_CANONICAL_JSON_NODES = original
+
+
 if __name__ == "__main__":
     unittest.main()

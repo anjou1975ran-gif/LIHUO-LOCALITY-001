@@ -132,9 +132,17 @@ def _validate_canonical_json_tree(value: Any) -> None:
                     raise PortError("INTEGRITY_NODE_LIMIT")
                 if type(key) is not str:
                     raise PortError("INTEGRITY_NON_JSON_OBJECT_KEY")
+                # Count both visited nodes and pending values before pushing.
+                # This bounds traversal-stack growth as well as total work.
+                if nodes + len(stack) >= MAX_CANONICAL_JSON_NODES:
+                    raise PortError("INTEGRITY_NODE_LIMIT")
                 stack.append((item, depth + 1))
         elif type(current) is list:
-            stack.extend((item, depth + 1) for item in current)
+            for item in current:
+                # Do not materialize a whole wide list into the work stack.
+                if nodes + len(stack) >= MAX_CANONICAL_JSON_NODES:
+                    raise PortError("INTEGRITY_NODE_LIMIT")
+                stack.append((item, depth + 1))
         elif current is None or type(current) in (str, bool, int, float):
             continue
         else:
