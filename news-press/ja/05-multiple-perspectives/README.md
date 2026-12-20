@@ -53,6 +53,10 @@
 - [人間と AI の協働は能力を広げるが、人間の責任を移転しない](society-and-governance/human_ai_cooperation_expands_capability_without_transferring_human_responsibility_JA.md)
 - [「AI 戦争は終わった」は産業転換の宣言である](society-and-governance/AI_war_is_over_an_industry_transition_declaration_JA.md)
 
+## 日本語資料｜教育と形成
+
+- [教育では、答えを得るだけでなく、答えがどのように形成されたかを検討することも教えるべきである](education-and-formation/education_is_not_only_teaching_answers_but_how_to_form_and_check_them_JA.md)
+
 ## 他の論点群
 
 仕事と運用者、人間と AI のコミュニケーション、知能と計算資源、信頼性と論理、社会とガバナンスに関する記事は、中国語原典と英語版の対応関係を確認しながら順次追加します。未翻訳の記事を日本語版が存在するものとして表示しません。
