@@ -125,3 +125,5 @@
 
 - [日本語｜あなたのAIに私の主張を監査させてください：グローバル論理監査チャレンジ](../../ja/07-news-public-updates/LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202_JA.md)
 - [日本語｜グローバルAI論理監査チャレンジの配信記録](../../ja/07-news-public-updates/DISTRIBUTION_RECEIPT_GLOBAL_LOGIC_AUDIT_20261202_JA.md)
+
+- [日文全文｜WHAT IS AI? 世界公開測試、獨立創作者邀請與活動意義](../../ja/07-news-public-updates/WHAT_IS_AI_GLOBAL_PUBLIC_TEST_INDEPENDENT_CREATORS_FULL_STATEMENT_20261202_JA.md)
