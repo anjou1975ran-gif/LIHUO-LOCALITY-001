@@ -665,6 +665,33 @@ class CognitivePortTests(unittest.TestCase):
         with self.assertRaisesRegex(PortError, "INTEGRITY_NON_JSON_VALUE"):
             validate_method_descriptor(value)
 
+    def test_integrity_rejects_oversized_aggregate_string_payload(self):
+        value = method()
+        value["procedure_contract"]["payload"] = "x" * 1_000_001
+        with self.assertRaisesRegex(PortError, "INTEGRITY_STRING_LIMIT"):
+            validate_method_descriptor(value)
+
+    def test_integrity_string_budget_counts_keys_and_aggregates_nested_strings(self):
+        import cognitive_port
+
+        original = cognitive_port.MAX_CANONICAL_JSON_STRING_CHARS
+        try:
+            cognitive_port.MAX_CANONICAL_JSON_STRING_CHARS = 5
+            # Inclusive boundary: one key + one value totals exactly five.
+            self.assertTrue(compute_integrity_ref({"k": "1234"}).startswith("sha256:"))
+            # The key and value share one budget; limit + 1 must fail.
+            with self.assertRaisesRegex(PortError, "INTEGRITY_STRING_LIMIT"):
+                compute_integrity_ref({"k": "12345"})
+            # Multiple individually-small values aggregate across sibling fields.
+            with self.assertRaisesRegex(PortError, "INTEGRITY_STRING_LIMIT"):
+                compute_integrity_ref({"a": "12", "b": "123"})
+            # Individually-small nested keys and values still share one budget.
+            with self.assertRaisesRegex(PortError, "INTEGRITY_STRING_LIMIT"):
+                compute_integrity_ref({"a": {"b": "1234"}})
+        finally:
+            cognitive_port.MAX_CANONICAL_JSON_STRING_CHARS = original
+
+
     def test_integrity_rejects_nested_list_subclass_iteration_override(self):
         class DeceptiveList(list):
             def __iter__(self):

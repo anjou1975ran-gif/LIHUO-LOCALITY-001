@@ -111,17 +111,22 @@ def _required_fields(value: Any, required: set[str], code: str) -> dict:
 
 MAX_CANONICAL_JSON_DEPTH = 64
 MAX_CANONICAL_JSON_NODES = 100_000
+# Bound aggregate Unicode code points across keys and string values. UTF-8
+# encoding uses at most four bytes per code point, so this caps string payload
+# before json.dumps()/encode() allocates the canonical byte buffer.
+MAX_CANONICAL_JSON_STRING_CHARS = 1_000_000
 
 
 def _validate_canonical_json_tree(value: Any) -> None:
     """Reject non-JSON values and container subclasses before canonical encoding.
 
     Exact built-in containers prevent overridden items()/iteration from making
-    validation and hashing observe different nested data views. The explicit
-    depth/node budgets bound recursive encoder work for this prototype.
+    validation and hashing observe different nested data views. Explicit
+    depth/node/string budgets bound traversal and canonical encoding work.
     """
     stack = [(value, 0)]
     nodes = 0
+    string_chars = 0
     while stack:
         current, depth = stack.pop()
         nodes += 1
@@ -136,6 +141,9 @@ def _validate_canonical_json_tree(value: Any) -> None:
                     raise PortError("INTEGRITY_NODE_LIMIT")
                 if type(key) is not str:
                     raise PortError("INTEGRITY_NON_JSON_OBJECT_KEY")
+                string_chars += len(key)
+                if string_chars > MAX_CANONICAL_JSON_STRING_CHARS:
+                    raise PortError("INTEGRITY_STRING_LIMIT")
                 # Count both visited nodes and pending values before pushing.
                 # This bounds traversal-stack growth as well as total work.
                 if nodes + len(stack) >= MAX_CANONICAL_JSON_NODES:
@@ -147,7 +155,11 @@ def _validate_canonical_json_tree(value: Any) -> None:
                 if nodes + len(stack) >= MAX_CANONICAL_JSON_NODES:
                     raise PortError("INTEGRITY_NODE_LIMIT")
                 stack.append((item, depth + 1))
-        elif current is None or type(current) in (str, bool, int, float):
+        elif type(current) is str:
+            string_chars += len(current)
+            if string_chars > MAX_CANONICAL_JSON_STRING_CHARS:
+                raise PortError("INTEGRITY_STRING_LIMIT")
+        elif current is None or type(current) in (bool, int, float):
             continue
         else:
             raise PortError("INTEGRITY_NON_JSON_VALUE")
