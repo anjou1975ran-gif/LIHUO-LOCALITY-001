@@ -69,7 +69,7 @@ class GH001ResourceAudit(unittest.TestCase):
 
     def test_06_depth_limit_boundary(self):
         accepted = "leaf"
-        for _ in range(cp.MAX_CANONICAL_JSON_DEPTH):
+        for _ in range(cp.MAX_CANONICAL_JSON_DEPTH - 1):
             accepted = [accepted]
         self.assertTrue(cp.compute_integrity_ref({"x": accepted}).startswith("sha256:"))
         rejected = [accepted]
