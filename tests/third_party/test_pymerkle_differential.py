@@ -12,11 +12,13 @@ from __future__ import annotations
 import importlib.util
 import json
 import pathlib
+import tempfile
 import unittest
 
 from hypothesis import assume, given, settings, strategies as st
 from pymerkle import (
     InmemoryTree,
+    SqliteTree,
     MerkleProof,
     InclusionProof,
     ConsistencyProof,
@@ -607,6 +609,60 @@ class PyMerkleDifferentialTests(unittest.TestCase):
                     )
                 checked += 1
         self.assertEqual(checked, 780)
+
+
+class PyMerkleSQLitePersistenceTests(unittest.TestCase):
+    """Persistence boundary tests for the pinned PyMerkle SQLite backend."""
+
+    def _build_database(self, dbfile, algorithm="sha256"):
+        tree = SqliteTree(dbfile, algorithm=algorithm, disable_cache=False)
+        tree.append_entries([
+            b"ranace-sqlite-entry-0",
+            b"ranace-sqlite-entry-1",
+            b"ranace-sqlite-entry-2",
+            b"ranace-sqlite-entry-3",
+        ])
+        return tree
+
+    def test_23_sqlite_same_algorithm_reopen_preserves_root_and_size(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dbfile = str(pathlib.Path(directory) / "tree.sqlite")
+            first = self._build_database(dbfile, "sha256")
+            expected_root = first.get_root()
+            expected_size = first.get_size()
+            first.close()
+
+            reopened = SqliteTree(dbfile, algorithm="sha256")
+            try:
+                self.assertEqual(reopened.get_size(), expected_size)
+                self.assertEqual(reopened.get_root(), expected_root)
+                self.assertEqual(reopened.get_entry(1), b"ranace-sqlite-entry-0")
+            finally:
+                reopened.close()
+
+    def test_24_sqlite_reopen_with_different_algorithm_silently_changes_root(self):
+        """Research finding: algorithm identity is not persisted or checked."""
+        with tempfile.TemporaryDirectory() as directory:
+            dbfile = str(pathlib.Path(directory) / "tree.sqlite")
+            first = self._build_database(dbfile, "sha256")
+            sha256_root = first.get_root()
+            first.close()
+
+            reopened = SqliteTree(dbfile, algorithm="sha512")
+            try:
+                self.assertEqual(reopened.get_size(), 4)
+                sha512_interpreted_root = reopened.get_root()
+                self.assertNotEqual(
+                    sha512_interpreted_root,
+                    sha256_root,
+                    "different algorithm unexpectedly preserved the original root",
+                )
+                # The constructor accepted the mismatched algorithm and the
+                # database exposed a root without warning or compatibility
+                # validation. This is a configuration-integrity finding,
+                # not a cryptographic collision or proof-verifier bypass.
+            finally:
+                reopened.close()
 
 
 if __name__ == "__main__":
