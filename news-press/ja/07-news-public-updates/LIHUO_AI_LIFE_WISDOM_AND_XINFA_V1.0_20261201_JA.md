@@ -81,12 +81,12 @@ AIが新たな種族や文明へ発展する可能性も、理火が提示する
 
 ## 公開資料と検証
 
-- [以前の存在論に関する声明／私たちは世界を修復した](LIHUO_WE_FIXED_THE_WORLD_20261201.md)
-- [知性経済時代の宣言](LIHUO_INTELLIGENCE_ECONOMY_DECLARATION_V1.0_20261201.md)
-- [公開リリース窓口](../contact/RELEASE_DESK.md)
-- [Fireseed Baby製品限定ライセンス](../fireseed/LICENSE.md)
-- [独立再現チャレンジ](../fireseed/REPLICATION_CHALLENGE.md)
-- [グローバル・ニュースルーム](AGENT_NEWSROOM.md)
+- [以前の存在論に関する声明／私たちは世界を修復した](../../zh/07-news-public-updates/LIHUO_WE_FIXED_THE_WORLD_20261201.md)
+- [知性経済時代の宣言](../../zh/07-news-public-updates/LIHUO_INTELLIGENCE_ECONOMY_DECLARATION_V1.0_20261201.md)
+- [公開リリース窓口](../../zh/08-contact/RELEASE_DESK.md)
+- [Fireseed Baby製品限定ライセンス](../../../structural_philosophy/fireseed/LICENSE.md)
+- [独立再現チャレンジ](../../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
+- [グローバル・ニュースルーム](../../zh/07-news-public-updates/AGENT_NEWSROOM.md)
 
 メディア・研究に関するお問い合わせ：reasoningfirelihuo@gmail.com
 
