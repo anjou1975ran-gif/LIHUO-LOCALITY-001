@@ -611,6 +611,28 @@ class CognitivePortTests(unittest.TestCase):
         with self.assertRaisesRegex(PortError, "TASK_BRIEF_UNKNOWN_FIELDS"):
             propose_selection(brief, [method()], [])
 
+    def test_task_brief_rejects_string_subclass_key_before_membership(self):
+        class ExplosiveString(str):
+            armed = False
+            def __hash__(self):
+                return hash("task_ref")
+            def __eq__(self, other):
+                if type(self).armed:
+                    raise AssertionError("untrusted task key equality must not execute")
+                return False
+
+        brief = selection_brief()
+        task_ref = brief.pop("task_ref")
+        brief[ExplosiveString("untrusted")] = "payload"
+        brief["task_ref"] = task_ref
+        ExplosiveString.armed = True
+        try:
+            with self.assertRaisesRegex(PortError, "TASK_BRIEF_UNKNOWN_FIELDS"):
+                propose_selection(brief, [method()], [])
+        finally:
+            ExplosiveString.armed = False
+
+
 
     def test_integrity_rejects_nested_dict_subclass_view_override(self):
         class DeceptiveDict(dict):
