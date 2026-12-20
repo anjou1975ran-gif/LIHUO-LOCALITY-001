@@ -4,7 +4,7 @@ on:
   push:
     branches: ["e3/parallax-increment-018-20261220"]
   pull_request:
-    branches: [rana/cognitive-port-canonical-string-budget-20261220]
+    branches: [rana-cognitive-port-canonical-string-budget-20261220]
 
 permissions:
   contents: read
