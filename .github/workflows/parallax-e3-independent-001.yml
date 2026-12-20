@@ -1,0 +1,78 @@
+name: PARALLAX Independent E3 Test 001
+on:
+  push:
+    branches: ["parallax/e3-independent-test-001-20261220"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parallax-e3:
+    name: PARALLAX E3 (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
+      - name: Install pinned test dependency
+        working-directory: rana_cognitive_port
+        run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
+      - name: Verify exact official Git blob identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          declare -A expected=(
+            ["rana_cognitive_port/cognitive_port.py"]="ddd15c82efb4b4cabcbbc3766face8ddf1180690"
+            ["rana_cognitive_port/test_cognitive_port.py"]="3bb0af609663c14db211d45ae372ea2d0b7e4c9d"
+            ["rana_cognitive_port/cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235"
+            ["rana_cognitive_port/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
+          )
+          for path in "${!expected[@]}"; do
+            actual="$(git rev-parse "HEAD:$path")"
+            echo "$path expected=${expected[$path]} actual=$actual"
+            test "$actual" = "${expected[$path]}"
+          done
+      - name: SHA-256 baseline
+        run: sha256sum rana_cognitive_port/* > source-before.sha256
+      - name: Runtime and compile
+        working-directory: rana_cognitive_port
+        run: |
+          python --version
+          uname -a
+          python -m py_compile cognitive_port.py test_cognitive_port.py parallax_e3_test.py
+      - name: Replay official 78 tests
+        working-directory: rana_cognitive_port
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest -v test_cognitive_port.py 2>&1 | tee official-test-output.log
+      - name: Run PARALLAX E3 characterization tests
+        working-directory: rana_cognitive_port
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest -v parallax_e3_test.py 2>&1 | tee parallax-e3-output.log
+      - name: SHA-256 end-state verification
+        if: always()
+        run: |
+          sha256sum rana_cognitive_port/* > source-after.sha256
+          diff -u source-before.sha256 source-after.sha256
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parallax-e3-001-${{ matrix.os }}
+          path: |
+            rana_cognitive_port/official-test-output.log
+            rana_cognitive_port/parallax-e3-output.log
+            source-before.sha256
+            source-after.sha256
+          if-no-files-found: warn
+          retention-days: 90
