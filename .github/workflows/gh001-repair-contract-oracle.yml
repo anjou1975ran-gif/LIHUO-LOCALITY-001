@@ -70,7 +70,7 @@ jobs:
             snapshot="$1"
             file="$2"
             expected="$3"
-            actual="$(python -c 'import hashlib,sys; b=open(sys.argv[1],"rb").read(); print(hashlib.sha1(b"blob "+str(len(b)).encode()+b"\\0"+b).hexdigest())' "frozen/$snapshot/$file")"
+            actual="$(python -c 'import hashlib,sys; b=open(sys.argv[1],"rb").read(); print(hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest())' "frozen/$snapshot/$file")"
             echo "$snapshot/$file expected=$expected actual=$actual" | tee -a evidence/frozen-blobs.txt
             test "$actual" = "$expected"
           }
@@ -123,7 +123,7 @@ jobs:
             "pr186 cognitive_resource.schema.json e4d38d61163fb160acb7195a52ed693d86a7a235" \
             "pr186 requirements-dev.txt a2066096ac21fb1b2ef77e1222a247bc1472e765"; do
             read -r snapshot file expected <<< "$spec"
-            actual="$(python -c 'import hashlib,sys; b=open(sys.argv[1],"rb").read(); print(hashlib.sha1(b"blob "+str(len(b)).encode()+b"\\0"+b).hexdigest())' "frozen/$snapshot/$file")"
+            actual="$(python -c 'import hashlib,sys; b=open(sys.argv[1],"rb").read(); print(hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest())' "frozen/$snapshot/$file")"
             echo "$snapshot/$file expected=$expected actual=$actual" | tee -a evidence/frozen-blobs-after.txt
             test "$actual" = "$expected"
           done
