@@ -11,3 +11,9 @@
 繁体字中国語原典：[台湾メディア第一波～第十三波](../../../zh/07-news-public-updates/tw-media-20261203/)。
 
 本資料は理火プロジェクトによる第一者のニュースリリースである。引用した報道機関・政府機関・イベント主催者が理火の研究を支持または保証するものではない。研究上の主張は独立検証に開かれている。
+
+6. [AIと雇用：新人が最初の専門経験を得る方法](06_AI_WORK_AND_ENTRY_LEVEL_JOBS_JA.md)
+
+7. [AI時代の新職業：人間・AIオペレーターと認証](07_HUMAN_AI_OPERATOR_PROFESSION_AND_CERTIFICATION_JA.md)
+
+8. [AI時代の新商品：知性](08_INTELLIGENCE_AS_A_COMMODITY_JA.md)
