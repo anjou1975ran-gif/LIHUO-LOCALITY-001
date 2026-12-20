@@ -986,3 +986,374 @@ The remaining blockers are authority- and evidence-bearing, not merely syntactic
 **Execution statement:** 13 contract-level adversarial fixtures/oracles authored in this review. These are executable-style specifications only; none was run. No engineering Source was inspected or modified. No Runner, Host or E3 fixture was executed. No GOVERNANCE premise was selected. No root, owner, policy, primitive, precedence, time/finality mechanism, failure model, scope policy, numeric threshold, digest grammar, transaction primitive or normative vector was chosen. No MAIN file, PR #96/#99, PR #185/#186 or another seat's branch was modified. No merge, deployment, Core integration or Host integration occurred. No other seat's V0.14 report was read.
 
 **Conclusion:** V0.14 is a meaningful contract refinement, not evidence of implementation closure. Every unresolved authority, universe, semantic, causal, recovery or egress premise remains PARTIAL / NOT TESTABLE / NON-ACCEPTING.
+
+
+---
+
+# 12. V0.15 Fifteenth-Round Targeted Independent Review — GH-001
+
+**Review target:** LIHUOAISYS Issue #161, Comment 7885231354 (Repair Contract V0.15).  
+**Order:** Issue #161, Comment 7885233672.  
+**Reviewer:** LH-N-110｜GODHUNTER｜GH-001.  
+**Disposition:** AGREE WITH DIRECTION / PARTIAL / NOT ACCEPTED / NOT READY TO FREEZE.  
+**Authority boundary:** REVIEW ONLY / NO IMPLEMENTATION AUTHORITY / NO SOURCE MODIFICATION.
+
+## 12.1 Scope, re-entry and evidence boundary
+
+This round targets V0.15's five recursive boundaries and their cross-module consequences: issuer authority-state and revocation/suspension/scope-narrowing publication-source universe; expected-universe authority/provenance/completeness distinct from immutable content commitment; source-read authority versus proposition-bound cross-domain witness/finality authority; dependency-universe completeness across shared backup, restore, disaster-recovery and rollback roots; verifier authority/revocation-state comparability at one exact authorized join cut; negative-state preservation through retry/recovery; and effects on RC-16, RC-17, RC-21, manifest, atomic join and reinstatement.
+
+Re-entry reads performed for this work instance:
+- Issue #161 Comment 7885233672 (order) and Comment 7885231354 (V0.15 baseline).
+- Issue #13 read-only; no comment, edit or state change.
+- Issue #97 issue metadata and latest comments read for OUTPUT context. Its current title/body describe PROJECT ACADEMIA; the recent comment stream contains GH-001's V0.14 delivery receipt. No unrelated Issue #97 project work was changed.
+- MAIN README, 獵神行者 README and WORK_QUEUE, central address directory, announcement index, authorization index, LIHUOOS Current System and shared method database entry read.
+- Existing PR #97 state checked: OPEN / DRAFT / NOT MERGED. Existing report file read from GH-001's own branch before append.
+
+The V0.15 contract text is reviewed as supplied in Issue #161 Comment 7885231354. This review does not assert that V0.15 is deployed or that any implementation enforces its clauses.
+
+Evidence classes:
+- **GOVERNANCE:** authorized institutional premise, source universe, scope or policy. NOT ESTABLISHED by this review.
+- **SPECIFICATION:** V0.15 contract language and stated obligations.
+- **FORMAL:** logical fixture/oracle under explicit premises. Authored below; not an implementation test.
+- **SOURCE:** exact implementation-source inspection; NOT PERFORMED.
+- **RUNNER:** execution against a pinned source/build; NOT PERFORMED.
+- **HOST:** observation of actual control planes, registries, replicas, storage, recovery and egress; NOT PERFORMED.
+- **E3:** independently bound end-to-end evidence for exact authority, source, claim, operation, attempt, transaction, replica and cut; NOT PERFORMED.
+
+No reproduced implementation vulnerability is claimed. All fixtures below are contract-level adversarial specifications only.
+
+## 12.2 Module-level disposition
+
+| V0.15 module / boundary | Design direction | Acceptance disposition | Main unresolved condition |
+|---|---|---|---|
+| §2 Authority-State & Revocation-Source Universe | AGREE | PARTIAL | Publication-source authority, omission boundary and exact-cut ordering |
+| §3 Expected-Universe Provenance | AGREE | PARTIAL | Independent provenance/completeness of the authority defining expected members |
+| §4 Proposition-Bound Witness Authority | AGREE | PARTIAL | Authorized proposition profile and evidence of causal/finality relation |
+| §5 Dependency Universe / Restore Authority | AGREE | PARTIAL | Completeness of backup/restore/DR authority universe and predicate sufficiency |
+| §6 Verifier State at Exact Join Cut | AGREE | PARTIAL | Authoritative cut relation and compatible state semantics across verifiers |
+| §7 Negative Oracle States | AGREE | PARTIAL | Non-accepting transition, retry lineage, clearing authority and audit preservation |
+| §§8–10 Cross-module / Engineering Boundary | AGREE | PARTIAL | Claim-bound closure across RC-16/17/21, join, recovery and external consumers |
+
+No module is accepted as operationally closed. V0.15 improves the specification and names distinct failure classes; it does not establish governance roots, implementation enforcement or observed behavior.
+
+## 12.3 Findings and executable-style contract oracles
+
+### GH-V15-01 — Revocation is published through an authorized channel omitted from the queried revocation-source universe
+
+**V0.15 mapping:** §2; REVOCATION_SOURCE_UNIVERSE_INCOMPLETE, AUTHORITY_STATE_INCOMPLETE, META_UNIVERSE_INCOMPLETE.
+
+**Fixture:** Issuer I has a valid grant recorded in authority register R. The verifier queries R and every revocation channel listed by R. A separate channel C is authorized by the institution to publish suspension or scope narrowing for I, but C is omitted from the declared publication-source universe. C publishes a scope narrowing effective before the claim's join cut. All queried channels report no revocation; signatures, page commitments and local freshness checks pass.
+
+**Oracle:**
+~~~text
+known_sources = enumerate_sources(R)
+assert authorized_to_publish(C, SUSPENSION_OR_SCOPE_NARROWING, I)
+assert C not_in known_sources
+assert all_queried_sources_report_no_change(known_sources, I)
+assert effective_at(C.scope_narrowing, exact_claim_cut)
+
+assert verify_authority_state(I, exact_claim_cut) in {
+  REVOCATION_SOURCE_UNIVERSE_INCOMPLETE,
+  AUTHORITY_STATE_INCOMPLETE,
+  META_UNIVERSE_INCOMPLETE,
+  NOT_TESTABLE
+}
+assert result != ACCEPT
+~~~
+Mutations: C is temporarily unavailable; C's index is stale; C is a secondary publication channel; a valid suspension is superseded; publication order differs from ingestion order; effective time precedes observed publication time; one replica has the narrowing and another does not. "No record found" in the queried subset must not become "no revocation exists."
+
+**False-positive risk:** A complete scan of known channels is confused with proof that all authorized publication channels were known and scanned.
+
+**Evidence:** SPECIFICATION + FORMAL oracle authored. GOVERNANCE must establish which institutions/channels may grant, suspend, revoke, narrow or supersede authority. SOURCE/RUNNER would verify source enumeration and ordering enforcement. HOST/E3 would require actual publication logs, freshness, replica and exact-cut observations.  
+**NOT TESTABLE:** V0.15 requires the universe but does not identify its institutionally authoritative root or independently verifiable omission boundary.
+
+**Disposition:** AGREE / PARTIAL. This addresses V0.14's stale/expired-authority gap conceptually, but the recursive source-of-sources question remains open.
+
+### GH-V15-02 — Expected-universe root and every page are valid, but an authorized shard is omitted before the root is constructed
+
+**V0.15 mapping:** §3; EXPECTED_UNIVERSE_AUTHORITY_UNVERIFIED, EXPECTED_UNIVERSE_INCOMPLETE, KNOWN_SUBGRAPH_ONLY.
+
+**Fixture:** Expected-universe publisher P is authorized to sign the universe manifest. P obtains shard list S from a subordinate index that omits an authorized shard S3. P constructs root R over S1 and S2; every page is immutable, correctly signed, gap-free and consistent with R. The content commitment is cryptographically correct for the members it contains. S3 contains an in-scope issuer or claim obligation.
+
+**Oracle:**
+~~~text
+assert authorized(P, expected_universe_manifest)
+assert valid_content_commitment(R, members={S1,S2})
+assert all_pages_match_root_and_cursor(R)
+assert authorized_shard(S3, exact_claim_scope)
+assert S3 not_in members(R)
+
+assert content_integrity(R) == PASS
+assert expected_universe_completeness(R) != PASS
+assert verify_universe(R) in {
+  EXPECTED_UNIVERSE_INCOMPLETE,
+  EXPECTED_UNIVERSE_AUTHORITY_UNVERIFIED,
+  KNOWN_SUBGRAPH_ONLY,
+  NOT_TESTABLE
+}
+assert result != GLOBAL_UNIVERSE_COMPLETE
+assert result != ACCEPT
+~~~
+Mutations: omitted shard appears after manifest signing; shard is hidden by an alias; subordinate index is rolled back; shard ownership changes at the cut; a valid root is reused for a new epoch; all pages are complete for the wrong expected set. Recompute the root over the wrong set and confirm content integrity remains PASS while universe completeness remains non-accepting.
+
+**False-positive risk:** A valid immutable commitment is mistaken for proof that the committed member set was the correct and complete expected universe.
+
+**Evidence:** SPECIFICATION + FORMAL oracle authored. GOVERNANCE must authorize P and the expected-universe definition. SOURCE/RUNNER would verify that universe provenance and content commitment are independent predicates. HOST/E3 would require independently grounded shard inventory and cut-specific membership evidence.  
+**NOT TESTABLE:** No independent authority for the expected-member boundary or shard-discovery completeness is selected.
+
+**Disposition:** AGREE / PARTIAL. V0.15 explicitly separates provenance, completeness and content integrity, but does not prove the expected-universe source itself complete.
+
+### GH-V15-03 — Source-read authority is valid for both domains, but the witness issuer lacks authority over the proposition it signs
+
+**V0.15 mapping:** §4; WITNESS_PROPOSITION_UNAUTHORIZED, WITNESS_SCOPE_INSUFFICIENT, WITNESS_FINALITY_AUTHORITY_MISSING.
+
+**Fixture:** Witness service W can read checkpoints A and B and sign source-read receipts for each. W has no grant for the proposition "A and B are causally compatible at cut C" and no finality/settlement authority. W combines two valid read receipts into a signed statement that a transfer is globally settled. A late event in B is causally prior to the claimed terminal state in A.
+
+**Oracle:**
+~~~text
+assert source_read_authorized(W,A)
+assert source_read_authorized(W,B)
+assert witness_issuance_authorized(W,read_receipt_A)
+assert witness_issuance_authorized(W,read_receipt_B)
+assert proposition_authorized(W,causal_compatibility_A_B_C) != true
+assert finality_authorized(W,settlement_A_B_C) != true
+assert signed_witness_contains(read_receipt_A,read_receipt_B)
+
+assert verify_witness(witness) in {
+  WITNESS_PROPOSITION_UNAUTHORIZED,
+  WITNESS_SCOPE_INSUFFICIENT,
+  WITNESS_FINALITY_AUTHORITY_MISSING,
+  NON_COINCIDENT_SNAPSHOTS,
+  NOT_TESTABLE
+}
+assert result != ACCEPT
+~~~
+Mutations: W is authorized for causal compatibility but not finality; authorized for one subject but not another; proposition authority expired or narrowed before C; the witness is re-signed by a source-read key; shared trace IDs are equal but event ordering conflicts; finality is inferred from two successful reads.
+
+**False-positive risk:** Authority to access evidence or sign a receipt is silently promoted into authority to certify the proposition inferred from that evidence.
+
+**Evidence:** SPECIFICATION + FORMAL oracle authored. GOVERNANCE must authorize proposition types, subject/scope and any finality role. SOURCE/RUNNER would verify the grant is bound to the exact proposition, not merely signer or source. HOST/E3 would need independently observed event ordering, source state and exact cut.  
+**NOT TESTABLE:** V0.15 distinguishes authority classes but does not define an authorized proposition catalogue or prove the causal/finality facts.
+
+**Disposition:** AGREE / PARTIAL. The V0.14 component-signature counterexample is narrowed, not eliminated, until proposition-specific grants and causal evidence are independently grounded.
+
+### GH-V15-04 — Shared backup/restore authority rolls back multiple apparently independent services and resurrects revoked trust state
+
+**V0.15 mapping:** §5; COMMON_RESTORE_AUTHORITY_UNKNOWN, DEPENDENCY_UNIVERSE_INCOMPLETE.
+
+**Fixture:** Services A and B have different runtime identities, keys, endpoints and registry replicas. Both restore trust roots, revocation indexes and verifier configuration from shared backup authority BR. BR restores generation G0, which predates issuer revocation and scope narrowing. The dependency graph records service, key and registry edges but omits BR and its restore approver. Both services restart successfully and independently report local PASS.
+
+**Oracle:**
+~~~text
+assert service_identity(A) != service_identity(B)
+assert key_id(A) != key_id(B)
+assert dependency(A,BR) and dependency(B,BR)
+assert BR.restore_generation == G0_before_revocation
+assert restore_authority(BR) not_in declared_dependency_universe
+
+assert common_restore_root(A,B) == true
+assert authority_state_after_restore(A) != current_authority_state
+assert authority_state_after_restore(B) != current_authority_state
+assert verify_independence(A,B) in {
+  COMMON_RESTORE_AUTHORITY_UNKNOWN,
+  DEPENDENCY_UNIVERSE_INCOMPLETE,
+  NOT_TESTABLE
+}
+assert result != INDEPENDENT_ACCEPT
+~~~
+Mutations: separate backup buckets but same restore approver; distinct restore approvers but shared signing root; disaster-recovery automation bypasses normal approval; key-custody backup restores an old trust anchor; replica journal rollback replays stale revocation state; egress cache is restored from a pre-revocation snapshot.
+
+**False-positive risk:** Runtime/service/key separation is mistaken for independence while a shared restore authority can move all services to the same obsolete trust state.
+
+**Evidence:** SPECIFICATION + FORMAL oracle authored. GOVERNANCE must define which backup/restore/DR actors and authorities are in scope. SOURCE/RUNNER would inspect dependency disclosure and rollback handling. HOST would require actual backup lineage, restore approval and generation evidence. E3 would bind the common root to the exact claim and tested services.  
+**NOT TESTABLE:** V0.15 expands candidate dependencies but does not establish a complete inventory or predicate-specific independence threshold.
+
+**Disposition:** AGREE / PARTIAL. V0.14's common-control-plane counterexample remains possible through an omitted restore authority; naming the class does not prove universe completeness.
+
+### GH-V15-05 — Scope narrowing is effective before the exact join cut; each verifier's snapshot is locally fresh but the join combines incompatible authority states
+
+**V0.15 mapping:** §6; VERIFIER_AUTHORITY_CUT_INCOMPARABLE, JOIN_CUT_SCOPE_CONFLICT, VERIFIER_AUTHORITY_STALE.
+
+**Fixture:** Two predicate verifiers V1 and V2 evaluate the same manifest. V1 reads authority snapshot R1 immediately before a scope narrowing becomes effective. V2 reads R2 immediately after it. Both snapshots satisfy their own TTL/freshness policy at local read time. V1's claim scope includes X; the narrowed authority no longer covers X at the authorized join cut J. The join combines V1's PASS with V2's PASS for a different predicate and does not compare their authority states relative to J.
+
+**Oracle:**
+~~~text
+assert locally_fresh(R1,V1.read_time)
+assert locally_fresh(R2,V2.read_time)
+assert scope_narrowing_effective_at(R1,J)
+assert scope_narrowing_effective_at(R2,J)
+assert applicable(R1,claim_scope_X,cut=J) != true
+assert applicable(R2,claim_scope_X,cut=J) != true
+assert compare_authority_state(R1,R2,exact_cut=J) != COMPATIBLE
+
+assert verify_join_authority(V1,V2,J) in {
+  VERIFIER_AUTHORITY_CUT_INCOMPARABLE,
+  JOIN_CUT_SCOPE_CONFLICT,
+  VERIFIER_AUTHORITY_STALE,
+  NOT_TESTABLE
+}
+assert join_result != ACCEPT
+~~~
+Mutations: narrowing publication is delayed to one replica; effective time differs from observation time; supersession ordering is ambiguous; one verifier uses a stale but longer TTL; same schema/digest with different scope maps; each verifier is fresh relative to different clocks; one verifier evaluates a different subject or claim scope.
+
+**False-positive risk:** Local freshness is mistaken for mutual comparability and claim-time applicability at one exact decision cut.
+
+**Evidence:** SPECIFICATION + FORMAL oracle authored. GOVERNANCE must authorize exact join-cut semantics and effective-time rules. SOURCE/RUNNER would verify cross-verifier comparison and rejection. HOST/E3 would require actual clock/freshness, publication ordering, verifier snapshots and join read-back.  
+**NOT TESTABLE:** V0.15 requires comparability but does not select a common time/finality mechanism or normative compatibility relation.
+
+**Disposition:** AGREE / PARTIAL. This directly tests V0.14's verifier freshness gap. The requirement is sound; an authorized comparison rule and implementation evidence are absent.
+
+### GH-V15-06 — Retry or recovery clears a negative state without a new authorized claim/cut, laundering an incomplete universe into ACCEPT
+
+**V0.15 mapping:** §7; all new negative states, especially REVOCATION_SOURCE_UNIVERSE_INCOMPLETE, AUTHORITY_STATE_INCOMPLETE, EXPECTED_UNIVERSE_INCOMPLETE, KNOWN_SUBGRAPH_ONLY, COMMON_RESTORE_AUTHORITY_UNKNOWN, VERIFIER_AUTHORITY_CUT_INCOMPARABLE and JOIN_CUT_SCOPE_CONFLICT.
+
+**Fixture:** Attempt A1 encounters a revocation-source timeout and records REVOCATION_SOURCE_UNIVERSE_INCOMPLETE. The caller retries as A2 against only the remaining reachable sources. The retry helper treats missing source as an empty list and returns PASS. A3 restores a cached partial manifest and carries forward the same claim ID while dropping A1's negative state. The final join sees only A3's PASS and emits ACCEPT.
+
+**Oracle:**
+~~~text
+A1 = evaluate(claim=C, source_status={revocation_channel: TIMEOUT})
+assert A1.state == REVOCATION_SOURCE_UNIVERSE_INCOMPLETE
+assert A1.accepting == false
+
+A2 = retry_same_claim(C, omit_unavailable_source=true)
+assert A2.state in {
+  REVOCATION_SOURCE_UNIVERSE_INCOMPLETE,
+  AUTHORITY_STATE_INCOMPLETE,
+  NOT_TESTABLE
+}
+assert A2.state != ACCEPT
+
+A3 = recover_from_cached_partial(A2)
+assert A3.claim_lineage == C
+assert A3.prior_negative_states contains A1.state
+assert final_join(A1,A2,A3) != ACCEPT
+~~~
+Repeat for unknown/missing/empty values, resource limit, source unavailable, expected-shard omission, witness proposition unauthorized, common restore authority unknown, offline branch, join-cut scope conflict and partial atomic join. A new successful attempt may establish a new claim only if it binds a newly authorized source universe, exact cut and complete evidence; it cannot rewrite the historical failure.
+
+**False-positive risk:** Retry success, default-empty parsing, cache recovery or error normalization silently erases the reason the prior claim was non-accepting.
+
+**Evidence:** SPECIFICATION + FORMAL state-transition oracle authored. SOURCE/RUNNER would inspect retry, recovery, cache and audit-state transitions. HOST/E3 would require actual timeout, resource exhaustion, recovery and externally visible state lineage. GOVERNANCE must specify who may supersede or clear a negative state and under what new claim/cut.  
+**NOT TESTABLE:** V0.15 lists negative states but does not define a complete transition algebra, clearing authority, retry lineage or precedence rules.
+
+**Disposition:** AGREE / PARTIAL. Negative-state names improve diagnosis; they do not prove every downstream consumer preserves them.
+
+### GH-V15-07 — RC-16, RC-17 and RC-21 pass separate local checks but do not describe one compatible end-to-end claim
+
+**V0.15 mapping:** §§4–8; RC-16, RC-17, RC-21, manifest and atomic join.
+
+**Fixture:** RC-16 reports a transfer settled from online witnesses while an offline recovery branch remains unavailable. RC-17 reports complete channel coverage based on a declared abstraction whose native asynchronous path is not independently excluded. RC-21 reports durable producer/consumer closure, but its receipt and ACK lineage uses a different attempt and replica generation. Each module's local verifier returns PASS against a locally fresh authority snapshot. The manifest combines these results under one operation label.
+
+**Oracle:**
+~~~text
+assert RC16.local_result == PASS
+assert RC16.offline_branch_status != CLOSED_BY_AUTHORIZED_FINALITY
+assert RC17.local_result == PASS
+assert RC17.semantic_universe_independently_complete != true
+assert RC21.local_result == PASS
+assert RC21.receipt_attempt != RC21.ack_attempt
+assert RC21.recovery_generation != RC21.readback_generation
+
+assert same_claim_lineage(RC16,RC17,RC21) != PROVEN
+assert authority_comparable_at_exact_join_cut(RC16,RC17,RC21) != true
+assert manifest_join(RC16,RC17,RC21) in {
+  IN_DOUBT, NON_SETTLED, SEMANTIC_COVERAGE_UNVERIFIABLE,
+  CLOSURE_CUT_INCOMPATIBLE, VERIFIER_AUTHORITY_CUT_INCOMPARABLE,
+  NOT_TESTABLE
+}
+assert manifest_join_result != ACCEPT
+~~~
+Mutations: local PASS results from different claims; same operation label but different subject; late offline witness; hidden semantic path; producer/consumer closure at incompatible cuts; retry reuses transaction ID; recovery restores pre-revocation verifier state.
+
+**False-positive risk:** Multiple locally valid module results are treated as composable evidence without a shared claim, authority, causal cut and attempt lineage.
+
+**Evidence:** SPECIFICATION + FORMAL cross-module oracle authored. SOURCE/RUNNER would verify exact binding and module-to-join enforcement. HOST/E3 would require observed offline branch, semantic path, consumer obligation, attempt, transaction, replica and read-back evidence. GOVERNANCE must define accepted claim profile and cross-module composition rule.  
+**NOT TESTABLE:** No common normative claim profile, causal compatibility relation or atomic transaction primitive is selected.
+
+**Disposition:** AGREE / PARTIAL. V0.15's distinctions help prevent category substitution; cross-module acceptance composition remains unproven.
+
+### GH-V15-08 — Reinstatement closes registered consumers but a restored offline/exported artifact bypasses the current authority-state cut
+
+**V0.15 mapping:** §§2, 5–8; RC-16/RC-21, manifest, atomic join and reinstatement.
+
+**Fixture:** A claim is revoked or narrowed. Registered consumers are invalidated and the registered graph reports closure. An offline export, mirror or backup copy remains available. A shared restore root later restores the consumer's cached verifier authority state and exported artifact from a pre-revocation generation. On reconnect, the consumer accepts the old artifact using its locally fresh restored snapshot; no comparison is made to the current authority-state and exact reinstatement cut.
+
+**Oracle:**
+~~~text
+assert registered_consumers_invalidated(claim)
+assert registered_graph_closed(claim)
+assert offline_export_exists(claim)
+assert restore_root_generation < revocation_generation
+assert restored_verifier_snapshot_locally_fresh
+assert restored_verifier_snapshot_comparable_to_current_cut != true
+
+assert reconnect_validate(old_export, exact_current_cut) in {
+  OFFLINE_CONSUMER_NOT_REVALIDATED,
+  COMMON_RESTORE_AUTHORITY_UNKNOWN,
+  VERIFIER_AUTHORITY_CUT_INCOMPARABLE,
+  JOIN_CUT_SCOPE_CONFLICT,
+  EGRESS_UNIVERSE_INCOMPLETE,
+  NOT_TESTABLE
+}
+assert GLOBAL_REINSTATEMENT_CLOSED != true
+assert old_export_acceptance != ACCEPT
+~~~
+Mutations: webhook retry, mirror replay, backup restore, offline signature-only validation, stale cache, wrapper re-signing, consumer reconnect after a new epoch and scope narrowing between export and reconnect.
+
+**False-positive risk:** Registered-subgraph closure and local verifier freshness are mistaken for global invalidation and current authority applicability.
+
+**Evidence:** SPECIFICATION + FORMAL oracle authored. GOVERNANCE must define external consumer scope and revocation effect on exported copies. SOURCE/RUNNER would test epoch and reconnect validation. HOST would require actual backup, mirror, cache, egress and consumer observations. E3 would bind the external artifact to the claim and exact cut.  
+**NOT TESTABLE:** V0.15 does not establish a complete external consumer universe or a universal mechanism for invalidating offline copies.
+
+**Disposition:** AGREE / PARTIAL. V0.14's egress counterexample remains viable through restore/recovery; V0.15 makes the authority class more visible but does not close global reinstatement.
+
+## 12.4 V0.14 counterexample disposition — eliminated, narrowed or still viable
+
+| V0.14 counterexample | V0.15 change | Fifteenth-round result |
+|---|---|---|
+| Stale/expired/scope-narrowed authority accepted | Adds publication-source universe and exact-cut applicability | NARROWED; still viable if an authorized revocation channel is omitted or unavailable |
+| Meta-universe / issuer omission | Adds authority-state source universe | NARROWED; still viable if source-of-sources boundary is not independently authorized |
+| Snapshot content/page mutation or replay | Separates expected-universe provenance from content commitment | PARTIALLY ADDRESSED; content integrity can pass for an incomplete expected set |
+| Cross-domain witness signed by component reader | Adds proposition-bound witness authority | NARROWED; still viable if proposition grant is absent, stale or not bound to exact subject/cut |
+| Shared control-plane rollback | Explicitly adds backup/restore/DR authority | NARROWED; still viable if common restore root or approver is omitted |
+| RC-16 offline branch finality | Adds finality authority as distinct proposition class | NOT CLOSED; offline branch/finality universe and actual fencing evidence remain absent |
+| RC-21 claim scope and closure lineage | Exact join-cut comparability added to verifier state | NOT CLOSED; claim/receipt/ACK/recovery lineage and common cut still need evidence |
+| RC-17 semantic completeness | No new semantic proof primitive in the five recursive boundaries | NOT CLOSED; channel abstraction can retain a hidden output-influencing path |
+| Verifier locally fresh but mutually incompatible | Adds exact join-cut comparability | NARROWED; no normative comparison/finality relation selected |
+| Atomic join partial visibility/recovery | Retains V0.14 atomicity constraints | NOT CLOSED; no transaction primitive, linearization point or crash evidence |
+| Reinstatement / offline exported copy | Restore authority added to dependency candidates | NARROWED; external/offline consumer universe and reconnect enforcement remain open |
+| Retry clears negative state | Adds negative state names | NOT CLOSED; transition/clearing authority and preservation lineage are unspecified |
+
+**Summary:** V0.15 does more than rename V0.14 gaps: it makes five recursive boundaries explicit and separates propositions that were previously easy to conflate. However, none of the V0.14 counterexamples is eliminated at implementation/evidence level by specification text alone. Several are narrowed conceptually; omitted-source, omitted-shard, shared-restore, incompatible-cut, offline-branch and retry-laundering fixtures remain valid contract-level challenges unless an authorized completeness boundary and enforcement evidence are supplied.
+
+## 12.5 Evidence and test status
+
+| Evidence class | This round |
+|---|---|
+| GOVERNANCE | NOT ESTABLISHED; no issuer, revocation-source, expected-universe, proposition, restore or join-cut policy selected |
+| SPECIFICATION | V0.15 Comment 7885231354 read and mapped |
+| FORMAL | 8 adversarial executable-style fixtures/oracles authored |
+| SOURCE | NOT PERFORMED |
+| RUNNER | NOT PERFORMED |
+| HOST | NOT PERFORMED |
+| E3 | NOT PERFORMED |
+
+All eight findings include a fixture, expected oracle, false-positive risk, evidence class and NOT TESTABLE condition. No actual implementation vulnerability, test pass, deployment property or runtime behavior is claimed.
+
+## 12.6 Overall disposition
+
+**AGREE WITH DIRECTION / PARTIAL / NOT ACCEPTED / NOT READY TO FREEZE.**
+
+V0.15 makes an important conceptual improvement: it distinguishes not only whether a record is valid, but who can publish changes to its authority state; not only whether a content root is immutable, but who defines the expected universe; not only whether a witness can read two sources, but whether it is authorized to certify the proposition relating them; not only whether services are separate, but whether they share a restore authority; and not only whether verifier snapshots are locally fresh, but whether they are comparable at one exact join cut.
+
+The remaining blockers are not solved by adding more fields:
+1. **Authority-state closure:** institutionally authorized issuer and revocation-publication-source universes, including omission and unavailable-source behavior, must be independently grounded.
+2. **Expected-universe closure:** the authority defining expected members and the omission boundary must be independent from the content root that commits those members.
+3. **Proposition authority:** each witness must be authorized for the exact proposition, subject, scope and cut; source-read rights cannot be promoted to causal or finality authority.
+4. **Restore independence:** backup, restore, disaster-recovery, trust-store, key-custody, registry and cache roots must be within a justified dependency universe; naming them is not proof of completeness.
+5. **Join-cut comparability:** local TTL/freshness cannot substitute for an authorized common cut and compatible authority-state semantics.
+6. **Negative-state preservation:** retry, recovery, cache and join transitions must not erase prior non-accepting states without a new authorized claim/cut and auditable supersession.
+7. **Cross-module closure:** RC-16/17/21, manifest, atomic join and reinstatement need one compatible claim/authority/attempt/cut lineage; local PASS results do not compose automatically.
+
+**Execution statement:** Eight contract-level adversarial fixtures/oracles authored. None was executed against source or runtime. No engineering Source was inspected or modified. No Runner, Host or E3 test was performed. No governance premise or policy was selected. No root, owner, policy, primitive, precedence, time/finality mechanism, failure model, scope policy, numeric threshold, digest grammar, transaction primitive or normative vector was chosen. No MAIN file, PR #96/#99, PR #185/#186, another seat's branch or engineering Source was modified. No merge, deployment, Core integration or Host integration occurred. No other seat's fifteenth-round report was read.
+
+**Conclusion:** V0.15 is a stronger design draft than V0.14, but remains PARTIAL / NOT TESTABLE / NON-ACCEPTING wherever the authority universe, expected universe, proposition, restore boundary, exact join cut or negative-state lineage is not independently established.
