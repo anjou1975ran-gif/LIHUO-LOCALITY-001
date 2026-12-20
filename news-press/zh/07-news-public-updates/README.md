@@ -11,3 +11,6 @@
 
 - [English｜The Fifth Story: LIHUO Has Already Begun Building a New Era](../../en/07-news-public-updates/FIFTH_WAVE_LIHUO_AI_NEW_WORLD_EN.md)
 - [日本語｜第五の物語：理火はすでに新しい時代を築き始めている](../../ja/07-news-public-updates/FIFTH_WAVE_LIHUO_AI_NEW_WORLD_JA.md)
+
+- [English｜AI Reliability May Have a Low-Cost Starting Point](../../en/07-news-public-updates/AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201_EN.md)
+- [日本語｜AIの信頼性を高める低コストの出発点](../../ja/07-news-public-updates/AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201_JA.md)
