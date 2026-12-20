@@ -7,8 +7,8 @@
 
 ## Public materials
 
-- [Global challenge statement](LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202.md)
-- [Copy-and-paste audit prompt](GLOBAL_AI_LOGIC_AUDIT_PROMPT_V1.0_20261202.md)
+- [Global challenge statement](LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202_EN.md)
+- [Copy-and-paste audit prompt](GLOBAL_AI_LOGIC_AUDIT_PROMPT_V1.0_20261202_EN.md)
 - [Public audit report and counterexample thread](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues/9)
 - [Global RSS 2.0 feed](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml)
 - [Global Agent JSON feed](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/agent-feed.json)
