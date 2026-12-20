@@ -12,8 +12,10 @@ from __future__ import annotations
 import importlib.util
 import json
 import pathlib
+import sqlite3
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 
 from hypothesis import assume, given, settings, strategies as st
 from pymerkle import (
@@ -663,6 +665,64 @@ class PyMerkleSQLitePersistenceTests(unittest.TestCase):
                 # not a cryptographic collision or proof-verifier bypass.
             finally:
                 reopened.close()
+
+
+    def test_25_sqlite_bulk_append_failure_rolls_back_entire_batch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dbfile = str(pathlib.Path(directory) / "tree.sqlite")
+            tree = SqliteTree(dbfile, algorithm="sha256")
+            try:
+                tree.append_entry(b"pre-existing")
+                original_root = tree.get_root()
+                original_size = tree.get_size()
+                with self.assertRaises(ValueError):
+                    tree.append_entries(
+                        [b"valid-first-chunk", "not-binary"],
+                        chunksize=1,
+                    )
+                self.assertEqual(tree.get_size(), original_size)
+                self.assertEqual(tree.get_root(), original_root)
+                self.assertEqual(tree.get_entry(1), b"pre-existing")
+            finally:
+                tree.close()
+
+    def test_26_sqlite_append_only_triggers_reject_update_and_delete(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dbfile = str(pathlib.Path(directory) / "tree.sqlite")
+            tree = SqliteTree(dbfile, algorithm="sha256")
+            try:
+                tree.append_entries([b"immutable-0", b"immutable-1"])
+                with self.assertRaises(sqlite3.IntegrityError):
+                    tree.cur.execute(
+                        "UPDATE leaf SET entry = ? WHERE id = 1",
+                        (b"changed",),
+                    )
+                with self.assertRaises(sqlite3.IntegrityError):
+                    tree.cur.execute("DELETE FROM leaf WHERE id = 1")
+                self.assertEqual(tree.get_size(), 2)
+                self.assertEqual(tree.get_entry(1), b"immutable-0")
+            finally:
+                tree.close()
+
+    def test_27_sqlite_concurrent_appends_remain_contiguous_and_reproducible(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dbfile = str(pathlib.Path(directory) / "tree.sqlite")
+            tree = SqliteTree(dbfile, algorithm="sha256")
+            data = [f"parallel-entry-{i}".encode("ascii") for i in range(64)]
+            try:
+                with ThreadPoolExecutor(max_workers=8) as executor:
+                    list(executor.map(tree.append_entry, data))
+                self.assertEqual(tree.get_size(), len(data))
+                self.assertEqual(
+                    [tree.get_entry(i) for i in range(1, len(data) + 1)],
+                    data,
+                )
+                self.assertEqual(
+                    tree.get_root(),
+                    REF.merkle_tree_hash(data),
+                )
+            finally:
+                tree.close()
 
 
 if __name__ == "__main__":
