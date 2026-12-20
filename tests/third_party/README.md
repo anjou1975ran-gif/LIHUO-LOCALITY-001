@@ -56,3 +56,18 @@ This is a differential interoperability result, not a security audit or producti
 - Existing differential coverage retained: 40 roots; 820 inclusion proofs; 780 PyMerkle consistency proofs accepted by RFC verifier; reverse format conversion 419 compatible / 361 incompatible layouts.
 
 The seven-leaf digest values are project-pinned deterministic fixtures using the tree shape in RFC 9162 §2.1.5, not official digest vectors published by RFC 9162. This increment is not property-based fuzzing or a security audit.
+
+
+
+## V0.4 property-based fuzz run
+
+- Final run: [50649344430](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50649344430) — SUCCESS.
+- Commit: `d23d4c9eeeee5cfd960ebbbacbb609b7debe2699`.
+- Dependencies: `pymerkle==7.0.0`, `hypothesis==6.100.1`.
+- RFC reference suite: 23/23 PASS.
+- Differential / serialization / fuzz suite: 10/10 PASS.
+- Hypothesis generated examples: 250 JSON-shaped deserializer payloads + 250 inclusion digest/index mutations; all passed with deterministic generation.
+- Existing differential results retained: 40 roots, 820 inclusion cases, 780 PyMerkle consistency proofs accepted by RFC verifier, 419 reverse-compatible / 361 proof-layout-incompatible cases.
+- An earlier run [50649335372](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50649335372) failed because the test source commit triggered before the workflow commit installed Hypothesis. The subsequent pinned-dependency run passed; the failure is retained as CI ordering evidence.
+
+Scope remains limited: not complete fuzzing, not security audit, not production approval.
