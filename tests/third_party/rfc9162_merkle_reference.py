@@ -310,6 +310,40 @@ class RFC9162MerkleProofTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             consistency_proof(5, entries)
 
+    def test_23_pinned_sha256_golden_vectors_for_rfc_9162_seven_leaf_example(self):
+        # Deterministic byte fixture d0..d6 following RFC 9162 Section 2.1.5's
+        # seven-leaf tree shape. Hex values are pinned, not generated at assert time.
+        entries = [f"d{i}".encode("ascii") for i in range(7)]
+        self.assertEqual(
+            merkle_tree_hash(entries[:3]).hex(),
+            "c64c5b9326951a2db82d5462565696286659d1c7a4a26a92703568f63462f7ba",
+        )
+        self.assertEqual(
+            merkle_tree_hash(entries).hex(),
+            "73a590fb266b81557040b146b9d479e2a1b5849b125167642f5b64866f1d5c7d",
+        )
+        self.assertEqual(
+            hash_leaf(entries[3]).hex(),
+            "5e0c4e1130dfa84d27437ba073eb817e1896643d42ea100a0940f8752d496783",
+        )
+        self.assertEqual(
+            [node.hex() for node in inclusion_proof(3, entries)],
+            [
+                "f366df4718ef75064317794ff5300e0963e96dd93fe24203118055fa5a00be13",
+                "46c78708413a23175f51faf1c22604bccb44482d553b45943b189130ea8221c8",
+                "3cf05ff16d26c024828e93b3a14c5656e5abcbc5e6f0bce2cf8a169720599674",
+            ],
+        )
+        self.assertEqual(
+            [node.hex() for node in consistency_proof(3, entries)],
+            [
+                "f366df4718ef75064317794ff5300e0963e96dd93fe24203118055fa5a00be13",
+                "5e0c4e1130dfa84d27437ba073eb817e1896643d42ea100a0940f8752d496783",
+                "46c78708413a23175f51faf1c22604bccb44482d553b45943b189130ea8221c8",
+                "3cf05ff16d26c024828e93b3a14c5656e5abcbc5e6f0bce2cf8a169720599674",
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
