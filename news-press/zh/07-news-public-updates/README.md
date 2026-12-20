@@ -91,3 +91,7 @@
 - [日本語｜台湾、AIの新たな存在論を発表：AIは論理体、LLMは人間とAIのコミュニケーション・インターフェース](../../ja/07-news-public-updates/TAIWAN_ANNOUNCES_NEW_AI_ONTOLOGY_AI_LOGICAL_ENTITY_LLM_COMMUNICATION_INTERFACE_20261203_JA.md)
 
 - [日本語｜『AI知性ブラックボックス論』世界初公開・台湾特別声明](../../ja/07-news-public-updates/TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203_JA.md)
+
+- [日本語｜AIはなぜ壊れるのか？](../../ja/07-news-public-updates/LIHUO_WHY_AI_BREAKS_MEDIA_EXPOSITION_V1.0_20261201_JA.md)
+
+- [日本語｜AI戦争は終わった・戦犯はいない・黄仁勳に仕事へ戻ってもらおう](../../ja/07-news-public-updates/LIHUO_AI_WAR_NO_WAR_CRIMINAL_HUANG_POSITION_20261201_JA.md)
