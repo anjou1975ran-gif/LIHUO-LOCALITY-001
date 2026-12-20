@@ -514,5 +514,60 @@ class PyMerkleDifferentialTests(unittest.TestCase):
             )
 
 
+    def test_19_multi_layout_inclusion_rule_and_path_tampering_is_rejected(self):
+        checked = 0
+        for size in range(1, self.max_size + 1):
+            root = REF.merkle_tree_hash(self.data[:size])
+            for index1 in range(1, size + 1):
+                leaf = REF.hash_leaf(self.data[index1 - 1])
+                for field in ("rule", "path"):
+                    wire = json.loads(json.dumps(
+                        self.tree.prove_inclusion(index1, size).serialize()
+                    ))
+                    self.assertTrue(wire[field], f"empty {field}: {size}/{index1}")
+                    if field == "rule":
+                        wire[field][0] = 1 - int(wire[field][0])
+                    else:
+                        original = bytes.fromhex(wire[field][-1])
+                        wire[field][-1] = (
+                            bytes([original[0] ^ 1]) + original[1:]
+                        ).hex()
+                    candidate = MerkleProof.deserialize(wire)
+                    with self.assertRaises(InvalidProof):
+                        verify_inclusion(
+                            leaf, root, candidate,
+                            index=index1, size=size, algorithm="sha256",
+                        )
+                    checked += 1
+        self.assertEqual(checked, 1640)
+
+    def test_20_multi_layout_consistency_rule_subset_and_path_tampering_is_rejected(self):
+        checked = 0
+        for later_size in range(2, self.max_size + 1):
+            later_root = REF.merkle_tree_hash(self.data[:later_size])
+            for prior_size in range(1, later_size):
+                prior_root = REF.merkle_tree_hash(self.data[:prior_size])
+                original = self.tree.prove_consistency(prior_size, later_size).serialize()
+                for field in ("rule", "subset", "path"):
+                    wire = json.loads(json.dumps(original))
+                    self.assertTrue(wire[field], f"empty {field}: {prior_size}->{later_size}")
+                    if field in ("rule", "subset"):
+                        wire[field][0] = 1 - int(wire[field][0])
+                    else:
+                        digest = bytes.fromhex(wire[field][-1])
+                        wire[field][-1] = (
+                            bytes([digest[0] ^ 1]) + digest[1:]
+                        ).hex()
+                    candidate = MerkleProof.deserialize(wire)
+                    with self.assertRaises(InvalidProof):
+                        verify_consistency(
+                            prior_root, later_root, candidate,
+                            prior_size=prior_size, later_size=later_size,
+                            algorithm="sha256",
+                        )
+                    checked += 1
+        self.assertEqual(checked, 2340)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
