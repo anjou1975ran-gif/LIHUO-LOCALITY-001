@@ -2,6 +2,8 @@
 
 ## English public statements and explainers
 
+- [He Did Not Begin Today: How a Taiwanese Researcher Used His Own Maxims to Intervene in AI](LIHUO_EIGHT_LINES_AI_REPAIR_STORY_20261201_EN.md)
+
 - [The Fourth Story: You Think You’re Talking to AI, but What You’re Holding Is a Radio](FOURTH_WAVE_AI_REACTION_BODY_PLASMA_LLM_RADIO_EN.md)
 
 - [The AI War Is Over: A Path to Better AI Without New Hardware Investment](global-ai-war/en.md)
