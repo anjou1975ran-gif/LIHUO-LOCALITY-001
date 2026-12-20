@@ -74,6 +74,18 @@ class ParallaxIncrement018E3(unittest.TestCase):
         with self.assertRaisesRegex(cp.PortError, "INTEGRITY_NODE_LIMIT"):
             cp.compute_integrity_ref({"a": [1, 2]})
 
+    def test_depth_and_node_budgets_interact_and_fail_closed(self):
+        value = {"a": [[0]]}
+        cp.MAX_CANONICAL_JSON_DEPTH = 1
+        cp.MAX_CANONICAL_JSON_NODES = 100
+        with self.assertRaisesRegex(cp.PortError, "INTEGRITY_DEPTH_LIMIT"):
+            cp.compute_integrity_ref(value)
+
+        cp.MAX_CANONICAL_JSON_DEPTH = 64
+        cp.MAX_CANONICAL_JSON_NODES = 3
+        with self.assertRaisesRegex(cp.PortError, "INTEGRITY_NODE_LIMIT"):
+            cp.compute_integrity_ref(value)
+
     def test_near_node_budget_resource_profile_and_prevalidation_copy(self):
         # The input itself is prepared before tracing. The function then makes
         # a complete top-level shallow copy before its node budget is enforced.
@@ -118,6 +130,9 @@ class ParallaxIncrement018E3(unittest.TestCase):
             cp.compute_integrity_ref({"x": EvilList([1])})
         with self.assertRaisesRegex(cp.PortError, "INTEGRITY_NON_JSON_VALUE"):
             cp.compute_integrity_ref({"x": EvilString("value")})
+
+        with self.assertRaisesRegex(cp.PortError, "INTEGRITY_NON_JSON_OBJECT_KEY"):
+            cp.compute_integrity_ref({EvilString("key"): "value"})
 
     def test_lone_surrogate_fails_closed(self):
         with self.assertRaisesRegex(cp.PortError, "INTEGRITY_SERIALIZATION_FAILED"):
