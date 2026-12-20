@@ -138,5 +138,16 @@ class ParallaxRepairContractAttackTests(unittest.TestCase):
             cp.compute_integrity_ref({"n": float("nan")})
         print("G2/G4=OBSERVED; NaN passes tree type walk and is rejected by json.dumps allow_nan=False")
 
+
+    def test_cr08_profile_identity_and_digest_envelope_are_not_implemented(self):
+        tree = ast.parse(SOURCE.read_text(encoding="utf-8"))
+        names = {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        constants = {n.targets[0].id for n in tree.body if isinstance(n, ast.Assign)
+                     for _ in [0] if n.targets and isinstance(n.targets[0], ast.Name)}
+        self.assertIn("compute_integrity_ref", names)
+        self.assertFalse(any("profile" in name.lower() or "envelope" in name.lower()
+                             for name in names | constants))
+        print("CR-08=NOT IMPLEMENTED in frozen source; digest is fixed sha256 over V0.1 json.dumps bytes, no profile/version envelope or domain-separated framing")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
