@@ -2,7 +2,7 @@
 from itertools import product
 
 class NSL:
-    def __init__(self): self.states={}; self.claims={}
+    def __init__(self): self.states={}; self.claims={}; self.challenge_ids=set()
     def event(self,s,e,**kw):
         x=self.states[s]; x['events'].append({'seq':len(x['events'])+1,'event':e,**kw})
     def create(self,s,c,scope='S',cut='C'):
@@ -20,7 +20,10 @@ class NSL:
         return ok
     def challenge(self,s,cid,ref):
         x=self.states[s]
-        if x['status']!='CLEAR_AUTHORIZED': self.event(s,'POST_CLEAR_CHALLENGE_REJECTED',id=cid); return False
+        if cid in self.challenge_ids:
+            self.event(s,'POST_CLEAR_CHALLENGE_REJECTED',id=cid,reason='DUPLICATE_ID'); return False
+        self.challenge_ids.add(cid)
+        if x['status']!='CLEAR_AUTHORIZED': self.event(s,'POST_CLEAR_CHALLENGE_REJECTED',id=cid,reason='NO_PRIOR_CLEAR'); return False
         self.event(s,'POST_CLEAR_CHALLENGE',id=cid,ref=ref); x['status']='CLEAR_UNDER_CHALLENGE'; return True
     def resolve(self,s,upheld,authority):
         x=self.states[s]; ok=x['status']=='CLEAR_UNDER_CHALLENGE' and authority
@@ -56,6 +59,7 @@ def vectors():
     m=fresh(); bad=m.states['n']['events']+ [{'seq':3,'event':'GAP'}]; out['NSL-013']=not m.restore('n',bad,1) and m.states['n']['status']=='UNKNOWN'
     m=fresh(); out['NSL-014']=not m.clear('n',True,'S','OLD',True,'S','C')
     m=fresh(); m.create('n2','c'); m.clear('n',True,'S','C',True,'S','C'); m.clear('n2',True,'S','C',True,'S','C'); out['NSL-015']=m.accept('c')
+    m=fresh(); m.clear('n',True,'S','C',True,'S','C'); first=m.challenge('n','same-id','late'); m.resolve('n',False,True); second=m.challenge('n','same-id','replayed'); out['NSL-016']=first and not second and m.states['n']['status']=='CLEAR_AUTHORIZED'
     return out
 
 def explore():
