@@ -405,5 +405,89 @@ class PyMerkleDifferentialTests(unittest.TestCase):
             )
 
 
+    def test_13_multi_layout_inclusion_root_tampering_is_rejected(self):
+        """Reject a wrong trusted root across every seeded size/index layout."""
+        checked = 0
+        for size in range(1, self.max_size + 1):
+            root = REF.merkle_tree_hash(self.data[:size])
+            wrong_root = bytes([root[0] ^ 1]) + root[1:]
+            for index1 in range(1, size + 1):
+                proof = self.tree.prove_inclusion(index1, size)
+                leaf = REF.hash_leaf(self.data[index1 - 1])
+                with self.assertRaises(InvalidProof):
+                    verify_inclusion(
+                        leaf, wrong_root, proof,
+                        index=index1, size=size, algorithm="sha256",
+                    )
+                checked += 1
+        self.assertEqual(checked, 820)
+
+    def test_14_multi_layout_consistency_root_tampering_is_rejected(self):
+        """Reject either altered checkpoint root across all 780 size pairs."""
+        checked = 0
+        for later_size in range(2, self.max_size + 1):
+            later_root = REF.merkle_tree_hash(self.data[:later_size])
+            wrong_later_root = bytes([later_root[0] ^ 1]) + later_root[1:]
+            for prior_size in range(1, later_size):
+                prior_root = REF.merkle_tree_hash(self.data[:prior_size])
+                wrong_prior_root = bytes([prior_root[0] ^ 1]) + prior_root[1:]
+                proof = self.tree.prove_consistency(prior_size, later_size)
+                with self.assertRaises(InvalidProof):
+                    verify_consistency(
+                        wrong_prior_root, later_root, proof,
+                        prior_size=prior_size, later_size=later_size,
+                        algorithm="sha256",
+                    )
+                with self.assertRaises(InvalidProof):
+                    verify_consistency(
+                        prior_root, wrong_later_root, proof,
+                        prior_size=prior_size, later_size=later_size,
+                        algorithm="sha256",
+                    )
+                checked += 1
+        self.assertEqual(checked, 780)
+
+    def test_15_multi_layout_inclusion_metadata_tampering_is_rejected(self):
+        """Bind proof index/size metadata to the caller's expected parameters."""
+        checked = 0
+        for size in range(1, self.max_size + 1):
+            for index1 in range(1, size + 1):
+                leaf = REF.hash_leaf(self.data[index1 - 1])
+                root = REF.merkle_tree_hash(self.data[:size])
+                wire = json.loads(json.dumps(
+                    self.tree.prove_inclusion(index1, size).serialize()
+                ))
+                wire["metadata"]["index"] = index1 + 1
+                candidate = MerkleProof.deserialize(wire)
+                with self.assertRaises(InvalidProof):
+                    verify_inclusion(
+                        leaf, root, candidate,
+                        index=index1, size=size, algorithm="sha256",
+                    )
+                checked += 1
+        self.assertEqual(checked, 820)
+
+    def test_16_multi_layout_consistency_metadata_tampering_is_rejected(self):
+        """Bind prior/later tree sizes to caller-supplied checkpoint sizes."""
+        checked = 0
+        for later_size in range(2, self.max_size + 1):
+            later_root = REF.merkle_tree_hash(self.data[:later_size])
+            for prior_size in range(1, later_size):
+                prior_root = REF.merkle_tree_hash(self.data[:prior_size])
+                wire = json.loads(json.dumps(
+                    self.tree.prove_consistency(prior_size, later_size).serialize()
+                ))
+                wire["metadata"]["prior_size"] = prior_size + 1
+                candidate = MerkleProof.deserialize(wire)
+                with self.assertRaises(InvalidProof):
+                    verify_consistency(
+                        prior_root, later_root, candidate,
+                        prior_size=prior_size, later_size=later_size,
+                        algorithm="sha256",
+                    )
+                checked += 1
+        self.assertEqual(checked, 780)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
