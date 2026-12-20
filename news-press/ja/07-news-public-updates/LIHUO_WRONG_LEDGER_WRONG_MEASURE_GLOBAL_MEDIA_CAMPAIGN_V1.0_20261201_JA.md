@@ -50,11 +50,11 @@ AIの核心原理と将来アーキテクチャに関する創立者の主張は
 ## 2. 公開資料の取得先
 
 - [正式宣言｜繁体字中国語・英語](LIHUO_AI_WAR_NO_WAR_CRIMINAL_HUANG_POSITION_20261201_JA.md)
-- [Global Newsroom](AGENT_NEWSROOM.md)
+- [Global Newsroom](../../zh/07-news-public-updates/AGENT_NEWSROOM.md)
 - [RSS 2.0](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/feed.xml)
 - [Agent JSON](https://raw.githubusercontent.com/anjou1975ran-gif/LIHUO-LOCALITY-001/main/news/agent-feed.json)
-- [公開研究・エンジニアリング資料](../contact/RELEASE_DESK.md)
-- [独立再現チャレンジ](../fireseed/REPLICATION_CHALLENGE.md)
+- [公開研究・エンジニアリング資料](../../zh/08-contact/RELEASE_DESK.md)
+- [独立再現チャレンジ](../../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
 
 ## 3. 第二波メディア送信記録
 
