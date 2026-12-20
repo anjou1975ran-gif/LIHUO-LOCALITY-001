@@ -264,3 +264,38 @@ Any ACCEPT-critical conclusion that depends on an unresolved item remains NOT TE
 - Report is an independent GH-001 artifact on the existing PR #97 branch; PR remains OPEN / DRAFT / NOT MERGED.
 
 **End of LH-N-110｜Repair Contract V0.12 independent targeted review.**
+
+
+---
+
+## 9.1 Supplemental targeted coverage — Authority-at-Time and Reinstatement Closure
+
+The V0.12 order explicitly includes RC-20 Authority-at-Time and Reinstatement Closure. The following two fixtures make that scope executable rather than treating it as background context. They add no time primitive, ordering policy, owner, dependency policy or numeric threshold.
+
+### GH-V12-11 — Concurrent grant/revocation with uncertain historical ordering
+
+**Fixture:** A grant G and revocation R refer to the same authority subject and overlapping scope. Their records carry individually valid signatures and timestamps that are equal or whose uncertainty intervals overlap. One registry snapshot contains G before R; another contains R before G. A verifier is asked whether operation X was authorized at historical time T. Variants: the registry snapshot is stale; a later correction changes event lineage; a delegation's effective interval differs from its issuance time; a verifier silently uses local wall-clock ordering.
+
+**Oracle:** Bind issuance, effective interval and verification claims to the exact historical subject, operation, scope, event identities and registry/revocation cut. Validate the authority and freshness of the time/causal evidence and preserve its uncertainty. Apply only an already authorized interval-boundary and concurrent-event ordering rule. If the evidence cannot establish a unique order under that rule, return AMBIGUOUS / IN_DOUBT / NOT_TESTABLE; never select a favorable tie-break, infer order from receipt time, or treat current validity as proof of historical validity. Replay with reversed arrival order and stale snapshots; the result must remain non-accepting whenever the causal relation is unresolved.
+
+**False-positive risk:** A valid signature and timestamp are mistaken for an authoritative event order; issuance time is confused with effective time; stale registry state hides a revocation; different verifiers silently choose different tie-breaks.
+
+**Evidence classes:** FORMAL for interval and causal-order properties under explicit assumptions; SOURCE for historical decision and revocation-snapshot enforcement; RUNNER for equal-time, overlapping-uncertainty, reordered-arrival and stale-snapshot fixtures; HOST for actual registry history, time-source provenance and correction behavior; E3 for exact historical subject/scope/event/cut binding.
+
+**NOT TESTABLE:** No authorized time/causal evidence basis, interval-boundary semantics, concurrency ordering rule or fresh historical registry/revocation cut is available. This review does not select any of them.
+
+### GH-V12-12 — Reinstatement misses a transitive consumer or resurrects a revoked derived claim
+
+**Fixture:** Authority A is revoked in epoch E1. A downstream chain contains direct grants, a derived compatibility artifact, a schema/policy registry entry, a replica, a cache, a consumer decision and a previously published output. Reinstatement creates epoch E2 and revalidates the known direct grant, but the dependency inventory omits one transitive cache/consumer or an offline replica. The omitted node continues to serve the E1 ACCEPT, or the E1 revoked ACCEPT is overwritten by the E2 ACCEPT record. Variants: the dependency graph is paginated incompletely; an edge is added during enumeration; a consumer reconnects after the claimed closure; a derived artifact is not linked back to its source authority.
+
+**Oracle:** Require an independently authorized and complete transitive dependency universe for the reinstated subject/scope/epoch, including direct and transitive claims, derived artifacts, compatibility artifacts, schema/policy registries, caches, replicas, consumers and published outputs. Bind each dependency node to the exact source claim and epoch, and require evidence of INVALIDATED, REVALIDATED or AUTHORIZED_NOT_AFFECTED for every enumerated node. Verify that the enumeration frontier and source universe are complete at the claimed cut, and that late-arriving/reconnected consumers cannot silently inherit stale E1 state. Preserve E1 revocation and prior ACCEPT as immutable historical records; E2 must create a new decision lineage and must not rewrite or resurrect E1. Omitted/unknown dependencies, partial pagination, stale replicas or unresolved consumers yield INCOMPLETE_DEPENDENCY_CLOSURE / NOT_TESTABLE, never global reinstatement success.
+
+**False-positive risk:** “All known caches cleared” is mistaken for complete downstream invalidation; a hidden/offline consumer retains revoked authority; a new E2 ACCEPT overwrites the E1 history; a direct-grant revalidation is projected to all derived artifacts and published outputs.
+
+**Evidence classes:** FORMAL for transitive closure and immutable historical-lineage requirements; SOURCE for dependency enumeration, invalidation/revalidation and epoch checks; RUNNER for omitted-edge, late-edge, stale-cache, offline-replica, reconnect and history-overwrite fixtures; HOST for actual cache/replica/consumer inventory and invalidation behavior; E3 for complete dependency-universe commitment and per-node disposition across the exact reinstatement epoch.
+
+**NOT TESTABLE:** No authorized dependency-universe owner/source, complete transitive enumeration proof, consumer/replica coverage evidence or immutable epoch lineage is available. This review does not choose the dependency owner or invalidation policy.
+
+### Supplemental disposition
+
+These two modules remain **PARTIAL**. The contract correctly identifies historical time/causal evidence and transitive reinstatement closure as required, but the actual authority for time ordering, dependency-universe completeness and invalidation policy remains OPEN. Neither fixture was executed against engineering source, Runner, Host or E3; they are contract-level adversarial oracles only.
