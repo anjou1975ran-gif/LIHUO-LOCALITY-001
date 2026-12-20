@@ -1,0 +1,435 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lihuo:rana:cognitive-resources:v0.1",
+  "title": "RANA Cognitive Resource Contracts V0.1",
+  "description": "Versioned schemas for cognitive methods, equipment and exact-context grant snapshots. Grant snapshots are fixtures, not a grant authority.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/MethodDescriptor"
+    },
+    {
+      "$ref": "#/$defs/EquipmentDescriptor"
+    },
+    {
+      "$ref": "#/$defs/GrantSnapshot"
+    }
+  ],
+  "$defs": {
+    "DataDomain": {
+      "type": "string",
+      "enum": [
+        "ACTOR_PRIVATE",
+        "PROJECT_SCOPED",
+        "ORGANIZATION_CONTROLLED",
+        "RELATION_SHARED",
+        "PUBLIC_EXTERNAL"
+      ]
+    },
+    "ValidationState": {
+      "type": "string",
+      "enum": [
+        "EXPERIENCE_RECORDED",
+        "PATTERN_OBSERVED",
+        "METHOD_HYPOTHESIS",
+        "CANDIDATE_DRAFT",
+        "VALIDATION_PENDING",
+        "VALIDATED_WITHIN_SCOPE",
+        "SHAREABLE_WITH_AUTHORIZATION",
+        "DEPRECATED",
+        "REVOKED"
+      ]
+    },
+    "NonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "\\S"
+    },
+    "StringList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/NonEmptyString"
+      },
+      "uniqueItems": true
+    },
+    "Provenance": {
+      "type": "object",
+      "required": [
+        "source_actor_refs",
+        "contributor_refs",
+        "source_experience_refs",
+        "creation_method"
+      ],
+      "properties": {
+        "source_actor_refs": {
+          "$ref": "#/$defs/StringList"
+        },
+        "contributor_refs": {
+          "$ref": "#/$defs/StringList"
+        },
+        "source_experience_refs": {
+          "$ref": "#/$defs/StringList"
+        },
+        "creation_method": {
+          "$ref": "#/$defs/NonEmptyString"
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "properties": {
+            "source_actor_refs": {
+              "$ref": "#/$defs/StringList",
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "contributor_refs": {
+              "$ref": "#/$defs/StringList",
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    },
+    "EquipmentDependency": {
+      "type": "object",
+      "required": [
+        "equipment_id",
+        "version",
+        "required"
+      ],
+      "properties": {
+        "equipment_id": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "version": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MethodDescriptor": {
+      "type": "object",
+      "required": [
+        "method_id",
+        "version",
+        "title",
+        "summary",
+        "method_kind",
+        "problem_classes",
+        "intended_outcomes",
+        "required_inputs",
+        "procedure_contract",
+        "output_contract",
+        "preconditions",
+        "applicability",
+        "known_limits",
+        "failure_modes",
+        "counterexamples",
+        "equipment_dependencies",
+        "model_compatibility",
+        "provenance",
+        "validation_state",
+        "validation_evidence",
+        "access_policy_ref",
+        "sharing_scope",
+        "integrity_ref",
+        "supersedes",
+        "derived_from"
+      ],
+      "properties": {
+        "method_id": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "version": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "title": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "summary": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "method_kind": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "problem_classes": {
+          "$ref": "#/$defs/StringList"
+        },
+        "intended_outcomes": {
+          "$ref": "#/$defs/StringList"
+        },
+        "required_inputs": {
+          "type": "object"
+        },
+        "procedure_contract": {
+          "type": "object"
+        },
+        "output_contract": {
+          "type": "object"
+        },
+        "preconditions": {
+          "type": [
+            "object",
+            "array"
+          ]
+        },
+        "applicability": {
+          "type": "object"
+        },
+        "known_limits": {
+          "$ref": "#/$defs/StringList"
+        },
+        "failure_modes": {
+          "$ref": "#/$defs/StringList"
+        },
+        "counterexamples": {
+          "$ref": "#/$defs/StringList"
+        },
+        "equipment_dependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentDependency"
+          }
+        },
+        "model_compatibility": {
+          "$ref": "#/$defs/StringList"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "validation_state": {
+          "$ref": "#/$defs/ValidationState"
+        },
+        "access_policy_ref": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "sharing_scope": {
+          "$ref": "#/$defs/DataDomain"
+        },
+        "integrity_ref": {
+          "$ref": "#/$defs/IntegrityRef"
+        },
+        "supersedes": {
+          "$ref": "#/$defs/StringList"
+        },
+        "derived_from": {
+          "$ref": "#/$defs/StringList"
+        },
+        "validation_evidence": {
+          "$ref": "#/$defs/ValidationEvidence"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "validation_state": {
+                "enum": [
+                  "VALIDATED_WITHIN_SCOPE",
+                  "SHAREABLE_WITH_AUTHORIZATION"
+                ]
+              }
+            },
+            "required": [
+              "validation_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "validation_evidence": {
+                "properties": {
+                  "evidence_refs": {
+                    "minItems": 1
+                  },
+                  "reviewer_ref": {
+                    "$ref": "#/$defs/NonEmptyString"
+                  },
+                  "scope_ref": {
+                    "$ref": "#/$defs/NonEmptyString"
+                  },
+                  "decision_ref": {
+                    "$ref": "#/$defs/NonEmptyString"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EquipmentDescriptor": {
+      "type": "object",
+      "required": [
+        "equipment_id",
+        "version",
+        "kind",
+        "purpose",
+        "capability_contract",
+        "runtime_requirements",
+        "capacity",
+        "data_handling",
+        "access_policy_ref",
+        "availability",
+        "known_failure_modes",
+        "sharing_scope",
+        "integrity_ref"
+      ],
+      "properties": {
+        "equipment_id": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "version": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "kind": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "purpose": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "capability_contract": {
+          "type": "object"
+        },
+        "runtime_requirements": {
+          "type": "object"
+        },
+        "capacity": {
+          "type": "object"
+        },
+        "data_handling": {
+          "type": "object"
+        },
+        "access_policy_ref": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "availability": {
+          "type": "object",
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "AVAILABLE",
+                "UNAVAILABLE",
+                "UNKNOWN"
+              ]
+            }
+          },
+          "additionalProperties": true
+        },
+        "known_failure_modes": {
+          "$ref": "#/$defs/StringList"
+        },
+        "sharing_scope": {
+          "$ref": "#/$defs/DataDomain"
+        },
+        "integrity_ref": {
+          "$ref": "#/$defs/IntegrityRef"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GrantSnapshot": {
+      "type": "object",
+      "required": [
+        "actor_id",
+        "resource_ref",
+        "action",
+        "data_domain",
+        "data_scope",
+        "destination",
+        "expires_at_ms",
+        "revoked"
+      ],
+      "properties": {
+        "actor_id": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "resource_ref": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "DISCOVER",
+            "READ",
+            "INVOKE"
+          ]
+        },
+        "data_domain": {
+          "$ref": "#/$defs/DataDomain"
+        },
+        "data_scope": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "destination": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "expires_at_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revoked": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ValidationEvidence": {
+      "type": "object",
+      "required": [
+        "evidence_refs",
+        "reviewer_ref",
+        "scope_ref",
+        "decision_ref"
+      ],
+      "properties": {
+        "evidence_refs": {
+          "$ref": "#/$defs/StringList"
+        },
+        "reviewer_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "scope_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "decision_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": false
+    },
+    "IntegrityRef": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}
