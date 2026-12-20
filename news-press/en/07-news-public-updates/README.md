@@ -45,3 +45,5 @@ This section includes public statements, campaign materials, and research invita
 - [We Found Why AI Breaks Down—and Then We Fixed It｜The LIHUO Story](LIHUO_ONE_PERSON_CAN_CHANGE_THE_WORLD_20261201_EN.md)
 
 - [WE FIXED THE WORLD｜LIHUO's Global Declaration and Industry Outlook](LIHUO_WE_FIXED_THE_WORLD_20261201_EN.md)
+
+- [LIHUO｜AI WORLD: Five-Wave Global Announcement](LIHUO_AI_WORLD_FIVE_WAVE_CAMPAIGN_20261201_EN.md)
