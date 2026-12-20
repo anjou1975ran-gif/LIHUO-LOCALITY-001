@@ -67,3 +67,5 @@ This section includes public statements, campaign materials, and research invita
 - [The Fifth Story｜LIHUO Has Already Begun Building a New Era](US_WAVE_5_LIHUO_NEW_AI_ERA_EN.md)
 
 - [Distribution Receipt｜Global AI Logic Audit Challenge](DISTRIBUTION_RECEIPT_GLOBAL_LOGIC_AUDIT_20261202_EN.md)
+
+- [Let Your AI Audit My Claim｜A Global, Low-Cost Logic Challenge](LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202_EN.md)
