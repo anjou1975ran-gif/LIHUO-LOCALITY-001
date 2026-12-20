@@ -96,6 +96,10 @@ def _unknown_fields_code(code: str, fields: Any) -> str:
 def _required_fields(value: Any, required: set[str], code: str) -> dict:
     if type(value) is not dict:
         raise PortError(code + "_NOT_OBJECT")
+    # Reject str subclasses before set algebra can invoke attacker-defined
+    # equality/hash behavior on mapping keys.
+    if any(type(field) is not str for field in value):
+        raise PortError(_unknown_fields_code(code, value.keys()))
     missing = required - value.keys()
     if missing:
         raise PortError(code + "_MISSING_FIELDS:" + ",".join(sorted(missing)))
@@ -157,6 +161,9 @@ def compute_integrity_ref(descriptor: Any) -> str:
     """
     if type(descriptor) is not dict:
         raise PortError("INTEGRITY_DESCRIPTOR_NOT_OBJECT")
+    # Validate top-level key types before comparing keys or constructing a copy.
+    if any(type(key) is not str for key in descriptor):
+        raise PortError("INTEGRITY_NON_JSON_OBJECT_KEY")
     canonical = {key: value for key, value in descriptor.items() if key != "integrity_ref"}
     _validate_canonical_json_tree(canonical)
     try:
