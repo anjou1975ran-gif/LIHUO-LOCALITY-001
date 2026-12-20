@@ -1,0 +1,60 @@
+name: PARALLAX E3 Independent Review — Increment 018
+
+on:
+  push:
+    branches: ["e3/parallax-increment-018-20261220"]
+  pull_request:
+    branches: [rana-cognitive-port-canonical-string-budget-20261220]
+
+permissions:
+  contents: read
+
+jobs:
+  parallax-e3:
+    name: PARALLAX E3 (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated review branch
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify frozen four-blob source
+        shell: bash
+        run: |
+          set -euo pipefail
+          declare -A expected=(
+            ["rana_cognitive_port/cognitive_port.py"]="948d2c1d7aa6acf74bd587593e6171fc5ae81549"
+            ["rana_cognitive_port/test_cognitive_port.py"]="c5e491b9ca0f6d664e9c5c66606ed6c305d6e773"
+            ["rana_cognitive_port/cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235"
+            ["rana_cognitive_port/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
+          )
+          for path in "${!expected[@]}"; do
+            actual="$(git rev-parse "HEAD:$path")"
+            echo "$path expected=${expected[$path]} actual=$actual"
+            test "$actual" = "${expected[$path]}"
+          done
+      - name: Record runner environment
+        run: |
+          python --version
+          uname -a
+      - name: Run independent PARALLAX tests
+        working-directory: rana_cognitive_port
+        shell: bash
+        run: |
+          set -o pipefail
+          PYTHONPATH=. python -m unittest -v e3_parallax.test_e3_parallax 2>&1 | tee parallax-e3-output.log
+      - name: Upload PARALLAX evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parallax-e3-increment-018-evidence-${{ matrix.os }}
+          path: rana_cognitive_port/parallax-e3-output.log
+          if-no-files-found: warn
+          retention-days: 90
