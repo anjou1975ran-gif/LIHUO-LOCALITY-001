@@ -42,3 +42,5 @@
 ここに掲載された記事は、原典に記載された日付、出典、バージョン、証拠上の制限を保持します。公開声明は、それだけで独立検証が完了したことを意味しません。
 
 [繁体字中国語の主版本](../../zh/07-news-public-updates/README.md)｜[日本語トップ](../README.md)
+
+- [あなたの手元のBaby AIが、チャレンジに参加できます！｜LIHUO Fireseed Baby世界公開チャレンジ](LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201_JA.md)
