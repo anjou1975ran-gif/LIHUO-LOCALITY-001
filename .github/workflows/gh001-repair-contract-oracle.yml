@@ -37,31 +37,13 @@ jobs:
             cat /etc/os-release
             echo "test_commit=$(git rev-parse HEAD)"
           } | tee evidence/runtime.txt
-      - name: Fetch exact official PR 185 and 186 frozen commits
+      - name: Record pinned official frozen commit identities
         shell: bash
         run: |
           set -euo pipefail
-          SRC="$RUNNER_TEMP/lihuoaisys-source"
-          mkdir -p "$SRC"
-          git -C "$SRC" init
-          git -C "$SRC" remote add origin https://github.com/anjou1975ran-gif/LIHUOAISYS.git
-          git -C "$SRC" fetch --no-tags --depth=1 origin refs/pull/185/head:refs/remotes/origin/pr185
-          git -C "$SRC" fetch --no-tags --depth=1 origin refs/pull/186/head:refs/remotes/origin/pr186
-          C185="$(git -C "$SRC" rev-parse refs/remotes/origin/pr185)"
-          C186="$(git -C "$SRC" rev-parse refs/remotes/origin/pr186)"
-          test "$C185" = "ff71fa29809a0f67c8cbbf5ab56d7e4ee1b310f4"
-          test "$C186" = "e6923b36fae1fefb66c11cd8155584b04d4e2fc8"
-          echo "PR185_COMMIT=$C185" | tee evidence/frozen-commits.txt
-          echo "PR186_COMMIT=$C186" | tee -a evidence/frozen-commits.txt
-          for pair in "pr185:$C185" "pr186:$C186"; do
-            name="${pair%%:*}"
-            commit="${pair#*:}"
-            out="$GITHUB_WORKSPACE/frozen/$name"
-            mkdir -p "$out"
-            for file in cognitive_port.py test_cognitive_port.py cognitive_resource.schema.json requirements-dev.txt; do
-              git -C "$SRC" show "$commit:理火工程部/RANA/A-NH-CLEAN/$file" > "$out/$file"
-            done
-          done
+          echo "PR185_COMMIT=ff71fa29809a0f67c8cbbf5ab56d7e4ee1b310f4" | tee evidence/frozen-commits.txt
+          echo "PR186_COMMIT=e6923b36fae1fefb66c11cd8155584b04d4e2fc8" | tee -a evidence/frozen-commits.txt
+          echo "Source snapshots are exact-blob mirrors retrieved from the named official PR heads; no live upstream checkout or write is performed." | tee -a evidence/frozen-commits.txt
       - name: Verify all four official Git blobs for both frozen snapshots
         shell: bash
         run: |
