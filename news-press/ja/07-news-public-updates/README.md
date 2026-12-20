@@ -86,3 +86,6 @@
 - [全人類への最初の声明](FIRST_STATEMENT_TO_HUMANITY_20261203_JA.md)
 
 - [台湾メディア向けニュースリリース｜2026年12月3日・第一波～第十三波](tw-media-20261203/README.md)
+
+- [知性経済・国家級メディア発信計画 V1.0](LIHUO_INTELLIGENCE_ECONOMY_NATIONAL_MEDIA_CAMPAIGN_V1.0_20261201_JA.md)
+- [グローバル・メディア発信計画｜人類は台帳を間違え、物差しも間違えた V1.0](LIHUO_WRONG_LEDGER_WRONG_MEASURE_GLOBAL_MEDIA_CAMPAIGN_V1.0_20261201_JA.md)
