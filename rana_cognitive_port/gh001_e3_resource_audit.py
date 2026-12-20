@@ -103,12 +103,33 @@ class GH001ResourceAudit(unittest.TestCase):
         )
         self.assertGreater(peak, 0)
 
-    def test_09_nested_and_sibling_string_aggregation(self):
+    def test_09_top_level_key_budget_is_checked_after_shallow_copy(self):
+        # 10,001 keys × 101 code points exceed the string budget while staying
+        # below the node budget. The current implementation copies this mapping
+        # before the iterative validator detects the key-string overflow.
+        value = {("k" * 96) + f"{i:05d}": None for i in range(10_001)}
+        tracemalloc.start()
+        started = time.perf_counter()
+        try:
+            with self.assertRaisesRegex(cp.PortError, "INTEGRITY_STRING_LIMIT"):
+                cp.compute_integrity_ref(value)
+            elapsed = time.perf_counter() - started
+            current, peak = tracemalloc.get_traced_memory()
+        finally:
+            tracemalloc.stop()
+        print(
+            "GH001_TOPLEVEL_STRING_METRIC "
+            f"entries={len(value)} elapsed_seconds={elapsed:.6f} "
+            f"tracemalloc_current_bytes={current} tracemalloc_peak_bytes={peak}"
+        )
+        self.assertGreater(peak, 0)
+
+    def test_10_nested_and_sibling_string_aggregation(self):
         cp.MAX_CANONICAL_JSON_STRING_CHARS = 8
         with self.assertRaisesRegex(cp.PortError, "INTEGRITY_STRING_LIMIT"):
             cp.compute_integrity_ref({"a": "12", "b": {"c": "1234"}})
 
-    def test_10_non_json_custom_container_rejected(self):
+    def test_11_non_json_custom_container_rejected(self):
         class DictSubclass(dict):
             pass
 
