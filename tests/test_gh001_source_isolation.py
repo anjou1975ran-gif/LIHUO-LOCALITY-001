@@ -80,8 +80,9 @@ class SourceIsolationTests(unittest.TestCase):
                     calls.add(node.func.attr)
         self.assertFalse(imports & forbidden_roots, sorted(imports & forbidden_roots))
         self.assertFalse(calls & forbidden_calls, sorted(calls & forbidden_calls))
-        self.assertEqual(imports & {"copy", "hashlib", "json", "typing"},
-                         imports)
+        allowed_imports = {"__future__", "copy", "hashlib", "json", "typing"}
+        self.assertTrue(imports <= allowed_imports, sorted(imports - allowed_imports))
+        self.assertTrue({"copy", "hashlib", "json", "typing"} <= imports)
 
     def test_02_no_generic_source_resolver_or_export_api_is_implemented(self):
         tree = ast.parse((SOURCE_DIR / "cognitive_port.py").read_text(encoding="utf-8"))
