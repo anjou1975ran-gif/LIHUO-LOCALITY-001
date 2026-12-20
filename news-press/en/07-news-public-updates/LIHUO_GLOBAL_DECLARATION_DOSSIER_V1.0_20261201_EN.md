@@ -106,9 +106,9 @@ This dossier contains one formal declaration, 29 independent position statements
 ## Official release and independent verification
 
 - [Complete framework of the 29 position statements](../../zh/07-news-public-updates/declarations/README.md)
-- [Fireseed Baby V0.1.1 public release desk](../contact/RELEASE_DESK.md)
-- [Official license](../fireseed/LICENSE.md)
-- [Independent replication test](../fireseed/REPLICATION_CHALLENGE.md)
+- [Fireseed Baby V0.1.1 public release desk](../08-contact/RELEASE_DESK.md)
+- [Official license](../../../structural_philosophy/fireseed/LICENSE.md)
+- [Independent replication test](../../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
 - [Public news and media desk](README.md)
 
 Research, media, and industry contact: reasoningfirelihuo@gmail.com
