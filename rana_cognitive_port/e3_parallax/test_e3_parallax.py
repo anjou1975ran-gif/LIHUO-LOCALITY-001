@@ -5,6 +5,7 @@ deterministic schedule harness for concurrent mutation between validation
 and serialization; it does not modify production source.
 """
 import hashlib
+import threading
 import time
 import tracemalloc
 import unittest
@@ -131,14 +132,34 @@ class ParallaxIncrement018E3(unittest.TestCase):
         nested = {"payload": "ok"}
         descriptor = {"nested": nested}
         original_dumps = cp.json.dumps
+        validation_finished = threading.Event()
+        mutation_finished = threading.Event()
 
-        def mutate_after_validation(obj, **kwargs):
+        def concurrent_writer():
+            if not validation_finished.wait(timeout=5):
+                return
             nested["payload"] = "X" * 10_000
+            mutation_finished.set()
+
+        writer = threading.Thread(target=concurrent_writer, daemon=True)
+        writer.start()
+
+        def pause_for_concurrent_mutation(obj, **kwargs):
+            # json.dumps is called only after _validate_canonical_json_tree
+            # returned. Release the other thread in this exact gap.
+            validation_finished.set()
+            if not mutation_finished.wait(timeout=5):
+                raise AssertionError("concurrent mutation did not complete")
             return original_dumps(obj, **kwargs)
 
-        with patch.object(cp.json, "dumps", side_effect=mutate_after_validation):
-            digest = cp.compute_integrity_ref(descriptor)
+        try:
+            with patch.object(cp.json, "dumps", side_effect=pause_for_concurrent_mutation):
+                digest = cp.compute_integrity_ref(descriptor)
+        finally:
+            validation_finished.set()
+            writer.join(timeout=5)
 
+        self.assertFalse(writer.is_alive())
         self.assertTrue(digest.startswith("sha256:"))
         self.assertEqual(len(nested["payload"]), 10_000)
         expected = original_dumps(
