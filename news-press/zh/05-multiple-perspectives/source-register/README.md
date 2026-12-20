@@ -18,6 +18,7 @@
 | [CONTACT_PUBLICATION_AND_TECH_PARTNERSHIP_SOURCE_REGISTER](CONTACT_PUBLICATION_AND_TECH_PARTNERSHIP_SOURCE_REGISTER.md) | 正式公開聲明九語版、出版標準、科技合作資料包 01–07 | 第一輪閱讀完成；中英逐段語義校對、下載連結及 Fireseed V0.1.1／V0.2.1 權利邊界仍待核。 |
 | [PRESS_AND_STRUCTURAL_PHILOSOPHY_SOURCE_REGISTER](PRESS_AND_STRUCTURAL_PHILOSOPHY_SOURCE_REGISTER.md) | Press Office、理火理論 V3、結構哲學原典、翻譯與授權 | V3 PART A–G 第一輪覆蓋完成；歷史來源、公式推導、全文引用及授權／依賴核驗仍待完成。 |
 | [LOCALITY_KERNEL_AND_1111_SOURCE_REGISTER](LOCALITY_KERNEL_AND_1111_SOURCE_REGISTER.md) | Locality 001 公司 Kernel 原型、技術文件、Schema、CI 與 1111 訪客制度 | 第一輪文件閱讀完成；程式測試未執行，One-Person Company Pack V0.1 原件尚未定位。 |
+| [JA_NEWS_LIBRARY_AUDIT_REPORT_V1.0_20261220](JA_NEWS_LIBRARY_AUDIT_REPORT_V1.0_20261220.md) | 日文 NEWS & PRESS 公開新聞庫、來源對映、術語修正與反向索引驗收 | 58/58 日文內容文件可由主／子索引到達；優先材料對映完成；原始展件及外部驗證限制保留。 |
 
 ## 公式來源審計紀錄
 
