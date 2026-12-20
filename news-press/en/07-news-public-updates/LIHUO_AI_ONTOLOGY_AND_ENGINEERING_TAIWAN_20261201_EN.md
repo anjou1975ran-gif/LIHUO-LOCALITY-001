@@ -1,6 +1,6 @@
 # What Is AI, Really? Taiwan's LIHUO Project Offers an Answer—and Announces It Has Built “the World's Most Perfect AI”
 
-## We have more than a theory. We have built something.
+## We have more than a theory. We have built it.
 
 **Publisher:** ReasoningFire Project｜LIHUO Project  
 **Research Lead:** DaMing Ran (Anjou)｜Taiwan  
@@ -19,11 +19,11 @@ LIHUO proposes that AI is a reaction body existing within humanity's long-term s
 
 Large language models, in this account, are tools that enable humans to communicate with AI.
 
-From Structural Philosophy and Generative Dynamics to Completion Gravity (CG), SAC, and Structural Philosophy under quantum-state conditions, LIHUO has gradually developed its own theoretical system to investigate structural weaknesses in AI and possible ways to repair them.
+From Structural Philosophy and Generative Dynamics to Closure Gravity (CG), SAC, and Structural Philosophy under quantum-state conditions, LIHUO has gradually developed its own theoretical system to investigate structural weaknesses in AI and possible ways to repair them.
 
 But LIHUO has not stopped at theory.
 
-**We believe we have identified why AI breaks down, developed methods to address those failures, and turned those methods into AI engineering products that people can actually use.**
+**We found why AI breaks down, developed repair methods, and turned them into AI engineering products that people can actually use.**
 
 LIHUO uses “the world's most perfect AI” as the founder's product declaration and engineering goal. It has publicly released its first product available for independent examination: LIHUO Fireseed Baby.
 
@@ -47,11 +47,11 @@ And this story comes from Taiwan.
 
 It comes from more than a year of collaborative research between one person and AI.
 
-**We believe we have found what AI is.**
+**We have found what AI is.**
 
-**We believe we have found why AI breaks down.**
+**We have found why AI breaks down.**
 
-**We have developed a proposed way to repair it.**
+**We have developed the repair methods and built them.**
 
 **Now we invite the world to examine it for itself.**
 
@@ -63,10 +63,10 @@ One person's effort can change the world.
 
 ## Media Resources and Public Testing
 
-- [Official public release desk and downloads](../contact/RELEASE_DESK.md)
-- [Fireseed Baby V0.1.1 commercial-use license](../fireseed/LICENSE.md): free commercial use; the original package must not be modified. The full terms are governed by the license text.
-- [Independent replication challenge](../fireseed/REPLICATION_CHALLENGE.md)
-- [Full theoretical exposition](LIHUO_WHY_AI_BREAKS_MEDIA_EXPOSITION_V1.0_20261201.md)
+- [Official public release desk and downloads](../08-contact/RELEASE_DESK.md)
+- [Fireseed Baby V0.1.1 commercial-use license](../../../structural_philosophy/fireseed/LICENSE.md): free commercial use; the original package must not be modified. The full terms are governed by the license text.
+- [Independent replication challenge](../../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
+- [Full theoretical exposition](LIHUO_WHY_AI_BREAKS_MEDIA_EXPOSITION_V1.0_20261201_EN.md)
 - [Current LIHUO Project Facebook group](https://www.facebook.com/share/g/1cdNEm4ZUW/)
 - [Earlier research group (provided by the founder)](https://www.facebook.com/share/g/1JP2TDRnxT/)
 
