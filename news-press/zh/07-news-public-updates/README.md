@@ -45,3 +45,7 @@
 
 - [English｜The AI War Is Over: LIHUO Compute Misplacement Thesis](../../en/07-news-public-updates/LIHUO_AI_WAR_IS_OVER_COMPUTE_MISPLACEMENT_V0.2_20261201_EN.md)
 - [日本語｜AI戦争は終わった：理火の計算資源の取り違え論](../../ja/07-news-public-updates/LIHUO_AI_WAR_IS_OVER_COMPUTE_MISPLACEMENT_V0.2_20261201_JA.md)
+
+- [English｜The Second Story: What Comes Next in AI?](../../en/07-news-public-updates/US_WAVE_2_WHATS_NEXT_AI_MARKET_EN.md)
+
+- [English｜The Third Story: Why AI Leads to a Communications Revolution](../../en/07-news-public-updates/US_WAVE_3_WHY_AI_LEADS_TO_COMMUNICATION_REVOLUTION_EN.md)
