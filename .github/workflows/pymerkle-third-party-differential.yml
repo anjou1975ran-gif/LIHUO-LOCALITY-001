@@ -1,4 +1,5 @@
 name: PyMerkle Third-Party Differential V0.1
+# V0.7 also exercises SQLite persistence boundaries in the Python 3.12 suite.
 
 on:
   push:
