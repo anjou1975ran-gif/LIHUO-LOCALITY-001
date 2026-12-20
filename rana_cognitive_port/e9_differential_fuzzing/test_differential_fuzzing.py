@@ -76,13 +76,19 @@ class DifferentialFuzzTests(unittest.TestCase):
             b'{"a":tru}',
             b'{"a":1} trailing',
             b'{"a":"line\nbreak"}',
-            b'{"a":NaN}',
-            b'{"a":Infinity}',
         ]
         for raw in mutants:
             with self.subTest(raw=raw):
                 with self.assertRaises((ValueError, json.JSONDecodeError)):
                     json.loads(raw)
+                with self.assertRaises(bc.CanonicalizationError):
+                    bc.canonical_sha256(raw, omit_integrity_ref=False)
+
+
+    def test_rejects_python_nonstandard_constant_tokens(self):
+        for raw in (b'{"a":NaN}', b'{"a":Infinity}', b'{"a":-Infinity}'):
+            with self.subTest(raw=raw):
+                json.loads(raw)  # CPython accepts these non-standard constants.
                 with self.assertRaises(bc.CanonicalizationError):
                     bc.canonical_sha256(raw, omit_integrity_ref=False)
 
