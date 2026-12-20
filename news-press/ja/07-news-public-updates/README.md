@@ -4,6 +4,8 @@
 
 ## 日本語資料
 
+- [台湾メディア向けプレスキット｜AIの混乱は対話から始まり、対話から解決への道も始まる](LIHUO_AI_LOGIC_DIALOGUE_TAIWAN_MEDIA_BRIEF_V1.0_20261201_JA.md)
+
 - [AIの次の波では、どの企業に注目すべきか？｜低コストな人間・機械通信市場](SECOND_WAVE_AI_NEXT_MARKET_LOW_COST_HUMAN_MACHINE_COMMUNICATION_JA.md)
 
 - [人類への第一声明](FIRST_STATEMENT_TO_HUMANITY_20261203_JA.md)
