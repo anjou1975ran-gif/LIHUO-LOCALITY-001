@@ -139,3 +139,15 @@ Fuzzing remains limited to a fixed 3→7 consistency fixture for the new Consist
 - Classification if reproduced: persistence/configuration-integrity defect or documented caller precondition gap; not by itself a proof-verification bypass or cryptographic collision.
 - Test source commit: \`5b2d8fd84d76ffa8f12b0371010b44b93c2efcef\`.
 - Runner evidence: pending.
+
+
+### SQLite persistence test expansion — execution pending
+
+- \`PyMerkleSQLitePersistenceTests\` added at commit \`5b2d8fd84d76ffa8f12b0371010b44b93c2efcef\`:
+  - same-algorithm close/reopen preserves root, size and entry;
+  - SHA-256 database reopened as SHA-512 is accepted and produces a different interpreted root (candidate configuration-integrity defect).
+- Additional backend tests added at commit \`b3e87fd41e06f229bd1bcb2b1ff7bfa8278951fe\`:
+  - failed bulk append rolls back the entire transaction;
+  - append-only triggers reject UPDATE and DELETE;
+  - 64 concurrent appends through 8 worker threads preserve contiguous order and RFC root.
+- Runner for these tests has not yet been observed. Source commits and workflow trigger commit \`75c87841afabf7b0e53200cee6e74a9d32726471\` are recorded; do not claim execution or PASS until a matching run and logs are retrieved.
