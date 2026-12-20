@@ -10,7 +10,7 @@ from cognitive_port import compute_integrity_ref
 class BoundedCanonicalizationTests(unittest.TestCase):
     def test_known_canonical_vector_is_stable(self):
         self.assertEqual(
-            bc.canonical_sha256(b'{"b":"\\xe4\\xb8\\xad","a":1}', omit_integrity_ref=False),
+            bc.canonical_sha256('{"b":"中","a":1}'.encode("utf-8"), omit_integrity_ref=False),
             "sha256:2831299868169bc527f55f88ebbdcd8b785d78d9e7dc64e6887dfbd2825dd247",
         )
 
