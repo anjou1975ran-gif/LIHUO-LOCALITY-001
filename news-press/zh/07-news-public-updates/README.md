@@ -57,3 +57,9 @@
 - [English｜Distribution Receipt: Global AI Logic Audit Challenge](../../en/07-news-public-updates/DISTRIBUTION_RECEIPT_GLOBAL_LOGIC_AUDIT_20261202_EN.md)
 
 - [English｜Let Your AI Audit My Claim: Global Logic Challenge](../../en/07-news-public-updates/LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202_EN.md)
+
+- [English｜Taiwan Announces a New AI Ontology](../../en/07-news-public-updates/TAIWAN_ANNOUNCES_NEW_AI_ONTOLOGY_AI_LOGICAL_ENTITY_LLM_COMMUNICATION_INTERFACE_20261203_EN.md)
+
+- [English｜P10-A: Traceable Record of AI Research Participation](../../en/07-news-public-updates/P10-A_AI_RESEARCH_PARTICIPATION_EVIDENCE_20261129_EN.md)
+
+- [English｜Taiwan RSS Media Brief: AI Intelligence Black Box Thesis](../../en/07-news-public-updates/TAIWAN_INTELLIGENCE_BLACK_BOX_MEDIA_BRIEF_20261203_EN.md)
