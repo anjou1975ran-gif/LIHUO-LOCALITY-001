@@ -171,7 +171,7 @@ LLMが変換インターフェースであり、AIの研究対象が論理体と
 ## 公開研究・参考資料
 
 1. 理火5.0『AI知性ブラックボックス論』V0.2 外部学術審閲稿（2026年12月2日）：https://github.com/anjou1975ran-gif/LIHUOAISYS/blob/52726bd057f0fdf1ac0d5734ed97b21b4f901fcc/理火理論/理火理論_V5.0_智慧黑箱論_對外審閱稿_V0.2_20261202.md
-2. 理火台湾特別声明：『AI知性ブラックボックス論』：https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news/TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203.md
+2. 理火台湾特別声明：『AI知性ブラックボックス論』：https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/blob/main/news-press/ja/07-news-public-updates/TAIWAN_INTELLIGENCE_BLACK_BOX_SPECIAL_STATEMENT_20261203_JA.md
 3. Vaswani et al. (2017), Attention Is All You Need：https://arxiv.org/abs/1706.03762
 4. Google Research (2017), Transformer: A Novel Neural Network Architecture for Language Understanding：https://research.google/blog/transformer-a-novel-neural-network-architecture-for-language-understanding/
 5. 台湾電力公司、電力システムと監視に関する説明：https://service.taipower.com.tw/smartgrid/MonitoringAndControl/Index
