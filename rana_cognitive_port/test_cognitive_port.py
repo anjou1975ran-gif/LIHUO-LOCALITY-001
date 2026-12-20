@@ -864,5 +864,33 @@ class CognitivePortTests(unittest.TestCase):
             cognitive_port.MAX_CANONICAL_JSON_NODES = original
 
 
+    def test_required_fields_rejects_string_subclass_key_before_set_operations(self):
+        class ExplosiveString(str):
+            def __hash__(self):
+                return hash("title")
+            def __eq__(self, other):
+                raise AssertionError("untrusted key equality must not execute")
+            def __ne__(self, other):
+                raise AssertionError("untrusted key inequality must not execute")
+
+        value = method()
+        value[ExplosiveString("untrusted")] = "payload"
+        with self.assertRaisesRegex(PortError, "METHOD_NON_STRING_FIELD"):
+            validate_method_descriptor(value)
+
+    def test_integrity_hash_rejects_string_subclass_key_before_filtering(self):
+        class ExplosiveString(str):
+            def __hash__(self):
+                return hash("integrity_ref")
+            def __eq__(self, other):
+                raise AssertionError("untrusted key equality must not execute")
+            def __ne__(self, other):
+                raise AssertionError("untrusted key inequality must not execute")
+
+        value = {"safe": "value", ExplosiveString("untrusted"): "payload"}
+        with self.assertRaisesRegex(PortError, "INTEGRITY_NON_JSON_OBJECT_KEY"):
+            compute_integrity_ref(value)
+
+
 if __name__ == "__main__":
     unittest.main()
