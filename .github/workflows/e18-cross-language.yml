@@ -60,6 +60,8 @@ jobs:
       - name: Run F18 cross-language interop probes
         working-directory: rana_cognitive_port
         shell: bash
+        env:
+          PYTHONIOENCODING: utf-8
         run: |
           set -o pipefail
           PYTHONPATH=. python -m unittest -v e18_cross_language.test_cross_language 2>&1 | tee f18-cross-language.log
