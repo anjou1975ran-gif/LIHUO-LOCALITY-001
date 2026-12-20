@@ -32,10 +32,10 @@ jobs:
           for spec in "source_mirror/pr185 948d2c1d7aa6acf74bd587593e6171fc5ae81549 c5e491b9ca0f6d664e9c5c66606ed6c305d6e773" "source_mirror/pr186 ddd15c82efb4b4cabcbbc3766face8ddf1180690 3bb0af609663c14db211d45ae372ea2d0b7e4c9d"; do
             read -r dir module_blob test_blob <<< "$spec"
             declare -A expected=(["cognitive_port.py"]="$module_blob" ["test_cognitive_port.py"]="$test_blob" ["cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235" ["requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765")
-            for name in "\${!expected[@]}"; do
+            for name in "${!expected[@]}"; do
               actual="$(git hash-object "$dir/$name")"
               echo "$dir/$name $actual"
-              test "$actual" = "\${expected[$name]}"
+              test "$actual" = "${expected[$name]}"
               echo "$dir/$name $actual" >> evidence/frozen-blobs-before.txt
             done
           done
@@ -64,9 +64,9 @@ jobs:
           for spec in "source_mirror/pr185 948d2c1d7aa6acf74bd587593e6171fc5ae81549 c5e491b9ca0f6d664e9c5c66606ed6c305d6e773" "source_mirror/pr186 ddd15c82efb4b4cabcbbc3766face8ddf1180690 3bb0af609663c14db211d45ae372ea2d0b7e4c9d"; do
             read -r dir module_blob test_blob <<< "$spec"
             declare -A expected=(["cognitive_port.py"]="$module_blob" ["test_cognitive_port.py"]="$test_blob" ["cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235" ["requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765")
-            for name in "\${!expected[@]}"; do
+            for name in "${!expected[@]}"; do
               actual="$(git hash-object "$dir/$name")"
-              test "$actual" = "\${expected[$name]}"
+              test "$actual" = "${expected[$name]}"
               echo "$dir/$name $actual" >> evidence/frozen-blobs-after.txt
             done
           done
