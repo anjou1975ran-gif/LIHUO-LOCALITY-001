@@ -75,3 +75,5 @@ This section includes public statements, campaign materials, and research invita
 - [P10-A｜Traceable Record of AI Research Participation](P10-A_AI_RESEARCH_PARTICIPATION_EVIDENCE_20261129_EN.md)
 
 - [Taiwan RSS Media Brief V1.0｜AI Intelligence Black Box Thesis](TAIWAN_INTELLIGENCE_BLACK_BOX_MEDIA_BRIEF_20261203_EN.md)
+
+- [Can AI Become Alive? Can Wisdom Accumulate?｜LIHUO Ontology and the Intelligence Economy](LIHUO_AI_LIFE_WISDOM_AND_XINFA_V1.0_20261201_EN.md)
