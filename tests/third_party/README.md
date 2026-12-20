@@ -106,3 +106,22 @@ Fuzzing remains limited to a fixed 3→7 consistency fixture for the new Consist
 - Consistency adapter maps PyMerkle proof-node ranges into RFC SUBPROOF ranges; this adapter uses PyMerkle's private \`_consistency_path_layout\` helper and is version-coupled.
 - Atheris runs in Python 3.11, separate from the Python 3.12 differential suite.
 - Status at this commit: harness and workflow added; execution result pending. This is not a verified V0.7 result, complete audit, or production approval.
+
+
+## V0.7 verifier negative-test expansion
+
+### Verified on 2026-12-20
+
+- Runner #50658310034, commit \`e569ce4ca896aa75acc9032fe67f9f9ff4f69478\`: all three jobs SUCCESS.
+- RFC reference suite: 23 tests PASS.
+- PyMerkle differential suite: 18 tests PASS.
+- Multi-layout checks: Inclusion root tampering 820; Consistency checkpoint-root tampering 780 pairs (both roots tested); Inclusion metadata tampering 820; Consistency prior-size metadata tampering 780.
+- Algorithm metadata tampering: Inclusion and Consistency explicit rejection tests PASS.
+- Cross-implementation consistency: PyMerkle -> RFC 780/780; RFC -> PyMerkle 419 compatible layouts, 361 incompatible layouts (insufficient RFC proof granularity; intentionally not synthesized).
+- Atheris verifier differential: 6,685,106 executions, 109,591 exec/s, 368 new units, peak RSS 51 MB; no disagreement/crash observed in this bounded run.
+- Atheris deserializer: 18,770,336 executions, 307,710 exec/s, 92 new units, peak RSS 48 MB.
+
+### Added, execution pending
+
+- Commit \`0310482939cffd1acefd43af1343010644b70bbc\` adds 1,640 Inclusion rule/path tamper checks and 2,340 Consistency rule/subset/path tamper checks across the 1..40 multi-layout fixture set.
+- These 3,980 negative checks have been committed and read back. A new GitHub Actions run has not yet been observed; do not report them as executed or PASS until a matching Runner completes.
