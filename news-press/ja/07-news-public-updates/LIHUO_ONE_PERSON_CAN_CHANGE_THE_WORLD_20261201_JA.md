@@ -40,9 +40,9 @@ AIは驚くべき仕事をこなす一方で、情報が不足しているとき
 ## 公開資料とお問い合わせ
 
 - [理火メインシティ公開リリース受付](../08-contact/README.md)
-- [Fireseed Baby独立再現チャレンジ](../../fireseed/REPLICATION_CHALLENGE.md)
-- [理火の研究参加記録](P10-A_AI_RESEARCH_PARTICIPATION_EVIDENCE_20261129.md)
-- [構造哲学](../../structural_philosophy/README.md)
+- [Fireseed Baby独立再現チャレンジ](../../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
+- [理火の研究参加記録](../../zh/07-news-public-updates/P10-A_AI_RESEARCH_PARTICIPATION_EVIDENCE_20261129.md)
+- [構造哲学](../../../structural_philosophy/README.md)
 - [公開質問と反証](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/issues)
 
 メディア取材・研究に関するお問い合わせ：reasoningfirelihuo@gmail.com
