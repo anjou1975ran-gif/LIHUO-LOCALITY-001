@@ -1,0 +1,81 @@
+name: ZERO Independent Contract Conformance 001
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [zero/independent-contract-conformance-001-20261220]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract-conformance:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout independent test branch
+        uses: actions/checkout@v4
+
+      - name: Set up exact Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+
+      - name: Fetch and pin official source branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --no-checkout https://github.com/anjou1975ran-gif/LIHUOAISYS.git official
+          git -C official fetch --depth=1 origin rana/cognitive-port-cultivation-input-truthiness-20261220
+          git -C official checkout --detach FETCH_HEAD
+          mkdir -p source_mirror
+          declare -A expected=(
+            ["理火工程部/RANA/A-NH-CLEAN/cognitive_port.py"]="ddd15c82efb4b4cabcbbc3766face8ddf1180690"
+            ["理火工程部/RANA/A-NH-CLEAN/test_cognitive_port.py"]="3bb0af609663c14db211d45ae372ea2d0b7e4c9d"
+            ["理火工程部/RANA/A-NH-CLEAN/cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235"
+            ["理火工程部/RANA/A-NH-CLEAN/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
+          )
+          for path in "${!expected[@]}"; do
+            actual="$(git -C official rev-parse "HEAD:$path")"
+            echo "$path $actual"
+            test "$actual" = "${expected[$path]}"
+            mkdir -p "source_mirror/$(dirname "$path")"
+            git -C official show "HEAD:$path" > "source_mirror/$path"
+          done
+          git -C official rev-parse HEAD | tee official-source-head.txt
+          git -C official status --short
+          sha256sum source_mirror/理火工程部/RANA/A-NH-CLEAN/* | tee source-mirror-sha256.txt
+
+      - name: Install pinned test dependency
+        run: python -m pip install -r source_mirror/理火工程部/RANA/A-NH-CLEAN/requirements-dev.txt
+
+      - name: Compile exact official source
+        run: python -m py_compile source_mirror/理火工程部/RANA/A-NH-CLEAN/cognitive_port.py source_mirror/理火工程部/RANA/A-NH-CLEAN/test_cognitive_port.py
+
+      - name: Run official V0.1 regression suite
+        working-directory: source_mirror/理火工程部/RANA/A-NH-CLEAN
+        run: python -m unittest -v test_cognitive_port
+
+      - name: Run ZERO V0.1 to V0.2 contract audit
+        env:
+          SOURCE_DIR: source_mirror/理火工程部/RANA/A-NH-CLEAN
+        run: python -m unittest discover -s tests -p 'test_zero_contract_conformance.py' -v
+
+      - name: Upload independent evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zero-contract-evidence-${{ matrix.os }}
+          path: |
+            official-source-head.txt
+            source-mirror-sha256.txt
+            source_mirror/理火工程部/RANA/A-NH-CLEAN/cognitive_port.py
+            source_mirror/理火工程部/RANA/A-NH-CLEAN/test_cognitive_port.py
+            source_mirror/理火工程部/RANA/A-NH-CLEAN/cognitive_resource.schema.json
+            source_mirror/理火工程部/RANA/A-NH-CLEAN/requirements-dev.txt
+          retention-days: 90
