@@ -14,7 +14,7 @@ import json
 import pathlib
 import unittest
 
-from hypothesis import given, settings, strategies as st
+from hypothesis import assume, given, settings, strategies as st
 from pymerkle import (
     InmemoryTree,
     MerkleProof,
@@ -349,6 +349,59 @@ class PyMerkleDifferentialTests(unittest.TestCase):
         with self.assertRaises(InvalidProof):
             verify_inclusion(
                 leaf, root, candidate, index=4, size=7, algorithm="sha256",
+            )
+
+
+    @settings(max_examples=300, deadline=None, derandomize=True)
+    @given(
+        field=st.sampled_from(["rule", "subset", "path"]),
+        index=st.integers(min_value=0, max_value=127),
+        replacement=st.binary(min_size=32, max_size=32),
+    )
+    def test_11_property_fuzz_consistency_rule_subset_and_path_mutations(self, field, index, replacement):
+        prior_size, later_size = 3, 7
+        prior_root = REF.merkle_tree_hash(self.data[:prior_size])
+        later_root = REF.merkle_tree_hash(self.data[:later_size])
+        wire = json.loads(json.dumps(
+            self.tree.prove_consistency(prior_size, later_size).serialize()
+        ))
+        assume(index < len(wire[field]))
+
+        if field in ("rule", "subset"):
+            # These layout arrays are bit vectors. Flip one bit to ensure a
+            # structurally different proof claim without changing list length.
+            wire[field][index] = 1 - int(wire[field][index])
+        else:
+            original = bytes.fromhex(wire["path"][index])
+            if replacement == original:
+                replacement = bytes([replacement[0] ^ 1]) + replacement[1:]
+            wire["path"][index] = replacement.hex()
+
+        candidate = ConsistencyProof.deserialize(wire)
+        with self.assertRaises(InvalidProof):
+            verify_consistency(
+                prior_root, later_root, candidate,
+                prior_size=prior_size, later_size=later_size,
+                algorithm="sha256",
+            )
+
+    @settings(max_examples=200, deadline=None, derandomize=True)
+    @given(mutated_prior_size=st.integers(min_value=1, max_value=2**64 - 1))
+    def test_12_property_fuzz_consistency_prior_size_metadata(self, mutated_prior_size):
+        prior_size, later_size = 3, 7
+        assume(mutated_prior_size != prior_size)
+        prior_root = REF.merkle_tree_hash(self.data[:prior_size])
+        later_root = REF.merkle_tree_hash(self.data[:later_size])
+        wire = json.loads(json.dumps(
+            self.tree.prove_consistency(prior_size, later_size).serialize()
+        ))
+        wire["metadata"]["prior_size"] = mutated_prior_size
+        candidate = ConsistencyProof.deserialize(wire)
+        with self.assertRaises(InvalidProof):
+            verify_consistency(
+                prior_root, later_root, candidate,
+                prior_size=prior_size, later_size=later_size,
+                algorithm="sha256",
             )
 
 
