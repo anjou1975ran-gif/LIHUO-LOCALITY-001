@@ -18,7 +18,7 @@ Official source commit: `e6923b36fae1fefb66c11cd8155584b04d4e2fc8`
 | `cognitive_resource.schema.json` | `e4d38d61163fb160acb7195a52ed693d86a7a235` |
 | `requirements-dev.txt` | `a2066096ac21fb1b2ef77e1222a247bc1472e765` |
 
-The workflow fetches the named official branch, checks each Git blob ID before copying it into a disposable source mirror, and runs the official regression suite plus this independent audit against that mirror. Any identity mismatch stops the workflow before tests.
+The four source files were retrieved independently from the named official branch through the repository read interface. The source API returned the four expected Git blob IDs before each file was staged in this test-only repository. The workflow recomputes Git blob SHA-1 for each staged file before running tests; any identity mismatch stops execution. The workflow does not clone or write to the official repository.
 
 ## 2. Contract comparison basis
 
@@ -84,5 +84,4 @@ Statuses above are preliminary source inspection. The final report will update t
 
 ## 7. Current result
 
-**NOT RUN — GitHub Actions execution has not yet been observed.**  
-This document is the initial independent audit plan and source-level assessment, not a completed test report.
+**Initial Runner attempt: RUNNER SETUP FAILURE / NO TEST EXECUTION.** Ubuntu 22.04 could not anonymously clone the official repository (authentication prompt unavailable). This was an environment/source-fetch failure, not a program failure. The workflow was corrected to use the independently retrieved, exact-blob staged source mirror and local Git blob verification. The corrected dual-run execution remains pending. This document is not a completed test report.
