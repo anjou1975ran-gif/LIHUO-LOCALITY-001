@@ -9,7 +9,7 @@ class ParallaxE3Tests(unittest.TestCase):
         original_dumps = cp.json.dumps
         nested = {"payload": "ok"}
         old_limit = cp.MAX_CANONICAL_JSON_STRING_CHARS
-        cp.MAX_CANONICAL_JSON_STRING_CHARS = 8
+        cp.MAX_CANONICAL_JSON_STRING_CHARS = 16
         def mutate_then_serialize(value, *args, **kwargs):
             nested["payload"] = "X" * 256
             return original_dumps(value, *args, **kwargs)
