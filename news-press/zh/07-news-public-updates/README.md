@@ -14,3 +14,6 @@
 
 - [English｜AI Reliability May Have a Low-Cost Starting Point](../../en/07-news-public-updates/AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201_EN.md)
 - [日本語｜AIの信頼性を高める低コストの出発点](../../ja/07-news-public-updates/AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201_JA.md)
+
+- [English｜Can AI Get More Intelligent Without a Bigger Model?](../../en/07-news-public-updates/AI_NEXT_COMPETITION_INTELLIGENCE_PER_COMPUTE_20261203_EN.md)
+- [日本語｜AIはモデルを大きくしなくても賢くなれるのか？](../../ja/07-news-public-updates/AI_NEXT_COMPETITION_INTELLIGENCE_PER_COMPUTE_20261203_JA.md)
