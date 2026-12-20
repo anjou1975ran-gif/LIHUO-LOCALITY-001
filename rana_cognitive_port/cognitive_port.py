@@ -464,6 +464,10 @@ def propose_selection(task_brief: Any, methods: list[dict],
     """
     if type(task_brief) is not dict:
         raise PortError("TASK_BRIEF_NOT_OBJECT")
+    # Reject str subclasses before required-field membership and key-set
+    # operations can invoke attacker-defined equality/hash behavior.
+    if any(type(field) is not str for field in task_brief):
+        raise PortError(_unknown_fields_code("TASK_BRIEF", task_brief.keys()))
     for field in ("task_ref", "actor_id", "data_domain", "data_scope", "destination",
                   "problem_classes", "available_inputs", "available_equipment",
                   "task_tags", "model_id", "hard_excluded_method_ids",
