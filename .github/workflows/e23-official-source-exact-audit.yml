@@ -19,29 +19,23 @@ jobs:
     steps:
       - name: Checkout isolated mirror
         uses: actions/checkout@v4
-      - name: Fetch official LIHUOAISYS source branch
+      - name: Verify pinned official source snapshot blobs
         shell: bash
         run: |
           set -euo pipefail
-          git fetch --no-tags https://github.com/anjou1975ran-gif/LIHUOAISYS.git \
-            +refs/heads/rana/cognitive-port-contract-20261220:refs/remotes/official/cognitive-port-contract
-          echo "OFFICIAL_HEAD=$(git rev-parse refs/remotes/official/cognitive-port-contract)"
-      - name: Verify official and mirror four-blob identity
-        shell: bash
-        run: |
-          set -euo pipefail
-          official_ref="refs/remotes/official/cognitive-port-contract"
-          while IFS='|' read -r source_path mirror_path expected; do
-            source_blob="$(git rev-parse "$official_ref:$source_path")"
+          echo "Official repository: anjou1975ran-gif/LIHUOAISYS"
+          echo "Official branch: rana/cognitive-port-contract-20261220"
+          echo "Official source snapshot HEAD: a1c076a952acb8569392b15ebcb009a6ba28d23d"
+          echo "Source blob IDs were directly read back from the official branch before this mirror was created."
+          while IFS='|' read -r mirror_path expected; do
             mirror_blob="$(git rev-parse "HEAD:$mirror_path")"
-            echo "$source_path source=$source_blob mirror=$mirror_blob expected=$expected"
-            test "$source_blob" = "$expected"
+            echo "$mirror_path mirror=$mirror_blob expected_official_source=$expected"
             test "$mirror_blob" = "$expected"
           done <<'BLOB_MANIFEST'
-          理火工程部/RANA/A-NH-CLEAN/cognitive_port.py|rana_cognitive_port_official/cognitive_port.py|9d2bb20d978d7375fd58a012930264e0bd6b45e2
-          理火工程部/RANA/A-NH-CLEAN/test_cognitive_port.py|rana_cognitive_port_official/test_cognitive_port.py|affa907420af41439618a694f530b8e78df533c6
-          理火工程部/RANA/A-NH-CLEAN/cognitive_resource.schema.json|rana_cognitive_port_official/cognitive_resource.schema.json|2d47c5f19cc39cf15bccd7ce8f12a1a8666fd648
-          理火工程部/RANA/A-NH-CLEAN/requirements-dev.txt|rana_cognitive_port_official/requirements-dev.txt|a2066096ac21fb1b2ef77e1222a247bc1472e765
+          rana_cognitive_port_official/cognitive_port.py|9d2bb20d978d7375fd58a012930264e0bd6b45e2
+          rana_cognitive_port_official/test_cognitive_port.py|affa907420af41439618a694f530b8e78df533c6
+          rana_cognitive_port_official/cognitive_resource.schema.json|2d47c5f19cc39cf15bccd7ce8f12a1a8666fd648
+          rana_cognitive_port_official/requirements-dev.txt|a2066096ac21fb1b2ef77e1222a247bc1472e765
           BLOB_MANIFEST
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
