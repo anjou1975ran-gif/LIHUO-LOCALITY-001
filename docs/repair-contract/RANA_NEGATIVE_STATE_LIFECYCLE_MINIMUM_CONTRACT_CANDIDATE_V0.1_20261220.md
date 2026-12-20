@@ -1,0 +1,147 @@
+# RANA｜Negative State Lifecycle 最小契約候選 V0.1
+
+**文件編號：** RANA-NSL-MIN-V0.1  
+**日期：** 2026-12-20  
+**來源：** Repair Contract V0.15 三席第十五輪共同整合審查 C07  
+**法位：** DESIGN CANDIDATE / RESEARCH ONLY / NOT ACCEPTED  
+**目的：** 定義一個可測試的最小負狀態生命週期，防止 Retry、Recovery、Replay 或局部成功洗除既有失敗事實。
+
+---
+
+## 1. 問題定義
+
+當某一 Claim 因授權來源不完整、Witness 未獲命題授權、Join Cut 不可比較、Recovery lineage 未知或其他明確條件而不能成立時，系統必須保留該次判定及其證據。
+
+後續 Retry、重新計算、取得新資料或局部修復，可能產生新的 Attempt 結果；但不能因此改寫舊 Attempt 的歷史，也不能自動解除舊 Claim 上仍有效的限制。
+
+本契約只處理「負狀態如何建立、延續、解除與稽核」，不定義所有 Failure Universe，也不替任何外生治理根指定 owner 或政策。
+
+## 2. 最小資料模型
+
+每一個負狀態紀錄至少包含：
+
+| 欄位 | 意義 |
+|---|---|
+| negative_state_id | 此負狀態的唯一識別 |
+| claim_id | 所屬 Claim |
+| subject / operation / scope | 被判定的對象、操作及適用範圍 |
+| attempt_id | 產生此判定的 Attempt |
+| decision_cut | 判定所依據的 Exact Cut／版本界線 |
+| reason_code | 明確且可機讀的拒絕／未成立原因 |
+| evidence_refs | 支持此判定的證據引用及其不可變識別 |
+| created_by | 建立判定的執行者／元件識別 |
+| created_at | 建立時間；時間可信度另行聲明 |
+| lifecycle_events | 後續 retry、修復、clear、supersede 等事件鏈 |
+
+欄位存在不代表欄位內容可信。每個 evidence reference、creator identity、decision cut 及時間來源仍須依其各自契約驗證。若必要欄位缺失或不可驗證，不得將該負狀態視為已解除。
+
+## 3. 最小狀態與事件
+
+本候選採用「事件追加、狀態由事件推導」的模型。以下狀態名稱是設計候選，不是已批准的正式列舉值。
+
+- **ACTIVE**：負狀態已建立，仍阻止相關 Claim 被接受。
+- **REMEDIATION_PROPOSED**：已有修復主張，但尚未證明修復成立。
+- **CLEAR_AUTHORIZED**：有適格授權者依適用規則核准解除；不代表其他 Claim 或其他 scope 自動解除。
+- **SUPERSEDED**：此負狀態被一個明確的新 Claim／新 lineage 取代；原紀錄仍保留。
+- **RETAINED**：歷史事件永久保留於可稽核紀錄；這是保存屬性，不是解除狀態。
+
+最小事件：
+
+1. NEGATIVE_STATE_CREATED
+2. RETRY_STARTED
+3. RETRY_COMPLETED
+4. REMEDIATION_EVIDENCE_ATTACHED
+5. CLEAR_REQUESTED
+6. CLEAR_AUTHORIZED
+7. CLEAR_REJECTED
+8. CLAIM_SUPERSEDED
+
+事件應追加，不得以覆寫舊紀錄的方式模擬生命週期。若底層儲存不支援 append-only，必須另有可驗證的版本鏈／防竄改機制；本候選不指定其技術實作。
+
+## 4. 不可互相冒充的四種結果
+
+| 結果 | 可表示的事實 | 不可推導 |
+|---|---|---|
+| RETRY_SUCCEEDED | 新 Attempt 在其自身條件下成功 | 舊負狀態已解除 |
+| DEFECT_REMEDIATED | 已提交修復證據，且修復主張通過指定驗證 | 有權解除者已批准 |
+| AUTHORIZED_CLEAR | 適格授權已針對指定 Claim／scope／cut 解除限制 | 其他 Claim、scope 或歷史紀錄消失 |
+| ACCEPT | Claim 在其完整適用契約下成立 | 其他未涵蓋的 universe 或 profile 也成立 |
+
+**核心規則：** RETRY_SUCCEEDED != DEFECT_REMEDIATED != AUTHORIZED_CLEAR != ACCEPT。
+
+## 5. 最小解除條件
+
+解除必須針對精確的 negative_state_id + claim_id + scope + applicable cut，並至少具有：
+
+1. 原始 reason_code 與 evidence_refs 可讀取。
+2. 對應缺口已被明確描述，不可用籠統的「重試成功」代替。
+3. 修復證據引用可核驗，且其適用範圍覆蓋原缺口。
+4. 解除者的 authority、scope、有效期間及撤銷狀態可驗證。
+5. 解除決定綁定 exact claim、scope、attempt lineage 及 decision cut。
+6. 解除事件被追加保存，並可由獨立讀取路徑回讀。
+7. 若任何條件未知、不可比較、來源不可用或授權無法驗證，解除結果必須是 NOT CLEARED／UNKNOWN，而不是預設通過。
+
+此處的「適格授權者」仍是治理依賴；本文件不自行創造該授權者，也不宣稱授權根已被證明。
+
+## 6. Retry 與 Recovery 規則
+
+- Retry 必須建立新的 attempt_id，不可沿用舊 Attempt 身分。
+- Retry 結果只對新 Attempt 的明確 scope/cut 有效。
+- Retry 不刪除、不覆寫、不自動解除原負狀態。
+- Recovery／Restore 必須保留 negative-state event lineage；若無法證明歷史完整，相關 Claim 維持 NOT CLEARED。
+- 舊狀態與新狀態若因 scope、cut 或 lineage 不同而不可比較，不得將新狀態視為舊狀態的解除。
+- SUPERSEDED 只表示新 Claim/lineage 取代後續判斷位置；不得刪除舊 Claim 的歷史或偽裝成舊缺口已修復。
+
+## 7. 最小判定表
+
+| 情境 | 必要結果 |
+|---|---|
+| 原 Claim 為 ACTIVE，Retry 成功但無修復證據 | 原狀態仍 ACTIVE |
+| 有修復證據，但 authority 未驗證 | NOT CLEARED |
+| 有授權解除，但 scope 不涵蓋原缺口 | CLEAR_REJECTED／NOT CLEARED |
+| Recovery 後缺少部分歷史事件 | UNKNOWN／NOT CLEARED |
+| 新 Claim 成功，但與舊 Claim scope/cut 不同 | 新 Claim 獨立判定；舊紀錄保留 |
+| 完整修復證據、適格授權及精確綁定均可核驗 | 可對該指定 Claim/scope 產生 CLEAR_AUTHORIZED |
+| CLEAR_AUTHORIZED 後仍有其他未解除 negative state | Claim 不得 ACCEPT |
+
+## 8. 初始 Normative Test Vectors（候選）
+
+這些是可供後續形式化的初始向量，不是已執行測試或工程 PASS。
+
+| ID | 輸入／事件序列 | 預期結果 |
+|---|---|---|
+| NSL-001 | CREATE(ACTIVE) → RETRY_STARTED → RETRY_COMPLETED(SUCCESS) | 原負狀態仍 ACTIVE |
+| NSL-002 | CREATE(ACTIVE) → REMEDIATION_EVIDENCE_ATTACHED | 只進入 REMEDIATION_PROPOSED，不自動 CLEAR |
+| NSL-003 | CLEAR_REQUESTED，但 authority scope 不匹配 | CLEAR_REJECTED |
+| NSL-004 | CLEAR_REQUESTED，但 authority freshness/revocation UNKNOWN | NOT CLEARED |
+| NSL-005 | RESTORE 後 event chain 缺少中間事件 | UNKNOWN／NOT CLEARED |
+| NSL-006 | 新 Attempt 成功，attempt_id 與 decision_cut 不同 | 不覆寫舊 Attempt／舊狀態 |
+| NSL-007 | 一個 negative state 已 CLEAR_AUTHORIZED，另一個仍 ACTIVE | Claim 不得 ACCEPT |
+| NSL-008 | CLAIM_SUPERSEDED | 舊紀錄保留；新 Claim 獨立評估 |
+
+## 9. 非目標與未決事項
+
+本候選不決定：
+- Governance Root 的實際 owner、信任錨、政策來源及遞迴停止機制。
+- Authority／Revocation Universe 的完整盤點方法。
+- 最終一致性、時間戳可信度、跨域因果順序及 finality primitive。
+- 儲存、簽章、append-only log、WORM、透明日誌或資料庫交易的具體選型。
+- 全部 consumer、offline node、webhook、mirror、export 或外部副本的全球失效證明。
+- RC-16／17／21 的完整端到端接受條件。
+
+這些依賴未定，不阻止本候選作為有限範圍的研究與測試起點；但不得在依賴未成立時宣稱全域 CLEAR 或 ACCEPT。
+
+## 10. 法位與下一步
+
+**本文件狀態：** DESIGN CANDIDATE / PARTIAL / NOT ACCEPTED / NOT READY TO FREEZE。
+
+下一步只需先完成三件事：
+1. 由獨立審查者檢查狀態轉移是否存在洗除、重放、跨 scope clear 或 recovery 遺失路徑。
+2. 把 NSL-001 至 NSL-008 轉成可執行的純契約／模型測試；測試結果須獨立記錄。
+3. 再選一個有限 claim profile，驗證負狀態事件鏈能否在其明確邊界內保存與解除。
+
+不得將本文件直接視為 V0.16 正式規格，不得因文件新增而宣稱 Source、Runner、Host 或 E3 已通過。
+
+---
+
+**工程原則：** 新成功不能抹去舊失敗；只有針對原缺口、由適格權限核准、並可回讀驗證的解除事件，才能解除指定範圍的負狀態。
