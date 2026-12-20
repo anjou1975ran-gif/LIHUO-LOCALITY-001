@@ -25,3 +25,5 @@
 - [日本語｜人類への第一声明](../../ja/07-news-public-updates/FIRST_STATEMENT_TO_HUMANITY_20261203_JA.md)
 - [English｜RSS International Media Brief](../../en/07-news-public-updates/FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203_EN.md)
 - [日本語｜RSS国際メディア向けブリーフ](../../ja/07-news-public-updates/FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203_JA.md)
+
+- [日本語｜AIの次の波では、どの企業に注目すべきか？](../../ja/07-news-public-updates/SECOND_WAVE_AI_NEXT_MARKET_LOW_COST_HUMAN_MACHINE_COMMUNICATION_JA.md)
