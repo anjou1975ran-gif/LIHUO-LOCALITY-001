@@ -6,6 +6,7 @@ on:
       - "test/pymerkle-third-party-v0.1"
     paths:
       - "tests/third_party/**"
+      - "fuzz/**"
       - ".github/workflows/pymerkle-third-party-differential.yml"
 
 permissions:
@@ -38,19 +39,20 @@ jobs:
           python -m pip --version | tee -a runner-environment.log
 
       - name: Install pinned third-party implementation
-        run: python -m pip install --disable-pip-version-check --no-input "pymerkle==7.0.0" "hypothesis==6.100.1"
+        run: python -m pip install --disable-pip-version-check --no-input "pymerkle==7.0.0" "hypothesis==6.100.1" "atheris==2.3.0"
 
       - name: Record installed dependencies
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip show pymerkle hypothesis | tee dependency-packages.log
+          python -m pip show pymerkle hypothesis atheris | tee dependency-packages.log
           python -m pip freeze | tee pip-freeze.log
 
       - name: Compile both test sources
         run: |
           python -m py_compile tests/third_party/rfc9162_merkle_reference.py
           python -m py_compile tests/third_party/test_pymerkle_differential.py
+          python -m py_compile fuzz/pymerkle_proof_deserializer.py
 
       - name: Run RFC 9162 reference suite
         shell: bash
@@ -64,6 +66,12 @@ jobs:
           set -o pipefail
           python tests/third_party/test_pymerkle_differential.py 2>&1 | tee pymerkle-differential-tests.log
 
+      - name: Run Atheris coverage-guided proof deserializer fuzzing
+        shell: bash
+        run: |
+          set -o pipefail
+          python fuzz/pymerkle_proof_deserializer.py 2>&1 | tee atheris-fuzz.log
+
       - name: Upload immutable run evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -75,5 +83,7 @@ jobs:
             pip-freeze.log
             rfc9162-reference-tests.log
             pymerkle-differential-tests.log
+            atheris-fuzz.log
+            atheris-corpus/**
           if-no-files-found: warn
           retention-days: 90
