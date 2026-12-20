@@ -4,6 +4,9 @@
 
 ## 日本語資料
 
+- [人類への第一声明](FIRST_STATEMENT_TO_HUMANITY_20261203_JA.md)
+- [RSS国際メディア向けブリーフ V1.0](FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203_JA.md)
+
 - [台湾のチームがAIベビーを作りました｜LIHUO FIRESEED BABY ストーリーとスタートガイド](FIRESEED_BABY_STORY_AND_START_GUIDE_JA.md)
 
 - [AIはモデルを大きくしなくても賢くなれるのか？台湾の研究者が計算資源競争の新たな軸を提案](AI_NEXT_COMPETITION_INTELLIGENCE_PER_COMPUTE_20261203_JA.md)
