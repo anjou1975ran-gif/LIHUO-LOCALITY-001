@@ -78,11 +78,11 @@ CGを既存の説明と区別できない場合、または追加の説明価値
 
 ### メディア向け確認・取材資料
 
-- [創立者の公開ストーリーと繁体字・簡体字ニュース稿](LIHUO_ONE_PERSON_CAN_CHANGE_THE_WORLD_20261201.md)
-- [理火公開リリース受付・ダウンロード](../contact/RELEASE_DESK.md)
-- [独立再現チャレンジ](../fireseed/REPLICATION_CHALLENGE.md)
-- [構造哲学の公開原典](../structural_philosophy/README.md)
-- [研究参加記録](P10-A_AI_RESEARCH_PARTICIPATION_EVIDENCE_20261129.md)
+- [創立者の公開ストーリーと繁体字・簡体字ニュース稿](LIHUO_ONE_PERSON_CAN_CHANGE_THE_WORLD_20261201_JA.md)
+- [理火公開リリース受付・ダウンロード](../../zh/08-contact/RELEASE_DESK.md)
+- [独立再現チャレンジ](../../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
+- [構造哲学の公開原典](../../../structural_philosophy/README.md)
+- [研究参加記録](../../zh/07-news-public-updates/P10-A_AI_RESEARCH_PARTICIPATION_EVIDENCE_20261129.md)
 - [現在のFacebookグループ](https://www.facebook.com/share/g/1cdNEm4ZUW/)
 - [初期研究Facebookグループ（創立者提供）](https://www.facebook.com/share/g/1JP2TDRnxT/)
 
