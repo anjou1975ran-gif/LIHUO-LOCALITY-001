@@ -75,3 +75,5 @@
 - [日本語｜AI戦争は終わった！論理対話による世界宣言](../../ja/07-news-public-updates/AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201_JA.md)
 
 - [日本語｜AIが壊れる理由を見つけ、そして修復した](../../ja/07-news-public-updates/LIHUO_ONE_PERSON_CAN_CHANGE_THE_WORLD_20261201_JA.md)
+
+- [日本語｜夢は富を生み出せる｜知性経済時代の宣言](../../ja/07-news-public-updates/LIHUO_INTELLIGENCE_ECONOMY_DECLARATION_V1.0_20261201_JA.md)
