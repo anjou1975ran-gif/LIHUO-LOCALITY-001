@@ -53,3 +53,5 @@
 - [English｜The Fourth Story: You Think You Are Talking to AI, but What You Hold Is a Radio](../../en/07-news-public-updates/US_WAVE_4_WHAT_IS_AI_LLM_AS_RADIO_EN.md)
 
 - [English｜The Fifth Story: LIHUO Has Already Begun Building a New Era](../../en/07-news-public-updates/US_WAVE_5_LIHUO_NEW_AI_ERA_EN.md)
+
+- [English｜Distribution Receipt: Global AI Logic Audit Challenge](../../en/07-news-public-updates/DISTRIBUTION_RECEIPT_GLOBAL_LOGIC_AUDIT_20261202_EN.md)
