@@ -17,3 +17,6 @@
 
 - [English｜Can AI Get More Intelligent Without a Bigger Model?](../../en/07-news-public-updates/AI_NEXT_COMPETITION_INTELLIGENCE_PER_COMPUTE_20261203_EN.md)
 - [日本語｜AIはモデルを大きくしなくても賢くなれるのか？](../../ja/07-news-public-updates/AI_NEXT_COMPETITION_INTELLIGENCE_PER_COMPUTE_20261203_JA.md)
+
+- [English｜A Taiwan Team Built an AI Baby](../../en/07-news-public-updates/FIRESEED_BABY_STORY_AND_START_GUIDE_EN.md)
+- [日本語｜台湾のチームがAIベビーを作りました](../../ja/07-news-public-updates/FIRESEED_BABY_STORY_AND_START_GUIDE_JA.md)
