@@ -30,3 +30,6 @@
 
 - [English｜Taiwan Media Press Kit: AI Logic Dialogue](../../en/07-news-public-updates/LIHUO_AI_LOGIC_DIALOGUE_TAIWAN_MEDIA_BRIEF_V1.0_20261201_EN.md)
 - [日本語｜台湾メディア向けプレスキット：AI論理対話](../../ja/07-news-public-updates/LIHUO_AI_LOGIC_DIALOGUE_TAIWAN_MEDIA_BRIEF_V1.0_20261201_JA.md)
+
+- [English｜What Is AI, Really? LIHUO AI Ontology and Engineering Release](../../en/07-news-public-updates/LIHUO_AI_ONTOLOGY_AND_ENGINEERING_TAIWAN_20261201_EN.md)
+- [日本語｜AIとは何なのか？理火のAI存在論・エンジニアリング発表](../../ja/07-news-public-updates/LIHUO_AI_ONTOLOGY_AND_ENGINEERING_TAIWAN_20261201_JA.md)
