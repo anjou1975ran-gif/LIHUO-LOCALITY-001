@@ -11,12 +11,12 @@ permissions:
 
 jobs:
   parallax-e3:
-    name: PARALLAX E3 (${{ matrix.os }}})
+    name: PARALLAX E3 (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-22.04, ubuntu-24.04]
-    runs-on: ${{ matrix.os }}}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
       - name: Checkout isolated review branch
@@ -54,7 +54,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: parallax-e3-increment-018-evidence-${{ matrix.os }}}
+          name: parallax-e3-increment-018-evidence-${{ matrix.os }}
           path: rana_cognitive_port/parallax-e3-output.log
           if-no-files-found: warn
           retention-days: 90
