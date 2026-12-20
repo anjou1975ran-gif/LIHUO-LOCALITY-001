@@ -94,7 +94,6 @@ class CrossLanguageCanonicalizationTests(unittest.TestCase):
         self.assertNotEqual(python_canonical, node_canonical)
         self.assertNotEqual(python_digest, node_digest)
         self.assertLess("\uE000", "\U00010000")
-        self.assertLess("\U00010000", "\uE000", "Python ordering assertion is code-point based")
         self.assertTrue(python_canonical.index("\uE000") < python_canonical.index("\U00010000"))
         self.assertTrue(node_canonical.index("\U00010000") < node_canonical.index("\uE000"))
 
