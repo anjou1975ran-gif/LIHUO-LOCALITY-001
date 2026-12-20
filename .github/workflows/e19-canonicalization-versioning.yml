@@ -1,0 +1,68 @@
+name: E19 Canonicalization Versioning Audit
+
+on:
+  push:
+    branches: ["e3/f19-canonicalization-versioning-20261220"]
+
+permissions:
+  contents: read
+
+jobs:
+  versioning-audit:
+    name: F19 ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout independent F19 branch
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify Frozen Source four-blob identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS=' ' read -r path expected; do
+            actual="$(git rev-parse "HEAD:$path")"
+            echo "$path expected=$expected actual=$actual"
+            test "$actual" = "$expected"
+          done <<'BLOB_MANIFEST'
+          rana_cognitive_port/cognitive_port.py 948d2c1d7aa6acf74bd587593e6171fc5ae81549
+          rana_cognitive_port/test_cognitive_port.py c5e491b9ca0f6d664e9c5c66606ed6c305d6e773
+          rana_cognitive_port/cognitive_resource.schema.json e4d38d61163fb160acb7195a52ed693d86a7a235
+          rana_cognitive_port/requirements-dev.txt a2066096ac21fb1b2ef77e1222a247bc1472e765
+          BLOB_MANIFEST
+      - name: Record runtime and platform
+        run: |
+          python --version
+          uname -a
+      - name: Install Frozen Source test dependency
+        working-directory: rana_cognitive_port
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run Frozen Source regression
+        working-directory: rana_cognitive_port
+        shell: bash
+        run: PYTHONPATH=. python -m unittest -v test_cognitive_port
+      - name: Run F08 reference suite
+        working-directory: rana_cognitive_port
+        shell: bash
+        run: PYTHONPATH=. python -m unittest -v e8_bounded_canonicalization.test_bounded_canonicalization
+      - name: Run F19 versioning audit
+        working-directory: rana_cognitive_port
+        shell: bash
+        run: |
+          set -o pipefail
+          PYTHONPATH=. python -m unittest -v e19_canonicalization_versioning.test_canonicalization_versioning 2>&1 | tee f19-versioning.log
+      - name: Upload F19 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f19-versioning-${{ matrix.os }}
+          path: rana_cognitive_port/f19-versioning.log
+          if-no-files-found: warn
+          retention-days: 90
