@@ -161,6 +161,7 @@ def TestOneInput(data: bytes) -> None:
     except (InvalidProof, ValueError, TypeError, KeyError, IndexError):
         return
 
+    pymerkle_error = None
     try:
         if isinstance(proof, InclusionProof):
             third_party_ok, reference_ok = _verify_inclusion(proof, envelope)
