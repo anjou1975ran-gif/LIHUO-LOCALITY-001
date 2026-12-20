@@ -37,14 +37,18 @@ class GenerationModel:
         self.generation=snapshot["generation"]
         self.states=dict(snapshot["states"])
         self.event("RESTORE_NAIVE",generation=self.generation)
-    def restore_fenced(self,snapshot,external_fence,recovery_events=None,lineage_verified=False):
+    def restore_fenced(self,snapshot,external_fence,recovery_events=None,lineage_verified=False,expected_event_seq=None):
         if external_fence<=self.generation:
             self.event("RESTORE_REJECTED_STALE_FENCE",fence=external_fence)
             return False
         self.generation=external_fence
         self.authority_epoch+=1
         self.accept_token=None
-        if not lineage_verified or recovery_events is None:
+        seqs=[ev.get("seq") for ev in (recovery_events or [])]
+        expected=list(range(snapshot["event_seq"]+1,(expected_event_seq or snapshot["event_seq"])+1))
+        complete=(lineage_verified and recovery_events is not None and seqs==expected
+                  and expected_event_seq is not None)
+        if not complete:
             self.states={sid:"UNKNOWN" for sid in snapshot["states"]}
             self.advance("RESTORE_FENCED_UNKNOWN",authority_epoch=self.authority_epoch)
             return True
@@ -69,7 +73,7 @@ class GenerationModel:
         return ok
 
 def snapshot(m):
-    return {"generation":m.generation,"states":dict(m.states)}
+    return {"generation":m.generation,"states":dict(m.states),"event_seq":m.event_seq}
 
 def run():
     out={}
@@ -119,12 +123,12 @@ def run():
     m=GenerationModel(); m.clear("n1"); snap=snapshot(m); m.challenge("n1","c")
     out["R3-008_STALE_RESTORE_FENCE_REJECTED"]=not m.restore_fenced(snap,external_fence=1)
     m=GenerationModel(); m.clear("n1"); snap=snapshot(m); m.challenge("n1","c")
-    replay=[{"event":"CHALLENGE","sid":"n1","cid":"c"}]
-    ok=m.restore_fenced(snap,m.generation+1,recovery_events=replay,lineage_verified=True)
+    replay=[{"seq":snap["event_seq"]+1,"event":"CHALLENGE","sid":"n1","cid":"c"}]
+    ok=m.restore_fenced(snap,m.generation+1,recovery_events=replay,lineage_verified=True,expected_event_seq=snap["event_seq"]+1)
     out["R3-009_VERIFIED_REPLAY_RESTORES_CHALLENGE"]=ok and m.states["n1"]=="CLEAR_UNDER_CHALLENGE"
     m=GenerationModel(); m.clear("n1"); snap=snapshot(m); m.challenge("n1","c")
-    ok=m.restore_fenced(snap,m.generation+1,recovery_events=[],lineage_verified=True)
-    out["R3-010_EMPTY_REPLAY_CANNOT_SILENTLY_CLEAR"]=ok and m.states["n1"]=="CLEAR_AUTHORIZED"
+    ok=m.restore_fenced(snap,m.generation+1,recovery_events=[],lineage_verified=True,expected_event_seq=snap["event_seq"]+1)
+    out["R3-010_INCOMPLETE_REPLAY_FORCES_UNKNOWN"]=ok and m.states["n1"]=="UNKNOWN"
     return out
 
 if __name__=="__main__":
