@@ -119,3 +119,6 @@
 
 - [日本語｜知性経済・国家級メディア発信計画 V1.0](../../ja/07-news-public-updates/LIHUO_INTELLIGENCE_ECONOMY_NATIONAL_MEDIA_CAMPAIGN_V1.0_20261201_JA.md)
 - [日本語｜グローバル・メディア発信計画：人類は台帳を間違え、物差しも間違えた V1.0](../../ja/07-news-public-updates/LIHUO_WRONG_LEDGER_WRONG_MEASURE_GLOBAL_MEDIA_CAMPAIGN_V1.0_20261201_JA.md)
+
+- [日本語｜P10-A：AI研究参加の追跡可能な記録](../../ja/07-news-public-updates/P10-A_AI_RESEARCH_PARTICIPATION_EVIDENCE_20261129_JA.md)
+- [日本語｜P10-B：世界AI会議における理火協定の立場とFireseed公開ライセンス](../../ja/07-news-public-updates/P10-B_WAC_LIHUO_AGREEMENT_AND_FIRESEED_LICENSE_20261201_JA.md)
