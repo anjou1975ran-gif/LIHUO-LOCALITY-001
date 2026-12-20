@@ -4,6 +4,8 @@
 
 ## 日本語資料
 
+- [AIはモデルを大きくしなくても賢くなれるのか？台湾の研究者が計算資源競争の新たな軸を提案](AI_NEXT_COMPETITION_INTELLIGENCE_PER_COMPUTE_20261203_JA.md)
+
 - [AIの信頼性を高める低コストの出発点：AIに論理的に話しかける](AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201_JA.md)
 
 - [第五の物語：理火はすでに新しい時代を築き始めている](FIFTH_WAVE_LIHUO_AI_NEW_WORLD_JA.md)
