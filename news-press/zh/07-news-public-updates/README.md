@@ -67,3 +67,5 @@
 - [English｜Can AI Become Alive? Can Wisdom Accumulate?](../../en/07-news-public-updates/LIHUO_AI_LIFE_WISDOM_AND_XINFA_V1.0_20261201_EN.md)
 
 - [English｜P10-B: LIHUO Agreement Position & Fireseed Public License](../../en/07-news-public-updates/P10-B_WAC_LIHUO_AGREEMENT_AND_FIRESEED_LICENSE_20261201_EN.md)
+
+- [English｜RSS International Media Brief V1.0](../../en/07-news-public-updates/FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203_EN.md)
