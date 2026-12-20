@@ -69,3 +69,9 @@
 - [English｜P10-B: LIHUO Agreement Position & Fireseed Public License](../../en/07-news-public-updates/P10-B_WAC_LIHUO_AGREEMENT_AND_FIRESEED_LICENSE_20261201_EN.md)
 
 - [English｜RSS International Media Brief V1.0](../../en/07-news-public-updates/FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203_EN.md)
+
+- [日本語｜優秀なAIが、なぜこんな初歩的な間違いをするのか？](../../ja/07-news-public-updates/WHY_AI_CAN_SOUND_RIGHT_AND_BE_WRONG_20261203_JA.md)
+
+- [日本語｜AI戦争は終わった！論理対話による世界宣言](../../ja/07-news-public-updates/AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201_JA.md)
+
+- [日本語｜AIが壊れる理由を見つけ、そして修復した](../../ja/07-news-public-updates/LIHUO_ONE_PERSON_CAN_CHANGE_THE_WORLD_20261201_JA.md)
