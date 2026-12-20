@@ -14,6 +14,7 @@ import json
 import pathlib
 import unittest
 
+from hypothesis import given, settings, strategies as st
 from pymerkle import (
     InmemoryTree,
     MerkleProof,
@@ -284,6 +285,70 @@ class PyMerkleDifferentialTests(unittest.TestCase):
         with self.assertRaises(InvalidProof):
             verify_inclusion(
                 leaf, root, tampered, index=4, size=7, algorithm="sha256",
+            )
+
+
+    @settings(max_examples=250, deadline=None, derandomize=True)
+    @given(
+        st.one_of(
+            st.none(),
+            st.booleans(),
+            st.integers(min_value=-(2**80), max_value=2**80),
+            st.text(max_size=64),
+            st.lists(st.integers(), max_size=12),
+            st.dictionaries(
+                st.text(max_size=16),
+                st.recursive(
+                    st.one_of(
+                        st.none(), st.booleans(),
+                        st.integers(min_value=-(2**64), max_value=2**64),
+                        st.text(max_size=32),
+                    ),
+                    lambda children: st.one_of(
+                        st.lists(children, max_size=5),
+                        st.dictionaries(st.text(max_size=12), children, max_size=5),
+                    ),
+                    max_leaves=20,
+                ),
+                max_size=10,
+            ),
+        )
+    )
+    def test_09_property_fuzz_deserializer_accepts_only_valid_proof_objects_or_invalidproof(self, payload):
+        # Malformed JSON-shaped input must fail closed with InvalidProof, or
+        # deserialize to a known proof class that can survive JSON round-trip.
+        try:
+            decoded = MerkleProof.deserialize(payload)
+        except InvalidProof:
+            return
+        self.assertIsInstance(decoded, (InclusionProof, ConsistencyProof))
+        wire = json.loads(json.dumps(decoded.serialize()))
+        rebuilt = MerkleProof.deserialize(wire)
+        self.assertEqual(rebuilt.serialize(), wire)
+
+    @settings(max_examples=250, deadline=None, derandomize=True)
+    @given(
+        st.binary(min_size=0, max_size=96),
+        st.integers(min_value=1, max_value=2**64 - 1),
+    )
+    def test_10_property_fuzz_inclusion_digest_and_index_tampering(self, mutated_digest, mutated_index):
+        proof = self.tree.prove_inclusion(4, 7)
+        wire = json.loads(json.dumps(proof.serialize()))
+        # Keep mutations deterministic and ensure each case changes a field.
+        original_digest = wire["path"][0]
+        replacement = mutated_digest.hex()
+        if replacement == original_digest:
+            replacement = "ff" * 31 + "fe"
+        wire["path"][0] = replacement
+        if mutated_index == 4:
+            mutated_index = 5
+        wire["metadata"]["index"] = mutated_index
+        candidate = MerkleProof.deserialize(wire)
+        leaf = REF.hash_leaf(self.data[3])
+        root = REF.merkle_tree_hash(self.data[:7])
+        with self.assertRaises(InvalidProof):
+            verify_inclusion(
+                leaf, root, candidate, index=4, size=7, algorithm="sha256",
             )
 
 
