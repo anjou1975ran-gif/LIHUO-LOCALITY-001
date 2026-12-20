@@ -20,3 +20,8 @@
 
 - [English｜A Taiwan Team Built an AI Baby](../../en/07-news-public-updates/FIRESEED_BABY_STORY_AND_START_GUIDE_EN.md)
 - [日本語｜台湾のチームがAIベビーを作りました](../../ja/07-news-public-updates/FIRESEED_BABY_STORY_AND_START_GUIDE_JA.md)
+
+- [English｜First Statement to Humanity](../../en/07-news-public-updates/FIRST_STATEMENT_TO_HUMANITY_20261203_EN.md)
+- [日本語｜人類への第一声明](../../ja/07-news-public-updates/FIRST_STATEMENT_TO_HUMANITY_20261203_JA.md)
+- [English｜RSS International Media Brief](../../en/07-news-public-updates/FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203_EN.md)
+- [日本語｜RSS国際メディア向けブリーフ](../../ja/07-news-public-updates/FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203_JA.md)
