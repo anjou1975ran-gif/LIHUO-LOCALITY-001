@@ -130,3 +130,4 @@
 - [日文全文｜美國第一波：台灣打造、可自行培育的 AI Baby 媒體邀請信](../../ja/07-news-public-updates/US_WAVE_1_LIHUO_FIRESEED_BABY_INTRODUCTION_JA.md)
 - [日文全文｜Amit Kukreja 專用理火五篇故事完整介紹包](../../ja/07-news-public-updates/AMIT_KUKREJA_COMPLETE_FIVE_STORY_PACK_JA.md)
 - [日文全文｜理火五部論證：致 Roland Vogl 博士的學術討論資料](../../ja/07-news-public-updates/ROLAND_VOGL_FIVE_PART_LIHUO_ARGUMENT_JA.md)
+- [日文全文｜Letizia 專用理火五波故事完整入口](../../ja/07-news-public-updates/LETIZIA_FIVE_WAVE_COMPLETE_PACKET_JA.md)
