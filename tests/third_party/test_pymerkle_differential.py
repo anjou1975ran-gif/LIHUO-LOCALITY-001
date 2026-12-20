@@ -24,7 +24,7 @@ from pymerkle import (
 from pymerkle.core import _inclusion_path_layout, _consistency_path_layout
 
 HERE = pathlib.Path(__file__).resolve().parent
-REFERENCE_PATH = HERE / "PCT_RFC9162_MERKLE_PROOFS_V0.1.py"
+REFERENCE_PATH = HERE / "rfc9162_merkle_reference.py"
 SPEC = importlib.util.spec_from_file_location("lihuo_rfc9162_reference", REFERENCE_PATH)
 REF = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
