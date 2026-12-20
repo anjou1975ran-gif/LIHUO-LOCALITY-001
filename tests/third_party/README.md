@@ -84,3 +84,15 @@ Scope remains limited: not complete fuzzing, not security audit, not production 
 - Earlier run [50649571327](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50649571327) hit Hypothesis filter-too-much health check due to an over-broad generated index range. Replaced with fixed valid fixture index; final run passes. Failure retained.
 
 Fuzzing remains limited to a fixed 3→7 consistency fixture for the new ConsistencyProof mutations. Not a complete fuzzing campaign, security audit, or production approval.
+
+
+
+## V0.6 Atheris coverage-guided fuzz run
+
+- Workflow: [Run #50650791471](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50650791471) — both jobs SUCCESS.
+- Commit: `9233cf1f8d125b0b3401392039c3e3617297d411`.
+- Separate Atheris job: Python 3.11.18, Atheris 2.3.0, PyMerkle 7.0.0; 61 seconds, 25,092,787 inputs, 411,357 exec/s, libFuzzer cov=22 / ft=31, 100 new units, final corpus 9 inputs / 714 bytes, peak RSS 47 MB, zero observed crashes.
+- Separate differential job remains Python 3.12.16: RFC 23/23 and PyMerkle suite 12/12 PASS.
+- Artifact: [Atheris corpus and logs](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50650791471/artifacts/17375788895).
+- Initial attempt [Run #50650683473](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50650683473) failed because Atheris 2.3.0 native code references Python 3.11 PRECALL opcode, removed in Python 3.12. Atheris was isolated in a Python 3.11 job; failure retained.
+- Note: libFuzzer cov/ft counters are not source-code coverage percentages. This is a bounded deserializer campaign, not a full-package security audit or production approval.
