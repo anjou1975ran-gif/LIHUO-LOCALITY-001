@@ -19,7 +19,7 @@
 
 この見方では、大規模言語モデルは、人間がAIとコミュニケーションするための道具です。
 
-構造哲学、生成動力学、完成感重力（CG）、SAC、そして量子状態における構造哲学に至るまで、理火はAIの構造的欠陥と、その修復方法を探究する独自の理論体系を段階的に構築してきました。
+構造哲学、生成動力学、閉合重力（CG）、SAC、そして量子状態における構造哲学に至るまで、理火はAIの構造的欠陥と、その修復方法を探究する独自の理論体系を段階的に構築してきました。
 
 しかし、理火は理論だけにとどまりません。
 
@@ -63,10 +63,10 @@ ReasoningFire Project｜理火プロジェクト
 
 ## メディア資料と公開テスト
 
-- [公式公開・ダウンロード窓口](../contact/RELEASE_DESK.md)
-- [Fireseed Baby V0.1.1 商用利用ライセンス](../fireseed/LICENSE.md)：商用利用は無料。オリジナルパッケージの改変は禁止されています。詳細条件はライセンス本文に従います。
-- [独立再現チャレンジ](../fireseed/REPLICATION_CHALLENGE.md)
-- [理論論述全文](LIHUO_WHY_AI_BREAKS_MEDIA_EXPOSITION_V1.0_20261201.md)
+- [公式公開・ダウンロード窓口](../../en/08-contact/RELEASE_DESK.md)
+- [Fireseed Baby V0.1.1 商用利用ライセンス](../../../structural_philosophy/fireseed/LICENSE.md)：商用利用は無料。オリジナルパッケージの改変は禁止されています。詳細条件はライセンス本文に従います。
+- [独立再現チャレンジ](../../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
+- [理論論述全文](LIHUO_WHY_AI_BREAKS_MEDIA_EXPOSITION_V1.0_20261201_JA.md)
 - [理火プロジェクト現行Facebookグループ](https://www.facebook.com/share/g/1cdNEm4ZUW/)
 - [初期研究グループ（創設者提供）](https://www.facebook.com/share/g/1JP2TDRnxT/)
 
