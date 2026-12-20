@@ -18,6 +18,7 @@ class ParallaxE3Tests(unittest.TestCase):
                 digest = cp.compute_integrity_ref({"nested": nested})
         finally:
             cp.MAX_CANONICAL_JSON_STRING_CHARS = old_limit
+        print("F01 reproduced: nested payload mutated after validation and included in serialized digest")
         self.assertTrue(digest.startswith("sha256:"))
         self.assertEqual(len(nested["payload"]), 256)
 
@@ -35,6 +36,7 @@ class ParallaxE3Tests(unittest.TestCase):
             cp.MAX_CANONICAL_JSON_NODES = old_limit
             if tracemalloc.is_tracing():
                 tracemalloc.stop()
+        print(f"F02 measured traced peak allocation before budget rejection: {peak} bytes")
         self.assertGreater(peak, 500_000, f"unexpectedly low peak allocation: {peak}")
 
     def test_increment_019_exact_list_rejects_hostile_bool_without_calling_it(self):
