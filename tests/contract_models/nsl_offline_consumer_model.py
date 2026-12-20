@@ -62,6 +62,12 @@ def reconnect(consumer, authority, events_available=True, tamper=None):
         consumer.local_state = "UNKNOWN"
         return False
 
+    generations = [e["generation"] for e in events]
+    if (any(b <= a for a, b in zip(generations, generations[1:]))
+            or (events and generations[-1] != status["generation"])):
+        consumer.local_state = "UNKNOWN"
+        return False
+
     # This minimal model cannot validate a cross-epoch transition without
     # an independently trusted snapshot and epoch-transition proof.
     if any(e["epoch"] != status["epoch"] for e in events):
@@ -145,6 +151,18 @@ def run_tests():
     a.append("EVENT_A", "CLEAR_AUTHORIZED"); a.append("EVENT_B", "CLEAR_AUTHORIZED")
     results["R4-010_OMITTED_EVENT_WITH_HIGH_WATERMARK_REJECTED"] = (
         not reconnect(c, a, tamper="gap") and c.local_state == "UNKNOWN"
+    )
+
+    a = Authority(); c = make_consumer(a)
+    a.append("EVENT_A", "CLEAR_AUTHORIZED")
+    events = a.range_after(c.cursor)
+    events[0]["generation"] = a.generation - 1
+    # Inject malformed event stream through a tiny proxy object.
+    class Proxy:
+        def status(self): return a.status()
+        def range_after(self, cursor): return events
+    results["R4-011_EVENT_GENERATION_ROLLBACK_REJECTED"] = (
+        not reconnect(c, Proxy()) and c.local_state == "UNKNOWN"
     )
 
     return results
