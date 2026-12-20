@@ -2,6 +2,8 @@
 
 ## English public statements and explainers
 
+- [A Taiwan Team Built an AI Baby｜LIHUO FIRESEED BABY Story and Getting-Started Guide](FIRESEED_BABY_STORY_AND_START_GUIDE_EN.md)
+
 - [Can AI Get More Intelligent Without a Bigger Model? Taiwan Researcher Proposes a New Competitive Axis](AI_NEXT_COMPETITION_INTELLIGENCE_PER_COMPUTE_20261203_EN.md)
 
 - [AI Reliability May Have a Low-Cost Starting Point: Speak to AI Logically](AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201_EN.md)
