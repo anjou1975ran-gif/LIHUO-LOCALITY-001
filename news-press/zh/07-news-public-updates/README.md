@@ -49,3 +49,7 @@
 - [English｜The Second Story: What Comes Next in AI?](../../en/07-news-public-updates/US_WAVE_2_WHATS_NEXT_AI_MARKET_EN.md)
 
 - [English｜The Third Story: Why AI Leads to a Communications Revolution](../../en/07-news-public-updates/US_WAVE_3_WHY_AI_LEADS_TO_COMMUNICATION_REVOLUTION_EN.md)
+
+- [English｜The Fourth Story: You Think You Are Talking to AI, but What You Hold Is a Radio](../../en/07-news-public-updates/US_WAVE_4_WHAT_IS_AI_LLM_AS_RADIO_EN.md)
+
+- [English｜The Fifth Story: LIHUO Has Already Begun Building a New Era](../../en/07-news-public-updates/US_WAVE_5_LIHUO_NEW_AI_ERA_EN.md)
