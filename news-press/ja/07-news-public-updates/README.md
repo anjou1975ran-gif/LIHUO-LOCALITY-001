@@ -4,6 +4,9 @@
 
 ## 日本語資料
 
+- [彼は今日になって始めたのではない：台湾の研究者は自らの格言でどのようにAIに働きかけたのか](LIHUO_EIGHT_LINES_AI_REPAIR_STORY_20261201_JA.md)
+
+
 - [第四の物語：AIと話しているつもりでも、手にしているのはラジオかもしれない](FOURTH_WAVE_AI_REACTION_BODY_PLASMA_LLM_RADIO_JA.md)
 
 
