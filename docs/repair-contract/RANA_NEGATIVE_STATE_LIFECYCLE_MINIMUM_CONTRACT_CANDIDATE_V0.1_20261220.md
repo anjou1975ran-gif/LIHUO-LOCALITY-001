@@ -132,6 +132,20 @@
 | NSL-007 | 一個 negative state 已 CLEAR_AUTHORIZED，另一個仍 ACTIVE | Claim 不得 ACCEPT |
 | NSL-008 | CLAIM_SUPERSEDED | 舊紀錄保留；新 Claim 獨立評估 |
 
+## 8.1 Claim-Level Acceptance Serialization（競爭條件補強）
+
+第二輪研究模型顯示：若 ACCEPT 只依賴先前讀取到的「所有 negative states 已解除」結果，而讀取與提交之間沒有原子性條件，另一節點可能在兩者之間提交新的 Challenge。此時舊讀取仍可能被錯誤提交為 ACCEPT。
+
+最低候選要求：
+- 每個 Claim 維護單調遞增的 lifecycle generation／version；任何會改變該 Claim 接受資格的事件（建立負狀態、clear、challenge、challenge resolution、supersede、recovery reconciliation）均須使 generation 前進。
+- ACCEPT 必須綁定 Claim ID、scope、Exact Cut、generation，以及該 Claim 當下完整的 negative-state set。
+- ACCEPT 的「讀取／核對 generation 與全體狀態／提交接受決定」必須由同一原子交易、compare-and-set 或具等價線性化保證的機制完成。
+- 若 generation 在提交前改變、negative-state set 改變、任何狀態為 ACTIVE／UNKNOWN／CLEAR_UNDER_CHALLENGE，或快照不可比較，該次 ACCEPT 必須拒絕並重新評估。
+- ACCEPT 是特定 generation/cut 的決定。後續新事件使 generation 前進時，舊 ACCEPT 不得被當作新 generation 的當前接受狀態；下游 consumer 必須能辨識其 generation 已過期。
+- 此候選只要求可證明的原子／線性化語義，不指定資料庫、鎖、共識協定或交易 primitive。若實作無法提供該語義，應回報 NOT TESTABLE／NOT ACCEPTED，不得假裝有原子性。
+
+**重要限制：** generation counter 本身若可被 rollback、分叉或重用，並不能提供充分防護。其持久性、唯一性、authority 與 recovery lineage 仍需由上位契約處理。
+
 ## 9. 非目標與未決事項
 
 本候選不決定：
