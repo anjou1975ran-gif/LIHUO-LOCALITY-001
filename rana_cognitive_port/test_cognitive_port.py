@@ -682,7 +682,10 @@ class CognitivePortTests(unittest.TestCase):
             # The key and value share one budget; limit + 1 must fail.
             with self.assertRaisesRegex(PortError, "INTEGRITY_STRING_LIMIT"):
                 compute_integrity_ref({"k": "12345"})
-            # Individually-small nested values still exceed the aggregate budget.
+            # Multiple individually-small values aggregate across sibling fields.
+            with self.assertRaisesRegex(PortError, "INTEGRITY_STRING_LIMIT"):
+                compute_integrity_ref({"a": "12", "b": "123"})
+            # Individually-small nested keys and values still share one budget.
             with self.assertRaisesRegex(PortError, "INTEGRITY_STRING_LIMIT"):
                 compute_integrity_ref({"a": {"b": "1234"}})
         finally:
