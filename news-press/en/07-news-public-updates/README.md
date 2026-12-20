@@ -49,3 +49,5 @@ This section includes public statements, campaign materials, and research invita
 - [LIHUO｜AI WORLD: Five-Wave Global Announcement](LIHUO_AI_WORLD_FIVE_WAVE_CAMPAIGN_20261201_EN.md)
 
 - [The AI War Is Over!｜A Global Declaration on Logical Communication](AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201_EN.md)
+
+- [Dreams Can Create Wealth｜The Declaration of the Intelligence Economy V1.0](LIHUO_INTELLIGENCE_ECONOMY_DECLARATION_V1.0_20261201_EN.md)
