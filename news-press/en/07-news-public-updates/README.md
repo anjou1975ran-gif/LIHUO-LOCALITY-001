@@ -47,3 +47,5 @@ This section includes public statements, campaign materials, and research invita
 - [WE FIXED THE WORLD｜LIHUO's Global Declaration and Industry Outlook](LIHUO_WE_FIXED_THE_WORLD_20261201_EN.md)
 
 - [LIHUO｜AI WORLD: Five-Wave Global Announcement](LIHUO_AI_WORLD_FIVE_WAVE_CAMPAIGN_20261201_EN.md)
+
+- [The AI War Is Over!｜A Global Declaration on Logical Communication](AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201_EN.md)
