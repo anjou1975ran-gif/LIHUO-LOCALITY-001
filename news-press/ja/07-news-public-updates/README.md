@@ -4,6 +4,8 @@
 
 ## 日本語資料
 
+- [AIの次の波では、どの企業に注目すべきか？｜低コストな人間・機械通信市場](SECOND_WAVE_AI_NEXT_MARKET_LOW_COST_HUMAN_MACHINE_COMMUNICATION_JA.md)
+
 - [人類への第一声明](FIRST_STATEMENT_TO_HUMANITY_20261203_JA.md)
 - [RSS国際メディア向けブリーフ V1.0](FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203_JA.md)
 
