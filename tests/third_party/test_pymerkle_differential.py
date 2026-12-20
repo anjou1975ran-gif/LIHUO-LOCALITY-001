@@ -489,5 +489,30 @@ class PyMerkleDifferentialTests(unittest.TestCase):
         self.assertEqual(checked, 780)
 
 
+    def test_17_inclusion_algorithm_metadata_tampering_is_rejected(self):
+        proof = self.tree.prove_inclusion(4, 7)
+        wire = json.loads(json.dumps(proof.serialize()))
+        wire["metadata"]["algorithm"] = "sha512"
+        candidate = MerkleProof.deserialize(wire)
+        with self.assertRaises(InvalidProof):
+            verify_inclusion(
+                REF.hash_leaf(self.data[3]),
+                REF.merkle_tree_hash(self.data[:7]),
+                candidate, index=4, size=7, algorithm="sha256",
+            )
+
+    def test_18_consistency_algorithm_metadata_tampering_is_rejected(self):
+        proof = self.tree.prove_consistency(3, 7)
+        wire = json.loads(json.dumps(proof.serialize()))
+        wire["metadata"]["algorithm"] = "sha512"
+        candidate = MerkleProof.deserialize(wire)
+        with self.assertRaises(InvalidProof):
+            verify_consistency(
+                REF.merkle_tree_hash(self.data[:3]),
+                REF.merkle_tree_hash(self.data[:7]),
+                candidate, prior_size=3, later_size=7, algorithm="sha256",
+            )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
