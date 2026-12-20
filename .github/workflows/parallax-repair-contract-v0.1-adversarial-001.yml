@@ -9,12 +9,12 @@ permissions:
   contents: read
 jobs:
   adversarial:
-    name: PARALLAX Repair Contract (\${{ matrix.os }})
+    name: PARALLAX Repair Contract (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-22.04, ubuntu-24.04]
-    runs-on: \${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -35,10 +35,10 @@ jobs:
             ["snapshots/pr186/cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235"
             ["snapshots/pr186/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
           )
-          for path in "\${!expected[@]}"; do
+          for path in "${!expected[@]}"; do
             actual="$(git hash-object "$path")"
-            echo "$path expected=\${expected[$path]} actual=$actual"
-            test "$actual" = "\${expected[$path]}"
+            echo "$path expected=${expected[$path]} actual=$actual"
+            test "$actual" = "${expected[$path]}"
           done
       - name: Capture source SHA-256 before tests
         run: |
@@ -86,7 +86,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: parallax-repair-contract-\${{ matrix.os }}
+          name: parallax-repair-contract-${{ matrix.os }}
           path: |
             official-pr185.log
             attack-pr185.log
