@@ -52,6 +52,20 @@ def rfc_subproof_ranges(first_size: int, tree_size: int, offset: int = 0,
     )
 
 
+def aggregate_hash(target: tuple[int, int], source: dict[tuple[int, int], bytes]) -> bytes:
+    """Reconstruct a target subtree root from exact or finer-grained proof nodes."""
+    if target in source:
+        return source[target]
+    start, end = target
+    width = end - start
+    if width <= 1:
+        raise KeyError(target)
+    split = REF.largest_power_of_two_less_than(width)
+    left = aggregate_hash((start, start + split), source)
+    right = aggregate_hash((start + split, end), source)
+    return REF.hash_node(left, right)
+
+
 class PyMerkleDifferentialTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -95,8 +109,10 @@ class PyMerkleDifferentialTests(unittest.TestCase):
                 count += 1
         self.assertEqual(count, 820)
 
-    def test_03_consistency_proofs_cross_verify_both_directions(self):
+    def test_03_consistency_proofs_cross_verify_and_measure_reverse_compatibility(self):
         count = 0
+        reverse_compatible = 0
+        reverse_incompatible = 0
         for later_size in range(2, self.max_size + 1):
             later_entries = self.data[:later_size]
             later_root = REF.merkle_tree_hash(later_entries)
@@ -116,44 +132,55 @@ class PyMerkleDifferentialTests(unittest.TestCase):
                 rule, subset, py_ranges = _consistency_path_layout(
                     prior_size, later_size
                 )
-                # PyMerkle includes the complete prior root as an explicit
-                # path node when prior_size is a power of two. RFC 9162's
-                # SUBPROOF omits that node because the verifier already has
-                # first_root. Keep this representation difference explicit.
-                prior_is_power_of_two = (prior_size & (prior_size - 1)) == 0
-                prior_root_range = (0, prior_size)
-                rfc_expected_py_ranges = set(rfc_ranges)
-                if prior_is_power_of_two:
-                    rfc_expected_py_ranges.add(prior_root_range)
-                self.assertEqual(set(py_ranges), rfc_expected_py_ranges,
-                                 f"range coverage mismatch {prior_size}->{later_size}")
+                py_source = dict(zip(py_ranges, third_party.path))
 
-                rfc_by_range = dict(zip(rfc_ranges, rfc_path))
-                adapted_path = [
-                    prior_root if prior_is_power_of_two and r == prior_root_range
-                    else rfc_by_range[r]
-                    for r in py_ranges
+                # Third-party proof -> RFC verifier. PyMerkle may split an
+                # RFC subtree into finer nodes; aggregate those exact ranges
+                # with RFC node hashing before invoking the RFC verifier.
+                third_party_as_rfc = [
+                    aggregate_hash(r, py_source) for r in rfc_ranges
                 ]
-                adapted = ConsistencyProof(
-                    "sha256", True, later_size, prior_size,
-                    rule, subset, adapted_path,
-                )
-                verify_consistency(
-                    prior_root, later_root, adapted,
-                    prior_size=prior_size, later_size=later_size,
-                    algorithm="sha256",
-                )
-
-                third_party_by_range = dict(zip(py_ranges, third_party.path))
-                third_party_as_rfc = [third_party_by_range[r] for r in rfc_ranges]
                 self.assertEqual(third_party_as_rfc, rfc_path,
-                                 f"proof node mismatch {prior_size}->{later_size}")
+                                 f"third-party proof differs from RFC {prior_size}->{later_size}")
                 self.assertTrue(REF.verify_consistency_proof(
                     prior_size, later_size, prior_root, later_root,
                     third_party_as_rfc,
                 ))
+
+                # RFC proof -> PyMerkle verifier is only possible when the
+                # RFC proof contains enough granularity to reconstruct every
+                # PyMerkle path node. Do not invent hashes or use tree internals
+                # to fill missing proof material; measure incompatible layouts.
+                rfc_source = dict(zip(rfc_ranges, rfc_path))
+                prior_is_power_of_two = (prior_size & (prior_size - 1)) == 0
+                if prior_is_power_of_two:
+                    rfc_source[(0, prior_size)] = prior_root
+                try:
+                    adapted_path = [aggregate_hash(r, rfc_source) for r in py_ranges]
+                except KeyError:
+                    reverse_incompatible += 1
+                else:
+                    adapted = ConsistencyProof(
+                        "sha256", True, later_size, prior_size,
+                        rule, subset, adapted_path,
+                    )
+                    verify_consistency(
+                        prior_root, later_root, adapted,
+                        prior_size=prior_size, later_size=later_size,
+                        algorithm="sha256",
+                    )
+                    reverse_compatible += 1
                 count += 1
+
         self.assertEqual(count, 780)
+        self.assertEqual(reverse_compatible + reverse_incompatible, 780)
+        self.assertGreater(reverse_compatible, 0)
+        print(
+            f"consistency_cases={count}; "
+            f"third_party_to_rfc=780/780; "
+            f"rfc_to_third_party_compatible={reverse_compatible}; "
+            f"rfc_to_third_party_incompatible_layouts={reverse_incompatible}"
+        )
 
     def test_04_third_party_inclusion_verifier_rejects_tampered_node(self):
         size, index0 = 7, 2
