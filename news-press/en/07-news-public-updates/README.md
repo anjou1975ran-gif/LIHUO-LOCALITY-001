@@ -2,6 +2,8 @@
 
 ## English public statements and explainers
 
+- [Can AI Get More Intelligent Without a Bigger Model? Taiwan Researcher Proposes a New Competitive Axis](AI_NEXT_COMPETITION_INTELLIGENCE_PER_COMPUTE_20261203_EN.md)
+
 - [AI Reliability May Have a Low-Cost Starting Point: Speak to AI Logically](AI_LOGICAL_COMMUNICATION_ACADEMIC_SUPPORT_GLOBAL_20261201_EN.md)
 
 - [The Fifth Story: LIHUO Has Already Begun Building a New Era](FIFTH_WAVE_LIHUO_AI_NEW_WORLD_EN.md)
