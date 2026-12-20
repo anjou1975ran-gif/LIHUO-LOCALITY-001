@@ -1,0 +1,55 @@
+{
+  "status": "DIAGNOSTIC_CANDIDATE_NOT_NORMATIVE",
+  "vectors": [
+    {
+      "id": "V01_UTF16_VS_CODEPOINT_KEY_ORDER",
+      "raw_json": "{\"\\uE000\":1,\"\\uD800\\uDC00\":2}",
+      "python_candidate": "{\"\\uE000\":1,\"𐀀\":2}",
+      "ecmascript_jcs_style_candidate": "{\"𐀀\":2,\"\\uE000\":1}",
+      "question": "Code-point or UTF-16 code-unit key ordering?"
+    },
+    {
+      "id": "V02_NUMBER_RENDERING",
+      "raw_json": "[1e-6,1e-7,-0.0,1e20,1e21]",
+      "python_candidate": "[1e-06,1e-07,-0.0,1e+20,1e+21]",
+      "ecmascript_jcs_style_candidate": "[0.000001,1e-7,0,100000000000000000000,1e+21]",
+      "question": "Which number domain and serialization?"
+    },
+    {
+      "id": "V03_DUPLICATE_KEYS",
+      "raw_json": "{\"a\":1,\"a\":2}",
+      "default_map_result": "{\"a\":2}",
+      "question": "Reject duplicates before map acceptance?"
+    },
+    {
+      "id": "V04_LONE_SURROGATE",
+      "raw_json": "\"\\uD800\"",
+      "question": "Which Unicode validity rule and rejection stage?"
+    },
+    {
+      "id": "V05_NORMALIZATION",
+      "raw_json_pair": [
+        "\"\\u00e9\"",
+        "\"e\\u0301\""
+      ],
+      "question": "Prohibit normalization or define a versioned normalization form?"
+    },
+    {
+      "id": "V06_PROFILE_FRAMING",
+      "tuple_a": [
+        "a",
+        "bc",
+        "sha256",
+        "payload"
+      ],
+      "tuple_b": [
+        "ab",
+        "c",
+        "sha256",
+        "payload"
+      ],
+      "naive_concatenation": "abcsha256payload",
+      "question": "Which injective envelope and domain separation?"
+    }
+  ]
+}
