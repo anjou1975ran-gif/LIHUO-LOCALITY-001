@@ -10,11 +10,13 @@ This is a research test harness, not a production integration.
 from __future__ import annotations
 
 import importlib.util
+import json
 import pathlib
 import unittest
 
 from pymerkle import (
     InmemoryTree,
+    MerkleProof,
     InclusionProof,
     ConsistencyProof,
     verify_inclusion,
@@ -218,6 +220,70 @@ class PyMerkleDifferentialTests(unittest.TestCase):
                 old_root, new_root, malformed,
                 prior_size=prior_size, later_size=later_size,
                 algorithm="sha256",
+            )
+
+
+    def test_06_inclusion_and_consistency_json_serialization_round_trip(self):
+        # Exercise the actual JSON boundary, not only in-memory dict copying.
+        inclusion_size, inclusion_index0 = 7, 3
+        inclusion_leaf = REF.hash_leaf(self.data[inclusion_index0])
+        inclusion_root = REF.merkle_tree_hash(self.data[:inclusion_size])
+        inclusion = self.tree.prove_inclusion(inclusion_index0 + 1, inclusion_size)
+        inclusion_wire = json.loads(json.dumps(inclusion.serialize()))
+        inclusion_copy = MerkleProof.deserialize(inclusion_wire)
+        self.assertIsInstance(inclusion_copy, InclusionProof)
+        self.assertEqual(inclusion_copy.serialize(), inclusion_wire)
+        verify_inclusion(
+            inclusion_leaf, inclusion_root, inclusion_copy,
+            index=inclusion_index0 + 1, size=inclusion_size, algorithm="sha256",
+        )
+
+        prior_size, later_size = 3, 7
+        prior_root = REF.merkle_tree_hash(self.data[:prior_size])
+        later_root = REF.merkle_tree_hash(self.data[:later_size])
+        consistency = self.tree.prove_consistency(prior_size, later_size)
+        consistency_wire = json.loads(json.dumps(consistency.serialize()))
+        consistency_copy = MerkleProof.deserialize(consistency_wire)
+        self.assertIsInstance(consistency_copy, ConsistencyProof)
+        self.assertEqual(consistency_copy.serialize(), consistency_wire)
+        verify_consistency(
+            prior_root, later_root, consistency_copy,
+            prior_size=prior_size, later_size=later_size, algorithm="sha256",
+        )
+
+    def test_07_deserializer_rejects_malformed_or_oversized_proof_payloads(self):
+        proof = self.tree.prove_inclusion(4, 7)
+        valid = proof.serialize()
+
+        bad_hex = json.loads(json.dumps(valid))
+        bad_hex["path"][0] = "not-hex"
+        with self.assertRaises(InvalidProof):
+            MerkleProof.deserialize(bad_hex)
+
+        too_long = json.loads(json.dumps(valid))
+        too_long["path"] = ["00" * 32] * 129
+        with self.assertRaises(InvalidProof):
+            MerkleProof.deserialize(too_long)
+
+        wrong_type = json.loads(json.dumps(valid))
+        wrong_type["type"] = "unknown-proof-kind"
+        with self.assertRaises(InvalidProof):
+            MerkleProof.deserialize(wrong_type)
+
+        wrong_subclass = self.tree.prove_consistency(3, 7).serialize()
+        with self.assertRaises(InvalidProof):
+            InclusionProof.deserialize(wrong_subclass)
+
+    def test_08_deserialized_proof_metadata_tampering_is_rejected(self):
+        proof = self.tree.prove_inclusion(4, 7)
+        wire = json.loads(json.dumps(proof.serialize()))
+        wire["metadata"]["index"] = 5
+        tampered = MerkleProof.deserialize(wire)
+        leaf = REF.hash_leaf(self.data[3])
+        root = REF.merkle_tree_hash(self.data[:7])
+        with self.assertRaises(InvalidProof):
+            verify_inclusion(
+                leaf, root, tampered, index=4, size=7, algorithm="sha256",
             )
 
 
