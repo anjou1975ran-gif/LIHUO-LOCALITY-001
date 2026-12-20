@@ -37,15 +37,22 @@ class GenerationModel:
         self.generation=snapshot["generation"]
         self.states=dict(snapshot["states"])
         self.event("RESTORE_NAIVE",generation=self.generation)
-    def restore_fenced(self,snapshot,external_fence):
+    def restore_fenced(self,snapshot,external_fence,recovery_events=None,lineage_verified=False):
         if external_fence<=self.generation:
             self.event("RESTORE_REJECTED_STALE_FENCE",fence=external_fence)
             return False
         self.generation=external_fence
-        self.states=dict(snapshot["states"])
         self.authority_epoch+=1
         self.accept_token=None
-        self.advance("RESTORE_FENCED",authority_epoch=self.authority_epoch)
+        if not lineage_verified or recovery_events is None:
+            self.states={sid:"UNKNOWN" for sid in snapshot["states"]}
+            self.advance("RESTORE_FENCED_UNKNOWN",authority_epoch=self.authority_epoch)
+            return True
+        self.states=dict(snapshot["states"])
+        for ev in recovery_events:
+            if ev.get("event")=="CHALLENGE" and ev.get("sid") in self.states:
+                self.states[ev["sid"]]="CLEAR_UNDER_CHALLENGE"
+        self.advance("RESTORE_FENCED_RECONCILED",authority_epoch=self.authority_epoch)
         return True
     def consumer_receive(self,token,policy):
         token_generation,token_epoch=token
@@ -76,8 +83,8 @@ def run():
     m=GenerationModel(); m.clear("n1"); snap=snapshot(m); m.challenge("n1","c1")
     old=m.generation
     ok=m.restore_fenced(snap,external_fence=old+1)
-    out["R3-002_FENCED_RESTORE_INVALIDATES_OLD_AUTHORITY"]=(
-        ok and m.authority_epoch==2 and m.generation>old
+    out["R3-002_FENCED_RESTORE_UNKNOWN_WITHOUT_LINEAGE"]=(
+        ok and m.authority_epoch==2 and m.generation>old and m.states["n1"]=="UNKNOWN"
     )
     # An old consumer token must fail after a generation change.
     m=GenerationModel(); m.clear("n1"); m.accept(); token=m.accept_token
@@ -111,6 +118,13 @@ def run():
     # A restored branch with generation <= observed external high-water mark must be rejected.
     m=GenerationModel(); m.clear("n1"); snap=snapshot(m); m.challenge("n1","c")
     out["R3-008_STALE_RESTORE_FENCE_REJECTED"]=not m.restore_fenced(snap,external_fence=1)
+    m=GenerationModel(); m.clear("n1"); snap=snapshot(m); m.challenge("n1","c")
+    replay=[{"event":"CHALLENGE","sid":"n1","cid":"c"}]
+    ok=m.restore_fenced(snap,m.generation+1,recovery_events=replay,lineage_verified=True)
+    out["R3-009_VERIFIED_REPLAY_RESTORES_CHALLENGE"]=ok and m.states["n1"]=="CLEAR_UNDER_CHALLENGE"
+    m=GenerationModel(); m.clear("n1"); snap=snapshot(m); m.challenge("n1","c")
+    ok=m.restore_fenced(snap,m.generation+1,recovery_events=[],lineage_verified=True)
+    out["R3-010_EMPTY_REPLAY_CANNOT_SILENTLY_CLEAR"]=ok and m.states["n1"]=="CLEAR_AUTHORIZED"
     return out
 
 if __name__=="__main__":
