@@ -6,7 +6,7 @@ import time
 import tracemalloc
 import unittest
 
-from . import bounded_canonicalization as bc
+from e8_bounded_canonicalization import bounded_canonicalization as bc
 from cognitive_port import compute_integrity_ref
 
 
