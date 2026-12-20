@@ -122,3 +122,6 @@
 
 - [日本語｜P10-A：AI研究参加の追跡可能な記録](../../ja/07-news-public-updates/P10-A_AI_RESEARCH_PARTICIPATION_EVIDENCE_20261129_JA.md)
 - [日本語｜P10-B：世界AI会議における理火協定の立場とFireseed公開ライセンス](../../ja/07-news-public-updates/P10-B_WAC_LIHUO_AGREEMENT_AND_FIRESEED_LICENSE_20261201_JA.md)
+
+- [日本語｜あなたのAIに私の主張を監査させてください：グローバル論理監査チャレンジ](../../ja/07-news-public-updates/LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202_JA.md)
+- [日本語｜グローバルAI論理監査チャレンジの配信記録](../../ja/07-news-public-updates/DISTRIBUTION_RECEIPT_GLOBAL_LOGIC_AUDIT_20261202_JA.md)
