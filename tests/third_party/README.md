@@ -71,3 +71,16 @@ The seven-leaf digest values are project-pinned deterministic fixtures using the
 - An earlier run [50649335372](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50649335372) failed because the test source commit triggered before the workflow commit installed Hypothesis. The subsequent pinned-dependency run passed; the failure is retained as CI ordering evidence.
 
 Scope remains limited: not complete fuzzing, not security audit, not production approval.
+
+
+
+## V0.5 ConsistencyProof property mutation run
+
+- Run: [50649651275](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50649651275) — SUCCESS.
+- Commit: `d7435501385763c8a7bfdcfdc3c7ae9f09751d1d`.
+- RFC reference suite: 23/23 PASS; PyMerkle differential/property suite: 12/12 PASS.
+- Four deterministic Hypothesis classes: 250 deserializer payloads, 250 Inclusion digest/index mutations, 300 Consistency rule/subset/path mutations, 200 Consistency prior_size mutations (1,000 generated examples total).
+- Existing root/inclusion/consistency differential results retained: 40 roots; 820 inclusion; 780 third-party consistency proofs accepted by RFC verifier; reverse conversion 419 compatible / 361 incompatible layouts.
+- Earlier run [50649571327](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50649571327) hit Hypothesis filter-too-much health check due to an over-broad generated index range. Replaced with fixed valid fixture index; final run passes. Failure retained.
+
+Fuzzing remains limited to a fixed 3→7 consistency fixture for the new ConsistencyProof mutations. Not a complete fuzzing campaign, security audit, or production approval.
