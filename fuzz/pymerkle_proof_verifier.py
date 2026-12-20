@@ -120,6 +120,10 @@ def _decode_hex(value) -> bytes:
 
 def _verify_inclusion(proof: InclusionProof, envelope: dict) -> tuple[bool, bool]:
     metadata = proof.get_metadata()
+    # This harness's independent RFC oracle and envelope roots are SHA-256
+    # only. Reject mutated algorithm metadata before comparing verifiers.
+    if metadata.get("algorithm", "").lower().replace("-", "_") != "sha256":
+        return False, False
     index = metadata["index"]
     size = metadata["size"]
     if not isinstance(index, int) or not isinstance(size, int):
@@ -149,6 +153,10 @@ def _verify_inclusion(proof: InclusionProof, envelope: dict) -> tuple[bool, bool
 
 def _verify_consistency(proof: ConsistencyProof, envelope: dict) -> tuple[bool, bool]:
     metadata = proof.get_metadata()
+    # The RFC oracle, generated roots and digest decoder below are SHA-256
+    # fixtures. A mutated algorithm identifier is outside this comparison.
+    if metadata.get("algorithm", "").lower().replace("-", "_") != "sha256":
+        return False, False, "unsupported algorithm for SHA-256 oracle"
     prior_size = metadata["prior_size"]
     later_size = metadata["size"]
     if not isinstance(prior_size, int) or not isinstance(later_size, int):
