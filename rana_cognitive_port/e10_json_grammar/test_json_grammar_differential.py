@@ -107,9 +107,14 @@ class JsonGrammarDifferentialTests(unittest.TestCase):
                     msg=f"preflight/parser acceptance mismatch for {raw!r}",
                 )
                 if oracle_ok:
+                    oracle_payload = json.dumps(
+                        oracle_value, ensure_ascii=False, sort_keys=True,
+                        separators=(",", ":"), allow_nan=False,
+                    ).encode("utf-8")
+                    oracle_digest = "sha256:" + hashlib.sha256(oracle_payload).hexdigest()
                     self.assertEqual(
                         candidate_digest,
-                        compute_integrity_ref(oracle_value),
+                        oracle_digest,
                         msg=f"digest mismatch for {raw!r}",
                     )
                     accepted += 1
