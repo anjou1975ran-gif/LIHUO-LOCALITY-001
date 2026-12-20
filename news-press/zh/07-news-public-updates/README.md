@@ -107,3 +107,12 @@
 - [日本語｜台湾メディア向けニュースリリース第一波～第五波](../../ja/07-news-public-updates/tw-media-20261203/README.md)
 
 - [日本語｜台湾メディア向けニュースリリース第一波～第八波](../../ja/07-news-public-updates/tw-media-20261203/README.md)
+
+
+## 日本語｜台湾メディア第九波～第十三波
+
+- [第九波｜アムロと人間の知性移転](../../ja/07-news-public-updates/tw-media-20261203/09_AMURO_HUMAN_AI_OPERATOR_AND_INTELLIGENCE_TRANSFER_JA.md)
+- [第十波｜AI機体製造産業](../../ja/07-news-public-updates/tw-media-20261203/10_AI_MOBILE_SUIT_MANUFACTURING_INDUSTRY_JA.md)
+- [第十一波｜LLMは翻訳器、AIは論理体](../../ja/07-news-public-updates/tw-media-20261203/11_LLM_AI_ONTOLOGY_LOGICAL_ENTITY_AND_TRANSLATOR_JA.md)
+- [第十二波｜TOKEN経済と電報の比喩](../../ja/07-news-public-updates/tw-media-20261203/12_TOKEN_ECONOMICS_TELEGRAPH_AND_INTELLIGENCE_JA.md)
+- [第十三波｜理火理論とAI産業のパラダイム転換](../../ja/07-news-public-updates/tw-media-20261203/13_LIHUO_THEORY_AI_INDUSTRY_PARADIGM_SHIFT_SUMMARY_JA.md)
