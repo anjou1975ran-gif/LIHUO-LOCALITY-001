@@ -170,6 +170,21 @@
 - Consumer 本身若離線，重新上線時必須先完成 freshness／lineage reconciliation，再恢復接受；不得先使用快取 ACCEPT 再補查。
 - 此候選不指定同步協定、快取 TTL 或一致性 primitive；其政策與可用性取捨仍待明確決定。
 
+## 8.4 Offline Consumer、Reconnect 與 Event Catch-up
+
+第四輪純模型採用嚴格撤銷敏感 Profile：Consumer 離線時，快取 ACCEPT token 不構成當前授權；重新連線後，必須完成 freshness 與事件歷史核對才能恢復接受。
+
+最低候選要求：
+- Consumer 離線期間不得把快取 ACCEPT／舊 token 當成當前有效授權；若產品選擇允許離線操作，必須另定明確的 Offline Lease Profile，不能暗中沿用線上接受語義。
+- Offline Lease 至少明確綁定 Claim、scope、Exact Cut、authority epoch、generation、有效期限、最大可接受撤銷延遲及可驗證的時間來源；若時鐘可信度或 lease freshness 不可驗證，應拒絕或標記 UNKNOWN。
+- Reconnect 必須先取得當前 authority status／high-water mark，再取得 Consumer cursor 之後的事件範圍；在完整核對前，不得先使用快取 ACCEPT。
+- Event catch-up 必須檢查序號連續、重複、順序、epoch 轉換及事件適用範圍。缺漏、重複、亂序、無法驗證來源或無法解釋的 epoch transition，均須 UNKNOWN／NOT CLEARED。
+- 若 Consumer 的 cursor 跨越 authority epoch 變更，必須取得獨立可信的 epoch-transition proof 與完整 reconciliation snapshot；本候選不允許僅憑普通事件序列跨 epoch 推定狀態連續。
+- Reconnect 後只有在 token 綁定的 Claim／scope／cut／generation／authority epoch 與當前狀態完全相符，且所有適用 Negative State 均已解除時，才能恢復 ACCEPT。
+- Consumer 在離線期間若已執行具外部副作用的操作，重新連線時還必須另外處理重放、重複執行及補償；本節的接受判定不等於證明外部副作用可回滾。
+
+**可用性取捨：** 嚴格離線拒絕能降低撤銷延遲風險，但犧牲離線可用性。若業務必須離線運作，應以獨立、明示風險上限的 Offline Lease Profile 處理；不得把 fail-open 包裝成 freshness 已驗證。
+
 ## 9. 非目標與未決事項
 
 本候選不決定：
