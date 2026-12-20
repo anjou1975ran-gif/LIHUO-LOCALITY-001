@@ -159,3 +159,6 @@ Fuzzing remains limited to a fixed 3→7 consistency fixture for the new Consist
 - Reviewed pinned PyMerkle v7.0.0 source at \`pymerkle/backends/sqlite.py\`: SQLite schema stores \`id\`, \`entry\`, \`hash\`, but no algorithm identity; constructor accepts the caller-supplied algorithm on each reopen. The backend explicitly documents shared-thread use guarded by its synchronized tree lock.
 - Source also confirms \`append_entries\` wraps the complete batch in a SQLite transaction, and rejects non-bytes entries during chunk hashing; the rollback test exercises this documented atomicity contract.
 - Re-triggering the isolated test workflow from this README change. No result is assumed until logs are inspected.
+
+
+- Harness self-review correction: concurrent append test no longer assumes thread submission order equals SQLite commit order. It now verifies all 64 unique entries are present, reads the actual persisted order, and compares the RFC 9162 root against that order. This prevents a valid scheduler interleaving from becoming a false failure.
