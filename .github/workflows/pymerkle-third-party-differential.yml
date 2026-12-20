@@ -24,12 +24,10 @@ jobs:
     steps:
       - name: Checkout isolated test branch
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Record runner and dependency evidence
         shell: bash
         run: |
@@ -37,39 +35,33 @@ jobs:
           python --version | tee runner-environment.log
           uname -a | tee -a runner-environment.log
           python -m pip --version | tee -a runner-environment.log
-
       - name: Install pinned third-party implementation
         run: python -m pip install --disable-pip-version-check --no-input "pymerkle==7.0.0" "hypothesis==6.100.1"
-
       - name: Record installed dependencies
         shell: bash
         run: |
           set -euo pipefail
           python -m pip show pymerkle hypothesis | tee dependency-packages.log
           python -m pip freeze | tee pip-freeze.log
-
       - name: Compile both test sources
         run: |
           python -m py_compile tests/third_party/rfc9162_merkle_reference.py
           python -m py_compile tests/third_party/test_pymerkle_differential.py
-
       - name: Run RFC 9162 reference suite
         shell: bash
         run: |
           set -o pipefail
           python tests/third_party/rfc9162_merkle_reference.py 2>&1 | tee rfc9162-reference-tests.log
-
       - name: Run PyMerkle third-party differential suite
         shell: bash
         run: |
           set -o pipefail
           python tests/third_party/test_pymerkle_differential.py 2>&1 | tee pymerkle-differential-tests.log
-
       - name: Upload immutable run evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pymerkle-third-party-differential-${{ github.sha }}
+          name: pymerkle-third-party-differential-\${{ github.sha }}
           path: |
             runner-environment.log
             dependency-packages.log
@@ -79,7 +71,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
-
   coverage_guided_fuzz:
     name: Atheris proof deserializer fuzz (Python 3.11)
     runs-on: ubuntu-latest
@@ -87,40 +78,75 @@ jobs:
     steps:
       - name: Checkout isolated test branch
         uses: actions/checkout@v4
-
       - name: Set up Python 3.11 for Atheris compatibility
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
       - name: Install pinned fuzz dependencies
         run: python -m pip install --disable-pip-version-check --no-input "pymerkle==7.0.0" "atheris==2.3.0"
-
       - name: Record fuzz runtime
         shell: bash
         run: |
           set -euo pipefail
           python --version | tee atheris-environment.log
           python -m pip show pymerkle atheris | tee atheris-dependencies.log
-
       - name: Compile Atheris target
         run: python -m py_compile fuzz/pymerkle_proof_deserializer.py
-
       - name: Run bounded coverage-guided fuzz campaign
         shell: bash
         run: |
           set -o pipefail
           python fuzz/pymerkle_proof_deserializer.py 2>&1 | tee atheris-fuzz.log
-
       - name: Upload Atheris corpus and run evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: atheris-proof-deserializer-${{ github.sha }}
+          name: atheris-proof-deserializer-\${{ github.sha }}
           path: |
             atheris-environment.log
             atheris-dependencies.log
             atheris-fuzz.log
             atheris-corpus/**
+          if-no-files-found: warn
+          retention-days: 90
+
+  verifier_coverage_guided_fuzz:
+    name: Atheris verifier differential fuzz (Python 3.11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated test branch
+        uses: actions/checkout@v4
+      - name: Set up Python 3.11 for Atheris compatibility
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned verifier fuzz dependencies
+        run: python -m pip install --disable-pip-version-check --no-input "pymerkle==7.0.0" "atheris==2.3.0"
+      - name: Record verifier fuzz runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          python --version | tee verifier-fuzz-environment.log
+          python -m pip show pymerkle atheris | tee verifier-fuzz-dependencies.log
+      - name: Compile RFC reference and verifier fuzz target
+        run: |
+          python -m py_compile tests/third_party/rfc9162_merkle_reference.py
+          python -m py_compile fuzz/pymerkle_proof_verifier.py
+      - name: Run multi-layout verifier differential campaign
+        shell: bash
+        run: |
+          set -o pipefail
+          python fuzz/pymerkle_proof_verifier.py 2>&1 | tee verifier-fuzz.log
+      - name: Upload verifier corpus and run evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atheris-verifier-differential-\${{ github.sha }}
+          path: |
+            verifier-fuzz-environment.log
+            verifier-fuzz-dependencies.log
+            verifier-fuzz.log
+            atheris-verifier-corpus/**
           if-no-files-found: warn
           retention-days: 90
