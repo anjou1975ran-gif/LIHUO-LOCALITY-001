@@ -7,6 +7,10 @@
 - [AI戦争は終わった！計算資源を増やさずにAI活用を改善する道](global-ai-war/ja.md)
 - [AIとは何か。なぜ誤り、私たちは論理的にどう協働できるのか](global-explainer/ja.md)
 
+## 日本語資料
+
+- [第三の物語：LLMは人間と機械の翻訳器](THIRD_WAVE_LLM_AS_HUMAN_MACHINE_TRANSLATOR_COMMUNICATION_JA.md)
+
 ## 中国語原典と他言語版
 
 - [繁体字中国語のニュース・公共動向](../../zh/07-news-public-updates/README.md)
