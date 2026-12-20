@@ -632,6 +632,27 @@ class CognitivePortTests(unittest.TestCase):
         finally:
             ExplosiveString.armed = False
 
+    def test_equipment_availability_rejects_string_subclass_key_before_get(self):
+        class ExplosiveString(str):
+            armed = False
+            def __hash__(self):
+                return hash("state")
+            def __eq__(self, other):
+                if type(self).armed:
+                    raise AssertionError("untrusted availability key equality must not execute")
+                return False
+
+        value = equipment()
+        availability = {ExplosiveString("untrusted"): "payload", "state": "AVAILABLE"}
+        value["availability"] = availability
+        ExplosiveString.armed = True
+        try:
+            with self.assertRaisesRegex(PortError, "INVALID_AVAILABILITY"):
+                validate_equipment_descriptor(value)
+        finally:
+            ExplosiveString.armed = False
+
+
 
 
     def test_integrity_rejects_nested_dict_subclass_view_override(self):
