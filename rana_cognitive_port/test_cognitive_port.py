@@ -903,5 +903,30 @@ class CognitivePortTests(unittest.TestCase):
             compute_integrity_ref(value)
 
 
+    def test_grant_snapshot_rejects_string_subclass_key_before_set_equality(self):
+        class ExplosiveString(str):
+            armed = False
+            def __hash__(self):
+                return hash("actor_id")
+            def __eq__(self, other):
+                if type(self).armed:
+                    raise AssertionError("untrusted grant key equality must not execute")
+                return False
+
+        snapshot = grant()
+        snapshot.pop("actor_id")
+        snapshot[ExplosiveString("untrusted")] = "payload"
+        snapshot["actor_id"] = "actor-a"
+        ExplosiveString.armed = True
+        try:
+            self.assertFalse(grant_allows(
+                snapshot, actor_id="actor-a", resource_ref="math.formal@1.0.0",
+                action="DISCOVER", data_domain="PROJECT_SCOPED",
+                data_scope="project-1", destination="SELF", now_ms=1000,
+            ))
+        finally:
+            ExplosiveString.armed = False
+
+
 if __name__ == "__main__":
     unittest.main()
