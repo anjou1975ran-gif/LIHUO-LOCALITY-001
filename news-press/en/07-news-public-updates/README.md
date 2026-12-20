@@ -51,3 +51,9 @@ This section includes public statements, campaign materials, and research invita
 - [The AI War Is Over!｜A Global Declaration on Logical Communication](AI_WAR_IS_OVER_LOGIC_DIALOGUE_GLOBAL_DECLARATION_20261201_EN.md)
 
 - [Dreams Can Create Wealth｜The Declaration of the Intelligence Economy V1.0](LIHUO_INTELLIGENCE_ECONOMY_DECLARATION_V1.0_20261201_EN.md)
+
+- [A Taiwan-Built AI You Can Raise Yourself｜LIHUO Fireseed Baby Media Introduction](US_WAVE_1_LIHUO_FIRESEED_BABY_INTRODUCTION_EN.md)
+
+- [Why Can a Brilliant AI Make Such Basic Mistakes?｜Try This Simple Test](WHY_AI_CAN_SOUND_RIGHT_AND_BE_WRONG_20261203_EN.md)
+
+- [From Telegraph to Smartphone｜The Future of Low-Cost Human–AI Communication](LIHUO_MISCELLANY_TELEGRAPH_TO_MOBILE_20261130_EN.md)
