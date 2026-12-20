@@ -162,3 +162,8 @@ Fuzzing remains limited to a fixed 3→7 consistency fixture for the new Consist
 
 
 - Harness self-review correction: concurrent append test no longer assumes thread submission order equals SQLite commit order. It now verifies all 64 unique entries are present, reads the actual persisted order, and compares the RFC 9162 root against that order. This prevents a valid scheduler interleaving from becoming a false failure.
+
+
+- Added SQLite cache lifecycle test \`test_28\`: warm a 256-leaf cached subroot, verify cache hit, append leaf 257, compare root with independent RFC 9162 reference, clear cache, and verify the root remains identical.
+- Source commit: \`eeebf93524877aeece5a74341ac00be5492343f6\`.
+- The SQLite suite still requires a successful Actions run and inspected logs; source presence is not execution evidence.
