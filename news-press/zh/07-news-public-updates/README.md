@@ -36,3 +36,6 @@
 
 - [English｜YOUR BABY AI CAN TAKE THE CHALLENGE!](../../en/07-news-public-updates/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201_EN.md)
 - [日本語｜あなたの手元のBaby AIが、チャレンジに参加できます！](../../ja/07-news-public-updates/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201_JA.md)
+
+- [English｜GLOBAL AI LOGIC AUDIT PROMPT V1.0](../../en/07-news-public-updates/GLOBAL_AI_LOGIC_AUDIT_PROMPT_V1.0_20261202_EN.md)
+- [日本語｜GLOBAL AI LOGIC AUDIT PROMPT V1.0](../../ja/07-news-public-updates/GLOBAL_AI_LOGIC_AUDIT_PROMPT_V1.0_20261202_JA.md)
