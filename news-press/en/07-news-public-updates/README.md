@@ -57,3 +57,7 @@ This section includes public statements, campaign materials, and research invita
 - [Why Can a Brilliant AI Make Such Basic Mistakes?｜Try This Simple Test](WHY_AI_CAN_SOUND_RIGHT_AND_BE_WRONG_20261203_EN.md)
 
 - [From Telegraph to Smartphone｜The Future of Low-Cost Human–AI Communication](LIHUO_MISCELLANY_TELEGRAPH_TO_MOBILE_20261130_EN.md)
+
+- [The Second Story｜What Comes Next in AI—and Which Companies Should We Watch?](US_WAVE_2_WHATS_NEXT_AI_MARKET_EN.md)
+
+- [The Third Story｜Why Did an AI Discussion Become a Communications Revolution?](US_WAVE_3_WHY_AI_LEADS_TO_COMMUNICATION_REVOLUTION_EN.md)
