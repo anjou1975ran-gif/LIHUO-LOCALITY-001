@@ -136,6 +136,20 @@ class GH001ResourceAudit(unittest.TestCase):
         with self.assertRaisesRegex(cp.PortError, "INTEGRITY_NON_JSON_VALUE"):
             cp.compute_integrity_ref({"x": DictSubclass(a=1)})
 
+    def test_12_canonical_digest_matches_independent_reference(self):
+        descriptor = {
+            "z": [1, True, None, "é"],
+            "a": {"inner": "value"},
+            "integrity_ref": "excluded-from-digest",
+        }
+        canonical = {k: v for k, v in descriptor.items() if k != "integrity_ref"}
+        payload = json.dumps(
+            canonical, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":"), allow_nan=False,
+        ).encode("utf-8")
+        expected = "sha256:" + hashlib.sha256(payload).hexdigest()
+        self.assertEqual(cp.compute_integrity_ref(descriptor), expected)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
