@@ -48,6 +48,10 @@
 
 - [AI の修復では、未知を保持し、結論を再検討できるようにする](reliability-and-logic/repair_ai_preserve_unknown_reopen_conclusions_JA.md)
 
+## 日本語資料｜社会とガバナンス
+
+- [人間と AI の協働は能力を広げるが、人間の責任を移転しない](society-and-governance/human_ai_cooperation_expands_capability_without_transferring_human_responsibility_JA.md)
+
 ## 他の論点群
 
 仕事と運用者、人間と AI のコミュニケーション、知能と計算資源、信頼性と論理、社会とガバナンスに関する記事は、中国語原典と英語版の対応関係を確認しながら順次追加します。未翻訳の記事を日本語版が存在するものとして表示しません。
