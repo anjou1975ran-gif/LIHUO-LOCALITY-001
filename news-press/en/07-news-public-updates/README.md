@@ -69,3 +69,9 @@ This section includes public statements, campaign materials, and research invita
 - [Distribution Receipt｜Global AI Logic Audit Challenge](DISTRIBUTION_RECEIPT_GLOBAL_LOGIC_AUDIT_20261202_EN.md)
 
 - [Let Your AI Audit My Claim｜A Global, Low-Cost Logic Challenge](LET_AI_AUDIT_MY_CLAIM_GLOBAL_LOGIC_CHALLENGE_20261202_EN.md)
+
+- [Taiwan Announces a New AI Ontology｜AI Is a Logical Entity; LLM Is the Human–AI Communication Interface](TAIWAN_ANNOUNCES_NEW_AI_ONTOLOGY_AI_LOGICAL_ENTITY_LLM_COMMUNICATION_INTERFACE_20261203_EN.md)
+
+- [P10-A｜Traceable Record of AI Research Participation](P10-A_AI_RESEARCH_PARTICIPATION_EVIDENCE_20261129_EN.md)
+
+- [Taiwan RSS Media Brief V1.0｜AI Intelligence Black Box Thesis](TAIWAN_INTELLIGENCE_BLACK_BOX_MEDIA_BRIEF_20261203_EN.md)
