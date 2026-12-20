@@ -37,7 +37,7 @@ class ParallaxIncrement018E3(unittest.TestCase):
 
         self.assertTrue(digest.startswith("sha256:"))
         self.assertGreater(len(captured["payload"]), 4 * 100)
-        self.assertEqual(captured["payload"].count(b"\\\\u0000"), 99)
+        self.assertEqual(captured["payload"].count(b"\\u0000"), 99)
 
     def test_nested_mutation_between_validation_and_serialization_bypasses_budget(self):
         cp.MAX_CANONICAL_JSON_STRING_CHARS = 32
