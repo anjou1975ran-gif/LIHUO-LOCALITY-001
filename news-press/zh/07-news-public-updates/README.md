@@ -127,3 +127,4 @@
 - [日本語｜グローバルAI論理監査チャレンジの配信記録](../../ja/07-news-public-updates/DISTRIBUTION_RECEIPT_GLOBAL_LOGIC_AUDIT_20261202_JA.md)
 
 - [日文全文｜WHAT IS AI? 世界公開測試、獨立創作者邀請與活動意義](../../ja/07-news-public-updates/WHAT_IS_AI_GLOBAL_PUBLIC_TEST_INDEPENDENT_CREATORS_FULL_STATEMENT_20261202_JA.md)
+- [日文全文｜美國第一波：台灣打造、可自行培育的 AI Baby 媒體邀請信](../../ja/07-news-public-updates/US_WAVE_1_LIHUO_FIRESEED_BABY_INTRODUCTION_JA.md)
