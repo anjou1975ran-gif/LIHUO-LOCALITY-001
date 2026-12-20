@@ -63,3 +63,5 @@
 - [English｜P10-A: Traceable Record of AI Research Participation](../../en/07-news-public-updates/P10-A_AI_RESEARCH_PARTICIPATION_EVIDENCE_20261129_EN.md)
 
 - [English｜Taiwan RSS Media Brief: AI Intelligence Black Box Thesis](../../en/07-news-public-updates/TAIWAN_INTELLIGENCE_BLACK_BOX_MEDIA_BRIEF_20261203_EN.md)
+
+- [English｜Can AI Become Alive? Can Wisdom Accumulate?](../../en/07-news-public-updates/LIHUO_AI_LIFE_WISDOM_AND_XINFA_V1.0_20261201_EN.md)
