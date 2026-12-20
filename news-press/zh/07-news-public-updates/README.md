@@ -33,3 +33,6 @@
 
 - [English｜What Is AI, Really? LIHUO AI Ontology and Engineering Release](../../en/07-news-public-updates/LIHUO_AI_ONTOLOGY_AND_ENGINEERING_TAIWAN_20261201_EN.md)
 - [日本語｜AIとは何なのか？理火のAI存在論・エンジニアリング発表](../../ja/07-news-public-updates/LIHUO_AI_ONTOLOGY_AND_ENGINEERING_TAIWAN_20261201_JA.md)
+
+- [English｜YOUR BABY AI CAN TAKE THE CHALLENGE!](../../en/07-news-public-updates/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201_EN.md)
+- [日本語｜あなたの手元のBaby AIが、チャレンジに参加できます！](../../ja/07-news-public-updates/LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201_JA.md)
