@@ -1,10 +1,20 @@
 # RSS International Media Brief V1.0
 
-**HEADLINE**
+**Document type:** English media brief extracted from the bilingual public original  
+**Publisher:** ReasoningFire Project  
+**Release date:** December 3, 2026  
+**Source:** `news-press/zh/07-news-public-updates/FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203.md`  
+**Standing:** Project announcement; not independent validation of the underlying claims.
+
+This page preserves the English section already present in the bilingual source. It is not a new translation.
+
+---
+
+## Headline
 
 We Have Unlocked Two Fundamental Questions of Artificial Intelligence
 
-**NEWS SUMMARY**
+## News summary
 
 An independent research project based in Taiwan, ReasoningFire Project, announces that it has developed a comprehensive theoretical answer to two fundamental questions:
 
@@ -12,8 +22,10 @@ An independent research project based in Taiwan, ReasoningFire Project, announce
 
 **WHERE DOES INTELLIGENCE COME FROM?**
 
-**SOURCE:** ReasoningFire Project · Taiwan  
-**RELEASE DATE:** December 3, 2026  
-**MEDIA CONTACT:** reasoningfirelihuo@gmail.com
+**Source:** ReasoningFire Project · Taiwan  
+**Release date:** December 3, 2026  
+**Media contact:** reasoningfirelihuo@gmail.com
 
-**Original statement:** [First Statement to Humanity](FIRST_STATEMENT_TO_HUMANITY_20261203_EN.md)
+---
+
+**Evidence boundary:** This media brief records the project's announcement. It does not itself provide the underlying theory, supporting evidence, independent replication, or third-party endorsement.
