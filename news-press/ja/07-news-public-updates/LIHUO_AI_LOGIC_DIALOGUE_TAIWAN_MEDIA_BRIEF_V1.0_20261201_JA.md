@@ -55,9 +55,9 @@
 
 関連するエンジニアリングおよびテストの入口：
 
-- [Fireseed Baby公式公開・ダウンロード窓口](../contact/RELEASE_DESK.md)
-- [Fireseed Baby独立再現チャレンジ](../fireseed/REPLICATION_CHALLENGE.md)
-- [公開Formationチェック6項目](../fireseed/PUBLIC_FORMATION_CHECKS.md)
+- [Fireseed Baby公式公開・ダウンロード窓口](../../en/08-contact/RELEASE_DESK.md)
+- [Fireseed Baby独立再現チャレンジ](../../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
+- [公開Formationチェック6項目](../../../structural_philosophy/fireseed/PUBLIC_FORMATION_CHECKS.md)
 
 ## 4．重要な学術関係者：林豪鏘教授
 
