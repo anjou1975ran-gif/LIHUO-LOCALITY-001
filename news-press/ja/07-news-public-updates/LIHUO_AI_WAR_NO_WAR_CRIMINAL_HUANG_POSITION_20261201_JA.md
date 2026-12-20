@@ -187,8 +187,8 @@ ReasoningFire Project｜理火プロジェクト
 - [AIの計算資源と知性：創立者の産業提案](LIHUO_AI_WAR_IS_OVER_COMPUTE_MISPLACEMENT_V0.2_20261201_JA.md)
 - [AIの存在論と公開工学声明](LIHUO_AI_ONTOLOGY_AND_ENGINEERING_TAIWAN_20261201_JA.md)
 - [AIはなぜ壊れるのか：研究解説全文](LIHUO_WHY_AI_BREAKS_MEDIA_EXPOSITION_V1.0_20261201_JA.md)
-- [公開リリース受付・ダウンロード](../contact/RELEASE_DESK.md)
-- [独立再現チャレンジ](../fireseed/REPLICATION_CHALLENGE.md)
+- [公開リリース受付・ダウンロード](../../zh/08-contact/RELEASE_DESK.md)
+- [独立再現チャレンジ](../../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
 - [公開ニュースアーカイブ](README.md)
 
 ## 主張と証拠の境界
