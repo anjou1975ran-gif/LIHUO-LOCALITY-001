@@ -39,3 +39,6 @@
 
 - [English｜GLOBAL AI LOGIC AUDIT PROMPT V1.0](../../en/07-news-public-updates/GLOBAL_AI_LOGIC_AUDIT_PROMPT_V1.0_20261202_EN.md)
 - [日本語｜GLOBAL AI LOGIC AUDIT PROMPT V1.0](../../ja/07-news-public-updates/GLOBAL_AI_LOGIC_AUDIT_PROMPT_V1.0_20261202_JA.md)
+
+- [English｜The Age of Intelligence: Global Declaration Dossier V1.0](../../en/07-news-public-updates/LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201_EN.md)
+- [日本語｜知性の時代：グローバル宣言ドシエ V1.0](../../ja/07-news-public-updates/LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201_JA.md)
