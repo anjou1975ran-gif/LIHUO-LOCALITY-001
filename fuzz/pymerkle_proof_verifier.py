@@ -31,7 +31,6 @@ with atheris.instrument_imports():
         verify_inclusion,
         verify_consistency,
     )
-    from pymerkle.core import _consistency_path_layout
 
 MAX_INPUT = 128 * 1024
 CORPUS_DIR = Path("atheris-verifier-corpus")
@@ -72,6 +71,44 @@ def aggregate_hash(
     return REF.hash_node(left, right)
 
 
+
+
+def rfc_inclusion_layout(index1: int, size: int, start: int = 0, bit: int = 0):
+    """Independent recursive layout derived from RFC tree topology."""
+    if size == 1:
+        return [bit], [(start, start + 1)]
+    k = REF.largest_power_of_two_less_than(size)
+    if index1 <= k:
+        rule, ranges = rfc_inclusion_layout(index1, k, start, 0)
+        sibling = (start + k, start + size)
+    else:
+        rule, ranges = rfc_inclusion_layout(index1 - k, size - k, start + k, 1)
+        sibling = (start, start + k)
+    return rule + [bit], ranges + [sibling]
+
+
+def rfc_consistency_layout(
+    prior_size: int, later_size: int, start: int = 0, bit: int = 0
+):
+    """Independent recursive layout for PyMerkle's consistency envelope."""
+    if prior_size == later_size:
+        return [bit], [1], [(start, start + later_size)]
+    if prior_size == 0 and later_size == 1:
+        return [bit], [0], [(start, start + 1)]
+    k = REF.largest_power_of_two_less_than(later_size)
+    if prior_size < k:
+        rule, subset, ranges = rfc_consistency_layout(
+            prior_size, k, start, 0
+        )
+        sibling, mask = (start + k, start + later_size), 0
+    else:
+        rule, subset, ranges = rfc_consistency_layout(
+            prior_size - k, later_size - k, start + k, 1
+        )
+        sibling, mask = (start, start + k), 1
+    return rule + [bit], subset + [mask], ranges + [sibling]
+
+
 def _decode_hex(value) -> bytes:
     if not isinstance(value, str):
         raise ValueError("digest must be a hex string")
@@ -88,6 +125,9 @@ def _verify_inclusion(proof: InclusionProof, envelope: dict) -> tuple[bool, bool
     if not isinstance(index, int) or not isinstance(size, int):
         return False, False
     if not proof.path:
+        return False, False
+    expected_rule, expected_ranges = rfc_inclusion_layout(index, size)
+    if proof.rule != expected_rule or len(proof.path) != len(expected_ranges):
         return False, False
     leaf_hash = proof.path[0]
     root = _decode_hex(envelope["root"])
@@ -133,8 +173,27 @@ def _verify_consistency(proof: ConsistencyProof, envelope: dict) -> tuple[bool, 
     # verification itself is performed by the separate reference module.
     reference_ok = False
     try:
-        _rule, _subset, py_ranges = _consistency_path_layout(prior_size, later_size)
+        expected_rule, expected_subset, py_ranges = rfc_consistency_layout(
+            prior_size, later_size
+        )
+        if proof.rule != expected_rule or proof.subset != expected_subset:
+            raise ValueError("proof rule/subset does not match independent RFC layout")
+        if len(proof.path) != len(py_ranges):
+            raise ValueError("proof path length does not match independent RFC layout")
         py_source = dict(zip(py_ranges, proof.path))
+
+        # PyMerkle's subset may carry hashes that are not present in the RFC
+        # SUBPROOF list. Independently reconstruct the prior root from those
+        # selected ranges before asking the RFC verifier to validate the later
+        # consistency path. This prevents false positives from ignored nodes.
+        prior_source = {
+            r: digest for r, digest, mask in
+            zip(py_ranges, proof.path, expected_subset) if mask
+        }
+        prior_candidate = aggregate_hash((0, prior_size), prior_source)
+        if prior_candidate != prior_root:
+            raise ValueError("selected proof nodes do not reconstruct prior root")
+
         rfc_ranges = rfc_subproof_ranges(prior_size, later_size)
         rfc_path = [aggregate_hash(r, py_source) for r in rfc_ranges]
         reference_ok = REF.verify_consistency_proof(
