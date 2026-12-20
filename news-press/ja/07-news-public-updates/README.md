@@ -76,3 +76,13 @@
 - [AIはなぜ壊れるのか？ 私たちはどのように修復しようとしているのか？](LIHUO_WHY_AI_BREAKS_MEDIA_EXPOSITION_V1.0_20261201_JA.md)
 
 - [AI戦争は終わった！戦犯はいない。黄仁勳に仕事へ戻ってもらおう！｜理火の公式見解](LIHUO_AI_WAR_NO_WAR_CRIMINAL_HUANG_POSITION_20261201_JA.md)
+
+- [AI世界：世界向け五段階発表キャンペーン](LIHUO_AI_WORLD_FIVE_WAVE_CAMPAIGN_20261201_JA.md)
+
+- [電報から携帯電話へ：低コスト人間・機械通信の将来](LIHUO_MISCELLANY_TELEGRAPH_TO_MOBILE_20261130_JA.md)
+
+- [AIの次の波：人間・機械通信市場](SECOND_WAVE_AI_NEXT_MARKET_LOW_COST_HUMAN_MACHINE_COMMUNICATION_JA.md)
+
+- [全人類への最初の声明](FIRST_STATEMENT_TO_HUMANITY_20261203_JA.md)
+
+- [台湾メディア向けニュースリリース｜2026年12月3日・第一波～第五波](tw-media-20261203/README.md)
