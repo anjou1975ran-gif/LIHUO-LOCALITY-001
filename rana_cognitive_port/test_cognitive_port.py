@@ -671,6 +671,29 @@ class CognitivePortTests(unittest.TestCase):
         with self.assertRaisesRegex(PortError, "INTEGRITY_STRING_LIMIT"):
             validate_method_descriptor(value)
 
+    def test_cultivation_rejects_hostile_list_truthiness_before_validation(self):
+        class ExplosiveList(list):
+            def __bool__(self):
+                raise AssertionError("untrusted evidence truthiness must not execute")
+
+        with self.assertRaisesRegex(PortError, "INVALID_EVIDENCE_REFS"):
+            transition_cultivation(
+                "VALIDATION_PENDING", "VALIDATED_WITHIN_SCOPE",
+                evidence_refs=ExplosiveList(["evidence-1"]),
+                reviewer_ref="independent-reviewer",
+            )
+
+        class ExplosiveReviewer:
+            def __bool__(self):
+                raise AssertionError("untrusted reviewer truthiness must not execute")
+
+        with self.assertRaisesRegex(PortError, "INVALID_REVIEWER_REF"):
+            transition_cultivation(
+                "VALIDATION_PENDING", "VALIDATED_WITHIN_SCOPE",
+                evidence_refs=["evidence-1"], reviewer_ref=ExplosiveReviewer(),
+            )
+
+
 
     def test_integrity_rejects_nested_list_subclass_iteration_override(self):
         class DeceptiveList(list):
