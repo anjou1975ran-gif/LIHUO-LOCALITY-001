@@ -74,7 +74,7 @@
 **理火2.0 ― 生成動力学（Generative Dynamics）**  
 構造が解空間と制約地形の中をどのように移動するか、一時的構造、PATH、反応体、閉合がどのように生じるかを研究する。完了感重力（Closure Gravity、CG）は依然として理論的推論であり、その大きさ、支配性、モデルを越えた一般性は測定によって確立されていない。
 
-**理火3.0 ― 場の知性理論（Field Intelligence Theory）**  
+**理火3.0 ― 場性知能論（Field Intelligence Theory）**  
 生成場において、構造化された意味が正当な閉合に至る能力として知性を研究する。同時に、生成や流暢さだけでは知性が成立しないことを認識する。
 
 **理火4.0 ― 量子状態条件下の構造哲学（Structural Philosophy under Quantum-State Conditions）**  
