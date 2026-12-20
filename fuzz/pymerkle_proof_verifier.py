@@ -117,14 +117,16 @@ def _verify_consistency(proof: ConsistencyProof, envelope: dict) -> tuple[bool, 
     later_root = _decode_hex(envelope["later_root"])
 
     third_party_ok = True
+    pymerkle_error = None
     try:
         verify_consistency(
             prior_root, later_root, proof,
             prior_size=prior_size, later_size=later_size,
             algorithm="sha256", security=True,
         )
-    except InvalidProof:
+    except InvalidProof as exc:
         third_party_ok = False
+        pymerkle_error = str(exc)
 
     # Translate PyMerkle's path-node layout into the RFC SUBPROOF layout.
     # The layout helper is used only as an adapter; the RFC hash/proof
@@ -141,7 +143,7 @@ def _verify_consistency(proof: ConsistencyProof, envelope: dict) -> tuple[bool, 
     except (KeyError, ValueError, IndexError, TypeError):
         reference_ok = False
 
-    return third_party_ok, reference_ok
+    return third_party_ok, reference_ok, pymerkle_error
 
 
 def TestOneInput(data: bytes) -> None:
@@ -163,7 +165,7 @@ def TestOneInput(data: bytes) -> None:
         if isinstance(proof, InclusionProof):
             third_party_ok, reference_ok = _verify_inclusion(proof, envelope)
         elif isinstance(proof, ConsistencyProof):
-            third_party_ok, reference_ok = _verify_consistency(proof, envelope)
+            third_party_ok, reference_ok, pymerkle_error = _verify_consistency(proof, envelope)
         else:
             raise AssertionError(f"unexpected proof type: {type(proof)!r}")
     except (InvalidProof, ValueError, TypeError, KeyError, IndexError):
@@ -173,7 +175,9 @@ def TestOneInput(data: bytes) -> None:
         raise AssertionError(
             "verifier disagreement: "
             f"type={proof.kind!r}, third_party={third_party_ok}, "
-            f"rfc_reference={reference_ok}, metadata={proof.get_metadata()!r}"
+            f"rfc_reference={reference_ok}, metadata={proof.get_metadata()!r}, "
+            f"pymerkle_error={pymerkle_error!r}, rule={proof.rule!r}, "
+            f"subset={proof.subset!r}, path_len={len(proof.path)}"
         )
 
 
@@ -223,6 +227,7 @@ def write_seed_corpus() -> int:
 
 def main() -> None:
     seed_count = write_seed_corpus()
+    Path("atheris-verifier-crashes").mkdir(parents=True, exist_ok=True)
     print(
         f"seed_corpus={seed_count}; tree_sizes=1..{MAX_TREE_SIZE}; "
         "targets=inclusion+consistency; oracle=RFC9162-reference"
@@ -233,6 +238,7 @@ def main() -> None:
             "-max_total_time=60",
             f"-max_len={MAX_INPUT}",
             "-print_final_stats=1",
+            "-artifact_prefix=atheris-verifier-crashes/crash-",
         ]
     )
     atheris.Setup(sys.argv, TestOneInput)
