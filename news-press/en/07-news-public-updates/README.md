@@ -41,3 +41,5 @@ This section includes public statements, campaign materials, and research invita
 - [The AI War Is Over｜Taiwan's LIHUO Compute Misplacement Thesis V0.2](LIHUO_AI_WAR_IS_OVER_COMPUTE_MISPLACEMENT_V0.2_20261201_EN.md)
 
 - [Why Does AI Break Down, and How Have We Repaired It?｜LIHUO Media Feature V1.0](LIHUO_WHY_AI_BREAKS_MEDIA_EXPOSITION_V1.0_20261201_EN.md)
+
+- [We Found Why AI Breaks Down—and Then We Fixed It｜The LIHUO Story](LIHUO_ONE_PERSON_CAN_CHANGE_THE_WORLD_20261201_EN.md)
