@@ -27,3 +27,6 @@
 - [日本語｜RSS国際メディア向けブリーフ](../../ja/07-news-public-updates/FIRST_STATEMENT_RSS_MEDIA_BRIEF_20261203_JA.md)
 
 - [日本語｜AIの次の波では、どの企業に注目すべきか？](../../ja/07-news-public-updates/SECOND_WAVE_AI_NEXT_MARKET_LOW_COST_HUMAN_MACHINE_COMMUNICATION_JA.md)
+
+- [English｜Taiwan Media Press Kit: AI Logic Dialogue](../../en/07-news-public-updates/LIHUO_AI_LOGIC_DIALOGUE_TAIWAN_MEDIA_BRIEF_V1.0_20261201_EN.md)
+- [日本語｜台湾メディア向けプレスキット：AI論理対話](../../ja/07-news-public-updates/LIHUO_AI_LOGIC_DIALOGUE_TAIWAN_MEDIA_BRIEF_V1.0_20261201_JA.md)
