@@ -237,7 +237,7 @@ def TestOneInput(data: bytes) -> None:
             f"type={proof.kind!r}, third_party={third_party_ok}, "
             f"rfc_reference={reference_ok}, metadata={proof.get_metadata()!r}, "
             f"pymerkle_error={pymerkle_error!r}, rule={proof.rule!r}, "
-            f"subset={proof.subset!r}, path_len={len(proof.path)}"
+            f"subset={getattr(proof, 'subset', None)!r}, path_len={len(proof.path)}"
         )
 
 
