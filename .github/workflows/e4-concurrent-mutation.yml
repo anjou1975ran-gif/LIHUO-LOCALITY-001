@@ -1,0 +1,58 @@
+name: E4 Concurrent Mutation Integrity Probe
+
+on:
+  push:
+    branches: ["e3/f04-concurrent-mutation-20261220"]
+
+permissions:
+  contents: read
+
+jobs:
+  concurrent-integrity:
+    name: F04 concurrent mutation (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout independent probe branch
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify frozen four-blob source
+        shell: bash
+        run: |
+          set -euo pipefail
+          declare -A expected=(
+            ["rana_cognitive_port/cognitive_port.py"]="948d2c1d7aa6acf74bd587593e6171fc5ae81549"
+            ["rana_cognitive_port/test_cognitive_port.py"]="c5e491b9ca0f6d664e9c5c66606ed6c305d6e773"
+            ["rana_cognitive_port/cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235"
+            ["rana_cognitive_port/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
+          )
+          for path in "${!expected[@]}"; do
+            actual="$(git rev-parse "HEAD:$path")"
+            echo "$path expected=${expected[$path]} actual=$actual"
+            test "$actual" = "${expected[$path]}"
+          done
+      - name: Record runner environment
+        run: |
+          python --version
+          uname -a
+      - name: Run deterministic cross-thread probe
+        working-directory: rana_cognitive_port
+        shell: bash
+        run: |
+          set -o pipefail
+          PYTHONPATH=. python -m unittest -v e4_concurrent_mutation.test_concurrent_mutation_integrity 2>&1 | tee f04-concurrent-mutation.log
+      - name: Upload F04 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f04-concurrent-mutation-evidence-${{ matrix.os }}
+          path: rana_cognitive_port/f04-concurrent-mutation.log
+          if-no-files-found: warn
+          retention-days: 90
