@@ -37,3 +37,5 @@ This section includes public statements, campaign materials, and research invita
 - [GLOBAL AI LOGIC AUDIT PROMPT V1.0｜Copy and paste into any AI assistant](GLOBAL_AI_LOGIC_AUDIT_PROMPT_V1.0_20261202_EN.md)
 
 - [The Age of Intelligence｜Global Declaration Dossier V1.0](LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201_EN.md)
+
+- [The AI War Is Over｜Taiwan's LIHUO Compute Misplacement Thesis V0.2](LIHUO_AI_WAR_IS_OVER_COMPUTE_MISPLACEMENT_V0.2_20261201_EN.md)
