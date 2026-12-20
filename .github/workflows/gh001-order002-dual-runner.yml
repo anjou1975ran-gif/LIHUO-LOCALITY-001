@@ -1,0 +1,100 @@
+name: GH-001 Order 002 Exact Dual Runner Retest
+
+on:
+  push:
+    branches: ["gh001/e3-source-isolation-trust-boundary-20261220"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gh001-e3-retest:
+    name: GH-001 (${{ matrix.os }} / Python 3.12.16)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
+      - name: Record exact runner and branch identity
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          {
+            echo "requested_os=${{ matrix.os }}"
+            echo "python=$(python --version 2>&1)"
+            echo "commit=$(git rev-parse HEAD)"
+            echo "runner_os=$RUNNER_OS"
+            echo "runner_arch=$RUNNER_ARCH"
+            uname -a
+            cat /etc/os-release
+          } | tee evidence/runtime.txt
+      - name: Verify four frozen Git blobs before execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          declare -A expected=(
+            ["rana_cognitive_port/cognitive_port.py"]="ddd15c82efb4b4cabcbbc3766face8ddf1180690"
+            ["rana_cognitive_port/test_cognitive_port.py"]="3bb0af609663c14db211d45ae372ea2d0b7e4c9d"
+            ["rana_cognitive_port/cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235"
+            ["rana_cognitive_port/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
+          )
+          : > evidence/frozen-blobs-before.txt
+          for path in "${!expected[@]}"; do
+            actual="$(git hash-object "$path")"
+            echo "$path expected=${expected[$path]} actual=$actual" | tee -a evidence/frozen-blobs-before.txt
+            test "$actual" = "${expected[$path]}"
+          done
+      - name: Install pinned test dependency
+        run: python -m pip install --disable-pip-version-check -r rana_cognitive_port/requirements-dev.txt
+      - name: Compile official and GH-001 test sources
+        run: |
+          set -euo pipefail
+          python -m py_compile rana_cognitive_port/cognitive_port.py rana_cognitive_port/test_cognitive_port.py tests/test_gh001_source_isolation.py
+          echo "compile=PASS" | tee evidence/compile.txt
+      - name: Run official V0.1 regression suite
+        working-directory: rana_cognitive_port
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest -v test_cognitive_port 2>&1 | tee ../evidence/official-v01-regression.log
+      - name: Run GH-001 seven SISO tests
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest -v tests/test_gh001_source_isolation.py 2>&1 | tee evidence/gh001-siso.log
+      - name: Verify four frozen Git blobs after execution
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          declare -A expected=(
+            ["rana_cognitive_port/cognitive_port.py"]="ddd15c82efb4b4cabcbbc3766face8ddf1180690"
+            ["rana_cognitive_port/test_cognitive_port.py"]="3bb0af609663c14db211d45ae372ea2d0b7e4c9d"
+            ["rana_cognitive_port/cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235"
+            ["rana_cognitive_port/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
+          )
+          : > evidence/frozen-blobs-after.txt
+          for path in "${!expected[@]}"; do
+            actual="$(git hash-object "$path")"
+            echo "$path expected=${expected[$path]} actual=$actual" | tee -a evidence/frozen-blobs-after.txt
+            test "$actual" = "${expected[$path]}"
+          done
+          diff -u evidence/frozen-blobs-before.txt evidence/frozen-blobs-after.txt
+          echo "frozen_blob_pre_post=PASS" | tee evidence/frozen-identity-result.txt
+      - name: Upload independent runner evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gh001-order002-${{ matrix.os }}-py31216
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90
