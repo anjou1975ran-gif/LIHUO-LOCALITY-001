@@ -719,13 +719,17 @@ class PyMerkleSQLitePersistenceTests(unittest.TestCase):
                 with ThreadPoolExecutor(max_workers=8) as executor:
                     list(executor.map(tree.append_entry, data))
                 self.assertEqual(tree.get_size(), len(data))
-                self.assertEqual(
-                    [tree.get_entry(i) for i in range(1, len(data) + 1)],
-                    data,
-                )
+                stored_order = [
+                    tree.get_entry(i) for i in range(1, len(data) + 1)
+                ]
+                # Thread scheduling determines append order; assert that no
+                # entry was lost/duplicated, then compute the oracle over the
+                # actual persisted order rather than assuming submission order.
+                self.assertEqual(len(stored_order), len(data))
+                self.assertEqual(sorted(stored_order), sorted(data))
                 self.assertEqual(
                     tree.get_root(),
-                    REF.merkle_tree_hash(data),
+                    REF.merkle_tree_hash(stored_order),
                 )
             finally:
                 tree.close()
