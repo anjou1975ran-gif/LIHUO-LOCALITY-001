@@ -34,8 +34,8 @@ jobs:
         run: |
           set -euo pipefail
           declare -A expected=(
-            ["rana_cognitive_port/cognitive_port.py"]="ac6f2b9b722ad857866d9f1116354fd0b013c8b6"
-            ["rana_cognitive_port/test_cognitive_port.py"]="3b73d9d55eb46604402a221ae2122066001e923d"
+            ["rana_cognitive_port/cognitive_port.py"]="b81dc8790d9533d7a8ea96c67e8421f9e996b8eb"
+            ["rana_cognitive_port/test_cognitive_port.py"]="7107ef3e2edc513e5b2cad4915b6e63305dc0f49c"
             ["rana_cognitive_port/cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235"
             ["rana_cognitive_port/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
           )
