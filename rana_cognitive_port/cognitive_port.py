@@ -683,15 +683,15 @@ def transition_cultivation(current: str, target: str, *,
         raise PortError("CULTIVATION_TRANSITION_NOT_ALLOWED")
     if type(sharing_authorized) is not bool:
         raise PortError("INVALID_SHARING_AUTHORIZATION_FLAG")
-    evidence = _string_list(evidence_refs or [], "evidence_refs")
+    evidence = [] if evidence_refs is None else _string_list(evidence_refs, "evidence_refs")
     if target == "VALIDATION_PENDING" and not evidence:
         raise PortError("VALIDATION_EVIDENCE_REQUIRED")
     if target == "VALIDATED_WITHIN_SCOPE":
-        if not evidence or not reviewer_ref:
+        if not evidence or reviewer_ref is None:
             raise PortError("INDEPENDENT_VALIDATION_EVIDENCE_REQUIRED")
         _text(reviewer_ref, "reviewer_ref")
     if target == "SHAREABLE_WITH_AUTHORIZATION":
-        if not sharing_authorized or not evidence or not reviewer_ref:
+        if not sharing_authorized or not evidence or reviewer_ref is None:
             raise PortError("SHARING_AUTHORITY_AND_VALIDATION_REQUIRED")
         _text(reviewer_ref, "reviewer_ref")
     return target
