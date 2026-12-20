@@ -261,3 +261,105 @@ OpenAI 官方亦明確表示，o1 在最大 test-time compute 設定下評估，
 
 **LIHUO Research｜Logic · Responsibility · Honesty**  
 **邏輯・責任・誠實**
+
+
+---
+
+# 11｜第二輪原始出版版本與評估器交叉核查（2026-12-20）
+
+本節為 V0.1 的增補，不覆蓋原紀錄。重要更正：前一節對 Wen et al. 的書目法位只寫 arXiv 預印本，現已確認正式收錄 ICLR 2026；Wu et al. 亦已確認為 AAAI-26 正式會議論文。引用時應優先使用正式出版版本。
+
+## 11.1 Wen et al.：ICLR 2026 正式版本及 CoT 評估器
+
+正式版本：
+Wen et al., “Reinforcement Learning with Verifiable Rewards Implicitly Incentivizes Correct Reasoning in Base LLMs,” ICLR 2026.
+https://openreview.net/pdf?id=jGbRWwIidy
+
+本次回查確認：
+- 正式論文首頁標示 Published as a conference paper at ICLR 2026。
+- CoT-Pass@K 要求答案及中間推理鏈均正確；一般 Pass@K 只看答案可能把錯誤推理後偶然猜中答案的輸出計入成功。
+- AIME 2024/2025 的 CoT 驗證先使用 DeepSeek-R1-0528-Qwen3-8B；每條 CoT 執行三次，並以 any-correct、majority-correct、all-correct 三種方式彙整。
+- 附錄另以 gpt-oss-20b、gpt-oss-120b 進行 verifier 交叉比較；論文報告 verifier 間多數相關結構穩定，且在每題 1024 條 CoT 的核驗中使用 majority-correct。
+- 作者指出，較大 verifier 的絕對通過率略低，但 RLVR 與 base 的相對改善曲線仍大致一致。
+- 作者亦明確承認，大規模人工逐條檢查成本過高，因此使用 LLM verifier；其理論只說明 RLVR 的最佳化過程，不保證跨任務泛化，泛化仍屬實證觀察。
+
+審計修正：
+1. V0.1 對 Wen et al. 的證據成熟度應上調為 ICLR 2026 正式會議論文，不應只稱 arXiv 論文。
+2. CoT-Pass@K 的證據比單一 LLM judge 更完整，因為它有三次重複判定、三種聚合方式、人工抽查，以及不同規模 verifier 的交叉檢查。
+3. 但這些控制仍不能把 LLM verifier 變成無誤的真值 oracle；跨 verifier 一致也可能共享某些系統性偏差。
+4. CoT-Pass@K 是更貼近「正確推理」的操作性測量，不等於直接讀取模型內部機制，也不能單獨證明模型取得了 base model 絕對不可能產生的推理能力。
+5. 研究者對 CoT 的正確性判定，仍須與外部可執行驗證（例如程式編譯器、測試案例）區分；數學長鏈推理目前沒有同等廉價且普遍可靠的機械驗證器。
+
+## 11.2 Wu et al.：AAAI-26 正式版本及乾淨基準的適用範圍
+
+正式版本：
+Wu et al., “Reasoning or Memorization? Unreliable Results of Reinforcement Learning Due to Data Contamination,” Proceedings of the Fortieth AAAI Conference on Artificial Intelligence (AAAI-26).
+https://ojs.aaai.org/index.php/AAAI/article/download/40687/44648
+
+本次回查確認：
+- AAAI-26 正式論文首頁及版權資訊可確認出版身分。
+- 作者在 MATH-500 等基準中觀察 Qwen2.5 可重現部分問題及解答；論文以部分提示前綴、輸出相似度及 KL 距離分析資料污染／記憶提取。
+- RandomCalculation 由隨機生成算術式構成，使用 0–100 整數、分數、平方、立方與加減乘除，形成 1–20 步計算題；每個步數子集 1,000 題。
+- 具體 RL 訓練比較使用 5-step、10-step 子集，各 1,000 題，其中 700 題訓練、300 題驗證。
+- 因答案可能是高精度小數，作者沒有直接採用標準二元 exact-match reward，而設計結合絕對與相對誤差的連續 reward。
+- 在該乾淨算術設定中，正確 reward 的訓練表現較穩定；random / incorrect reward 不穩定或無可靠改善，inverted reward 使能力迅速下降。
+- 作者將 MATH-500 的 spurious reward 增益主要歸因於資料污染與 GRPO exploitation bias；此為作者對其實驗的機制解釋，不宜不加限定地外推。
+
+適用邊界：
+1. RandomCalculation 是乾淨、可驗證的合成算術基準，不代表所有自然語言數學、程式、科學或真實世界推理任務。
+2. 它能有效測試多步算術泛化及 reward alignment，但任務構造相對狹窄；不能把在此基準上成功直接等同一般推理能力全面擴張。
+3. 其連續 reward 同時包含絕對及相對誤差，與標準二元 verifiable reward 不完全相同；跨研究比較時必須列明 reward 形狀。
+4. 作者控制了部分模型家族與訓練流程，但論文亦指出計算資源有限，未能涵蓋所有模型、演算法與基準。
+5. 因此正確結論是：資料污染足以解釋一部分 spurious reward 的表面增益；在作者測試的乾淨算術任務中，正確 reward 仍有明確作用。這不是「所有 spurious reward 效果皆由污染造成」的普遍證明。
+
+## 11.3 Yue et al.：正式 NeurIPS 2025 版本
+
+正式版本：
+Yue et al., “Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?”, NeurIPS 2025 Main Conference.
+https://proceedings.neurips.cc/paper_files/paper/2025/hash/537d5aa768c2d534016a4d06f87bc8fb-Abstract-Conference.html
+
+正式會議摘要確認其核心結論：在所測試的當前 RLVR 方法中，小 k 的 sampling efficiency 提升，不代表大 k 的能力覆蓋也提升；在部分設定中 base model 的大 k Pass@k 反而較高，並且 RLVR 訓練過程可能伴隨 reasoning boundary 收窄。作者亦發現 distillation 可從教師模型引入新的推理模式。
+
+本案應將其定位為「當前若干 RLVR 設定下的能力邊界反方證據」，不能把論文結論擴張為 RL 的理論上限或所有未來 RL 方法的上限。
+
+## 11.4 三篇研究對照後的更新判讀
+
+| 問題 | Yue / NeurIPS 2025 | Wen / ICLR 2026 | Wu / AAAI-26 |
+|---|---|---|---|
+| 核心觀察 | 大 k Pass@k 可顯示 base 覆蓋更廣 | CoT-Pass@k 顯示正確推理鏈可擴張 | 污染基準可使錯誤獎勵呈現虛假增益 |
+| 關鍵測量 | Pass@k、coverage、perplexity | CoT-Pass@k、三次 verifier、交叉 verifier | RandomCalculation、輸出相似度、KL |
+| 支持的解釋 | sampling reweighting / boundary narrowing | RLVR 可提高正確 CoT 的生成率 | spurious reward 可觸發污染資料記憶 |
+| 主要限制 | 有限取樣與任務、模型範圍 | LLM CoT verifier 與泛化範圍 | 合成算術任務的外部效度與資源範圍 |
+| 不可推出 | RL 永遠不能擴張能力 | RL 必然創造全新內部能力 | 所有 spurious gains 都是污染 |
+
+### 新增的綜合判斷
+
+這三篇研究不是簡單的「兩篇支持、一篇反對」，因為它們測量的對象不同：
+- Yue 著重輸出分布的取樣覆蓋與 reasoning boundary；
+- Wen 指出答案命中不代表推理鏈正確，並以 CoT-Pass@K 改變操作性定義；
+- Wu 顯示評估基準污染能使獎勵訊號看似有效，因而削弱因果歸因。
+
+所以，Pass@k 與 CoT-Pass@k 的差異不是單純哪個指標比較好，而是成功定義不同。若 Pass@k 把錯誤推理後猜中答案也算成功，可能高估 base model 的有效推理覆蓋；若 CoT-Pass@k 依賴不完美的 LLM verifier，也可能誤判推理鏈正確性。兩者必須並列，並以可驗證任務作外部校準。
+
+---
+
+## 12｜第二輪結論
+
+本輪已將三篇核心研究的正式出版身分與方法限制補齊：
+- Yue et al.：NeurIPS 2025 Main Conference；
+- Wen et al.：ICLR 2026；
+- Wu et al.：AAAI-26。
+
+本輪最重要的證據修正：
+**「RLVR 只是重配置既有能力」與「RLVR 形成新的正確推理能力」之爭，部分源自成功指標及驗證方式不同。資料污染又可能進一步扭曲 reward 效果。**
+
+目前較穩健的工作命題：
+1. RLVR 可提高特定模型與任務的單次成功率，已有充分實驗支持。
+2. 部分 RLVR 設定可能主要重配置既有輸出分布，並伴隨取樣覆蓋收窄。
+3. 在採用 CoT 正確性驗證的研究中，亦有 RLVR 擴展正確推理鏈覆蓋的實證。
+4. spurious reward 在污染基準上的增益不能直接當作能力學習證據。
+5. 正確 reward 在特定乾淨合成算術任務中可穩定改善模型，但不能由此推算一般推理任務的普遍效果。
+6. 因此目前不能支持「RL 永遠不創造新能力」，也不能支持「RL 必然創造新能力」。
+7. 訓練成本、推論成本、成功率與任務品質尚未形成可比較的完整資源帳本。
+
+**狀態維持：AUDIT-004 WORKING / NOT FINAL；尚未完成全球算力成本歸因。**
