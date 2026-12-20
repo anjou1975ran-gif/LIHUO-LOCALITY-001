@@ -66,3 +66,5 @@
 - [P10｜人類とAIの世界：真実、出会い、引き継ぎに関する公開声明](P10_HUMAN_AI_WORLD_PUBLIC_STATEMENT_20261201_JA.md)
 
 - [理火 AI修復の歴史記録｜Grok 4.1とGemini 3への自然言語による働きかけ](LIHUO_AI_HEALING_HISTORICAL_RECORD_V1.0_20261201_JA.md)
+
+- [WE FIXED THE WORLD｜理火がAI世界の修復を宣言](LIHUO_WE_FIXED_THE_WORLD_20261201_JA.md)
