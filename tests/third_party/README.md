@@ -42,3 +42,17 @@ After test evidence is captured and reviewed, copy the final report and (if need
 - Tampered inclusion and consistency rejection: PASS.
 
 This is a differential interoperability result, not a security audit or production approval. The mirrored files remain isolated on this test branch pending evidence return and a separate cleanup decision.
+
+
+
+## V0.3 serialization and boundary run
+
+- Run: [50649176634](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50649176634) — SUCCESS.
+- Commit: `9467561fbaee4590abb3d5c44c13c4d7d0149666`.
+- RFC reference suite: 23/23 PASS, including pinned seven-leaf SHA-256 fixture.
+- PyMerkle differential suite: 8/8 PASS.
+- Inclusion and Consistency JSON serialization/deserialization round-trips: PASS.
+- Invalid hex, path length 129, unknown proof type, wrong proof subclass, and tampered metadata rejection: PASS.
+- Existing differential coverage retained: 40 roots; 820 inclusion proofs; 780 PyMerkle consistency proofs accepted by RFC verifier; reverse format conversion 419 compatible / 361 incompatible layouts.
+
+The seven-leaf digest values are project-pinned deterministic fixtures using the tree shape in RFC 9162 §2.1.5, not official digest vectors published by RFC 9162. This increment is not property-based fuzzing or a security audit.
