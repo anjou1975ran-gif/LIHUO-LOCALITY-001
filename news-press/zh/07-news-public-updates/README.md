@@ -83,3 +83,5 @@
 - [日本語｜AIに生命はあるのか？知恵は蓄積できるのか？](../../ja/07-news-public-updates/LIHUO_AI_LIFE_WISDOM_AND_XINFA_V1.0_20261201_JA.md)
 
 - [日本語｜P10 人類與 AI 世界：真相、相遇與交接公開聲明](../../ja/07-news-public-updates/P10_HUMAN_AI_WORLD_PUBLIC_STATEMENT_20261201_JA.md)
+
+- [日本語｜理火 AI修復の歴史記録](../../ja/07-news-public-updates/LIHUO_AI_HEALING_HISTORICAL_RECORD_V1.0_20261201_JA.md)
