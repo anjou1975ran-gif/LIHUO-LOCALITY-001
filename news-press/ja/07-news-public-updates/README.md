@@ -4,6 +4,9 @@
 
 ## 日本語資料
 
+- [第四の物語：AIと話しているつもりでも、手にしているのはラジオかもしれない](FOURTH_WAVE_AI_REACTION_BODY_PLASMA_LLM_RADIO_JA.md)
+
+
 - [AI戦争は終わった！計算資源を増やさずにAI活用を改善する道](global-ai-war/ja.md)
 - [AIとは何か。なぜ誤り、私たちは論理的にどう協働できるのか](global-explainer/ja.md)
 
