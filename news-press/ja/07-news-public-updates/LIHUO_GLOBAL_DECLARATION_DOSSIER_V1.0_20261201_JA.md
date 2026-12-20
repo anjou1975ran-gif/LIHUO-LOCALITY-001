@@ -106,7 +106,7 @@ Anjouが率いる台湾拠点の独立研究イニシアチブReasoningFireは�
 ## 公式配布と独立検証
 
 - [29本の立場表明の全体構成](../../zh/07-news-public-updates/declarations/README.md)
-- [Fireseed Baby V0.1.1 公開配布窓口](../08-contact/RELEASE_DESK.md)
+- [Fireseed Baby V0.1.1 公開配布窓口](../08-contact/CONTACT.md)
 - [正式ライセンス](../../../structural_philosophy/fireseed/LICENSE.md)
 - [独立再現テスト](../../../structural_philosophy/fireseed/REPLICATION_CHALLENGE.md)
 - [公開ニュース・メディア窓口](README.md)
