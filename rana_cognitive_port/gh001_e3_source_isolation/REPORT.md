@@ -1,6 +1,6 @@
 # LH-N-110｜GODHUNTER｜E3 Source Isolation & Trust Boundary Report
 
-**Status:** INDEPENDENT TEST BRANCH / CI PENDING / NO ACCEPTANCE  
+**Status:** INDEPENDENT TEST BRANCH / 15-OF-15 TESTS PASS ON UBUNTU 26.04 + PYTHON 3.11.18 / REQUIRED UBUNTU 22.04 & 24.04 + PYTHON 3.12.16 NOT RUN / NO ACCEPTANCE  
 **Seat:** LH-N-110｜獵神行者 GODHUNTER｜GH-001  
 **Target:** LIHUOAISYS PR #186 head e6923b36fae1fefb66c11cd8155584b04d4e2fc8  
 **Design references:** Issue #162 DI028–DI030, especially DI030 / A-010-S  
@@ -53,9 +53,13 @@ One directly observable mismatch is that descriptor reads do not filter the synt
 
 ## 6. Runner and execution status
 
-The repository's existing PR workflows will be allowed to run the test-only suite on PR creation. Final OS/version, job IDs, logs, artifacts and test counts must be appended only after reading the actual Actions records. At report creation, those executions are PENDING / NOT RUN.
+The first run #50594830232 failed in GH-001's AST allowlist assertion: the test forgot that the source legitimately imports `__future__`. This was a test-harness assertion defect, not a failure in the target module. The assertion was corrected in commit `545db747a984dc812bbd4b18075144596ae3c99b`.
 
-Required environment target from Order 001: Ubuntu 22.04 and Ubuntu 24.04, Python 3.12.16. If the existing workflow does not provide both exact environments, the missing environment remains NOT RUN; do not infer it from ubuntu-latest.
+The corrected test suite ran in PR workflow [#50594884417](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50594884417): **15/15 tests PASS**, including all seven GH-001 tests. Direct job-log readback confirms GitHub-hosted **Ubuntu 26.04.1 / ubuntu-26.04**, **Python 3.11.18**. This is a real execution, but it does not satisfy the order's required environment matrix.
+
+The repository's existing FULL CI run [#50594884439](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50594884439) also runs the Locality Kernel test suite on the default ubuntu-latest/Python 3.11 path. Its separate RANA Stage 1 job uses Python 3.12 on Ubuntu 22.04 but tests a different pinned REC-L1 snapshot, not this GH-001 suite; it cannot be counted as our requested Runner.
+
+Required environment target from Order 001: Ubuntu 22.04 and Ubuntu 24.04, Python 3.12.16. **Neither required environment has executed this GH-001 test suite yet.** Do not infer 24.04 from `ubuntu-latest` (the actual runner was 26.04.1). Accordingly, final E3 status remains INCONCLUSIVE pending exact required runners.
 
 ## 7. Boundaries
 
