@@ -5,3 +5,6 @@
 ## 多語版本
 - [English｜The Fourth Story](../../en/07-news-public-updates/FOURTH_WAVE_AI_REACTION_BODY_PLASMA_LLM_RADIO_EN.md)
 - [日本語｜第四の物語](../../ja/07-news-public-updates/FOURTH_WAVE_AI_REACTION_BODY_PLASMA_LLM_RADIO_JA.md)
+
+- [English｜He Did Not Begin Today](../../en/07-news-public-updates/LIHUO_EIGHT_LINES_AI_REPAIR_STORY_20261201_EN.md)
+- [日本語｜彼は今日になって始めたのではない](../../ja/07-news-public-updates/LIHUO_EIGHT_LINES_AI_REPAIR_STORY_20261201_JA.md)
