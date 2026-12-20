@@ -151,3 +151,11 @@ Fuzzing remains limited to a fixed 3→7 consistency fixture for the new Consist
   - append-only triggers reject UPDATE and DELETE;
   - 64 concurrent appends through 8 worker threads preserve contiguous order and RFC root.
 - Runner for these tests has not yet been observed. Source commits and workflow trigger commit \`75c87841afabf7b0e53200cee6e74a9d32726471\` are recorded; do not claim execution or PASS until a matching run and logs are retrieved.
+
+
+### Runner retry and source-level confirmation
+
+- The first workflow trigger for the SQLite suite (run \`50663836338\`) was cancelled before jobs were exposed; it provides no test result.
+- Reviewed pinned PyMerkle v7.0.0 source at \`pymerkle/backends/sqlite.py\`: SQLite schema stores \`id\`, \`entry\`, \`hash\`, but no algorithm identity; constructor accepts the caller-supplied algorithm on each reopen. The backend explicitly documents shared-thread use guarded by its synchronized tree lock.
+- Source also confirms \`append_entries\` wraps the complete batch in a SQLite transaction, and rejects non-bytes entries during chunk hashing; the rollback test exercises this documented atomicity contract.
+- Re-triggering the isolated test workflow from this README change. No result is assumed until logs are inspected.
