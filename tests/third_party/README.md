@@ -125,3 +125,5 @@ Fuzzing remains limited to a fixed 3→7 consistency fixture for the new Consist
 
 - Commit \`0310482939cffd1acefd43af1343010644b70bbc\` adds 1,640 Inclusion rule/path tamper checks and 2,340 Consistency rule/subset/path tamper checks across the 1..40 multi-layout fixture set.
 - These 3,980 negative checks have been committed and read back. A new GitHub Actions run has not yet been observed; do not report them as executed or PASS until a matching Runner completes.
+
+- Follow-up commit \`f32c148a78d89fd219760f727fcd0f3ecfb92a12\` adds another 1,600 checks for Inclusion tree-size metadata (820) and Consistency later-size metadata (780). These and the preceding 3,980 rule/path/subset mutations remain pending Runner evidence.
