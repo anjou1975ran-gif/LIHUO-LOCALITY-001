@@ -659,10 +659,16 @@ class PyMerkleSQLitePersistenceTests(unittest.TestCase):
                     sha256_root,
                     "different algorithm unexpectedly preserved the original root",
                 )
-                # The constructor accepted the mismatched algorithm and the
-                # database exposed a root without warning or compatibility
-                # validation. This is a configuration-integrity finding,
-                # not a cryptographic collision or proof-verifier bypass.
+                # Existing stored leaf hashes retain their SHA-256 width,
+                # while a newly appended leaf is hashed with SHA-512.
+                self.assertEqual(len(reopened._get_leaf(1)), 32)
+                reopened.append_entry(b"new-entry-under-sha512")
+                self.assertEqual(len(reopened._get_leaf(5)), 64)
+                self.assertEqual(reopened.get_size(), 5)
+                # This demonstrates a mixed-algorithm persistent tree after
+                # reopen+append, not a cryptographic collision or proof bypass.
+                # Whether this violates the public API contract remains a
+                # separate compatibility/documentation question.
             finally:
                 reopened.close()
 
