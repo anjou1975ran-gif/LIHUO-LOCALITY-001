@@ -1,0 +1,98 @@
+name: PARALLAX Repair Contract V0.1 Adversarial 001
+on:
+  push:
+    branches: ["parallax/repair-contract-v0.1-adversarial-001-20261220"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  adversarial:
+    name: PARALLAX Repair Contract (\${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: \${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
+      - name: Verify exact PR 185 and PR 186 Frozen Git Blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          declare -A expected=(
+            ["snapshots/pr185/cognitive_port.py"]="948d2c1d7aa6acf74bd587593e6171fc5ae81549"
+            ["snapshots/pr185/test_cognitive_port.py"]="c5e491b9ca0f6d664e9c5c66606ed6c305d6e773"
+            ["snapshots/pr185/cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235"
+            ["snapshots/pr185/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
+            ["snapshots/pr186/cognitive_port.py"]="ddd15c82efb4b4cabcbbc3766face8ddf1180690"
+            ["snapshots/pr186/test_cognitive_port.py"]="3bb0af609663c14db211d45ae372ea2d0b7e4c9d"
+            ["snapshots/pr186/cognitive_resource.schema.json"]="e4d38d61163fb160acb7195a52ed693d86a7a235"
+            ["snapshots/pr186/requirements-dev.txt"]="a2066096ac21fb1b2ef77e1222a247bc1472e765"
+          )
+          for path in "\${!expected[@]}"; do
+            actual="$(git hash-object "$path")"
+            echo "$path expected=\${expected[$path]} actual=$actual"
+            test "$actual" = "\${expected[$path]}"
+          done
+      - name: Capture source SHA-256 before tests
+        run: |
+          find snapshots -type f ! -name 'test_attack_surface.py' -print0 | sort -z | xargs -0 sha256sum > source-before.sha256
+      - name: Runtime identity and install pinned dependencies
+        run: |
+          python --version
+          uname -a
+          python -m pip install --disable-pip-version-check -r snapshots/pr185/requirements-dev.txt
+      - name: Compile both exact source snapshots
+        run: |
+          for snapshot in pr185 pr186; do
+            python -m py_compile snapshots/$snapshot/cognitive_port.py snapshots/$snapshot/test_cognitive_port.py snapshots/$snapshot/test_attack_surface.py
+          done
+      - name: Run official tests against PR 185 Frozen Source
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd snapshots/pr185
+          python -m unittest -v test_cognitive_port.py 2>&1 | tee ../../official-pr185.log
+      - name: Run PARALLAX attack probes against PR 185 Frozen Source
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd snapshots/pr185
+          python -m unittest -v test_attack_surface.py 2>&1 | tee ../../attack-pr185.log
+      - name: Run official tests against PR 186 Frozen Source
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd snapshots/pr186
+          python -m unittest -v test_cognitive_port.py 2>&1 | tee ../../official-pr186.log
+      - name: Run PARALLAX attack probes against PR 186 Frozen Source
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd snapshots/pr186
+          python -m unittest -v test_attack_surface.py 2>&1 | tee ../../attack-pr186.log
+      - name: Verify source SHA-256 unchanged
+        if: always()
+        run: |
+          find snapshots -type f ! -name 'test_attack_surface.py' -print0 | sort -z | xargs -0 sha256sum > source-after.sha256
+          diff -u source-before.sha256 source-after.sha256
+      - name: Upload complete evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parallax-repair-contract-\${{ matrix.os }}
+          path: |
+            official-pr185.log
+            attack-pr185.log
+            official-pr186.log
+            attack-pr186.log
+            source-before.sha256
+            source-after.sha256
+          if-no-files-found: warn
+          retention-days: 90
