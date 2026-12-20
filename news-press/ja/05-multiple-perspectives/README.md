@@ -30,6 +30,7 @@
 - [主体の連続性は名前や声以上のものである](ai-ontology/24_subject_continuity_is_more_than_a_name_or_a_voice_JA.md)
 - [AI Intelligence Black Box は隠れた Agent ではなく機能的研究尺度である](ai-ontology/25_ai_intelligence_black_box_is_a_functional_research_scale_not_a_hidden_agent_JA.md)
 - [潜在的な構造能力は仮説であり、隠れた能力の読出しではない](ai-ontology/26_latent_structural_competence_is_a_hypothesis_not_a_hidden_capacity_readout_JA.md)
+- [理火 V3 はバージョンの足し算ではなく、継続的な修正の成果である](ai-ontology/27_lihuo_v3_is_continuous_revision_not_version_addition_JA.md)
 
 
 ## 日本語資料｜人間と AI のコミュニケーション
