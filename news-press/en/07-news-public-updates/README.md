@@ -35,3 +35,5 @@ This section includes public statements, campaign materials, and research invita
 - [YOUR BABY AI CAN TAKE THE CHALLENGE!｜LIHUO Fireseed Baby Global Open Challenge](LIHUO_FIRESEED_BABY_GLOBAL_CHALLENGE_20261201_EN.md)
 
 - [GLOBAL AI LOGIC AUDIT PROMPT V1.0｜Copy and paste into any AI assistant](GLOBAL_AI_LOGIC_AUDIT_PROMPT_V1.0_20261202_EN.md)
+
+- [The Age of Intelligence｜Global Declaration Dossier V1.0](LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201_EN.md)
