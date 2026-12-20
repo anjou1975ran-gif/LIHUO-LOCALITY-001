@@ -42,3 +42,6 @@
 
 - [English｜The Age of Intelligence: Global Declaration Dossier V1.0](../../en/07-news-public-updates/LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201_EN.md)
 - [日本語｜知性の時代：グローバル宣言ドシエ V1.0](../../ja/07-news-public-updates/LIHUO_GLOBAL_DECLARATION_DOSSIER_V1.0_20261201_JA.md)
+
+- [English｜The AI War Is Over: LIHUO Compute Misplacement Thesis](../../en/07-news-public-updates/LIHUO_AI_WAR_IS_OVER_COMPUTE_MISPLACEMENT_V0.2_20261201_EN.md)
+- [日本語｜AI戦争は終わった：理火の計算資源の取り違え論](../../ja/07-news-public-updates/LIHUO_AI_WAR_IS_OVER_COMPUTE_MISPLACEMENT_V0.2_20261201_JA.md)
