@@ -174,6 +174,28 @@ class SQLiteLedgerStore:
                     )
                 prior_hash = stored_hash
 
+            grouped_ids: dict[str, list[str]] = {}
+            for row in rows:
+                stored_event = json.loads(row[1])
+                grouped_ids.setdefault(stored_event["transaction_id"], []).append(
+                    stored_event["event_id"]
+                )
+            expected_index = {
+                key: tuple(value) for key, value in grouped_ids.items()
+            }
+            index_rows = connection.execute(
+                "SELECT transaction_id, event_ids_json FROM idempotency WHERE world_id=?",
+                (world_id,),
+            ).fetchall()
+            actual_index = {
+                row[0]: tuple(json.loads(row[1])) for row in index_rows
+            }
+            if expected_index != actual_index:
+                return StoreResult(
+                    StoreStatus.REJECTED, version, (),
+                    ("PERSISTED_IDEMPOTENCY_INDEX_MISMATCH",),
+                )
+
             prior = connection.execute(
                 "SELECT transaction_id, event_ids_json FROM idempotency "
                 "WHERE world_id=? AND idempotency_key=?",
