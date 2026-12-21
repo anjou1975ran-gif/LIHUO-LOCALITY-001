@@ -1,0 +1,34 @@
+name: Walkthrough 020 - Character Correction Responses
+
+on:
+  push:
+    branches:
+      - "node505/walkthrough-020-character-correction-responses"
+    paths:
+      - "1111/game_room_v040/character_knowledge.py"
+      - "1111/game_room_v040/rumor_responses.py"
+      - "1111/game_room_v040/test_information_relay.py"
+      - "1111/game_room_v040/test_rumor_responses.py"
+      - "1111/game_room_v040/run_rumor_responses_walkthrough_020.py"
+      - ".github/workflows/walkthrough-020-rumor-responses.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-rumor-responses:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile source and tests
+        run: python -m compileall -q 1111/game_room_v040
+      - name: Run rumor response tests
+        working-directory: 1111/game_room_v040
+        run: python -m unittest -v test_rumor_responses
+      - name: Run clean-process walkthrough
+        working-directory: 1111/game_room_v040
+        run: python run_rumor_responses_walkthrough_020.py
