@@ -61,6 +61,26 @@ class InformationRumor:
     transformation_chain: tuple[str, ...] = ()
 
 
+class RumorNoticeType(str, Enum):
+    CORRECT = "CORRECT"
+    RETRACT = "RETRACT"
+
+
+@dataclass(frozen=True)
+class RumorNotice:
+    notice_id: str
+    recipient_id: str
+    issuer_id: str
+    target_rumor_id: str
+    notice_type: RumorNoticeType
+    corrected_claim: str | None
+    explanation: str
+    original_source_event_id: str
+    parent_notice_id: str | None
+    notice_chain: tuple[str, ...]
+    recorded_at_world_version: int
+
+
 @dataclass(frozen=True)
 class CharacterBelief:
     belief_id: str
@@ -85,6 +105,8 @@ class CharacterKnowledgeLedger:
         self._beliefs: dict[str, list[CharacterBelief]] = {}
         self._rumors: dict[str, list[InformationRumor]] = {}
         self._rumor_ids: set[str] = set()
+        self._rumor_notices: dict[str, list[RumorNotice]] = {}
+        self._notice_ids: set[str] = set()
         self._observation_ids: set[str] = set()
         self._belief_ids: set[tuple[str, str]] = set()
         self._event_by_id = {event.event_id: event for event in runtime.events}
@@ -318,6 +340,137 @@ class CharacterKnowledgeLedger:
         if actor_id not in self._runtime.state:
             raise KnowledgeError("CHARACTER_NOT_IN_WORLD")
         return tuple(self._rumors.get(actor_id, ()))
+
+
+    def issue_rumor_notice(
+        self,
+        issuer_id: str,
+        recipient_id: str,
+        target_rumor_id: str,
+        notice_type: RumorNoticeType,
+        explanation: str,
+        *,
+        corrected_claim: str | None = None,
+    ) -> RumorNotice:
+        """Issue a correction/retraction to a recipient who holds that rumor.
+
+        Initial notices require the issuer to hold a verified observation of
+        the same source fact. The target rumor is never deleted or rewritten.
+        """
+        if issuer_id not in self._runtime.state or recipient_id not in self._runtime.state:
+            raise KnowledgeError("CHARACTER_NOT_IN_WORLD")
+        if issuer_id == recipient_id:
+            raise KnowledgeError("SELF_NOTICE_NOT_ALLOWED")
+        if not isinstance(notice_type, RumorNoticeType):
+            raise KnowledgeError("RUMOR_NOTICE_TYPE_INVALID")
+        if not explanation.strip():
+            raise KnowledgeError("RUMOR_NOTICE_EXPLANATION_REQUIRED")
+        target = next(
+            (item for item in self._rumors.get(recipient_id, ())
+             if item.rumor_id == target_rumor_id),
+            None,
+        )
+        if target is None:
+            raise KnowledgeError("RECIPIENT_DOES_NOT_HOLD_TARGET_RUMOR")
+        source_known = any(
+            item.fact_id == target.fact_id
+            and item.source_event_id == target.original_source_event_id
+            for item in self._observations.get(issuer_id, ())
+        )
+        if not source_known:
+            raise KnowledgeError("NOTICE_ISSUER_LACKS_VERIFIED_SOURCE")
+        policy = self._policies.get(target.original_source_event_id)
+        if policy is None or (issuer_id, recipient_id) not in policy.authorized_relays:
+            raise KnowledgeError("RUMOR_NOTICE_NOT_AUTHORIZED")
+        if notice_type is RumorNoticeType.CORRECT:
+            if corrected_claim is None or not corrected_claim.strip():
+                raise KnowledgeError("CORRECTION_CLAIM_REQUIRED")
+        elif corrected_claim is not None:
+            raise KnowledgeError("RETRACTION_CANNOT_SET_CORRECTED_CLAIM")
+
+        notice_id = f"{recipient_id}:notice:{issuer_id}:{target_rumor_id}:{notice_type.value}"
+        if notice_id in self._notice_ids:
+            raise KnowledgeError("RUMOR_NOTICE_ALREADY_RECORDED")
+        notice = RumorNotice(
+            notice_id=notice_id,
+            recipient_id=recipient_id,
+            issuer_id=issuer_id,
+            target_rumor_id=target_rumor_id,
+            notice_type=notice_type,
+            corrected_claim=corrected_claim,
+            explanation=explanation,
+            original_source_event_id=target.original_source_event_id,
+            parent_notice_id=None,
+            notice_chain=(issuer_id, recipient_id),
+            recorded_at_world_version=self._runtime.version,
+        )
+        self._rumor_notices.setdefault(recipient_id, []).append(notice)
+        self._notice_ids.add(notice_id)
+        return notice
+
+    def forward_rumor_notice(
+        self,
+        relay_actor_id: str,
+        recipient_id: str,
+        parent_notice_id: str,
+        target_rumor_id: str,
+    ) -> RumorNotice:
+        """Forward a notice only to a holder of the direct child rumor."""
+        if relay_actor_id not in self._runtime.state or recipient_id not in self._runtime.state:
+            raise KnowledgeError("CHARACTER_NOT_IN_WORLD")
+        if relay_actor_id == recipient_id:
+            raise KnowledgeError("SELF_NOTICE_NOT_ALLOWED")
+        parent = next(
+            (item for item in reversed(self._rumor_notices.get(relay_actor_id, ()))
+             if item.notice_id == parent_notice_id),
+            None,
+        )
+        if parent is None:
+            raise KnowledgeError("NOTICE_NOT_RECEIVED_BY_RELAY_ACTOR")
+        if recipient_id in parent.notice_chain:
+            raise KnowledgeError("NOTICE_FORWARD_CYCLE_DETECTED")
+        child_rumor = next(
+            (item for item in self._rumors.get(recipient_id, ())
+             if item.rumor_id == target_rumor_id),
+            None,
+        )
+        if child_rumor is None:
+            raise KnowledgeError("RECIPIENT_DOES_NOT_HOLD_TARGET_RUMOR")
+        if child_rumor.parent_rumor_id != parent.target_rumor_id:
+            raise KnowledgeError("TARGET_RUMOR_NOT_DIRECT_DESCENDANT")
+        if child_rumor.original_source_event_id != parent.original_source_event_id:
+            raise KnowledgeError("NOTICE_SOURCE_MISMATCH")
+        policy = self._policies.get(parent.original_source_event_id)
+        if policy is None or (relay_actor_id, recipient_id) not in policy.authorized_relays:
+            raise KnowledgeError("RUMOR_NOTICE_NOT_AUTHORIZED")
+
+        notice_id = (
+            f"{recipient_id}:notice-forward:{relay_actor_id}:"
+            f"{parent.notice_id}:{target_rumor_id}"
+        )
+        if notice_id in self._notice_ids:
+            raise KnowledgeError("RUMOR_NOTICE_ALREADY_RECORDED")
+        notice = RumorNotice(
+            notice_id=notice_id,
+            recipient_id=recipient_id,
+            issuer_id=parent.issuer_id,
+            target_rumor_id=target_rumor_id,
+            notice_type=parent.notice_type,
+            corrected_claim=parent.corrected_claim,
+            explanation=parent.explanation,
+            original_source_event_id=parent.original_source_event_id,
+            parent_notice_id=parent.notice_id,
+            notice_chain=parent.notice_chain + (recipient_id,),
+            recorded_at_world_version=self._runtime.version,
+        )
+        self._rumor_notices.setdefault(recipient_id, []).append(notice)
+        self._notice_ids.add(notice_id)
+        return notice
+
+    def notices_for(self, actor_id: str) -> tuple[RumorNotice, ...]:
+        if actor_id not in self._runtime.state:
+            raise KnowledgeError("CHARACTER_NOT_IN_WORLD")
+        return tuple(self._rumor_notices.get(actor_id, ()))
 
     def record_belief(
         self,
