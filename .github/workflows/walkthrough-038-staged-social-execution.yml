@@ -1,0 +1,25 @@
+name: Walkthrough 038 - Staged Social Execution
+on:
+  push:
+    branches: ["node505/walkthrough-038-staged-social-execution"]
+    paths:
+      - "1111/game_room_v040/staged_social_execution_038.py"
+      - "1111/game_room_v040/test_staged_social_execution_038.py"
+      - "1111/game_room_v040/run_staged_social_execution_038.py"
+      - ".github/workflows/walkthrough-038-staged-social-execution.yml"
+permissions:
+  contents: read
+jobs:
+  isolated-staged-execution:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m compileall -q 1111/game_room_v040
+      - run: python -m unittest -v test_staged_social_execution_038
+        working-directory: 1111/game_room_v040
+      - run: python run_staged_social_execution_038.py
+        working-directory: 1111/game_room_v040
