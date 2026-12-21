@@ -11,7 +11,7 @@ WALKTHROUGH_SCRIPT = os.path.join(
 
 
 # The runner and all imported modules are committed in the same source snapshot.
-class ShanghaiBanquetFirstPulseWalkthroughTests(unittest.TestCase):  # four-pulse source walkthrough final assertions
+class ShanghaiBanquetFirstPulseWalkthroughTests(unittest.TestCase):  # four-pulse source walkthrough with seat invariant enabled
     def test_exact_game_room_v040_sources_in_clean_process(self):
         env = os.environ.copy()
         env["PYTHONPATH"] = GAME_ROOM_SOURCE
