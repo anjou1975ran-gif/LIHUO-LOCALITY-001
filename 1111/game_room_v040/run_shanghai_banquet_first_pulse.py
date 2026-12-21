@@ -431,6 +431,12 @@ print(json.dumps({
     "host_candidate_statuses": {
         d.path_id: d.status.value for d in host_pulse.decisions
     },
+    "offer_candidate_statuses": {
+        d.path_id: d.status.value for d in offer_pulse.decisions
+    },
+    "companion_candidate_statuses": {
+        d.path_id: d.status.value for d in companion_pulse.decisions
+    },
     "gate_statuses": [
         player_gate.status.value, host_gate.status.value,
         offer_gate.status.value, companion_gate.status.value,
@@ -439,7 +445,10 @@ print(json.dumps({
         player_grounding.actor_id, host_grounding.actor_id,
         offer_grounding.actor_id, companion_grounding.actor_id,
     ],
-    "bridge_acceptances": [player_bridge.accepted_for_runtime, host_bridge.accepted_for_runtime],
+    "bridge_acceptances": [
+        player_bridge.accepted_for_runtime, host_bridge.accepted_for_runtime,
+        offer_bridge.accepted_for_runtime, companion_bridge.accepted_for_runtime,
+    ],
     "runtime_version": runtime.version,
     "event_count": len(runtime.events),
     "seat_offer": runtime.state["player"]["seat_offer"],
