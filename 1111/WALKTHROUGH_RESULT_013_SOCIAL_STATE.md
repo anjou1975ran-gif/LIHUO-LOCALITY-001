@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED SOCIAL STATE / RELATIONSHIP OWNERSHIP / CONTEXTUAL INTERACTION LOAD  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / MAIN NOT MODIFIED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -28,13 +28,19 @@
 - 缺乏關係評估時，relationship component 保持 0，並回傳空 evidence；不推測。
 - 輸出明確標示文化解釋邊界。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 人物所有權、私人資訊隔離、主觀不確定性、待履行義務、情境負荷計算及唯讀性。
+- GitHub Actions：[Run 50807413258](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50807413258) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- 情境輸入：新受邀客人、靠近主人座位、兩位互動對象、兩項待履行義務。
+- 互動負荷計算：0.75。
+- 私人事實不能作為玩家關係證據；人物評估只保留自身可取得的來源。
+- partial perception 的不確定性標籤保留。
+- 未提供關係證據時不虛構關係。
+- 評估唯讀；World Runtime version 維持 2，事件帳本未變。
 
 MAIN 未修改；沒有正式 SAVE；沒有部署。
 
