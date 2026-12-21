@@ -1,0 +1,25 @@
+name: Walkthrough 034 - Banquet Social Projection
+on:
+  push:
+    branches: ["node505/walkthrough-034-banquet-social-projection"]
+    paths:
+      - "1111/game_room_v040/banquet_social_projection_034.py"
+      - "1111/game_room_v040/test_banquet_social_projection_034.py"
+      - "1111/game_room_v040/run_banquet_social_projection_034.py"
+      - ".github/workflows/walkthrough-034-banquet-social-projection.yml"
+permissions:
+  contents: read
+jobs:
+  isolated-banquet-social-projection:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m compileall -q 1111/game_room_v040
+      - run: python -m unittest -v test_banquet_social_projection_034
+        working-directory: 1111/game_room_v040
+      - run: python run_banquet_social_projection_034.py
+        working-directory: 1111/game_room_v040
