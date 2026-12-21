@@ -112,7 +112,7 @@ class DisclosurePolicy:
         item, scene = request.item, request.scene
         if not isinstance(item, Intelligence):
             return self._hold("PERSONAL_MEMORY_IS_NOT_SHAREABLE_INTELLIGENCE", None)
-        if not request.now.tzinfo:
+        if request.now.tzinfo is None or request.now.utcoffset() is None:
             return self._hold("REQUEST_TIME_NOT_TIMEZONE_AWARE", item.source_id)
         if not all((request.speaker_id, scene.scene_id, scene.runtime_id,
                     item.item_id, item.owner_id, item.source_id)):
@@ -154,10 +154,14 @@ class DisclosurePolicy:
             return False
         if request.intended_recipients != grant.recipient_ids:
             return False
-        if not grant.issued_at.tzinfo or request.now < grant.issued_at:
+        if grant.issued_at.tzinfo is None or grant.issued_at.utcoffset() is None:
+            return False
+        if request.now < grant.issued_at:
             return False
         if grant.expires_at is not None:
-            if not grant.expires_at.tzinfo or request.now >= grant.expires_at:
+            if grant.expires_at.tzinfo is None or grant.expires_at.utcoffset() is None:
+                return False
+            if request.now >= grant.expires_at:
                 return False
         return True
 
