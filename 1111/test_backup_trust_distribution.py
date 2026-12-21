@@ -26,10 +26,13 @@ class VersionStore:
     def current_version(self, bundle_id):
         return self.version
 
-    def advance_version(self, bundle_id, new_version):
+    def accept_bundle(self, bundle_id, new_version, bundle_digest, records):
         if not self.advance_ok or new_version <= self.version:
             return False
+        # Test store models one atomic write of records + version + digest.
         self.version = new_version
+        self.bundle_digest = bundle_digest
+        self.records = records
         return True
 
 
@@ -107,7 +110,7 @@ class TrustDistributionTests(unittest.TestCase):
         store = VersionStore(advance_ok=False)
         records, errors = self.load(self.sign(self.document()), store)
         self.assertIsNone(records)
-        self.assertIn("TRUST_BUNDLE_VERSION_ADVANCE_FAILED", errors)
+        self.assertIn("TRUST_BUNDLE_ACCEPTANCE_ATOMIC_COMMIT_FAILED", errors)
 
     def test_duplicate_key_ids_rejected(self):
         doc = self.document()
