@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED SOCIAL ACTION / RECIPIENT AUTONOMY / WORLD TRANSACTION  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / MAIN NOT MODIFIED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -21,13 +21,18 @@
 - HOLD／REJECTED 不會產生部分事件。
 - 同一 action ID 重播不得重複新增事件。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 接受／拒絕／忽略／反提案、權限 HOLD、前置條件、版本衝突、冪等重播與事件鏈驗證。
+- GitHub Actions：[Run 50807674257](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50807674257) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- ACCEPT／DECLINE／IGNORE／COUNTER 四種接收者回應分開記錄。
+- IGNORE 案例仍保留行動者的 GREET 意圖，結果標示 NO_ACKNOWLEDGEMENT。
+- Authority 不足與 World Version 過期均 HOLD，沒有部分事件。
+- 同 action ID 冪等重播沒有重複事件。
+- World Runtime event hash chain 驗證 PASS。
 
 MAIN 未修改；沒有正式 SAVE；沒有部署。
 
