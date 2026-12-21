@@ -86,6 +86,15 @@ class DurableReplayRegistry:
                 ON nonce_receipts(issuer_id, key_id, audience, purpose, trust_epoch, receipt_id)
                 WHERE receipt_id IS NOT NULL
             """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS bridge_proposals (
+                    proposal_id TEXT PRIMARY KEY,
+                    receipt_id TEXT NOT NULL UNIQUE,
+                    payload_digest TEXT NOT NULL,
+                    state TEXT NOT NULL CHECK(state IN ('ACCEPTED')),
+                    created_at INTEGER NOT NULL
+                )
+            """)
 
     def current_epoch(self) -> int:
         with self._connect() as db:
@@ -193,6 +202,17 @@ class DurableReplayRegistry:
                     and row["payload_digest"] == payload_digest
                     and row["proposal_id"] == proposal_id
                 )
+                proposal = db.execute(
+                    "SELECT proposal_id, receipt_id, payload_digest FROM bridge_proposals WHERE proposal_id=?",
+                    (proposal_id,),
+                ).fetchone() if same else None
+                if same and (
+                    proposal is None
+                    or proposal["receipt_id"] != receipt_id
+                    or proposal["payload_digest"] != payload_digest
+                ):
+                    db.rollback()
+                    return RegistryResult("HOLD", ("CONSUMED_PROPOSAL_RECORD_MISSING_OR_MISMATCH",))
                 db.rollback()
                 return RegistryResult(
                     "IDEMPOTENT_REPLAY" if same else "REJECTED",
@@ -202,19 +222,46 @@ class DurableReplayRegistry:
             if row["state"] != "PENDING":
                 db.rollback()
                 return RegistryResult("REJECTED", ("NONCE_NOT_PENDING",))
-            db.execute("""
-                UPDATE nonce_receipts
-                SET state='CONSUMED', receipt_id=?, payload_digest=?,
-                    proposal_id=?, consumed_at=?
+            try:
+                db.execute("""
+                    UPDATE nonce_receipts
+                    SET state='CONSUMED', receipt_id=?, payload_digest=?,
+                        proposal_id=?, consumed_at=?
+                    WHERE issuer_id=? AND key_id=? AND audience=? AND purpose=?
+                      AND trust_epoch=? AND nonce=? AND state='PENDING'
+                """, (
+                    receipt_id, payload_digest, proposal_id, now,
+                    scope.issuer_id, scope.key_id, scope.audience, scope.purpose,
+                    scope.trust_epoch, scope.nonce,
+                ))
+                db.execute("""
+                    INSERT INTO bridge_proposals(
+                        proposal_id, receipt_id, payload_digest, state, created_at
+                    ) VALUES (?,?,?,'ACCEPTED',?)
+                """, (proposal_id, receipt_id, payload_digest, now))
+                db.commit()
+            except sqlite3.Error:
+                db.rollback()
+                return RegistryResult("HOLD", ("DURABLE_CONSUME_OR_PROPOSAL_PERSISTENCE_FAILED",))
+        return RegistryResult("CONSUMED")
+
+
+    def proposal_count(self) -> int:
+        with self._connect() as db:
+            row = db.execute("SELECT COUNT(*) AS n FROM bridge_proposals").fetchone()
+            return int(row["n"])
+
+    def nonce_state(self, scope: NonceScope) -> str | None:
+        with self._connect() as db:
+            row = db.execute("""
+                SELECT state FROM nonce_receipts
                 WHERE issuer_id=? AND key_id=? AND audience=? AND purpose=?
-                  AND trust_epoch=? AND nonce=? AND state='PENDING'
+                  AND trust_epoch=? AND nonce=?
             """, (
-                receipt_id, payload_digest, proposal_id, now,
                 scope.issuer_id, scope.key_id, scope.audience, scope.purpose,
                 scope.trust_epoch, scope.nonce,
-            ))
-            db.commit()
-        return RegistryResult("CONSUMED")
+            )).fetchone()
+            return None if row is None else str(row["state"])
 
     @staticmethod
     def create_backup(source_path: str, backup_path: str) -> None:
