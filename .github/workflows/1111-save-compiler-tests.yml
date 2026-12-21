@@ -1,0 +1,51 @@
+name: 1111 SAVE Compiler Isolated Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "1111/save_compiler.py"
+      - "1111/test_save_compiler.py"
+      - ".github/workflows/1111-save-compiler-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  save-compiler:
+    name: SAVE compiler (Python 3.12)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated test snapshot
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Record environment and source hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python --version
+          uname -a
+          sha256sum 1111/save_compiler.py 1111/test_save_compiler.py
+      - name: Compile
+        working-directory: 1111
+        run: python -m py_compile save_compiler.py test_save_compiler.py
+      - name: Execute unit tests
+        working-directory: 1111
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest -v test_save_compiler.py 2>&1 | tee save-compiler-test-output.log
+      - name: Upload execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 1111-save-compiler-test-evidence
+          path: |
+            1111/save-compiler-test-output.log
+          if-no-files-found: warn
+          retention-days: 90
