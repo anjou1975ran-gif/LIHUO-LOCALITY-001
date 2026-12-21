@@ -12,7 +12,7 @@ class PerceptionLedgerTests(unittest.TestCase):
         ledger = PerceptionLedger(knowledge)
         direct = ledger.record_perception(
             "player", "p-direct-001", PerceptionMode.DIRECT,
-            "The host introduces the player to the room.",
+            PUBLIC,
             source_event_id=runtime.events[0].event_id,
             reliability_label="high", uncertainty_label="directly observed",
         )
