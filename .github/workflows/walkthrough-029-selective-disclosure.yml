@@ -1,0 +1,32 @@
+name: Walkthrough 029 - Selective Disclosure
+
+on:
+  push:
+    branches:
+      - "node505/walkthrough-029-selective-disclosure"
+    paths:
+      - "1111/game_room_v040/selective_disclosure.py"
+      - "1111/game_room_v040/test_selective_disclosure.py"
+      - "1111/game_room_v040/run_selective_disclosure_029.py"
+      - ".github/workflows/walkthrough-029-selective-disclosure.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-selective-disclosure:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile source and tests
+        run: python -m compileall -q 1111/game_room_v040
+      - name: Run selective disclosure tests
+        working-directory: 1111/game_room_v040
+        run: python -m unittest -v test_selective_disclosure
+      - name: Run clean-process walkthrough
+        working-directory: 1111/game_room_v040
+        run: python run_selective_disclosure_029.py
