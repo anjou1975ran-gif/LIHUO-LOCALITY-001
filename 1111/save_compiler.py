@@ -71,6 +71,10 @@ def _json(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
+def _sha(value: Any) -> str:
+    return hashlib.sha256(_json(value).encode("utf-8")).hexdigest()
+
+
 def _is_canonical_utc(value: str) -> bool:
     """Accept only fixed-width UTC timestamps: YYYY-MM-DDTHH:MM:SSZ."""
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", value):
