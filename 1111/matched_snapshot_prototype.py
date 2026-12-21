@@ -19,6 +19,9 @@ from durable_replay_registry_prototype import (
 )
 from proposal_bound_sqlite_ledger_prototype import ProposalBoundSQLiteLedgerStore
 from proposal_runtime_handoff_prototype import fixture_digest
+from filesystem_durability_prototype import (
+    directory_digest, ensure_directory_durable, publish_directory_durable,
+)
 
 
 def registry_state_digest(database_path: str) -> str:
@@ -166,7 +169,12 @@ def create_matched_snapshot(
             destination_directory, world_id, epoch_anchor
         )
         if existing_status in ("CONSISTENT", "RECONCILIATION_PENDING"):
-            return "ALREADY_PUBLISHED", snapshot_id, ()
+            durable = ensure_directory_durable(
+                destination_directory, directory_digest(destination_directory)
+            )
+            if durable.status == "ALREADY_PUBLISHED":
+                return "ALREADY_PUBLISHED", snapshot_id, ()
+            return "HOLD", "", durable.reasons
         return "HOLD", "", ("DESTINATION_EXISTS_UNVERIFIED",) + reasons
     parent = os.path.dirname(os.path.abspath(destination_directory))
     os.makedirs(parent, exist_ok=True)
@@ -233,7 +241,15 @@ def create_matched_snapshot(
         if status == "HOLD":
             return status, "", reasons
 
-        os.rename(staging, destination_directory)
+        publication = publish_directory_durable(
+            staging, destination_directory, directory_digest(staging)
+        )
+        if publication.status not in ("PUBLISHED", "ALREADY_PUBLISHED"):
+            if publication.status == "REJECTED" or not os.path.exists(destination_directory):
+                if os.path.isdir(staging):
+                    shutil.rmtree(staging, ignore_errors=True)
+                staging = ""
+            return "HOLD", "", publication.reasons
         staging = ""
         published_status, published_id, _, _, published_reasons = verify_published_pair(
             destination_directory, world_id, epoch_anchor
@@ -261,7 +277,12 @@ def restore_matched_snapshot(
             destination_directory, world_id, epoch_anchor
         )
         if existing_status in ("CONSISTENT", "RECONCILIATION_PENDING"):
-            return "ALREADY_RESTORED", registry, runtime_store, ()
+            durable = ensure_directory_durable(
+                destination_directory, directory_digest(destination_directory)
+            )
+            if durable.status == "ALREADY_PUBLISHED":
+                return "ALREADY_RESTORED", registry, runtime_store, ()
+            return "HOLD", None, None, durable.reasons
         return "HOLD", None, None, ("RESTORE_DESTINATION_EXISTS_UNVERIFIED",) + reasons
     if not os.path.isdir(snapshot_directory):
         return "REJECTED", None, None, ("MATCHED_SNAPSHOT_DIRECTORY_MISSING",)
@@ -333,7 +354,15 @@ def restore_matched_snapshot(
         if consistency == "HOLD":
             return "HOLD", None, None, reasons
 
-        os.rename(staging, destination_directory)
+        publication = publish_directory_durable(
+            staging, destination_directory, directory_digest(staging)
+        )
+        if publication.status not in ("PUBLISHED", "ALREADY_PUBLISHED"):
+            if publication.status == "REJECTED" or not os.path.exists(destination_directory):
+                if os.path.isdir(staging):
+                    shutil.rmtree(staging, ignore_errors=True)
+                staging = ""
+            return "HOLD", None, None, publication.reasons
         staging = ""
         published_status, _, final_registry, final_runtime, published_reasons = (
             verify_published_pair(destination_directory, world_id, epoch_anchor)
