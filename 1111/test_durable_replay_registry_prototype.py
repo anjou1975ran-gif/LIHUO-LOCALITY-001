@@ -246,6 +246,136 @@ class DurableReplayRegistryPrototypeTests(unittest.TestCase):
         ]
         self.assertEqual(leftovers, [])
 
+    def make_world_runtime(self, path):
+        initial = {"npc-host": {"current_action": "INTRODUCE_GUESTS"}}
+        return WorldRuntime(
+            "shanghai-banquet-001", initial,
+            ledger_store=SQLiteLedgerStore(path),
+        )
+
+    def make_world_transaction(self, *, expected_version=0):
+        return WorldTransaction(
+            transaction_id="world-tx-001",
+            idempotency_key="world-idem-001",
+            world_id="shanghai-banquet-001",
+            actor_id="npc-host",
+            expected_version=expected_version,
+            operations=({
+                "entity_id": "npc-host",
+                "attribute": "current_action",
+                "event_type": "NPC_ACTION_SELECTED",
+                "value": "WAIT_FOR_GUEST",
+            },),
+            authority_verified=True,
+            preconditions_met=True,
+        )
+
+    def test_runtime_commit_success_records_separate_proposal_outcome(self):
+        self.assertEqual(self.consume().status, "CONSUMED")
+        runtime_path = os.path.join(self.tempdir.name, "world-success.sqlite")
+        runtime = self.make_world_runtime(runtime_path)
+        committed = runtime.commit(self.make_world_transaction())
+        self.assertEqual(committed.status, CommitStatus.COMMITTED)
+        recorded = self.registry.record_runtime_outcome(
+            "proposal-001", runtime_status="COMMITTED",
+            world_version=committed.world_version,
+        )
+        self.assertEqual(recorded.status, "RECORDED")
+        self.assertEqual(self.registry.proposal_state("proposal-001"), "COMMITTED")
+        self.assertEqual(self.registry.nonce_state(self.scope), "CONSUMED")
+
+    def test_runtime_hold_does_not_resurrect_nonce_and_new_receipt_is_required(self):
+        self.assertEqual(self.consume().status, "CONSUMED")
+        runtime_path = os.path.join(self.tempdir.name, "world-hold.sqlite")
+        runtime = self.make_world_runtime(runtime_path)
+        held = runtime.commit(self.make_world_transaction(expected_version=9))
+        self.assertEqual(held.status, CommitStatus.HOLD)
+        self.registry.record_runtime_outcome(
+            "proposal-001", runtime_status="HOLD",
+            world_version=held.world_version, reasons=held.reasons,
+        )
+        self.assertEqual(self.registry.proposal_state("proposal-001"), "HELD")
+        self.assertEqual(self.registry.nonce_state(self.scope), "CONSUMED")
+        self.assertEqual(self.consume().status, "IDEMPOTENT_REPLAY")
+
+        new_scope = NonceScope(
+            "ranace-issuer", "key-1", "bridge-1111",
+            "world-transaction-gate", 1, "nonce-new-decision",
+        )
+        self.assertEqual(
+            self.registry.register_pending(new_scope, expires_at=2000).status,
+            "REGISTERED",
+        )
+        new_proposal = self.registry.consume(
+            new_scope, receipt_id="receipt-new", payload_digest="new-digest",
+            proposal_id="proposal-new", now=1001,
+        )
+        self.assertEqual(new_proposal.status, "CONSUMED")
+
+    def test_runtime_commit_ack_lost_then_restart_reconciles_by_idempotency(self):
+        self.assertEqual(self.consume().status, "CONSUMED")
+        runtime_path = os.path.join(self.tempdir.name, "world-lost-ack.sqlite")
+        first_runtime = self.make_world_runtime(runtime_path)
+        first = first_runtime.commit(self.make_world_transaction())
+        self.assertEqual(first.status, CommitStatus.COMMITTED)
+        # Simulate lost response: Bridge proposal remains ACCEPTED.
+        self.assertEqual(self.registry.proposal_state("proposal-001"), "ACCEPTED")
+
+        reopened_runtime = self.make_world_runtime(runtime_path)
+        replay = reopened_runtime.commit(self.make_world_transaction())
+        self.assertEqual(replay.status, CommitStatus.IDEMPOTENT_REPLAY)
+        self.registry.record_runtime_outcome(
+            "proposal-001", runtime_status="IDEMPOTENT_REPLAY",
+            world_version=replay.world_version, reasons=replay.reasons,
+        )
+        self.assertEqual(self.registry.proposal_state("proposal-001"), "COMMITTED")
+
+    def test_runtime_outcome_update_failure_is_reconciled_after_restart(self):
+        self.assertEqual(self.consume().status, "CONSUMED")
+        runtime_path = os.path.join(self.tempdir.name, "world-outcome-failure.sqlite")
+        runtime = self.make_world_runtime(runtime_path)
+        committed = runtime.commit(self.make_world_transaction())
+        self.assertEqual(committed.status, CommitStatus.COMMITTED)
+
+        with sqlite3.connect(self.db_path) as db:
+            db.execute("""
+                CREATE TRIGGER fail_runtime_outcome
+                BEFORE UPDATE OF state ON bridge_proposals
+                WHEN NEW.state='COMMITTED'
+                BEGIN SELECT RAISE(ABORT, 'INJECTED_OUTCOME_FAILURE'); END
+            """)
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.registry.record_runtime_outcome(
+                "proposal-001", runtime_status="COMMITTED",
+                world_version=committed.world_version,
+            )
+        self.assertEqual(self.registry.proposal_state("proposal-001"), "ACCEPTED")
+
+        with sqlite3.connect(self.db_path) as db:
+            db.execute("DROP TRIGGER fail_runtime_outcome")
+        reopened_runtime = self.make_world_runtime(runtime_path)
+        replay = reopened_runtime.commit(self.make_world_transaction())
+        self.assertEqual(replay.status, CommitStatus.IDEMPOTENT_REPLAY)
+        result = self.registry.record_runtime_outcome(
+            "proposal-001", runtime_status="IDEMPOTENT_REPLAY",
+            world_version=replay.world_version, reasons=replay.reasons,
+        )
+        self.assertEqual(result.status, "RECORDED")
+        self.assertEqual(self.registry.proposal_state("proposal-001"), "COMMITTED")
+
+    def test_runtime_outcome_cannot_be_downgraded_or_rewritten(self):
+        self.assertEqual(self.consume().status, "CONSUMED")
+        first = self.registry.record_runtime_outcome(
+            "proposal-001", runtime_status="HOLD", world_version=0,
+            reasons=("WORLD_VERSION_CONFLICT",),
+        )
+        self.assertEqual(first.status, "RECORDED")
+        conflict = self.registry.record_runtime_outcome(
+            "proposal-001", runtime_status="COMMITTED", world_version=1,
+        )
+        self.assertEqual(conflict.status, "REJECTED")
+        self.assertEqual(self.registry.proposal_state("proposal-001"), "HELD")
+
     def test_restore_does_not_overwrite_existing_destination(self):
         backup = os.path.join(self.tempdir.name, "backup.sqlite")
         destination = os.path.join(self.tempdir.name, "existing.sqlite")
