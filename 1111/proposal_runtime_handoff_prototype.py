@@ -237,7 +237,7 @@ def build_runtime_commit_receipt(
         idempotency_key=binding.idempotency_key,
         actor_id=binding.actor_id,
         expected_world_version=binding.expected_world_version,
-        committed_world_version=runtime.version,
+        committed_world_version=max(e.sequence for e in events),
         event_ids=actual_ids,
         runtime_status=runtime_status.value,
         runtime_event_digest=event_digest,
@@ -287,6 +287,45 @@ def verify_runtime_commit_receipt(
     if actual_ids != receipt.event_ids or not events:
         return HandoffResult("HOLD", ("RUNTIME_EVENT_EVIDENCE_MISMATCH",),
                              receipt.runtime_status)
+    if any(e.world_id != binding.world_id or e.actor_id != binding.actor_id
+           for e in events):
+        return HandoffResult("REJECTED", ("RUNTIME_EVENT_ACTOR_OR_WORLD_MISMATCH",),
+                             receipt.runtime_status)
+    expected_sequences = tuple(
+        range(binding.expected_world_version + 1,
+              binding.expected_world_version + 1 + len(events))
+    )
+    if tuple(e.sequence for e in events) != expected_sequences:
+        return HandoffResult("REJECTED", ("RUNTIME_EVENT_SEQUENCE_MISMATCH",),
+                             receipt.runtime_status)
+    actual_operations = [
+        {
+            "entity_id": e.entity_id,
+            "attribute": e.attribute,
+            "event_type": e.event_type,
+            "value": e.value,
+        }
+        for e in events
+    ]
+    actual_operation_digest = fixture_digest(actual_operations)
+    if actual_operation_digest != binding.operation_manifest_digest:
+        return HandoffResult("REJECTED", ("RUNTIME_OPERATION_DIGEST_MISMATCH",),
+                             receipt.runtime_status)
+    expected_payload = fixture_digest({
+        "proposal_id": binding.proposal_id,
+        "receipt_id": binding.receipt_id,
+        "receipt_digest": binding.receipt_digest,
+        "contract_digest": binding.contract_digest,
+        "operation_manifest_digest": actual_operation_digest,
+        "world_id": binding.world_id,
+        "transaction_id": binding.transaction_id,
+        "idempotency_key": binding.idempotency_key,
+        "actor_id": binding.actor_id,
+        "expected_world_version": binding.expected_world_version,
+    })
+    if expected_payload != binding.payload_digest:
+        return HandoffResult("REJECTED", ("RUNTIME_BOUND_PAYLOAD_DIGEST_MISMATCH",),
+                             receipt.runtime_status)
     event_digest = fixture_digest([
         {
             "event_id": e.event_id, "sequence": e.sequence,
@@ -312,9 +351,8 @@ def reconcile_committed_proposal(
     receipt: RuntimeCommitReceipt,
     runtime: WorldRuntime,
 ) -> HandoffResult:
-    valid, reasons = verify_runtime_commit_receipt(binding, receipt, runtime).status == "VERIFIED", ()
-    if not valid:
-        verification = verify_runtime_commit_receipt(binding, receipt, runtime)
+    verification = verify_runtime_commit_receipt(binding, receipt, runtime)
+    if verification.status != "VERIFIED":
         return verification
     # Read the durable proposal row and compare its receipt/payload binding.
     with registry._connect() as db:
