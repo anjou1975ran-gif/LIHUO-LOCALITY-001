@@ -1,12 +1,23 @@
 import hashlib
 import os
+import platform
+import sqlite3
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
+from sqlite_ledger_store import SQLiteLedgerStore
 from filesystem_durability_prototype import (
     DurabilityResult, directory_digest, file_digest,
     publish_directory_durable, publish_file_durable,
+)
+
+
+print(
+    "FILESYSTEM_DURABILITY_ENV "
+    f"platform={platform.platform()} os_name={os.name} "
+    f"python={sys.version.split()[0]} sqlite={sqlite3.sqlite_version}"
 )
 
 
@@ -125,6 +136,36 @@ class FilesystemDurabilityPrototypeTests(unittest.TestCase):
         with open(destination, "rb") as handle:
             self.assertEqual(handle.read(), b"old")
         self.assertTrue(os.path.exists(staging))
+
+
+    def test_each_sqlite_connection_uses_wal_and_full_synchronous(self):
+        database = os.path.join(self.tempdir.name, "runtime-pragmas.sqlite")
+        store = SQLiteLedgerStore(database)
+        observed = []
+        for _ in range(3):
+            with store._connection_scope() as connection:
+                journal_mode = connection.execute("PRAGMA journal_mode").fetchone()[0]
+                synchronous = connection.execute("PRAGMA synchronous").fetchone()[0]
+                observed.append((str(journal_mode).lower(), int(synchronous)))
+        self.assertEqual(observed, [("wal", 2), ("wal", 2), ("wal", 2)])
+
+    def test_backup_snapshot_is_sealed_to_delete_journal_mode(self):
+        database = os.path.join(self.tempdir.name, "runtime-source.sqlite")
+        backup = os.path.join(self.tempdir.name, "runtime-backup.sqlite")
+        store = SQLiteLedgerStore(database)
+        store.initialize_world("durability-world", {"npc": {"state": "before"}})
+        ok, manifest, reasons = store.create_backup(backup, "durability-world")
+        self.assertTrue(ok, reasons)
+        connection = sqlite3.connect(backup)
+        try:
+            mode = connection.execute("PRAGMA journal_mode").fetchone()[0]
+            synchronous = connection.execute("PRAGMA synchronous").fetchone()[0]
+        finally:
+            connection.close()
+        self.assertEqual(str(mode).lower(), "delete")
+        self.assertEqual(int(synchronous), 2)
+        self.assertFalse(os.path.exists(backup + "-wal"))
+        self.assertFalse(os.path.exists(backup + "-shm"))
 
 
 if __name__ == "__main__":
