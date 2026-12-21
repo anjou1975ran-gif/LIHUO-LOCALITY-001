@@ -67,7 +67,11 @@ def _digest(value: Any) -> str:
 class WorldRuntime:
     """Deterministic state projection over an append-only event ledger."""
 
-    def __init__(\n        self, world_id: str,\n        initial_state: Mapping[str, Mapping[str, Any]] | None = None,\n        *, invariants: Iterable[Any] = (),\n    ):
+    def __init__(
+        self, world_id: str,
+        initial_state: Mapping[str, Mapping[str, Any]] | None = None,
+        *, invariants: Iterable[Any] = (),
+    ):
         if not world_id.strip():
             raise ValueError("world_id is required")
         self.world_id = world_id
@@ -76,7 +80,8 @@ class WorldRuntime:
         }
         self._events: list[WorldEvent] = []
         self._idempotency: dict[str, str] = {}
-        self._transactions: dict[str, tuple[str, ...]] = {}\n        self._invariants = tuple(invariants)
+        self._transactions: dict[str, tuple[str, ...]] = {}
+        self._invariants = tuple(invariants)
 
     @property
     def version(self) -> int:
