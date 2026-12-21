@@ -8,7 +8,7 @@ GAME_ROOM_SOURCE = os.path.join(os.path.dirname(__file__), "game_room_v040")
 SCRIPT = os.path.join(GAME_ROOM_SOURCE, "run_shanghai_banquet_seat_branches.py")
 
 
-class ShanghaiBanquetSeatDecisionBranchTests(unittest.TestCase):
+class ShanghaiBanquetSeatDecisionBranchTests(unittest.TestCase):  # invariant-enabled runtime
     def test_accept_decline_and_seat_collision_characterization(self):
         env = os.environ.copy()
         env["PYTHONPATH"] = GAME_ROOM_SOURCE
