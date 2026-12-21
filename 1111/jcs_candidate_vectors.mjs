@@ -35,9 +35,19 @@ const orderSample = JSON.parse(String.raw`{
   "\u0080": "Control",
   "\u00f6": "Latin Small Letter O With Diaeresis"
 }`);
-assert.deepEqual(Object.keys(JSON.parse(jcsCandidate(orderSample))), [
-  "\r", "1", "\u0080", "\u00f6", "\u20ac", "\ud83d\ude00", "\ufb33"
-]);
+const orderCanonical = jcsCandidate(orderSample);
+const orderMarkers = [
+  JSON.stringify("\\r") + ":",
+  JSON.stringify("1") + ":",
+  JSON.stringify("\\u0080") + ":",
+  JSON.stringify("\\u00f6") + ":",
+  JSON.stringify("\\u20ac") + ":",
+  JSON.stringify("\\ud83d\\ude00") + ":",
+  JSON.stringify("\\ufb33") + ":",
+];
+const orderPositions = orderMarkers.map((marker) => orderCanonical.indexOf(marker));
+assert.ok(orderPositions.every((position) => position >= 0));
+assert.deepEqual([...orderPositions].sort((a, b) => a - b), orderPositions);
 
 assert.equal(jcsCandidate(JSON.parse('{"n":-0}')), '{"n":0}');
 assert.equal(jcsCandidate(JSON.parse('{"n":1.0}')), '{"n":1}');
