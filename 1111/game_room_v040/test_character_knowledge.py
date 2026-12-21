@@ -147,12 +147,6 @@ class CharacterKnowledgeTests(unittest.TestCase):
             ledger.observe("not-a-character", runtime.events[0].event_id,
                            "player-was-introduced", "host-introduces-player-to-room")
         with self.assertRaisesRegex(KnowledgeError, "SOURCE_EVENT_NOT_IN_WORLD_LEDGER"):
-            FactSourcePolicy(
-                source_event_id="missing-event", fact_id="x", canonical_claim="y",
-                visibility=Visibility.PUBLIC,
-            )
-            # Constructor validation occurs when a ledger is built.
-        with self.assertRaisesRegex(KnowledgeError, "SOURCE_EVENT_NOT_IN_WORLD_LEDGER"):
             CharacterKnowledgeLedger(runtime, (
                 FactSourcePolicy("missing-event", "x", "y", Visibility.PUBLIC),
             ))
