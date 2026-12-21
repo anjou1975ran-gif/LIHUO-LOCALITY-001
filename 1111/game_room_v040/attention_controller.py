@@ -1,4 +1,8 @@
-"""Bounded working-memory attention competition over actor-owned cues."""
+"""Bounded working-memory attention competition over actor-owned cues.
+
+Unselected cues remain explicitly unattended; they are never promoted to
+perception or knowledge by the attention controller.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass
