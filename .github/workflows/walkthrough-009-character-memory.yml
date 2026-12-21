@@ -1,0 +1,34 @@
+name: Walkthrough 009 - Character Memory Lifecycle
+
+on:
+  push:
+    branches:
+      - "node505/walkthrough-009-character-memory-lifecycle"
+    paths:
+      - "1111/game_room_v040/character_knowledge.py"
+      - "1111/game_room_v040/perception_ledger.py"
+      - "1111/game_room_v040/character_memory.py"
+      - "1111/game_room_v040/test_character_memory.py"
+      - "1111/game_room_v040/run_character_memory_walkthrough_009.py"
+      - ".github/workflows/walkthrough-009-character-memory.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-character-memory:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile source and tests
+        run: python -m compileall -q 1111/game_room_v040
+      - name: Run character memory tests
+        working-directory: 1111/game_room_v040
+        run: python -m unittest -v test_character_memory
+      - name: Run clean-process walkthrough
+        working-directory: 1111/game_room_v040
+        run: python run_character_memory_walkthrough_009.py
