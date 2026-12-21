@@ -15,6 +15,7 @@ class DAILAdapterTests(unittest.TestCase):
         )
         result = review_path_grounding(PathCandidate("p1", "npc1", "observe"), ctx)
         self.assertEqual(result.status, GroundingStatus.GROUNDED)
+        self.assertEqual(result.actor_id, path.actor_id)
         self.assertEqual(result.preserved_unknowns, ("guest-private-motive-unknown",))
 
     def test_unknown_constraint_reference_holds_path(self):
