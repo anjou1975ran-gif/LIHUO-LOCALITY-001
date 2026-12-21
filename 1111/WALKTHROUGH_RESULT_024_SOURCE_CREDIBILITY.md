@@ -4,7 +4,7 @@
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED SOURCE CREDIBILITY / ACTOR-LOCAL ASSESSMENT / NO AUTOMATIC TRUTH VERDICT  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / BRANCH ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / BRANCH ISOLATED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -27,19 +27,20 @@
 - 評估修訂 append-only，必須接續最新版本。
 - ClaimStatus 固定為 UNRESOLVED；本模組不作真假裁決。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 評估者證據所有權；
-- 關係信任與利益位置分離；
-- 利害不自動等於說謊；
-- 不同人物不同可信度評估；
-- 修訂版本與 Runtime 唯讀。
+- GitHub Actions：[Run 50881360500](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50881360500) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- player 與 npc-senior-guest 對同一來源／claim 建立不同的關係信任、利益位置及利益衝突評估。
+- 評估必須引用各自持有的 observation；借用他人觀察遭拒。
+- 利益衝突不會自動導出謊言或真假結論。
+- 所有 claim_status 保持 UNRESOLVED。
+- 修訂鏈 append-only；Runtime ledger 有效且未變更。
 
-MAIN 未修改；沒有正式 SAVE；沒有部署。
+本輪僅隔離分支；沒有正式 SAVE；沒有部署。
 
 ## 4｜下一步
 
