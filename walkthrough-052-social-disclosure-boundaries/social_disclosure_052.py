@@ -104,33 +104,70 @@ class DisclosureResult:
     dialogue_safe: bool = True
 
 
+def _nonblank(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _valid_id_set(value: object, *, allow_empty: bool = False) -> bool:
+    if not isinstance(value, frozenset):
+        return False
+    if not allow_empty and not value:
+        return False
+    return all(_nonblank(member) for member in value)
+
+
+def _aware(value: object) -> bool:
+    return (
+        isinstance(value, datetime)
+        and value.tzinfo is not None
+        and value.utcoffset() is not None
+    )
+
+
 class DisclosurePolicy:
     def __init__(self, grants: Tuple[DisclosureGrant, ...] = ()) -> None:
         self._grants = tuple(grants)
 
     def evaluate(self, request: DisclosureRequest) -> DisclosureResult:
+        if not isinstance(request, DisclosureRequest):
+            return self._hold("REQUEST_TYPE_INVALID", None)
         item, scene = request.item, request.scene
         if not isinstance(item, Intelligence):
             return self._hold("PERSONAL_MEMORY_IS_NOT_SHAREABLE_INTELLIGENCE", None)
-        if request.now.tzinfo is None or request.now.utcoffset() is None:
+        if not isinstance(scene, Scene):
+            return self._hold("SCENE_CONTEXT_TYPE_INVALID", item.source_id)
+        if not _aware(request.now):
             return self._hold("REQUEST_TIME_NOT_TIMEZONE_AWARE", item.source_id)
-        if not all((request.speaker_id, scene.scene_id, scene.runtime_id,
-                    item.item_id, item.owner_id, item.source_id)):
-            return self._hold("MISSING_REQUIRED_IDENTITY", item.source_id)
-        if not item.verified:
+        if not all(_nonblank(value) for value in (
+            request.speaker_id, scene.scene_id, scene.purpose, scene.runtime_id,
+            item.item_id, item.subject_id, item.owner_id, item.source_id, item.content,
+        )):
+            return self._hold("MISSING_REQUIRED_IDENTITY_OR_CONTENT", item.source_id)
+        if not isinstance(scene.scope, SceneScope):
+            return self._hold("SCENE_SCOPE_INVALID", item.source_id)
+        if not isinstance(item.sensitivity, Sensitivity):
+            return self._hold("SENSITIVITY_INVALID", item.source_id)
+        if not _valid_id_set(scene.audience_ids) or not _valid_id_set(request.intended_recipients):
+            return self._hold("SCENE_AUDIENCE_IDS_INVALID", item.source_id)
+        if not _valid_id_set(item.co_owner_ids, allow_empty=True):
+            return self._hold("CO_OWNER_IDS_INVALID", item.source_id)
+        if item.verified is not True:
             return self._hold("SOURCE_NOT_VERIFIED", item.source_id)
+        if not isinstance(item.public_record, bool):
+            return self._hold("PUBLIC_RECORD_FLAG_INVALID", item.source_id)
         if request.speaker_id not in scene.audience_ids:
             return self._hold("SPEAKER_NOT_IN_SCENE", item.source_id)
-        if not request.intended_recipients:
-            return self._hold("NO_INTENDED_RECIPIENT", item.source_id)
         if not request.intended_recipients.issubset(scene.audience_ids):
             return self._hold("RECIPIENT_OUTSIDE_SCENE_AUDIENCE", item.source_id)
         if request.intended_recipients != scene.audience_ids - {request.speaker_id}:
             return self._hold("AUDIENCE_SCOPE_MISMATCH", item.source_id)
-        if item.sensitivity == Sensitivity.PUBLIC and item.public_record:
+        if item.sensitivity is Sensitivity.PUBLIC and item.public_record is True:
             return DisclosureResult(Decision.ALLOW, "VERIFIED_PUBLIC_RECORD",
                                     item.content, item.source_id, None)
-        matching = [g for g in self._grants if self._grant_matches(g, request)]
+        matching = [
+            g for g in self._grants
+            if isinstance(g, DisclosureGrant) and self._grant_matches(g, request)
+        ]
         if not matching:
             return self._hold("NO_EXPLICIT_DISCLOSURE_GRANT", item.source_id)
         grant = sorted(matching, key=lambda g: (len(g.recipient_ids), g.grant_id))[0]
@@ -140,7 +177,22 @@ class DisclosurePolicy:
     @staticmethod
     def _grant_matches(grant: DisclosureGrant, request: DisclosureRequest) -> bool:
         item, scene = request.item, request.scene
-        if grant.revoked or not grant.grant_verified or not grant.grant_evidence_id:
+        if not all(_nonblank(value) for value in (
+            grant.grant_id, grant.grant_evidence_id, grant.item_id, grant.source_id,
+            grant.runtime_id, grant.scene_id, grant.purpose,
+        )):
+            return False
+        if grant.grant_verified is not True or grant.revoked is not False:
+            return False
+        if isinstance(grant.version, bool) or not isinstance(grant.version, int) or grant.version < 1:
+            return False
+        if not isinstance(grant.scene_scope, SceneScope):
+            return False
+        if not _valid_id_set(grant.grantor_ids) or not _valid_id_set(grant.speaker_ids) or not _valid_id_set(grant.recipient_ids):
+            return False
+        if not _aware(grant.issued_at):
+            return False
+        if grant.expires_at is not None and not _aware(grant.expires_at):
             return False
         if grant.item_id != item.item_id or grant.source_id != item.source_id:
             return False
@@ -154,15 +206,10 @@ class DisclosurePolicy:
             return False
         if request.intended_recipients != grant.recipient_ids:
             return False
-        if grant.issued_at.tzinfo is None or grant.issued_at.utcoffset() is None:
-            return False
         if request.now < grant.issued_at:
             return False
-        if grant.expires_at is not None:
-            if grant.expires_at.tzinfo is None or grant.expires_at.utcoffset() is None:
-                return False
-            if request.now >= grant.expires_at:
-                return False
+        if grant.expires_at is not None and request.now >= grant.expires_at:
+            return False
         return True
 
     @staticmethod
