@@ -1,0 +1,25 @@
+name: Walkthrough 047 - Memory Grounded Dialogue
+on:
+  push:
+    branches: ["node505/walkthrough-047-memory-grounded-dialogue"]
+    paths:
+      - "1111/game_room_v040/memory_grounded_dialogue_047.py"
+      - "1111/game_room_v040/test_memory_grounded_dialogue_047.py"
+      - "1111/game_room_v040/run_memory_grounded_dialogue_047.py"
+      - ".github/workflows/walkthrough-047-memory-grounded-dialogue.yml"
+permissions:
+  contents: read
+jobs:
+  isolated-memory-grounded-dialogue:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m compileall -q 1111/game_room_v040
+      - run: python -m unittest -v test_memory_grounded_dialogue_047
+        working-directory: 1111/game_room_v040
+      - run: python run_memory_grounded_dialogue_047.py
+        working-directory: 1111/game_room_v040
