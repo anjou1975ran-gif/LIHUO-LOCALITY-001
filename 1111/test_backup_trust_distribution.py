@@ -119,6 +119,63 @@ class TrustDistributionTests(unittest.TestCase):
         self.assertIsNone(records)
         self.assertIn("DUPLICATE_TRUST_KEY_ID", errors)
 
+
+
+    def test_invalid_record_identity_rejected_before_version_advance(self):
+        store = VersionStore()
+        document = self.document()
+        document["records"][0]["signer_id"] = ""
+        records, errors = self.load(self.sign(document), store)
+        self.assertIsNone(records)
+        self.assertIn("TRUST_BUNDLE_RECORD_IDENTITY_INVALID", errors)
+        self.assertEqual(store.version, 0)
+
+    def test_invalid_record_validity_window_rejected_before_version_advance(self):
+        store = VersionStore()
+        document = self.document()
+        document["records"][0]["valid_from_epoch"] = 900
+        document["records"][0]["expires_at_epoch"] = 100
+        records, errors = self.load(self.sign(document), store)
+        self.assertIsNone(records)
+        self.assertIn("TRUST_BUNDLE_RECORD_VALIDITY_INVALID", errors)
+        self.assertEqual(store.version, 0)
+
+    def test_empty_record_scopes_rejected_before_version_advance(self):
+        store = VersionStore()
+        document = self.document()
+        document["records"][0]["scopes"] = []
+        records, errors = self.load(self.sign(document), store)
+        self.assertIsNone(records)
+        self.assertIn("TRUST_BUNDLE_RECORD_SCOPE_INVALID", errors)
+        self.assertEqual(store.version, 0)
+
+    def test_string_scope_rejected_before_version_advance(self):
+        store = VersionStore()
+        document = self.document()
+        document["records"][0]["scopes"] = "world_backup:shanghai"
+        records, errors = self.load(self.sign(document), store)
+        self.assertIsNone(records)
+        self.assertIn("TRUST_BUNDLE_RECORD_SCOPE_INVALID", errors)
+        self.assertEqual(store.version, 0)
+
+    def test_boolean_epoch_rejected_before_version_advance(self):
+        store = VersionStore()
+        document = self.document()
+        document["records"][0]["valid_from_epoch"] = True
+        records, errors = self.load(self.sign(document), store)
+        self.assertIsNone(records)
+        self.assertIn("TRUST_BUNDLE_RECORD_VALIDITY_INVALID", errors)
+        self.assertEqual(store.version, 0)
+
+    def test_non_boolean_revocation_flag_rejected_before_version_advance(self):
+        store = VersionStore()
+        document = self.document()
+        document["records"][0]["revoked"] = "false"
+        records, errors = self.load(self.sign(document), store)
+        self.assertIsNone(records)
+        self.assertIn("TRUST_BUNDLE_RECORD_REVOCATION_INVALID", errors)
+        self.assertEqual(store.version, 0)
+
     def test_unsigned_bundle_rejected(self):
         records, errors = self.load(self.document())
         self.assertIsNone(records)
