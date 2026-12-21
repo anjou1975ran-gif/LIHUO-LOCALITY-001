@@ -6,6 +6,7 @@ from relationship_memory_across_encounters_045 import (
     RelationshipMemoryAcrossEncounters045,RelationshipMemoryError045,
 )
 from test_character_knowledge import make_world
+from relationship_consequence_043 import RelationshipConsequenceError043
 
 
 def perform_encounter(runtime, aftermath, action_id, response=RecipientResponse.DECLINE):
