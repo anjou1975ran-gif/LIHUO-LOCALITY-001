@@ -68,6 +68,66 @@ class WorldRuntimeTests(unittest.TestCase):
         self.assertEqual(runtime.replay(1)["npc-1"]["mood"], "curious")
         self.assertEqual(runtime.verify_ledger(), (True, ()))
 
+
+    def test_durable_commit_persists_before_memory_publication_and_restores(self):
+        import os
+        import tempfile
+        from sqlite_ledger_store import SQLiteLedgerStore
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "runtime.sqlite")
+            runtime = WorldRuntime(
+                "shanghai", {"npc-1": {"mood": "neutral"}},
+                ledger_store=SQLiteLedgerStore(path),
+            )
+            result = runtime.commit(self.tx(runtime))
+            self.assertEqual(result.status, CommitStatus.COMMITTED)
+            self.assertEqual(runtime.version, 1)
+
+            restored = WorldRuntime(
+                "shanghai", {"npc-1": {"mood": "neutral"}},
+                ledger_store=SQLiteLedgerStore(path),
+            )
+            self.assertEqual(restored.version, 1)
+            self.assertEqual(restored.state["npc-1"]["mood"], "curious")
+            retry = restored.commit(self.tx(restored))
+            self.assertEqual(retry.status, CommitStatus.IDEMPOTENT_REPLAY)
+            self.assertEqual(restored.version, 1)
+
+    def test_durable_append_failure_never_publishes_memory_state(self):
+        class FailingStore:
+            def initialize_world(self, world_id, initial_state):
+                from sqlite_ledger_store import StoreResult, StoreStatus
+                return StoreResult(StoreStatus.APPENDED, 0, (), ())
+            def append_batch(self, *args):
+                raise OSError("simulated disk failure")
+
+        runtime = WorldRuntime("shanghai", ledger_store=FailingStore())
+        result = runtime.commit(self.tx(runtime))
+        self.assertEqual(result.status, CommitStatus.HOLD)
+        self.assertTrue(any(
+            reason.startswith("DURABLE_APPEND_FAILED:OSError")
+            for reason in result.reasons
+        ))
+        self.assertEqual(runtime.version, 0)
+        self.assertEqual(runtime.state, {})
+        self.assertEqual(runtime.events, ())
+
+    def test_durable_rejection_never_publishes_memory_state(self):
+        class RejectingStore:
+            def initialize_world(self, world_id, initial_state):
+                from sqlite_ledger_store import StoreResult, StoreStatus
+                return StoreResult(StoreStatus.APPENDED, 0, (), ())
+            def append_batch(self, *args):
+                from sqlite_ledger_store import StoreResult, StoreStatus
+                return StoreResult(StoreStatus.REJECTED, 0, (), ("STORE_REJECTED",))
+
+        runtime = WorldRuntime("shanghai", ledger_store=RejectingStore())
+        result = runtime.commit(self.tx(runtime))
+        self.assertEqual(result.status, CommitStatus.REJECTED)
+        self.assertEqual(runtime.version, 0)
+        self.assertEqual(runtime.events, ())
+
     def test_no_implicit_noop_transaction(self):
         runtime = WorldRuntime("shanghai")
         empty = self.tx(runtime, operations=())
