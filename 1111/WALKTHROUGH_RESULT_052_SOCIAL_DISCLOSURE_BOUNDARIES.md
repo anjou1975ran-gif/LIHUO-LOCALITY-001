@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** TESTS AUTHORED / EXECUTION NOT YET VERIFIED / ISOLATED CANDIDATE / NOT DEPLOYED
+**狀態：** GITHUB ACTIONS VERIFIED / 69 TESTS PASS / DRAFT PR / NOT MERGED / NOT DEPLOYED
 
 ## 目標
 
@@ -13,7 +13,7 @@
 
 - \`PersonalMemory\`：人物自己的私人記憶，不是可披露情報，也不能直接轉換成披露授權。
 - \`Intelligence\`：明確記錄 item、subject、owner、co-owner、source、sensitivity 與 verification 狀態。
-- \`DisclosureGrant\`：授權記錄必須具有 grant evidence ID 與 verified 狀態，並綁定 item、source、Runtime、scene、grantors、speaker、recipient、scene scope、purpose、生效時間、到期時間及撤回狀態。
+- \`DisclosureGrant\`：授權記錄具有 grant evidence ID、verified 狀態及單調遞增 version，並綁定 item、source、Runtime、scene、grantors、speaker、recipient、scene scope、purpose、生效時間、到期時間及撤回狀態。
 - \`Scene\`：明確記錄 scene ID、場景類型、實際 audience、purpose 與 Runtime ID。
 
 ## 決策規則
@@ -29,66 +29,62 @@
 
 ## 051 組裝閘門
 
-新增 \`qualify_051_clause\` 作為 051 回合組裝器的披露資格接口：
-- 只有 052 ALLOW 且候選台詞與授權內容逐字一致，才可通過。
-- 候選台詞追加未授權內容或自行改寫：HOLD。
-- 上游為 HOLD 時，051 不得以 accepted clause 形式重新輸出該資訊。
-- 暫不接受語義等價或自由 paraphrase；需要另立可驗證的 semantic-equivalence contract。
+新增 \`DisclosureGuardedTurnAssembler052\`：
+- 以 051 的人物回合組裝器作為下游。
+- 只有 052 ALLOW 且候選子句與授權內容逐字一致，才保留 accepted status。
+- 缺少授權、發話者不匹配、接收者不匹配或文字不匹配時，將該子句轉為 HOLD，且不把原敏感文字回顯成追問。
+- 051 組裝後，保存 dialogue SHA-256；發話前檢查文字摘要未被替換。
+- 發話時重新讀取目前授權，並在 Registry 同一把鎖內完成授權檢查與 sink 呼叫，令撤回與輸出有明確線性化順序。
 
-這是接口級組合測試，不代表已接入 051 原生模組或正式 Runtime。
+此為隔離候選 adapter；測試使用 051 實際 assembler 類別及最小 dataclass disposition fixture。尚未接上完整 050→051 生產鏈、正式 NPC transport 或持久化 Runtime。
 
-## 實作
+## 實作檔案
 
 - \`walkthrough-052-social-disclosure-boundaries/social_disclosure_052.py\`
+- \`walkthrough-052-social-disclosure-boundaries/grant_registry_052.py\`
+- \`walkthrough-052-social-disclosure-boundaries/emission_gate_052.py\`
+- \`walkthrough-052-social-disclosure-boundaries/disclosure_guarded_turn_052.py\`
 - \`walkthrough-052-social-disclosure-boundaries/test_social_disclosure_052.py\`
+- \`walkthrough-052-social-disclosure-boundaries/test_grant_registry_052.py\`
+- \`walkthrough-052-social-disclosure-boundaries/test_emission_gate_052.py\`
+- \`walkthrough-052-social-disclosure-boundaries/test_disclosure_guarded_turn_052.py\`
+- \`1111/game_room_v040/actor_perspective_turn_assembly_051.py\`
 
-採用 deterministic fail-closed policy evaluator。沒有建立 LLM 自由判斷授權的捷徑。
+## 驗證證據
 
-## 驗證
+**乾淨主線候選分支：** \`node505/walkthrough-052-mainline-integration\`  
+**測試程式碼 HEAD（已實測）：** \`6cf5ef99efc1dc055bbd909ad75780821c18434b\`  
+**Draft PR：** [#102](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/pull/102)
 
-更正：先前曾將 44+10+4 測試數量記為 58/58 PASS，但沒有實際執行紀錄支持該結論。後續接線檢查發現 DisclosureGrant 缺少 registry 所依賴的 version 欄位，故先前 PASS 宣告撤回。已補欄位及鎖定式 registry；目前等待乾淨主線候選的 GitHub Actions 實際執行。
+| 測試組 | 實際結果 |
+|---|---:|
+| 核心披露授權 | 44/44 PASS |
+| 即時授權、群體／跨情報隔離及撤回 | 11/11 PASS |
+| 發話前核驗 | 4/4 PASS |
+| 051 guarded-turn adapter | 10/10 PASS |
+| **052 專項總計** | **69/69 PASS** |
 
-覆蓋項目：
-- 正確授權可披露；缺少授權 HOLD。
-- 信任／熟悉／尊重不能升權。
-- verified public record 與僅標記 PUBLIC 的差異。
-- owner、co-owner、item、source 不匹配。
-- 未驗證 grant、缺少 grant evidence、跨 Runtime 授權。
-- scene scope、scene ID、purpose 不匹配。
-- grant 發話者與收件人綁定。
-- audience 擴張、外部收件人、發話者不在場。
-- grant 未生效、過期、撤回。
-- PersonalMemory 與 Intelligence 隔離。
-- source/grant metadata 不洩漏到 NPC 台詞。
-- 051 候選句不得擴寫、改寫或繞過 052 HOLD。
-- 即時 Grant Registry：每次決策重新讀取目前授權版本；撤回後舊快照不再有效。
-- 多人物桌面授權必須涵蓋實際全體聽眾；群體授權不可重用於私下側談。
-- 不同 Intelligence item、不同 owner、不同 scene 之間不可交叉重用授權。
-- 發話前重新讀取即時授權狀態；已快取的 ALLOW 不可跨越撤回事件繼續輸出。
-- 發話前重新讀取即時授權狀態；已快取的 ALLOW 不可跨越撤回事件繼續輸出。
+- [052 專項 GitHub Actions｜Run 50914509128](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509128)：SUCCESS；log 明確記錄 \`Ran 69 tests\`、\`OK\`。
+- [Locality Kernel Tests｜Run 50914509122](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509122)：SUCCESS；整體 unittest discovery 記錄 \`Ran 77 tests\`、\`OK\`。
+- [FULL CI｜Run 50914509046](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509046)：SUCCESS；Locality Kernel 與 pinned RANA Stage 1 REC-L1 工作均完成。
+- 052 專項 compileall 與 051 module py_compile：PASS。
+
+## 對先前錯誤宣告的更正
+
+先前曾將 44+10+4 測試數量記為 58/58 PASS，但當時沒有實際執行證據；後續發現 DisclosureGrant 缺少 registry 所依賴的 version 欄位。該 58/58 宣告已正式撤回，不作為有效證據。本節所列 69/69 是修正後由 GitHub Actions 實際執行並取得 log 的結果。
 
 ## 未完成／限制
 
-- 尚未接入 1111 正式 Runtime、NPC 對話生成器或持久化 SAVE。
-- GitHub-hosted Runner 尚未取得本輪執行結果；測試數量不等於測試通過。
-- 已新增 051 原生回合組裝器的隔離整合 adapter 與 9 項測試；尚待 GitHub-hosted Runner 執行，亦尚未證明接入正式 Runtime。
-- Grant Registry 為隔離候選記憶體實作，尚未接上正式持久化授權來源；程序重啟、跨節點一致性及撤回傳播仍待驗證。
-- 發話前 revalidation 目前是 adapter 級測試，尚未證明正式 Runtime 的輸出路徑不可繞過此閘門。
-- 發話前 revalidation 目前是 adapter 級測試，尚未證明正式 Runtime 的輸出路徑不可繞過此閘門。
-- 尚未建立正式情報登錄／授權／撤回介面；本輪 grant 由測試 fixture 提供。
-- 不宣稱 MAIN 修改、正式部署或正式世界狀態變更。
+- Registry 仍為記憶體實作；鎖只保證單一 process 內的撤回／發話序列化，不代表跨程序或跨節點持久化一致性。
+- 尚未與完整 050→051 orchestration pipeline 做端到端整合；本輪使用真實 051 assembler class，但以最小 dataclass fixture 提供 disposition。
+- 尚未接入正式 NPC 對話 transport、正式情報登錄／授權／撤回儲存或正式上海飯局 Runtime。
+- dialogue hash 可偵測 prepare 後文字竄改，但不能取代受信任 transport、持久化授權服務或跨節點共識。
+- 不宣稱正式 Runtime 能力已部署。
 
 ## 治理
 
-- 開發分支：\`node505/walkthrough-052-social-disclosure-boundaries\`
 - 正式 MAIN：未修改。
+- PR #102：Draft、未合併。
 - SAVE：未寫入。
 - 部署：未執行。
 - 新增支出：0。
-
-**結論：** 052 披露授權核心與 051 接口級閘門通過 44 項本地測試；仍屬隔離候選，等待 Runner 與原生整合測試，不升格為正式 Runtime 能力。
-
-
-## 2026-12-22 驗證狀態更正
-
-先前版本的 58/58 PASS 為未經實際執行的錯誤宣告，正式撤回。已發現並修正 DisclosureGrant.version 欄位缺失，以及 registry 撤回／發話檢查需共用鎖的問題。另建立乾淨 mainline integration branch，將 052 測試納入既有 FULL CI 的 unittest discovery。最終狀態以該乾淨分支的實際 Actions run 與 log 為準；本報告不預先宣稱 PASS。
