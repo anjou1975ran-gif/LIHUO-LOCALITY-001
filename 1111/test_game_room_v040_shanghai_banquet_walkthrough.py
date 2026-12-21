@@ -29,6 +29,8 @@ class ShanghaiBanquetFirstPulseWalkthroughTests(unittest.TestCase):  # four-puls
         self.assertIn('"grounding_actor_ids": ["player", "npc-host"]', result.stdout)
         self.assertIn('"seat_offer": "seat-04-near-host"', result.stdout)
         self.assertIn('"companion_position": "continues-observing-from-service-area"', result.stdout)
+        self.assertIn('"companion_agency_preserved": true', result.stdout)
+        self.assertIn('"gate_statuses": ["READY_FOR_RUNTIME", "READY_FOR_RUNTIME", "READY_FOR_RUNTIME", "READY_FOR_RUNTIME"]', result.stdout)
         self.assertIn('"player-self-select-seat": "DEFERRED"', result.stdout)
         self.assertIn('"host-assign-seat-immediately": "DEFERRED"', result.stdout)
         print(result.stdout.strip())
