@@ -4,7 +4,7 @@
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED SOCIAL AFTERMATH / ACTOR-OWNED OBSERVATION / RELATIONSHIP REVISION  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / BRANCH ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / BRANCH ISOLATED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -27,20 +27,21 @@
 - 關係評估依 actor/counterpart 分開保存，並以 append-only 版本鏈修訂。
 - 不自動寫入 Runtime，不改寫原始行動或回應事件。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 行動意圖與對方回應分離；
-- 不同觀察者可有不同解讀；
-- 未授權觀察者遭拒；
-- 關係評估必須引用 actor-owned observation；
-- 關係版本 append-only；
-- Runtime ledger 完整性及唯讀。
+- GitHub Actions：[Run 50880793050](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50880793050) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- 行動與回應分別保留為兩筆 Runtime events，action_id 關聯一致。
+- player、npc-host、npc-senior-guest 對同一個 IGNORE response 各自形成不同解讀。
+- 未授權觀察者無法建立 observation。
+- 關係修訂只能引用該人物自己的 observation；不同方向的關係評估分開保存。
+- 關係版本採 append-only；過期 supersedes 版本遭拒。
+- Runtime ledger 驗證有效；Runtime version 4；觀察與評估不改寫世界事件。
 
-MAIN 未修改；沒有正式 SAVE；沒有部署。
+本輪僅隔離分支；沒有正式 SAVE；沒有部署。
 
 ## 4｜下一步
 
