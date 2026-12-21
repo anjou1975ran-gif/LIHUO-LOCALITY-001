@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED BEHAVIOR PLANNING / EXPLICIT ACTION SELECTION / RUNTIME ADJUDICATION  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / BRANCH ISOLATED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -33,19 +33,21 @@
 
 這些行動只有在明確建立 SocialActionProposal 並通過 Runtime 授權、版本及前置條件檢查後才形成世界事件。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- ACCEPT／REJECT／DEFER 的候選差異；
-- 不自動行動；
-- 明確選擇後 Runtime 才提交；
-- 接收者獨立回應；
-- 唯讀規劃與 Runtime 交易驗證。
+- GitHub Actions：[Run 50811419708](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50811419708) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- DEFER 產生 WAIT_AND_OBSERVE／ASK_FOLLOW_UP／CHANGE_TOPIC／SILENCE 候選。
+- Planner 不自動執行；明確選擇 WAIT_AND_OBSERVE 後才提交 Runtime transaction。
+- Runtime version 2 → 4；對方回應 IGNORE，事件仍如實保留。
+- 接受更正不強制道歉；拒絕更正不強制敵對。
 
-MAIN 未修改；沒有正式 SAVE；沒有部署。
+**倉庫操作異常紀錄：** 本輪曾因一次 create_file 呼叫漏傳 branch 參數，短暫將 notice_behavior.py 寫入預設分支；隨即以 delete_file 刪除。該檔目前只存在於本工作分支。預設分支的建立與刪除提交仍留在 Git 歷史中，故不能宣稱 MAIN 歷史完全未變。
+
+沒有正式 SAVE；沒有部署。
 
 ## 4｜下一步
 
