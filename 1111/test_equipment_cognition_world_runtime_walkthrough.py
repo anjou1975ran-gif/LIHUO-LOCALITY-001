@@ -182,7 +182,7 @@ class WorldRuntimeBoundaryWalkthroughTests(unittest.TestCase):
             trust_store=FixtureTrustStore(), require_authenticated=True,
         )
         self.assertIsNone(restored)
-        self.assertIn("RESTORE_DESTINATION_EXISTS", errors)
+        self.assertIn("RESTORE_DESTINATION_ALREADY_EXISTS", errors)
         with open(destination, "rb") as handle:
             self.assertEqual(handle.read(), b"do-not-overwrite")
 
