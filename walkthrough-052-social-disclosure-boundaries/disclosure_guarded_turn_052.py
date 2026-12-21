@@ -1,0 +1,99 @@
+"""052 disclosure guard around the native 051 actor-perspective assembler.
+
+The wrapper filters accepted clauses before 051 assembly and requires a final,
+serialized authorization check at the actual emission boundary.
+"""
+from dataclasses import dataclass, replace
+from datetime import datetime
+from typing import Callable, Mapping, Tuple
+
+from actor_perspective_turn_assembly_051 import ActorPerspectiveTurnAssembler051
+from grant_registry_052 import GrantRegistry
+from social_disclosure_052 import Decision, DisclosureRequest
+
+
+@dataclass(frozen=True)
+class PreparedTurn052:
+    turn: object
+    approved_requests: Tuple[DisclosureRequest, ...]
+    approved_texts: Tuple[str, ...]
+    held_for_disclosure: Tuple[str, ...]
+
+
+class DisclosureGuardedTurnAssembler052:
+    def __init__(self, runtime, registry: GrantRegistry):
+        self.runtime = runtime
+        self.registry = registry
+        self.assembler_051 = ActorPerspectiveTurnAssembler051(runtime)
+
+    def prepare(self, *, disposition, voice, relationship,
+                disclosure_requests: Mapping[str, DisclosureRequest]) -> PreparedTurn052:
+        safe_clauses = []
+        approved_requests = []
+        approved_texts = []
+        held_ids = []
+
+        for clause in disposition.clauses:
+            if clause.status != "SUPPORTED_ACCEPTED":
+                safe_clauses.append(clause)
+                continue
+
+            request = disclosure_requests.get(clause.candidate_id)
+            reason = "DISCLOSURE_AUTHORIZATION_MISSING"
+            allowed = False
+            if request is not None:
+                if request.speaker_id != disposition.actor_id:
+                    reason = "DISCLOSURE_SPEAKER_SCOPE_MISMATCH"
+                elif disposition.counterpart_id not in request.intended_recipients:
+                    reason = "DISCLOSURE_ADDRESSEE_NOT_AUTHORIZED"
+                else:
+                    result = self.registry.evaluate(request)
+                    reason = result.reason_code
+                    allowed = (
+                        result.decision is Decision.ALLOW
+                        and result.speakable_text == clause.source_text
+                    )
+                    if result.decision is Decision.ALLOW and not allowed:
+                        reason = "DISCLOSURE_TEXT_NOT_EXACTLY_AUTHORIZED"
+
+            if allowed:
+                safe_clauses.append(clause)
+                approved_requests.append(request)
+                approved_texts.append(clause.source_text)
+            else:
+                # Do not echo a potentially sensitive clause into a clarification.
+                safe_clauses.append(replace(
+                    clause,
+                    source_text="這部分",
+                    status="HOLD_FOR_CLARIFICATION",
+                    accepted_source_ids=(),
+                    hold_reason=reason,
+                    clarification_prompt="這部分我不方便在這個場合談。",
+                ))
+                held_ids.append(clause.candidate_id)
+
+        safe_disposition = replace(disposition, clauses=tuple(safe_clauses))
+        turn = self.assembler_051.assemble(
+            disposition=safe_disposition, voice=voice, relationship=relationship
+        )
+        return PreparedTurn052(
+            turn=turn,
+            approved_requests=tuple(approved_requests),
+            approved_texts=tuple(approved_texts),
+            held_for_disclosure=tuple(held_ids),
+        )
+
+    def emit(self, prepared: PreparedTurn052, *, emission_time: datetime,
+             sink: Callable[[str], object]) -> Tuple[bool, Tuple[str, ...]]:
+        if not emission_time.tzinfo:
+            return False, ("EMISSION_TIME_NOT_TIMEZONE_AWARE",)
+        live_requests = tuple(
+            replace(request, now=emission_time)
+            for request in prepared.approved_requests
+        )
+        if not live_requests:
+            sink(prepared.turn.text)
+            return True, ()
+        return self.registry.emit_if_authorized(
+            live_requests, prepared.approved_texts, prepared.turn.text, sink
+        )
