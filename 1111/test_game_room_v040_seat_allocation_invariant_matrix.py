@@ -8,7 +8,7 @@ GAME_ROOM_SOURCE = os.path.join(os.path.dirname(__file__), "game_room_v040")
 SCRIPT = os.path.join(GAME_ROOM_SOURCE, "run_seat_allocation_invariant_matrix.py")
 
 
-class SeatAllocationInvariantMatrixTests(unittest.TestCase):
+class SeatAllocationInvariantMatrixTests(unittest.TestCase):  # rerun after partial-claim fixture correction
     def test_commit_time_seat_invariant_negative_and_positive_matrix(self):
         env = os.environ.copy()
         env["PYTHONPATH"] = GAME_ROOM_SOURCE
