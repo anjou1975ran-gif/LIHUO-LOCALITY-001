@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** LOCAL TEST PASS / 58 TESTS PASS (44 CORE + 10 LIVE-STATE + 4 EMISSION-GATE) / ISOLATED CANDIDATE / NOT DEPLOYED
+**狀態：** TESTS AUTHORED / EXECUTION NOT YET VERIFIED / ISOLATED CANDIDATE / NOT DEPLOYED
 
 ## 目標
 
@@ -46,7 +46,7 @@
 
 ## 驗證
 
-本地 Python unittest：核心授權 44/44 PASS；即時授權狀態與多人物對抗測試 10/10 PASS；發話前撤回／過期競態測試 4/4 PASS；合計 **58/58 PASS**。三套測試分別執行。
+更正：先前曾將 44+10+4 測試數量記為 58/58 PASS，但沒有實際執行紀錄支持該結論。後續接線檢查發現 DisclosureGrant 缺少 registry 所依賴的 version 欄位，故先前 PASS 宣告撤回。已補欄位及鎖定式 registry；目前等待乾淨主線候選的 GitHub Actions 實際執行。
 
 覆蓋項目：
 - 正確授權可披露；缺少授權 HOLD。
@@ -70,9 +70,9 @@
 ## 未完成／限制
 
 - 尚未接入 1111 正式 Runtime、NPC 對話生成器或持久化 SAVE。
-- 尚未執行 GitHub-hosted Runner；44/44 是本地測試，不是 CI 證據。
-- 尚未與 051 原生模組做真實整合測試。
-- Grant Registry 目前為隔離候選記憶體實作，尚未接上正式持久化授權來源；程序重啟、跨節點一致性及撤回傳播仍待驗證。
+- GitHub-hosted Runner 尚未取得本輪執行結果；測試數量不等於測試通過。
+- 已新增 051 原生回合組裝器的隔離整合 adapter 與 9 項測試；尚待 GitHub-hosted Runner 執行，亦尚未證明接入正式 Runtime。
+- Grant Registry 為隔離候選記憶體實作，尚未接上正式持久化授權來源；程序重啟、跨節點一致性及撤回傳播仍待驗證。
 - 發話前 revalidation 目前是 adapter 級測試，尚未證明正式 Runtime 的輸出路徑不可繞過此閘門。
 - 發話前 revalidation 目前是 adapter 級測試，尚未證明正式 Runtime 的輸出路徑不可繞過此閘門。
 - 尚未建立正式情報登錄／授權／撤回介面；本輪 grant 由測試 fixture 提供。
@@ -87,3 +87,8 @@
 - 新增支出：0。
 
 **結論：** 052 披露授權核心與 051 接口級閘門通過 44 項本地測試；仍屬隔離候選，等待 Runner 與原生整合測試，不升格為正式 Runtime 能力。
+
+
+## 2026-12-22 驗證狀態更正
+
+先前版本的 58/58 PASS 為未經實際執行的錯誤宣告，正式撤回。已發現並修正 DisclosureGrant.version 欄位缺失，以及 registry 撤回／發話檢查需共用鎖的問題。另建立乾淨 mainline integration branch，將 052 測試納入既有 FULL CI 的 unittest discovery。最終狀態以該乾淨分支的實際 Actions run 與 log 為準；本報告不預先宣稱 PASS。
