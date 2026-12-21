@@ -55,6 +55,10 @@ class InformationRumor:
     transmitted_claim: str
     transformation: str
     uncertainty_label: str
+    parent_rumor_id: str | None = None
+    relay_chain: tuple[str, ...] = ()
+    hop_count: int = 1
+    transformation_chain: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -224,9 +228,90 @@ class CharacterKnowledgeLedger:
             transmitted_claim=transmitted_claim,
             transformation=transformation,
             uncertainty_label=uncertainty_label,
+            parent_rumor_id=None,
+            relay_chain=(relay_actor_id, recipient_id),
+            hop_count=1,
+            transformation_chain=(transformation,),
         )
         self._rumors.setdefault(recipient_id, []).append(rumor)
         self._rumor_ids.add(rumor_id)
+        return rumor
+
+
+    def relay_rumor(
+        self,
+        relay_actor_id: str,
+        recipient_id: str,
+        rumor_id: str,
+        transmitted_claim: str,
+        *,
+        transformation: str = "exact",
+        uncertainty_label: str = "",
+    ) -> InformationRumor:
+        """Forward a received rumor while preserving its entire provenance chain.
+
+        This operation never creates a KnowledgeObservation. Even an exact
+        rumor-forward remains a rumor and retains the original source event.
+        Every hop must be explicitly authorized by the original source policy.
+        """
+        if relay_actor_id not in self._runtime.state or recipient_id not in self._runtime.state:
+            raise KnowledgeError("CHARACTER_NOT_IN_WORLD")
+        if relay_actor_id == recipient_id:
+            raise KnowledgeError("SELF_RELAY_NOT_ALLOWED")
+        parent = next(
+            (item for item in reversed(self._rumors.get(relay_actor_id, ()))
+             if item.rumor_id == rumor_id),
+            None,
+        )
+        if parent is None:
+            raise KnowledgeError("RUMOR_NOT_RECEIVED_BY_RELAY_ACTOR")
+        if not parent.relay_chain or parent.relay_chain[-1] != relay_actor_id:
+            raise KnowledgeError("RUMOR_CHAIN_RECIPIENT_MISMATCH")
+        if recipient_id in parent.relay_chain:
+            raise KnowledgeError("RUMOR_RELAY_CYCLE_DETECTED")
+        policy = self._policies.get(parent.original_source_event_id)
+        if policy is None:
+            raise KnowledgeError("SOURCE_POLICY_MISSING")
+        if (relay_actor_id, recipient_id) not in policy.authorized_relays:
+            raise KnowledgeError("RUMOR_RELAY_NOT_AUTHORIZED")
+        if transformation == "exact":
+            if transmitted_claim != parent.transmitted_claim:
+                raise KnowledgeError("RUMOR_FORWARD_CLAIM_MISMATCH")
+            if uncertainty_label and uncertainty_label != parent.uncertainty_label:
+                raise KnowledgeError("RUMOR_FORWARD_UNCERTAINTY_MISMATCH")
+            next_uncertainty = parent.uncertainty_label
+            transformation_record = "exact-forward"
+        elif transformation in ("paraphrase", "distorted"):
+            if not transmitted_claim.strip() or not uncertainty_label.strip():
+                raise KnowledgeError("RUMOR_REQUIRES_CLAIM_AND_UNCERTAINTY")
+            next_uncertainty = uncertainty_label
+            transformation_record = transformation
+        else:
+            raise KnowledgeError("RUMOR_TRANSFORMATION_INVALID")
+
+        next_id = (
+            f"{recipient_id}:{parent.fact_id}:rumor-forward:"
+            f"{relay_actor_id}:{parent.rumor_id}"
+        )
+        if next_id in self._rumor_ids:
+            raise KnowledgeError("RUMOR_ALREADY_RECORDED")
+        rumor = InformationRumor(
+            rumor_id=next_id,
+            recipient_id=recipient_id,
+            relay_actor_id=relay_actor_id,
+            fact_id=parent.fact_id,
+            original_source_event_id=parent.original_source_event_id,
+            parent_observation_id=parent.parent_observation_id,
+            transmitted_claim=transmitted_claim,
+            transformation=transformation_record,
+            uncertainty_label=next_uncertainty,
+            parent_rumor_id=parent.rumor_id,
+            relay_chain=parent.relay_chain + (recipient_id,),
+            hop_count=parent.hop_count + 1,
+            transformation_chain=parent.transformation_chain + (transformation_record,),
+        )
+        self._rumors.setdefault(recipient_id, []).append(rumor)
+        self._rumor_ids.add(next_id)
         return rumor
 
     def rumors_for(self, actor_id: str) -> tuple[InformationRumor, ...]:
