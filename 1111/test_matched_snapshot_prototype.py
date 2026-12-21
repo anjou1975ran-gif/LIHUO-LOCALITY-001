@@ -180,7 +180,7 @@ class MatchedSnapshotPrototypeTests(unittest.TestCase):
         def mutate_registry_after_runtime_snapshot(*args, **kwargs):
             result = original_backup(*args, **kwargs)
             changed = self.registry.record_runtime_outcome(
-                binding.proposal_id, runtime_status="HELD",
+                binding.proposal_id, runtime_status="HOLD",
                 world_version=0, reasons=("INJECTED_SOURCE_CHANGE",),
             )
             self.assertEqual(changed.status, "RECORDED")
