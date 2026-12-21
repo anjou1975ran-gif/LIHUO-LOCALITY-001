@@ -72,6 +72,31 @@ cases = {
             "event_type": "PLAYER_PARTIAL_SEAT_ASSIGNMENT", "value": "seat-x",
         },),
     ),
+    "seat_record_only_update": run_case(
+        "seat-record-only-update",
+        {"player": {"seat_id": "none"}, "npc-host": {"current_action": "idle"},
+         "seat-x": {"kind": "seat", "status": "offered", "occupied_by": "none", "offered_to": "player"}},
+        "SEAT_OCCUPANT_BACKREF_MISMATCH",
+        operations=(
+            {"entity_id": "seat-x", "attribute": "status", "event_type": "SEAT_OCCUPIED", "value": "occupied"},
+            {"entity_id": "seat-x", "attribute": "occupied_by", "event_type": "SEAT_OCCUPANT_SET", "value": "player"},
+            {"entity_id": "seat-x", "attribute": "offered_to", "event_type": "SEAT_OFFER_CLOSED", "value": "none"},
+        ),
+    ),
+    "same_transaction_double_claim": run_case(
+        "same-transaction-double-claim",
+        {"player": {"seat_id": "none"}, "npc-companion": {"seat_id": "none"},
+         "npc-host": {"current_action": "idle"},
+         "seat-x": {"kind": "seat", "status": "available", "occupied_by": "none", "offered_to": "none"}},
+        "SEAT_DOUBLE_ASSIGNED",
+        operations=(
+            {"entity_id": "player", "attribute": "seat_id", "event_type": "PLAYER_CLAIMS_SEAT", "value": "seat-x"},
+            {"entity_id": "npc-companion", "attribute": "seat_id", "event_type": "COMPANION_CLAIMS_SEAT", "value": "seat-x"},
+            {"entity_id": "seat-x", "attribute": "status", "event_type": "SEAT_OCCUPIED", "value": "occupied"},
+            {"entity_id": "seat-x", "attribute": "occupied_by", "event_type": "SEAT_OCCUPANT_SET", "value": "player"},
+            {"entity_id": "seat-x", "attribute": "offered_to", "event_type": "SEAT_OFFER_CLOSED", "value": "none"},
+        ),
+    ),
     "valid_unassigned_state": run_case(
         "valid-unassigned",
         {"player": {"seat_id": "none"}, "npc-host": {"current_action": "idle"},
