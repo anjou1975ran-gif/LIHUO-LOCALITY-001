@@ -116,16 +116,60 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
 
     @staticmethod
     def _schema_validation_errors(connection, *, require_backup_manifest=False):
-        errors = SQLiteLedgerStore._schema_validation_errors(
-            connection, require_backup_manifest=require_backup_manifest
-        )
-        # The two extension tables and their trigger are validated below by
-        # verify_and_replay; keep the canonical base schema checks unchanged.
-        return tuple(
-            error for error in errors
+        errors = [
+            error for error in SQLiteLedgerStore._schema_validation_errors(
+                connection, require_backup_manifest=require_backup_manifest
+            )
             if not error.startswith("SCHEMA_UNEXPECTED_OBJECTS:")
             and not error.startswith("SCHEMA_UNEXPECTED_TABLES:")
+        ]
+        objects = connection.execute(
+            "SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'"
+        ).fetchall()
+        allowed = {
+            "schema_meta", "worlds", "events", "idempotency", "backup_manifest",
+            "proposal_binding_intents", "proposal_links",
+            "proposal_link_after_idempotency_insert",
+        }
+        unexpected = sorted(
+            f"{row[0]}:{row[1]}" for row in objects if row[1] not in allowed
         )
+        if unexpected:
+            errors.append("PROPOSAL_SCHEMA_UNEXPECTED_OBJECTS:" + ",".join(unexpected))
+        actual_tables = {row[1] for row in objects if row[0] == "table"}
+        required = {"proposal_binding_intents", "proposal_links"}
+        if not required.issubset(actual_tables):
+            errors.append(
+                "PROPOSAL_SCHEMA_TABLES_MISSING:"
+                + ",".join(sorted(required - actual_tables))
+            )
+        expected_columns = {
+            "proposal_binding_intents": (
+                "world_id", "transaction_id", "proposal_id", "receipt_id",
+                "receipt_digest", "payload_digest", "contract_digest",
+                "operation_manifest_digest", "idempotency_key", "actor_id",
+                "expected_world_version",
+            ),
+            "proposal_links": (
+                "world_id", "transaction_id", "proposal_id", "receipt_id",
+                "receipt_digest", "payload_digest", "contract_digest",
+                "operation_manifest_digest", "idempotency_key", "actor_id",
+                "expected_world_version", "committed_world_version", "event_ids_json",
+            ),
+        }
+        for table, expected in expected_columns.items():
+            if table in actual_tables:
+                columns = tuple(
+                    row[1] for row in connection.execute(f"PRAGMA table_info({table})")
+                )
+                if columns != expected:
+                    errors.append("PROPOSAL_SCHEMA_COLUMNS_MISMATCH:" + table)
+        if not any(
+            row[0] == "trigger" and row[1] == "proposal_link_after_idempotency_insert"
+            for row in objects
+        ):
+            errors.append("PROPOSAL_SCHEMA_COMMIT_TRIGGER_MISSING")
+        return tuple(errors)
 
     def register_proposal_binding(self, binding: ProposalBinding) -> StoreResult:
         if not all((
