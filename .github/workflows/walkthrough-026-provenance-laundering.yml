@@ -11,6 +11,7 @@ on:
       - "1111/game_room_v040/test_perception_ledger.py"
       - "1111/game_room_v040/test_provenance_laundering.py"
       - "1111/game_room_v040/run_provenance_laundering_026.py"
+      - "1111/game_room_v040/WALKTHROUGH_026_RETRY_TRIGGER.md"
       - ".github/workflows/walkthrough-026-provenance-laundering.yml"
 
 permissions:
