@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED KNOWLEDGE PROJECTION / SOURCE-PROVENANCE / NO-SAVE  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / MAIN NOT MODIFIED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -40,13 +40,19 @@ LLM 能讀取完整場景上下文，不代表場景人物都能讀取相同資�
 
 PARTICIPANTS 與 PRIVATE 本輪採相同的明確 observer allowlist 行為；未來可再細分直接參與、在場目擊、轉述與保密義務。
 
-## 5｜驗證狀態
+## 5｜驗證結果
 
-Runner 尚未完成前，不宣稱測試通過。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 人物視圖隔離、私人資訊阻擋、belief basis 限制、Runtime 不變性。
+- GitHub Actions：[Run 50802566605](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50802566605) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- 實際結果：player 只知道公開介紹；host 知道公開介紹與私人商業糾紛；companion 只知道公開介紹。
+- 私人資訊越權讀取：BLOCKED。
+- 以未知事實作為 belief basis：BLOCKED。
+- Character Knowledge 操作後 World Runtime version 仍為 2，事件帳本未改變。
+
+第一次 Runner 發現測試程式工作目錄 import 路徑錯誤；第二次發現一個錯誤的測試斷言（只建立資料物件卻期待例外）。兩項均依 Runner 證據修正，第三次 Runner 才完成 PASS。保留前兩次失敗紀錄，不把它們抹除。
 
 MAIN 未修改；沒有正式 SAVE；沒有部署。
 
