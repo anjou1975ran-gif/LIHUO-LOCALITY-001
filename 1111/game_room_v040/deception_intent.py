@@ -153,7 +153,7 @@ class StatementIntentLedger:
         if intent_signal is not IntentSignal.UNKNOWN and not intent_ids:
             raise DeceptionAssessmentError("INTENT_SIGNAL_REQUIRES_EVIDENCE")
 
-        if not contradiction_items:
+        if statement.asserted_value is True or not contradiction_items:
             contradiction_status = ContradictionStatus.NO_VERIFIED_CONTRADICTION
         elif knowledge_items:
             contradiction_status = ContradictionStatus.CONTRADICTION_WITH_PRIOR_KNOWLEDGE
