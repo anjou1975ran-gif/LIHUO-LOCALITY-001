@@ -9,6 +9,7 @@ on:
       - ".github/workflows/walkthrough-035-social-action-cycle.yml"
       - "1111/game_room_v040/WALKTHROUGH_035_RETRY_TRIGGER.md"
       - "1111/game_room_v040/WALKTHROUGH_035_RETRY_TRIGGER_2.md"
+      - "1111/game_room_v040/WALKTHROUGH_035_RETRY_TRIGGER_3.md"
 permissions:
   contents: read
 jobs:
