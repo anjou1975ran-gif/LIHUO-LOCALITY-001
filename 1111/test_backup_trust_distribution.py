@@ -176,6 +176,42 @@ class TrustDistributionTests(unittest.TestCase):
         self.assertIn("TRUST_BUNDLE_RECORD_REVOCATION_INVALID", errors)
         self.assertEqual(store.version, 0)
 
+
+
+    def test_boolean_bundle_version_rejected_before_version_advance(self):
+        store = VersionStore()
+        document = self.document()
+        document["version"] = True
+        records, errors = self.load(self.sign(document), store)
+        self.assertIsNone(records)
+        self.assertIn("TRUST_BUNDLE_VERSION_INVALID", errors)
+        self.assertEqual(store.version, 0)
+
+    def test_boolean_bundle_issue_time_rejected_before_version_advance(self):
+        store = VersionStore()
+        document = self.document()
+        document["issued_at_epoch"] = True
+        records, errors = self.load(self.sign(document), store)
+        self.assertIsNone(records)
+        self.assertIn("TRUST_BUNDLE_VALIDITY_INVALID", errors)
+        self.assertEqual(store.version, 0)
+
+    def test_empty_bootstrap_identity_rejected_before_version_advance(self):
+        store = VersionStore()
+        document = self.document()
+        document["signer_id"] = ""
+        records, errors = self.load(self.sign(document), store)
+        self.assertIsNone(records)
+        self.assertIn("TRUST_BUNDLE_SIGNER_IDENTITY_INVALID", errors)
+        self.assertEqual(store.version, 0)
+
+    def test_invalid_version_store_state_fails_closed(self):
+        store = VersionStore(current=True)
+        records, errors = self.load(self.sign(self.document()), store)
+        self.assertIsNone(records)
+        self.assertIn("TRUST_BUNDLE_VERSION_STORE_INVALID", errors)
+        self.assertEqual(store.version, True)
+
     def test_unsigned_bundle_rejected(self):
         records, errors = self.load(self.document())
         self.assertIsNone(records)
