@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 10 TESTS PASS / NOT DEPLOYED
 
 ## 目標
 
@@ -19,9 +19,19 @@
 - 歷史採 append-only，透過 supersedes_revision_id 防止 stale update。
 - 不寫入 canonical knowledge observations 或 World Runtime。
 
-## 驗證
+## 驗證結果
 
-預定 compileall、10 項單元測試與 clean-process walkthrough。Runner 完成前不宣稱 PASS。
+- GitHub Actions：[Run 50896987524](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50896987524) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：10/10 PASS。
+- Clean-process walkthrough：PASS。
+- Recipient revisions：SUSPEND_JUDGMENT → ACCEPT_CORRECTION，append-only history 2 entries。
+- Original rumor retained; verified observations unchanged.
+- Runtime events/version/hash unchanged.
+- SAVE：NONE；MAIN modification：NONE；deployment：NONE。
+
+首輪測試暴露 rumor fixture ID 由來源觀察唯一決定、以及接收者持有權檢查順序的測試假設問題；補足不同來源觀察與真實通知轉傳後，Runner 通過。
 
 ## 限制
 
