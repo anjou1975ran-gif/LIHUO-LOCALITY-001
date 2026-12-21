@@ -109,10 +109,10 @@ class ProposalBoundSQLiteLedgerPrototypeTests(unittest.TestCase):
         self.assertEqual(ledger["events"], [])
         self.assertEqual(ledger["idempotency"], [])
         self.assertIsNone(self.store.proposal_link("proposal-026"))
-        self.assertTrue(self.store.verify_and_replay(self.world_id)[0])
 
         with self.store._connection_scope() as db:
             db.execute("DROP TRIGGER inject_proposal_link_failure")
+        self.assertTrue(self.store.verify_and_replay(self.world_id)[0])
         retried = self.runtime.commit(tx)
         self.assertEqual(retried.status, CommitStatus.COMMITTED)
         self.assertIsNotNone(self.store.proposal_link("proposal-026"))
