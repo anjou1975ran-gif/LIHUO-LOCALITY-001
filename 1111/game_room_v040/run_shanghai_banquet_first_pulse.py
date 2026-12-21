@@ -54,8 +54,31 @@ player_path = PathCandidate(
 player_grounding = review_path_grounding(player_path, context)
 assert player_grounding.status.value == "GROUNDED"
 assert player_grounding.actor_id == player_path.actor_id
+player_alternatives = [
+    player_path,
+    PathCandidate(
+        path_id="player-self-select-seat", actor_id="player",
+        intent="choose a seat before the host has assigned one",
+        prerequisites_met=False,
+        relevance=2, actor_drive=1, relation_weight=1,
+        world_pressure=1, explicit_priority=0,
+    ),
+    PathCandidate(
+        path_id="player-approach-senior-guest", actor_id="player",
+        intent="approach senior guest before being introduced",
+        prerequisites_met=False,
+        relevance=2, actor_drive=2, relation_weight=1,
+        world_pressure=1, explicit_priority=0,
+    ),
+    PathCandidate(
+        path_id="player-observe-room", actor_id="player",
+        intent="quietly observe the room",
+        relevance=2, actor_drive=1, relation_weight=2,
+        world_pressure=1, explicit_priority=0,
+    ),
+]
 player_pulse = run_attention_pulse(
-    "banquet-player-pulse-001", [player_path], context.constraints
+    "banquet-player-pulse-001", player_alternatives, context.constraints
 )
 assert player_pulse.selected_path_id == player_path.path_id
 
@@ -131,8 +154,31 @@ host_path = PathCandidate(
 host_grounding = review_path_grounding(host_path, host_context)
 assert host_grounding.status.value == "GROUNDED"
 assert host_grounding.actor_id == host_path.actor_id
+host_alternatives = [
+    host_path,
+    PathCandidate(
+        path_id="host-assign-seat-immediately", actor_id="npc-host",
+        intent="assign a specific seat before checking the full seating arrangement",
+        prerequisites_met=False,
+        relevance=3, actor_drive=2, relation_weight=2,
+        world_pressure=2, explicit_priority=0,
+    ),
+    PathCandidate(
+        path_id="host-start-business-talk", actor_id="npc-host",
+        intent="start commercial negotiation before introductions",
+        prerequisites_met=False,
+        relevance=2, actor_drive=2, relation_weight=1,
+        world_pressure=2, explicit_priority=0,
+    ),
+    PathCandidate(
+        path_id="host-wait-for-senior-guest", actor_id="npc-host",
+        intent="wait for the senior guest to finish a sentence",
+        relevance=2, actor_drive=2, relation_weight=2,
+        world_pressure=1, explicit_priority=0,
+    ),
+]
 host_pulse = run_attention_pulse(
-    "banquet-host-pulse-001", [host_path], host_context.constraints
+    "banquet-host-pulse-001", host_alternatives, host_context.constraints
 )
 assert host_pulse.selected_path_id == host_path.path_id
 host_contract = ExecutionContract(
@@ -183,6 +229,12 @@ assert runtime.verify_ledger()[0]
 print(json.dumps({
     "world_id": WORLD_ID,
     "selected_paths": [player_pulse.selected_path_id, host_pulse.selected_path_id],
+    "player_candidate_statuses": {
+        d.path_id: d.status.value for d in player_pulse.decisions
+    },
+    "host_candidate_statuses": {
+        d.path_id: d.status.value for d in host_pulse.decisions
+    },
     "gate_statuses": [player_gate.status.value, host_gate.status.value],
     "grounding_actor_ids": [player_grounding.actor_id, host_grounding.actor_id],
     "bridge_acceptances": [player_bridge.accepted_for_runtime, host_bridge.accepted_for_runtime],
