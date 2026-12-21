@@ -3,6 +3,7 @@ import sqlite3
 import tempfile
 import unittest
 
+from durable_replay_registry_prototype import MonotonicEpochAnchor
 from proposal_bound_sqlite_ledger_prototype import ProposalBoundSQLiteLedgerStore
 from proposal_runtime_handoff_prototype import ProposalBinding
 from world_runtime import CommitStatus, WorldRuntime, WorldTransaction
@@ -267,6 +268,50 @@ class ProposalBoundSQLiteLedgerPrototypeTests(unittest.TestCase):
         self.assertIsNone(restored)
         self.assertIn("BACKUP_MANIFEST_HASH_MISMATCH", errors)
         self.assertFalse(os.path.exists(destination))
+
+
+
+    def test_runtime_backup_external_epoch_anchor_rejects_rollback(self):
+        anchor = MonotonicEpochAnchor(1)
+        backup = os.path.join(self.tempdir.name, "epoch-one.backup.sqlite")
+        first_restore = os.path.join(self.tempdir.name, "epoch-one.restored.sqlite")
+        ok, manifest, reasons = self.store.create_backup(
+            backup, self.world_id, epoch_anchor=anchor
+        )
+        self.assertTrue(ok, reasons)
+        self.assertEqual(manifest["proposal_extension"]["backup_epoch"], 1)
+
+        restored, errors = ProposalBoundSQLiteLedgerStore.restore_backup(
+            backup, first_restore, self.world_id,
+            require_authenticated=False, epoch_anchor=anchor,
+        )
+        self.assertIsNotNone(restored, errors)
+
+        anchor.value = 2
+        rollback_destination = os.path.join(self.tempdir.name, "rollback.restored.sqlite")
+        rejected, rollback_errors = ProposalBoundSQLiteLedgerStore.restore_backup(
+            backup, rollback_destination, self.world_id,
+            require_authenticated=False, epoch_anchor=anchor,
+        )
+        self.assertIsNone(rejected)
+        self.assertIn("BACKUP_ROLLBACK_DETECTED", rollback_errors)
+        self.assertFalse(os.path.exists(rollback_destination))
+
+    def test_tampered_pending_intent_payload_is_detected_by_replay_verifier(self):
+        tx = self.transaction()
+        binding = self.register(tx)
+        with self.store._connection_scope() as db:
+            db.execute(
+                "UPDATE proposal_binding_intents SET payload_digest='tampered' "
+                "WHERE proposal_id=?",
+                (binding.proposal_id,),
+            )
+        ok, projection, errors = self.store.verify_and_replay(self.world_id)
+        self.assertFalse(ok)
+        self.assertIsNone(projection)
+        self.assertIn(
+            "PROPOSAL_INTENT_PAYLOAD_DIGEST_MISMATCH:tx-026", errors
+        )
 
 
 
