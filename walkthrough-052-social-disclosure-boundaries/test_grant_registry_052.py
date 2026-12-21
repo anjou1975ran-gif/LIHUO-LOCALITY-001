@@ -64,6 +64,23 @@ class GrantRegistry052Tests(unittest.TestCase):
                       source_id=r.item.source_id,grantor_ids=frozenset({"other-owner"}))
         self.assertEqual(DisclosurePolicy((wrong,)).evaluate(r).decision,Decision.HOLD)
 
+
+    def test_12_registry_rejects_zero_or_boolean_grant_version(self):
+        _, grant = fixture()
+        registry = GrantRegistry()
+        with self.assertRaises(ValueError):
+            registry.register(replace(grant, version=0))
+        with self.assertRaises(ValueError):
+            registry.register(replace(grant, version=True))
+
+    def test_13_registry_rejects_non_positive_revocation_version(self):
+        _, grant = fixture()
+        registry = GrantRegistry(); registry.register(grant)
+        with self.assertRaises(ValueError):
+            registry.revoke(grant.grant_id, 0)
+        with self.assertRaises(ValueError):
+            registry.revoke(grant.grant_id, True)
+
     def test_11_revocation_is_serialized_after_in_progress_emission(self):
         request, grant = fixture()
         registry = GrantRegistry(); registry.register(grant)
