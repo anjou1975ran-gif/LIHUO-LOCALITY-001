@@ -33,6 +33,8 @@ class PerceptionRecord:
     reliability_label: str
     uncertainty_label: str
     recorded_at_world_version: int
+    root_observation_id: str | None = None
+    relay_chain: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -112,6 +114,8 @@ class PerceptionLedger:
         facts = tuple(basis_fact_ids)
         perceptions = tuple(basis_perception_ids)
         source_actor_id = None
+        root_observation_id = None
+        relay_chain = ()
 
         if mode in (PerceptionMode.DIRECT, PerceptionMode.PARTIAL):
             if source_event_id is None or source_rumor_id is not None:
@@ -121,6 +125,10 @@ class PerceptionLedger:
             if not self._knowledge.can_access_source(actor_id, source_event_id):
                 raise PerceptionError("DIRECT_SOURCE_ACCESS_DENIED")
             source_actor_id = self._knowledge.source_event(source_event_id).actor_id
+            if mode is PerceptionMode.DIRECT:
+                canonical_claim = self._knowledge.canonical_claim_for(source_event_id)
+                if content != canonical_claim:
+                    raise PerceptionError("DIRECT_CONTENT_NOT_CANONICAL_SOURCE_CLAIM")
         elif mode is PerceptionMode.HEARSAY:
             if source_event_id is not None or source_rumor_id is None:
                 raise PerceptionError("HEARSAY_REQUIRES_RECEIVED_RUMOR")
@@ -134,7 +142,9 @@ class PerceptionLedger:
             if content != rumor.transmitted_claim:
                 raise PerceptionError("HEARSAY_CONTENT_MISMATCH")
             source_event_id = rumor.original_source_event_id
-            source_actor_id = rumor.relay_actor_id
+            source_actor_id = rumor.relay_chain[0] if rumor.relay_chain else rumor.relay_actor_id
+            root_observation_id = rumor.parent_observation_id
+            relay_chain = rumor.relay_chain
         elif mode is PerceptionMode.INFERENCE:
             if source_event_id is not None or source_rumor_id is not None:
                 raise PerceptionError("INFERENCE_CANNOT_CLAIM_DIRECT_SOURCE")
@@ -152,6 +162,8 @@ class PerceptionLedger:
             reliability_label=reliability_label,
             uncertainty_label=uncertainty_label,
             recorded_at_world_version=self._runtime.version,
+            root_observation_id=root_observation_id,
+            relay_chain=relay_chain,
         )
         self._perceptions.setdefault(actor_id, []).append(record)
         self._perception_ids.add(key)
