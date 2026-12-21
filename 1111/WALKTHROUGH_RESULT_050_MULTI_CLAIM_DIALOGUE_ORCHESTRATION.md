@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 22 TESTS PASS / NOT DEPLOYED
 
 ## 目標
 
@@ -21,9 +21,18 @@
 - 全部未通過時採取不作事實主張的 fallback。
 - Runtime ledger 前後快照相同；不寫入 Runtime、記憶或 SAVE。
 
-## 驗證
+## 驗證結果
 
-預定 compileall、12 項單元測試與 clean-process walkthrough。Runner 完成前不宣稱 PASS。
+- GitHub Actions：[Run 50902767809](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50902767809) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12。
+- compileall：PASS。
+- Unit tests：22/22 PASS。
+- Clean-process walkthrough：PASS。
+- Partial result：SUPPORTED_ACCEPTED + HOLD_FOR_CLARIFICATION。
+- Accepted response 只包含「你婉拒敬酒」，並附來源 `banquet-toast-guest-memory`。
+- 「可能答應介紹朋友」獨立留在 held_clauses，未混入 accepted response。
+- 原始 utterance、子句來源 span、source ID 均保留。
+- Runtime ledger valid；write_performed：false；SAVE：NONE；MAIN modification：NONE；deployment：NONE。
 
 ## 限制
 
