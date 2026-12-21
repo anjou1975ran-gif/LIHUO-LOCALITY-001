@@ -9,6 +9,7 @@ on:
       - "1111/game_room_v040/test_information_relay.py"
       - "1111/game_room_v040/test_rumor_notices.py"
       - "1111/game_room_v040/run_rumor_notices_walkthrough_019.py"
+      - "1111/game_room_v040/WALKTHROUGH_019_RETRY_TRIGGER.md"
       - ".github/workflows/walkthrough-019-rumor-notices.yml"
 
 permissions:
