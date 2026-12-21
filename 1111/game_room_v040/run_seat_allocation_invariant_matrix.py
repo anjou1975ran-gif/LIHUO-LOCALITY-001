@@ -66,7 +66,7 @@ cases = {
         "partial-assignment",
         {"player": {"seat_id": "none"}, "npc-host": {"current_action": "idle"},
          "seat-x": {"kind": "seat", "status": "available", "occupied_by": "none", "offered_to": "none"}},
-        "SEAT_UNAVAILABLE_SEAT_ASSIGNED",
+        "AVAILABLE_SEAT_ALREADY_ASSIGNED",
         operations=({
             "entity_id": "player", "attribute": "seat_id",
             "event_type": "PLAYER_PARTIAL_SEAT_ASSIGNMENT", "value": "seat-x",
