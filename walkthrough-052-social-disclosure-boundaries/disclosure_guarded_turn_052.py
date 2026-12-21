@@ -20,6 +20,8 @@ class PreparedTurn052:
     approved_texts: Tuple[str, ...]
     held_for_disclosure: Tuple[str, ...]
     dialogue_sha256: str
+    runtime_version: int
+    runtime_state_hash: str
 
 
 class DisclosureGuardedTurnAssembler052:
@@ -30,6 +32,8 @@ class DisclosureGuardedTurnAssembler052:
 
     def prepare(self, *, disposition, voice, relationship,
                 disclosure_requests: Mapping[str, DisclosureRequest]) -> PreparedTurn052:
+        before_version = self.runtime.version
+        before_hash = self.runtime.state_hash
         safe_clauses = []
         approved_requests = []
         approved_texts = []
@@ -44,7 +48,11 @@ class DisclosureGuardedTurnAssembler052:
             reason = "DISCLOSURE_AUTHORIZATION_MISSING"
             allowed = False
             if request is not None:
-                if request.speaker_id != disposition.actor_id:
+                if request.scene.runtime_id != self.runtime.world_id:
+                    reason = "DISCLOSURE_RUNTIME_ID_MISMATCH"
+                elif not request.scene.audience_ids.issubset(self.runtime.state.keys()):
+                    reason = "SCENE_AUDIENCE_NOT_IN_RUNTIME"
+                elif request.speaker_id != disposition.actor_id:
                     reason = "DISCLOSURE_SPEAKER_SCOPE_MISMATCH"
                 elif disposition.counterpart_id not in request.intended_recipients:
                     reason = "DISCLOSURE_ADDRESSEE_NOT_AUTHORIZED"
@@ -78,18 +86,24 @@ class DisclosureGuardedTurnAssembler052:
         turn = self.assembler_051.assemble(
             disposition=safe_disposition, voice=voice, relationship=relationship
         )
+        if self.runtime.version != before_version or self.runtime.state_hash != before_hash:
+            raise RuntimeError("RUNTIME_CHANGED_DURING_DISCLOSURE_PREPARE")
         return PreparedTurn052(
             turn=turn,
             approved_requests=tuple(approved_requests),
             approved_texts=tuple(approved_texts),
             held_for_disclosure=tuple(held_ids),
             dialogue_sha256=hashlib.sha256(turn.text.encode("utf-8")).hexdigest(),
+            runtime_version=before_version,
+            runtime_state_hash=before_hash,
         )
 
     def emit(self, prepared: PreparedTurn052, *, emission_time: datetime,
              sink: Callable[[str], object]) -> Tuple[bool, Tuple[str, ...]]:
         if not emission_time.tzinfo:
             return False, ("EMISSION_TIME_NOT_TIMEZONE_AWARE",)
+        if self.runtime.version != prepared.runtime_version or self.runtime.state_hash != prepared.runtime_state_hash:
+            return False, ("RUNTIME_CHANGED_AFTER_PREPARE",)
         current_digest = hashlib.sha256(prepared.turn.text.encode("utf-8")).hexdigest()
         if current_digest != prepared.dialogue_sha256:
             return False, ("PREPARED_DIALOGUE_TAMPERED",)
