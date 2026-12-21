@@ -11,7 +11,7 @@ class SocialDisclosurePolicy052Tests(unittest.TestCase):
         case=DialogueClaimAuditor048Tests()
         runtime,packet,auditor,positions,obs=case.setup_audit()
         policy=SocialDisclosurePolicy052(runtime)
-        context=SocialContext052("PUBLIC_TABLE","banquet-hall-01",("npc-host",))
+        context=SocialContext052("PUBLIC_TABLE","banquet-hall-01",("player","npc-host"))
         items=(
             InformationItem052("public-menu","src-menu","venue","PUBLIC","今晚有海鮮宴席。",True),
             InformationItem052("personal-family","src-family","npc-host","PERSONAL","主人家中近況。",True),
