@@ -109,16 +109,18 @@ class ContextualMemoryRetrievalTests(unittest.TestCase):
 
     def test_rumor_uncertainty_and_evidence_type_are_not_erased(self):
         runtime, knowledge, perceptions, memory = retrieval_fixture()
+        knowledge.observe("npc-host", runtime.events[0].event_id,
+                          "player-was-introduced", PUBLIC)
         rumor = knowledge.relay(
-            "npc-host", "player", "player-was-introduced",
+            "npc-host", "npc-companion", "player-was-introduced",
             "The host seems to know the guest well.",
             transformation="paraphrase", uncertainty_label="second-hand interpretation",
         )
-        memory.encode("player", "m-rumor", MemoryKind.RUMOR, rumor.rumor_id,
+        memory.encode("npc-companion", "m-rumor", MemoryKind.RUMOR, rumor.rumor_id,
                       rumor.transmitted_claim, tags=("banquet", "social"),
                       uncertainty_label="second-hand interpretation")
         results = memory.retrieve(MemoryRetrievalQuery(
-            actor_id="player", scene_id="banquet",
+            actor_id="npc-companion", scene_id="banquet",
             context_tags=("banquet",), goal_tags=("social",),
         ))
         self.assertEqual(len(results), 1)
