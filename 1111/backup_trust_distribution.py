@@ -64,13 +64,14 @@ def load_authenticated_trust_bundle(
             return None, ("TRUST_BUNDLE_VERSION_INVALID",)
         if type(issued) is not int or type(expires) is not int or issued >= expires:
             return None, ("TRUST_BUNDLE_VALIDITY_INVALID",)
+        if not isinstance(raw_records, list) or not raw_records:
+            return None, ("TRUST_BUNDLE_RECORDS_EMPTY",)
         if (
             not isinstance(signer_id, str) or not signer_id.strip()
             or not isinstance(key_id, str) or not key_id.strip()
         ):
             return None, ("TRUST_BUNDLE_SIGNER_IDENTITY_INVALID",)
-        if not isinstance(raw_records, list) or not raw_records:
-            return None, ("TRUST_BUNDLE_RECORDS_EMPTY",)
+
         signature = bytes.fromhex(signature_hex)
         if not signature:
             return None, ("TRUST_BUNDLE_SIGNATURE_EMPTY",)
