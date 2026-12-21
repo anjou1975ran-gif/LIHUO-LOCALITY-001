@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / NOT DEPLOYED
 
 ## 研究問題
 
@@ -19,9 +19,20 @@
 - 遺忘後不可直接以修正操作恢復，避免將忘記當作任意覆寫。
 - 原始 World Runtime event 不變。
 
-## 驗證
+## 驗證結果
 
-預定 compileall、8 項單元測試及 clean-process walkthrough。Runner 完成前不宣稱 PASS。
+- GitHub Actions：[Run 50887858666](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50887858666) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- 修訂保留舊記憶內容與版本鏈。
+- 修正要求當事人持有、且來源對應同一歷史事件的證據。
+- 忘記建立 FORGOTTEN tombstone，不刪除先前記憶紀錄。
+- 非當事人、跨事件證據及錯誤信心值均遭拒。
+- World Runtime 事件與版本不變。
+
+第一輪測試發現測試夾具試圖讓未獲授權的人物讀取私人事件；已改用有權讀取該事件的主人作為測試人物，測試現在檢查真正的跨事件證據錯配，而不是存取權錯誤。
 
 ## 下一步
 
