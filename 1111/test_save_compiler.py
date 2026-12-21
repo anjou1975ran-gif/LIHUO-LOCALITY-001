@@ -87,6 +87,47 @@ class SaveCompilerTests(unittest.TestCase):
         self.assertEqual(result.status, CompileStatus.VALID_WITH_UNKNOWN)
         self.assertEqual(result.artifact["record_type"], "CONSOLIDATED_MASTER_ARCHIVE")
 
+    def test_duplicate_source_refs_are_rejected(self):
+        result = compile_save(
+            self.request(source_refs=("event://e1", "event://e1")),
+            [self.evidence()],
+        )
+        self.assertEqual(result.status, CompileStatus.REJECTED)
+        self.assertIn("DUPLICATE_SOURCE_REFS", result.reasons)
+
+    def test_selected_source_invalidated_by_another_selected_source_is_rejected(self):
+        invalidator = self.evidence(
+            ref="event://e2", event_id="e2",
+            invalidated_refs=("event://e1",),
+        )
+        result = compile_save(
+            self.request(source_refs=("event://e1", "event://e2")),
+            [self.evidence(), invalidator],
+        )
+        self.assertEqual(result.status, CompileStatus.REJECTED)
+        self.assertIn(
+            "SOURCE_INVALIDATED_BY_SELECTED_EVIDENCE:event://e1", result.reasons
+        )
+
+    def test_correction_requires_an_invalidation_target(self):
+        result = compile_save(
+            self.request(save_type=SaveType.CORRECTION,
+                         explicit_authorization="human-auth"),
+            [self.evidence()],
+        )
+        self.assertEqual(result.status, CompileStatus.HOLD)
+        self.assertIn("CORRECTION_INVALIDATION_TARGET_REQUIRED", result.reasons)
+
+    def test_correction_records_explicit_invalidation_targets(self):
+        correction = self.evidence(invalidated_refs=("event://old",))
+        result = compile_save(
+            self.request(save_type=SaveType.CORRECTION,
+                         explicit_authorization="human-auth"),
+            [correction],
+        )
+        self.assertEqual(result.status, CompileStatus.VALID_WITH_UNKNOWN)
+        self.assertEqual(result.artifact["invalidated_source_refs"], ["event://old"])
+
 
 if __name__ == "__main__":
     unittest.main()
