@@ -2,6 +2,7 @@ import os
 import sqlite3
 import hashlib
 import hmac
+import json
 import tempfile
 import unittest
 
