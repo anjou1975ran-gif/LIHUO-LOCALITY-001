@@ -1,0 +1,25 @@
+name: Walkthrough 037 - Actor Candidate Generation
+on:
+  push:
+    branches: ["node505/walkthrough-037-actor-candidate-generation"]
+    paths:
+      - "1111/game_room_v040/actor_candidate_generation_037.py"
+      - "1111/game_room_v040/test_actor_candidate_generation_037.py"
+      - "1111/game_room_v040/run_actor_candidate_generation_037.py"
+      - ".github/workflows/walkthrough-037-actor-candidate-generation.yml"
+permissions:
+  contents: read
+jobs:
+  isolated-candidate-generation:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m compileall -q 1111/game_room_v040
+      - run: python -m unittest -v test_actor_candidate_generation_037
+        working-directory: 1111/game_room_v040
+      - run: python run_actor_candidate_generation_037.py
+        working-directory: 1111/game_room_v040
