@@ -46,7 +46,9 @@ class RANACEExecutorWalkthroughTests(unittest.TestCase):
     def evaluate(self, pulse, grounding, contract, grants, capabilities=None, **kwargs):
         return evaluate_execution_contract(
             pulse, grounding, contract, grants,
-            available_capabilities=capabilities or {"npc-1": ("social-action",)},
+            available_capabilities=(
+                {"npc-1": ("social-action",)} if capabilities is None else capabilities
+            ),
             **kwargs,
         )
 
