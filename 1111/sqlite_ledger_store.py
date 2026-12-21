@@ -7,6 +7,7 @@ is pluggable and requires an externally managed signer and trust store.
 """
 from __future__ import annotations
 
+from contextlib import closing
 from dataclasses import asdict, dataclass
 from enum import Enum
 import hashlib
@@ -103,7 +104,7 @@ class SQLiteLedgerStore:
     @staticmethod
     def _seal_snapshot(database_path: str) -> None:
         """Checkpoint WAL data and leave a self-contained database file."""
-        with sqlite3.connect(database_path) as connection:
+        with closing(sqlite3.connect(database_path)) as connection:
             checkpoint = connection.execute(
                 "PRAGMA wal_checkpoint(TRUNCATE)"
             ).fetchone()
@@ -365,8 +366,11 @@ class SQLiteLedgerStore:
             )
             os.close(descriptor)
             # SQLite's backup API captures one consistent source snapshot.
-            with self._connect() as source, sqlite3.connect(staging_path) as target:
+            with closing(self._connect()) as source, closing(
+                sqlite3.connect(staging_path)
+            ) as target:
                 source.backup(target)
+                target.commit()
 
             snapshot = SQLiteLedgerStore(staging_path)
             ok, _projection, errors = snapshot.verify_and_replay(world_id)
@@ -379,14 +383,17 @@ class SQLiteLedgerStore:
             if ledger is None:
                 os.remove(staging_path)
                 return False, None, ("WORLD_NOT_FOUND",)
-            with snapshot._connect() as connection:
+            connection = snapshot._connect()
+            try:
                 version_row = connection.execute(
                     "SELECT value FROM schema_meta WHERE key='schema_version'"
                 ).fetchone()
-                if version_row is None:
-                    os.remove(staging_path)
-                    return False, None, ("SCHEMA_VERSION_MISSING",)
-                manifest = self._backup_manifest_for(ledger, int(version_row[0]))
+            finally:
+                connection.close()
+            if version_row is None:
+                os.remove(staging_path)
+                return False, None, ("SCHEMA_VERSION_MISSING",)
+            manifest = self._backup_manifest_for(ledger, int(version_row[0]))
 
             if signer is not None:
                 scope = backup_scope(world_id)
@@ -412,7 +419,8 @@ class SQLiteLedgerStore:
                     "signature_hex": signature.hex(),
                 }
 
-            with snapshot._connect() as connection:
+            connection = snapshot._connect()
+            try:
                 connection.execute("""
                     CREATE TABLE IF NOT EXISTS backup_manifest (
                         world_id TEXT PRIMARY KEY,
@@ -423,6 +431,9 @@ class SQLiteLedgerStore:
                     "INSERT INTO backup_manifest(world_id, manifest_json) VALUES (?, ?)",
                     (world_id, _canonical(manifest)),
                 )
+                connection.commit()
+            finally:
+                connection.close()
             # Seal sidecar state, then publish without overwriting a raced destination.
             self._seal_snapshot(staging_path)
             os.link(staging_path, destination_path)
@@ -468,10 +479,14 @@ class SQLiteLedgerStore:
             )
             os.close(descriptor)
             # Copy first; all subsequent checks operate on this exact private snapshot.
-            with sqlite3.connect(backup_path) as source, sqlite3.connect(staging_path) as target:
+            with closing(sqlite3.connect(backup_path)) as source, closing(
+                sqlite3.connect(staging_path)
+            ) as target:
                 source.backup(target)
+                target.commit()
 
-            with sqlite3.connect(staging_path) as backup:
+            backup = sqlite3.connect(staging_path)
+            try:
                 row = backup.execute(
                     "SELECT manifest_json FROM backup_manifest WHERE world_id=?",
                     (expected_world_id,),
@@ -484,6 +499,8 @@ class SQLiteLedgerStore:
                         return reject("BACKUP_WORLD_MISMATCH")
                     return reject("BACKUP_MANIFEST_NOT_FOUND")
                 manifest = json.loads(row[0])
+            finally:
+                backup.close()
 
             authentication = manifest.pop("authentication", None)
             recorded_digest = manifest.pop("manifest_sha256", None)
