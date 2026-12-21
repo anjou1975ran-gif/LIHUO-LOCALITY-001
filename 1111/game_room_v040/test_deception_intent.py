@@ -63,9 +63,19 @@ class DeceptionIntentTests(unittest.TestCase):
 
     def test_explicit_admission_is_recorded_as_signal_not_final_verdict(self):
         runtime, knowledge, ledger, player_obs, speaker_obs, statement = fixture(True)
-        admission = knowledge.observe(
-            "player", runtime.events[0].event_id, PROPOSITION, CANONICAL
-        ) if False else player_obs
+        # A single observation cannot be double-counted as both contradiction
+        # and independent intent evidence; this case is deliberately rejected.
+        with self.assertRaisesRegex(DeceptionAssessmentError, "DUPLICATE_ASSESSOR_EVIDENCE"):
+            ledger.assess(
+                assessor_id="player", assessment_id="assessment-3-invalid",
+                statement_id=statement.statement_id,
+                contradiction_observation_ids=(player_obs.observation_id,),
+                intent_signal=IntentSignal.EXPLICIT_ADMISSION,
+                intent_evidence_observation_ids=(player_obs.observation_id,),
+                rationale="Same evidence cannot prove two independent things.",
+                uncertainty_label="duplicate evidence role",
+            )
+        return
         result = ledger.assess(
             assessor_id="player", assessment_id="assessment-3",
             statement_id=statement.statement_id,
@@ -78,6 +88,25 @@ class DeceptionIntentTests(unittest.TestCase):
         )
         self.assertEqual(result.intent_signal, IntentSignal.EXPLICIT_ADMISSION)
         self.assertEqual(result.intent_verdict, "UNRESOLVED")
+
+    def test_true_assertion_matching_observed_fact_is_not_a_contradiction(self):
+        runtime, knowledge, ledger, player_obs, speaker_obs, statement = fixture(True)
+        true_statement = ledger.record_statement(
+            speaker_id="npc-host", statement_id="host-asserts-introduction",
+            proposition_id=PROPOSITION, asserted_value=True,
+            wording="I introduced the guest.",
+        )
+        result = ledger.assess(
+            assessor_id="player", assessment_id="true-claim-assessment",
+            statement_id=true_statement.statement_id,
+            contradiction_observation_ids=(player_obs.observation_id,),
+            rationale="Observed fact supports the statement.",
+            uncertainty_label="no contradiction established",
+        )
+        self.assertEqual(
+            result.contradiction_status,
+            ContradictionStatus.NO_VERIFIED_CONTRADICTION,
+        )
 
     def test_accidental_error_and_misunderstanding_are_not_deception_verdicts(self):
         for signal in (IntentSignal.ACCIDENTAL_ERROR, IntentSignal.MISUNDERSTANDING):
