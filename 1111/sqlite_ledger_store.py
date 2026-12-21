@@ -100,6 +100,19 @@ class SQLiteLedgerStore:
         connection.execute("PRAGMA foreign_keys=ON")
         return connection
 
+    @staticmethod
+    def _seal_snapshot(database_path: str) -> None:
+        """Checkpoint WAL data and leave a self-contained database file."""
+        with sqlite3.connect(database_path) as connection:
+            checkpoint = connection.execute(
+                "PRAGMA wal_checkpoint(TRUNCATE)"
+            ).fetchone()
+            if checkpoint is not None and checkpoint[0] != 0:
+                raise RuntimeError("SNAPSHOT_WAL_CHECKPOINT_BUSY")
+            mode = connection.execute("PRAGMA journal_mode=DELETE").fetchone()
+            if mode is None or str(mode[0]).lower() != "delete":
+                raise RuntimeError("SNAPSHOT_JOURNAL_MODE_NOT_SEALED")
+
     def initialize_world(
         self, world_id: str, initial_state: Mapping[str, Mapping[str, Any]] | None = None
     ) -> StoreResult:
@@ -410,8 +423,10 @@ class SQLiteLedgerStore:
                     "INSERT INTO backup_manifest(world_id, manifest_json) VALUES (?, ?)",
                     (world_id, _canonical(manifest)),
                 )
-            # Publish only the exact snapshot whose ledger was verified and signed.
-            os.replace(staging_path, destination_path)
+            # Seal sidecar state, then publish without overwriting a raced destination.
+            self._seal_snapshot(staging_path)
+            os.link(staging_path, destination_path)
+            os.remove(staging_path)
             staging_path = None
             return True, manifest, ()
         except Exception as exc:
@@ -535,8 +550,10 @@ class SQLiteLedgerStore:
             if core_manifest != expected_manifest:
                 return reject("BACKUP_MANIFEST_CONTENT_MISMATCH")
 
-            # Publish only after the staged copy, signature and ledger all verify.
-            os.replace(staging_path, destination_path)
+            # Seal sidecar state, then publish without overwriting a raced destination.
+            cls._seal_snapshot(staging_path)
+            os.link(staging_path, destination_path)
+            os.remove(staging_path)
             staging_path = None
             restored = cls(destination_path)
             restored_ok, _projection, restored_errors = restored.verify_and_replay(
