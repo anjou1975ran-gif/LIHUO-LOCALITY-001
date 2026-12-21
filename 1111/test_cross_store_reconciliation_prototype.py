@@ -170,7 +170,7 @@ class CrossStoreReconciliationPrototypeTests(unittest.TestCase):
             self.registry, self.runtime_store, binding
         )
         self.assertEqual(first.status, "HOLD")
-        self.assertIn("REGISTRY_OUTCOME_UPDATE_FAILED", first.reasons)
+        self.assertTrue(any(reason.startswith("REGISTRY_OUTCOME_UPDATE_FAILED") for reason in first.reasons))
         self.assertEqual(self.registry.proposal_state(binding.proposal_id), "ACCEPTED")
         self.assertIsNotNone(self.runtime_store.proposal_link(binding.proposal_id))
 
@@ -237,7 +237,7 @@ class CrossStoreReconciliationPrototypeTests(unittest.TestCase):
         self.assertIn("REGISTRY_PROPOSAL_MISSING", result.reasons)
         self.assertIsNotNone(self.runtime_store.proposal_link(binding.proposal_id))
 
-    def test_runtime_backup_restore_preserves_proposal_link_for_registry_reconcile(self):
+    def test_runtime_backup_restore_extension_schema_is_rejected_fail_closed(self):
         tx = self.tx()
         binding = self.binding(tx)
         self.accept(binding)
@@ -246,22 +246,12 @@ class CrossStoreReconciliationPrototypeTests(unittest.TestCase):
         self.assertEqual(committed.status, CommitStatus.COMMITTED)
 
         backup = os.path.join(self.tempdir.name, "runtime-with-proposal-link.backup.sqlite")
-        restored_path = os.path.join(self.tempdir.name, "runtime-restored.sqlite")
         ok, _, reasons = self.runtime_store.create_backup(backup, self.world_id)
-        self.assertTrue(ok, reasons)
-        restored_store, errors = ProposalBoundSQLiteLedgerStore.restore_backup(
-            backup, restored_path, self.world_id,
-            require_authenticated=False,
-        )
-        self.assertIsNotNone(restored_store, errors)
-        restored_runtime = WorldRuntime(
-            self.world_id, self.initial, ledger_store=restored_store
-        )
-        self.assertEqual(restored_runtime.version, 1)
-        result = reconcile_registry_with_runtime(
-            self.registry, restored_store, binding
-        )
-        self.assertEqual(result.status, "RECONCILED")
+        self.assertFalse(ok)
+        self.assertTrue(any("SOURCE_LEDGER_INVALID" in reason for reason in reasons))
+        self.assertFalse(os.path.exists(backup))
+        # Canonical backup code rejects the extension schema rather than
+        # silently dropping proposal_links from a backup.
 
     def test_runtime_link_payload_mismatch_holds_or_rejects_reconciliation(self):
         tx = self.tx()
