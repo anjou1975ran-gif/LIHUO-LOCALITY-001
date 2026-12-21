@@ -4,6 +4,7 @@ The wrapper filters accepted clauses before 051 assembly and requires a final,
 serialized authorization check at the actual emission boundary.
 """
 from dataclasses import dataclass, replace
+from contextlib import nullcontext
 import hashlib
 from datetime import datetime
 from typing import Callable, Mapping, Tuple
@@ -100,20 +101,30 @@ class DisclosureGuardedTurnAssembler052:
 
     def emit(self, prepared: PreparedTurn052, *, emission_time: datetime,
              sink: Callable[[str], object]) -> Tuple[bool, Tuple[str, ...]]:
-        if not emission_time.tzinfo:
+        if not emission_time.tzinfo or emission_time.utcoffset() is None:
             return False, ("EMISSION_TIME_NOT_TIMEZONE_AWARE",)
-        if self.runtime.version != prepared.runtime_version or self.runtime.state_hash != prepared.runtime_state_hash:
-            return False, ("RUNTIME_CHANGED_AFTER_PREPARE",)
-        current_digest = hashlib.sha256(prepared.turn.text.encode("utf-8")).hexdigest()
-        if current_digest != prepared.dialogue_sha256:
-            return False, ("PREPARED_DIALOGUE_TAMPERED",)
-        live_requests = tuple(
-            replace(request, now=emission_time)
-            for request in prepared.approved_requests
-        )
-        if not live_requests:
-            sink(prepared.turn.text)
-            return True, ()
-        return self.registry.emit_if_authorized(
-            live_requests, prepared.approved_texts, prepared.turn.text, sink
-        )
+        runtime_guard = getattr(self.runtime, "emission_guard", None)
+        if callable(runtime_guard):
+            guard = runtime_guard(prepared.runtime_version, prepared.runtime_state_hash)
+        else:
+            guard = nullcontext(
+                self.runtime.version == prepared.runtime_version
+                and self.runtime.state_hash == prepared.runtime_state_hash
+            )
+        # Keep the Runtime commit lock through registry revalidation and sink.
+        with guard as runtime_valid:
+            if not runtime_valid:
+                return False, ("RUNTIME_CHANGED_AFTER_PREPARE",)
+            current_digest = hashlib.sha256(prepared.turn.text.encode("utf-8")).hexdigest()
+            if current_digest != prepared.dialogue_sha256:
+                return False, ("PREPARED_DIALOGUE_TAMPERED",)
+            live_requests = tuple(
+                replace(request, now=emission_time)
+                for request in prepared.approved_requests
+            )
+            if not live_requests:
+                sink(prepared.turn.text)
+                return True, ()
+            return self.registry.emit_if_authorized(
+                live_requests, prepared.approved_texts, prepared.turn.text, sink
+            )
