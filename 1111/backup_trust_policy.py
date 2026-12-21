@@ -21,6 +21,28 @@ class TrustKeyRecord:
     expires_at_epoch: int
     revoked: bool = False
 
+    def __post_init__(self) -> None:
+        identities = (
+            self.signer_id, self.key_id, self.algorithm, self.public_key_ref
+        )
+        if not all(isinstance(value, str) and value.strip() for value in identities):
+            raise ValueError("TRUST_RECORD_IDENTITY_INCOMPLETE")
+        if (
+            not isinstance(self.scopes, tuple)
+            or not self.scopes
+            or any(not isinstance(scope, str) or not scope.strip() for scope in self.scopes)
+            or len(self.scopes) != len(set(self.scopes))
+        ):
+            raise ValueError("TRUST_RECORD_SCOPE_INVALID")
+        if (
+            type(self.valid_from_epoch) is not int
+            or type(self.expires_at_epoch) is not int
+            or self.valid_from_epoch >= self.expires_at_epoch
+        ):
+            raise ValueError("TRUST_RECORD_VALIDITY_WINDOW_INVALID")
+        if type(self.revoked) is not bool:
+            raise ValueError("TRUST_RECORD_REVOCATION_INVALID")
+
 
 class SignatureVerifier(Protocol):
     def verify(
