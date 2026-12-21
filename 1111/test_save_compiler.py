@@ -48,6 +48,16 @@ class SaveCompilerTests(unittest.TestCase):
         result = compile_save(self.request(cutoff_world_time="T0"), [self.evidence()])
         self.assertIn("FORWARD_CUTOFF_CONTAMINATION:event://e1", result.reasons)
 
+    def test_missing_cutoff_time_holds(self):
+        result = compile_save(self.request(cutoff_world_time=""), [self.evidence()])
+        self.assertEqual(result.status, CompileStatus.HOLD)
+        self.assertIn("CUTOFF_WORLD_TIME_UNKNOWN", result.reasons)
+
+    def test_missing_source_world_time_holds(self):
+        result = compile_save(self.request(), [self.evidence(world_time="")])
+        self.assertEqual(result.status, CompileStatus.HOLD)
+        self.assertIn("SOURCE_IDENTITY_OR_TIME_INCOMPLETE:event://e1", result.reasons)
+
     def test_knowledge_without_provenance_holds(self):
         bad = self.evidence(knowledge_edges=({"known_by": "npc1"},))
         result = compile_save(self.request(), [bad])
