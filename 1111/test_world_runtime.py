@@ -136,6 +136,45 @@ class WorldRuntimeTests(unittest.TestCase):
         self.assertEqual(runtime.version, 0)
         self.assertEqual(runtime.events, ())
 
+
+    def test_ambiguous_durable_commit_recovers_without_duplicate_on_restart(self):
+        import os
+        import tempfile
+        from sqlite_ledger_store import SQLiteLedgerStore
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "runtime.sqlite")
+            real_store = SQLiteLedgerStore(path)
+
+            class CommitThenLoseAck:
+                def initialize_world(self, world_id, initial_state):
+                    return real_store.initialize_world(world_id, initial_state)
+                def verify_and_replay(self, world_id):
+                    return real_store.verify_and_replay(world_id)
+                def load_ledger(self, world_id):
+                    return real_store.load_ledger(world_id)
+                def append_batch(self, *args):
+                    real_store.append_batch(*args)
+                    raise OSError("ack lost after durable commit")
+
+            runtime = WorldRuntime(
+                "shanghai", {"npc-1": {"mood": "neutral"}},
+                ledger_store=CommitThenLoseAck(),
+            )
+            result = runtime.commit(self.tx(runtime))
+            self.assertEqual(result.status, CommitStatus.HOLD)
+            self.assertEqual(runtime.version, 0)
+
+            recovered = WorldRuntime(
+                "shanghai", {"npc-1": {"mood": "neutral"}},
+                ledger_store=SQLiteLedgerStore(path),
+            )
+            self.assertEqual(recovered.version, 1)
+            self.assertEqual(recovered.state["npc-1"]["mood"], "curious")
+            retry = recovered.commit(self.tx(recovered))
+            self.assertEqual(retry.status, CommitStatus.IDEMPOTENT_REPLAY)
+            self.assertEqual(recovered.version, 1)
+
     def test_no_implicit_noop_transaction(self):
         runtime = WorldRuntime("shanghai")
         empty = self.tx(runtime, operations=())
