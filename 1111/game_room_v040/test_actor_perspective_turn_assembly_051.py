@@ -36,8 +36,9 @@ class ActorPerspectiveTurnAssembly051Tests(unittest.TestCase):
         runtime,d,assembler,rel,obs=self.setup_turn()
         turn=assembler.assemble(disposition=d,voice=ActorVoice051(),relationship=rel)
         self.assertIn("當時具體是怎麼回事",turn.text)
-        self.assertNotIn("我記得。",turn.text.split("可能答應介紹朋友")[0]
-                         if turn.text.startswith("嗯，我記得。") else "")
+        self.assertIn("「可能答應介紹朋友」",turn.text)
+        self.assertNotIn("這部分我有印象：「可能答應介紹朋友」",turn.text)
+        self.assertEqual(turn.text.count("可能答應介紹朋友"),1)
 
     def test_relationship_register_uses_speakers_directed_view(self):
         runtime,d,assembler,rel,obs=self.setup_turn()
