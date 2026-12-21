@@ -85,7 +85,7 @@ class SocialActionCycle035Tests(unittest.TestCase):
         self.assertEqual(result.outcome.status,"HOLD")
         self.assertIsNone(result.aftermath)
         self.assertEqual(result.observations,())
-        self.assertEqual(runtime.version,0)
+        self.assertEqual(runtime.version,2)  # make_world fixture's two seed events remain unchanged
 
     def test_failed_preconditions_mean_no_commit(self):
         runtime,_=make_world()
