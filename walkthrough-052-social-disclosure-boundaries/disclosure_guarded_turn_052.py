@@ -4,6 +4,7 @@ The wrapper filters accepted clauses before 051 assembly and requires a final,
 serialized authorization check at the actual emission boundary.
 """
 from dataclasses import dataclass, replace
+import hashlib
 from datetime import datetime
 from typing import Callable, Mapping, Tuple
 
@@ -18,6 +19,7 @@ class PreparedTurn052:
     approved_requests: Tuple[DisclosureRequest, ...]
     approved_texts: Tuple[str, ...]
     held_for_disclosure: Tuple[str, ...]
+    dialogue_sha256: str
 
 
 class DisclosureGuardedTurnAssembler052:
@@ -81,12 +83,16 @@ class DisclosureGuardedTurnAssembler052:
             approved_requests=tuple(approved_requests),
             approved_texts=tuple(approved_texts),
             held_for_disclosure=tuple(held_ids),
+            dialogue_sha256=hashlib.sha256(turn.text.encode("utf-8")).hexdigest(),
         )
 
     def emit(self, prepared: PreparedTurn052, *, emission_time: datetime,
              sink: Callable[[str], object]) -> Tuple[bool, Tuple[str, ...]]:
         if not emission_time.tzinfo:
             return False, ("EMISSION_TIME_NOT_TIMEZONE_AWARE",)
+        current_digest = hashlib.sha256(prepared.turn.text.encode("utf-8")).hexdigest()
+        if current_digest != prepared.dialogue_sha256:
+            return False, ("PREPARED_DIALOGUE_TAMPERED",)
         live_requests = tuple(
             replace(request, now=emission_time)
             for request in prepared.approved_requests
