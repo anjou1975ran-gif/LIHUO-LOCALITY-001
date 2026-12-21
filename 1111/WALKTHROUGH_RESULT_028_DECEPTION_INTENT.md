@@ -4,7 +4,7 @@
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED STATEMENT / CONTRADICTION / INTENT EVIDENCE  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / BRANCH ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 9 TESTS PASS / BRANCH ISOLATED / NOT DEPLOYED
 
 ## 1｜研究問題
 
@@ -20,20 +20,22 @@
 - 意圖訊號必須另有評估者持有的證據引用。
 - intent_verdict 固定 UNRESOLVED，不把先前知情、利益衝突或不實陳述自動升格為欺騙結論。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 不實陳述但無知情證據；
-- 先前知情但意圖仍未知；
-- 錯誤與誤解訊號分離；
-- 意圖證據必須獨立引用；
-- 證據所有權與時間順序；
-- Runtime／Knowledge 唯讀。
+- GitHub Actions：[Run 50885034836](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50885034836) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：9/9 PASS。
+- Clean-process walkthrough：PASS。
+- 不實陳述但無先前知情證據：不自動推斷欺騙。
+- 先前知情且出現矛盾：CONTRADICTION_WITH_PRIOR_KNOWLEDGE，但 intent_verdict 仍 UNRESOLVED。
+- ACCIDENTAL_ERROR／MISUNDERSTANDING 為獨立意圖訊號，不轉成欺騙結論。
+- 單一觀察不得重複充當矛盾證據及獨立意圖證據。
+- 正向主張與正向來源證據相符時，不標記為矛盾。
+- 跨人物借用證據、錯誤證據所有權及時間順序違規遭拒。
+- Runtime／Knowledge 唯讀，帳本完整性有效。
 
-MAIN 未修改；沒有正式 SAVE；沒有部署。
+首輪測試發現測試案例重複使用同一 observation 承擔兩種證據角色；已修正測試，沒有放寬證據分離規則。
 
 ## 4｜下一步
 
