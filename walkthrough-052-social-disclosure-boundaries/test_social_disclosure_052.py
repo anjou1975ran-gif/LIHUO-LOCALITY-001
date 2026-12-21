@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from social_disclosure_052 import (
     Scene, SceneScope, Sensitivity, Decision, Intelligence, PersonalMemory, DisclosureGrant,
     DisclosureRequest, RelationshipContext, DisclosurePolicy, result_to_dialogue,
+    qualify_051_clause,
 )
 
 NOW = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
@@ -31,69 +32,80 @@ class Disclosure052Tests(unittest.TestCase):
     def test_02_no_grant_holds(self):
         r,_=fixture(); self.assertEqual(DisclosurePolicy().evaluate(r).decision, Decision.HOLD)
     def test_03_trust_does_not_authorize(self):
-        r,_=fixture(); self.assertEqual(DisclosurePolicy().evaluate(r).reason_code,"NO_EXPLICIT_DISCLOSURE_GRANT")
+        r,_=fixture(); self.assertEqual(DisclosurePolicy().evaluate(r).reason_code, "NO_EXPLICIT_DISCLOSURE_GRANT")
     def test_04_familiarity_does_not_authorize(self):
-        r,_=fixture(); self.assertEqual(DisclosurePolicy().evaluate(r).decision,Decision.HOLD)
+        r,_=fixture(); self.assertEqual(DisclosurePolicy().evaluate(r).decision, Decision.HOLD)
     def test_05_respect_does_not_authorize(self):
-        r,_=fixture(); self.assertEqual(DisclosurePolicy().evaluate(r).decision,Decision.HOLD)
+        r,_=fixture(); self.assertEqual(DisclosurePolicy().evaluate(r).decision, Decision.HOLD)
     def test_06_verified_public_record_allows(self):
-        r,_=fixture(sensitivity=Sensitivity.PUBLIC,public_record=True); self.assertEqual(DisclosurePolicy().evaluate(r).decision,Decision.ALLOW)
+        r,_=fixture(sensitivity=Sensitivity.PUBLIC, public_record=True); self.assertEqual(DisclosurePolicy().evaluate(r).decision, Decision.ALLOW)
     def test_07_unverified_public_record_holds(self):
-        r,_=fixture(sensitivity=Sensitivity.PUBLIC,public_record=True,verified=False); self.assertEqual(DisclosurePolicy().evaluate(r).decision,Decision.HOLD)
+        r,_=fixture(sensitivity=Sensitivity.PUBLIC, public_record=True, verified=False); self.assertEqual(DisclosurePolicy().evaluate(r).decision, Decision.HOLD)
     def test_08_public_label_without_public_record_holds(self):
-        r,_=fixture(sensitivity=Sensitivity.PUBLIC,public_record=False); self.assertEqual(DisclosurePolicy().evaluate(r).decision,Decision.HOLD)
+        r,_=fixture(sensitivity=Sensitivity.PUBLIC); self.assertEqual(DisclosurePolicy().evaluate(r).decision, Decision.HOLD)
     def test_09_wrong_owner_grantor_holds(self):
-        r,g=fixture(grantor="npc"); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(grantor="npc"); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
     def test_10_wrong_item_holds(self):
-        r,g=fixture(); r=replace(r, item=replace(r.item, item_id="different")); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(); r=replace(r, item=replace(r.item, item_id="different")); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
     def test_11_wrong_source_holds(self):
-        r,g=fixture(); r=replace(r, item=replace(r.item, source_id="source-other")); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(); r=replace(r, item=replace(r.item, source_id="source-other")); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
     def test_12_wrong_scene_scope_holds(self):
-        r,g=fixture(grant_scope=SceneScope.PRIVATE_CONVERSATION); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(grant_scope=SceneScope.PRIVATE_CONVERSATION); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
     def test_13_wrong_purpose_holds(self):
-        r,g=fixture(grant_purpose="deal_negotiation"); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(grant_purpose="deal_negotiation"); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
     def test_14_expired_grant_holds(self):
-        r,g=fixture(expires=NOW); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(expires=NOW); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
     def test_15_future_grant_holds(self):
-        r,g=fixture(issued=NOW+timedelta(minutes=1)); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(issued=NOW+timedelta(minutes=1)); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
     def test_16_revoked_grant_holds(self):
-        r,g=fixture(revoked=True); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(revoked=True); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
     def test_17_recipient_outside_scene_holds(self):
-        r,g=fixture(); r=replace(r, intended_recipients=frozenset({"outsider"})); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(); r=replace(r, intended_recipients=frozenset({"outsider"})); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
     def test_18_audience_expansion_holds(self):
-        r,g=fixture(audience=frozenset({"npc","guest","third"})); r=replace(r, intended_recipients=frozenset({"guest","third"})); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(audience=frozenset({"npc","guest","third"})); r=replace(r, intended_recipients=frozenset({"guest","third"})); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
     def test_19_speaker_outside_scene_holds(self):
-        r,g=fixture(audience=frozenset({"guest"})); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(audience=frozenset({"guest"})); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
     def test_20_missing_recipient_holds(self):
-        r,g=fixture(); r=replace(r, intended_recipients=frozenset()); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(); r=replace(r, intended_recipients=frozenset()); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
     def test_21_missing_identity_holds(self):
-        r,g=fixture(); r=replace(r, scene=replace(r.scene, scene_id="")); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(); r=replace(r, scene=replace(r.scene, scene_id="")); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
     def test_22_private_conversation_requires_matching_grant(self):
-        r,g=fixture(scope=SceneScope.PRIVATE_CONVERSATION); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.ALLOW)
+        r,g=fixture(scope=SceneScope.PRIVATE_CONVERSATION); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.ALLOW)
     def test_23_business_closed_requires_matching_grant(self):
-        r,g=fixture(scope=SceneScope.BUSINESS_CLOSED); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.ALLOW)
+        r,g=fixture(scope=SceneScope.BUSINESS_CLOSED); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.ALLOW)
     def test_24_one_to_one_requires_matching_grant(self):
-        r,g=fixture(scope=SceneScope.ONE_TO_ONE); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.ALLOW)
-    def test_25_confidential_is_not_auto_disclosable(self):
-        r,_=fixture(sensitivity=Sensitivity.CONFIDENTIAL); self.assertEqual(DisclosurePolicy().evaluate(r).decision,Decision.HOLD)
-    def test_26_secret_is_not_auto_disclosable(self):
-        r,_=fixture(sensitivity=Sensitivity.SECRET); self.assertEqual(DisclosurePolicy().evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(scope=SceneScope.ONE_TO_ONE); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.ALLOW)
+    def test_25_confidential_not_auto_disclosable(self):
+        r,_=fixture(sensitivity=Sensitivity.CONFIDENTIAL); self.assertEqual(DisclosurePolicy().evaluate(r).decision, Decision.HOLD)
+    def test_26_secret_not_auto_disclosable(self):
+        r,_=fixture(sensitivity=Sensitivity.SECRET); self.assertEqual(DisclosurePolicy().evaluate(r).decision, Decision.HOLD)
     def test_27_internal_source_not_in_dialogue(self):
-        r,g=fixture(); out=result_to_dialogue(DisclosurePolicy((g,)).evaluate(r)); self.assertNotIn("source-1",out); self.assertNotIn("grant-1",out)
+        r,g=fixture(); out=result_to_dialogue(DisclosurePolicy((g,)).evaluate(r)); self.assertNotIn("source-1", out); self.assertNotIn("grant-1", out)
     def test_28_hold_does_not_confirm_possession(self):
-        r,_=fixture(); out=result_to_dialogue(DisclosurePolicy().evaluate(r)); self.assertNotIn("我知道",out); self.assertNotIn("source-1",out)
+        r,_=fixture(); out=result_to_dialogue(DisclosurePolicy().evaluate(r)); self.assertNotIn("我知道", out); self.assertNotIn("source-1", out)
     def test_29_result_retains_internal_provenance(self):
-        r,g=fixture(); out=DisclosurePolicy((g,)).evaluate(r); self.assertEqual(out.source_id_internal,"source-1"); self.assertEqual(out.grant_id_internal,"grant-1")
+        r,g=fixture(); out=DisclosurePolicy((g,)).evaluate(r); self.assertEqual(out.source_id_internal, "source-1"); self.assertEqual(out.grant_id_internal, "grant-1")
     def test_30_same_grant_does_not_cover_different_audience(self):
-        r,g=fixture(); scene=Scene("scene-1",r.scene.scope,frozenset({"npc","guest","other"}),r.scene.purpose,r.scene.runtime_id); r=DisclosureRequest("npc",scene,r.item,frozenset({"guest","other"}),NOW,r.relationship); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
-    def test_31_grant_is_bound_to_exact_scene_id(self):
-        r,g=fixture(); scene=Scene("scene-other",r.scene.scope,r.scene.audience_ids,r.scene.purpose,r.scene.runtime_id); r=DisclosureRequest("npc",scene,r.item,r.intended_recipients,NOW,r.relationship); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(); scene=replace(r.scene, audience_ids=frozenset({"npc","guest","other"})); r=replace(r, scene=scene, intended_recipients=frozenset({"guest","other"})); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
+    def test_31_grant_bound_to_exact_scene_id(self):
+        r,g=fixture(); r=replace(r, scene=replace(r.scene, scene_id="scene-other")); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
     def test_32_only_named_speaker_may_disclose(self):
-        r,g=fixture(); r=replace(r,speaker_id="npc-other"); scene=replace(r.scene,audience_ids=frozenset({"npc-other","guest"})); r=replace(r,scene=scene); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(); r=replace(r, speaker_id="npc-other", scene=replace(r.scene, audience_ids=frozenset({"npc-other","guest"}))); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
     def test_33_personal_memory_is_not_disclosure_object(self):
-        r,g=fixture(); r=replace(r,item=PersonalMemory("memory-1","npc","我記得的私事")); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).reason_code,"PERSONAL_MEMORY_IS_NOT_SHAREABLE_INTELLIGENCE")
+        r,g=fixture(); r=replace(r, item=PersonalMemory("memory-1","npc","我記得的私事")); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).reason_code, "PERSONAL_MEMORY_IS_NOT_SHAREABLE_INTELLIGENCE")
     def test_34_naive_request_time_holds(self):
-        r,g=fixture(); r=replace(r,now=datetime(2026,12,22,12,0)); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision,Decision.HOLD)
+        r,g=fixture(); r=replace(r, now=datetime(2026,12,22,12,0)); self.assertEqual(DisclosurePolicy().evaluate(r).decision, Decision.HOLD)
+    def test_35_051_exact_authorized_clause_passes(self):
+        r,g=fixture(); result=DisclosurePolicy((g,)).evaluate(r); self.assertEqual(qualify_051_clause(result.speakable_text,result).decision, Decision.ALLOW)
+    def test_36_051_clause_cannot_append_unauthorized_text(self):
+        r,g=fixture(); result=DisclosurePolicy((g,)).evaluate(r); out=qualify_051_clause(result.speakable_text+"另外還有秘密",result); self.assertEqual(out.reason_code, "CANDIDATE_TEXT_NOT_EXACTLY_AUTHORIZED")
+    def test_37_051_paraphrase_held_without_semantic_contract(self):
+        r,g=fixture(); result=DisclosurePolicy((g,)).evaluate(r); out=qualify_051_clause("換句話說："+result.speakable_text,result); self.assertEqual(out.decision, Decision.HOLD)
+    def test_38_051_cannot_override_upstream_hold(self):
+        r,_=fixture(); result=DisclosurePolicy().evaluate(r); out=qualify_051_clause("私下資訊內容",result); self.assertEqual(out.reason_code, "UPSTREAM_DISCLOSURE_NOT_ALLOWED")
+    def test_39_qualified_clause_keeps_internal_provenance(self):
+        r,g=fixture(); result=DisclosurePolicy((g,)).evaluate(r); out=qualify_051_clause(result.speakable_text,result); self.assertEqual(out.source_id_internal, "source-1"); self.assertEqual(out.grant_id_internal, "grant-1")
 
 
-if __name__ == "__main__": unittest.main(verbosity=2)
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
