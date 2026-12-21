@@ -188,7 +188,7 @@ class MatchedSnapshotFailureInjectionTests(unittest.TestCase):
             restore_order="runtime_first",
         )
         self.assertEqual(status, "HOLD")
-        self.assertIn("REGISTRY_RESTORE_FAILED", reasons[0])
+        self.assertIn("MATCHED_SNAPSHOT_RESTORE_FAILED", reasons[0])
         self.assertFalse(os.path.exists(destination))
         self.assert_no_staging()
 
