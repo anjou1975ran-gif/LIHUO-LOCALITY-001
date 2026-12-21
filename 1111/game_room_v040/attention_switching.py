@@ -1,4 +1,7 @@
-"""Attention switching with explicit suspended-focus recovery."""
+"""Attention switching with explicit suspended-focus recovery.
+
+A context switch preserves the prior task and records the cost of resuming it.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass
