@@ -1,0 +1,25 @@
+name: Walkthrough 032 - Relationship Memory and Time
+on:
+  push:
+    branches: ["node505/walkthrough-032-relationship-memory-time"]
+    paths:
+      - "1111/game_room_v040/relationship_time_032.py"
+      - "1111/game_room_v040/test_relationship_time_032.py"
+      - "1111/game_room_v040/run_relationship_time_032.py"
+      - ".github/workflows/walkthrough-032-relationship-memory.yml"
+permissions:
+  contents: read
+jobs:
+  isolated-relationship-time:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m compileall -q 1111/game_room_v040
+      - run: python -m unittest -v test_relationship_time_032
+        working-directory: 1111/game_room_v040
+      - run: python run_relationship_time_032.py
+        working-directory: 1111/game_room_v040
