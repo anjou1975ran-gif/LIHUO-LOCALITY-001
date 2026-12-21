@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 24 TESTS PASS / NOT DEPLOYED
 
 ## 目標
 
@@ -22,9 +22,20 @@
 - 不暴露 counterpart 私人記憶。
 - Runtime version/event/state hash 前後一致，不寫入 SAVE。
 
-## 驗證
+## 驗證結果
 
-預定 compileall、12 項單元測試與 clean-process walkthrough。Runner 完成前不宣稱 PASS。
+- GitHub Actions：[Run 50903670988](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50903670988) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12。
+- compileall：PASS。
+- Unit tests：24/24 PASS。
+- Clean-process walkthrough：PASS。
+- Speaker/addressee scope 與 speaker-directed relationship view 核驗通過。
+- Familiar register 與 held clarification 分別呈現；accepted clause 保留來源 ID。
+- Held clause 只以追問呈現，不當作已確認事實。
+- Source ID 留在 metadata，未對話洩漏；private_memory_disclosed：false。
+- Runtime ledger valid；write_performed：false；SAVE：NONE；MAIN modification：NONE；deployment：NONE。
+
+首輪 Runner 中一項測試錯把「已接受子句的記憶承認」當成 HOLD 洩漏；實際輸出將 HOLD 放在追問中。修正測試，直接驗證 HOLD 不會被包裝成記憶承認。第二輪 24 項全部通過。
 
 ## 限制
 
