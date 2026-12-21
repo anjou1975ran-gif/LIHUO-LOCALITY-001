@@ -20,6 +20,7 @@ class FixtureSigner:
     signer_id = "eqp-test-signer"
     key_id = "eqp-test-key"
     secret = b"isolated-test-only-secret"
+    scopes = (backup_scope("shanghai"),)
 
     def sign(self, payload):
         return hmac.new(self.secret, payload, hashlib.sha256).digest()
@@ -162,7 +163,10 @@ class WorldRuntimeBoundaryWalkthroughTests(unittest.TestCase):
     def test_signed_backup_cannot_restore_into_another_world(self):
         backup_path = os.path.join(self.tempdir.name, "shanghai.backup.sqlite")
         wrong_path = os.path.join(self.tempdir.name, "taipei.sqlite")
-        self.store.create_backup(backup_path, self.world_id, signer=FixtureSigner())
+        ok, _, backup_reasons = self.store.create_backup(
+            backup_path, self.world_id, signer=FixtureSigner()
+        )
+        self.assertTrue(ok, backup_reasons)
         restored, errors = SQLiteLedgerStore.restore_backup(
             backup_path, wrong_path, "taipei",
             trust_store=FixtureTrustStore(), require_authenticated=True,
@@ -174,7 +178,10 @@ class WorldRuntimeBoundaryWalkthroughTests(unittest.TestCase):
     def test_backup_restore_refuses_existing_destination(self):
         backup_path = os.path.join(self.tempdir.name, "source.backup.sqlite")
         destination = os.path.join(self.tempdir.name, "already-exists.sqlite")
-        self.store.create_backup(backup_path, self.world_id, signer=FixtureSigner())
+        ok, _, backup_reasons = self.store.create_backup(
+            backup_path, self.world_id, signer=FixtureSigner()
+        )
+        self.assertTrue(ok, backup_reasons)
         with open(destination, "wb") as handle:
             handle.write(b"do-not-overwrite")
         restored, errors = SQLiteLedgerStore.restore_backup(
