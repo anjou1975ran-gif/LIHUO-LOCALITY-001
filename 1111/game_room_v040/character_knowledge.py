@@ -126,6 +126,20 @@ class CharacterKnowledgeLedger:
             self._policies[policy.source_event_id] = policy
 
 
+
+    def relay_is_authorized(
+        self, source_event_id: str, relay_actor_id: str, recipient_id: str
+    ) -> bool:
+        """Check one relay edge against the original source's explicit policy."""
+        if source_event_id not in self._event_by_id:
+            raise KnowledgeError("SOURCE_EVENT_NOT_IN_WORLD_LEDGER")
+        policy = self._policies.get(source_event_id)
+        if policy is None:
+            raise KnowledgeError("SOURCE_POLICY_MISSING")
+        if relay_actor_id not in self._runtime.state or recipient_id not in self._runtime.state:
+            raise KnowledgeError("CHARACTER_NOT_IN_WORLD")
+        return (relay_actor_id, recipient_id) in policy.authorized_relays
+
     def canonical_claim_for(self, source_event_id: str) -> str:
         """Return the canonical claim bound to a known source event policy."""
         if source_event_id not in self._event_by_id:
