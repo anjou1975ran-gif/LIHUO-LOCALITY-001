@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 10 TESTS PASS / NOT DEPLOYED
 
 ## 目標
 
@@ -19,9 +19,17 @@
 - 收到獨立 response 後仍要求 authority 與 preconditions。
 - 驗證 actor、profile、policy 與 recipient 都屬於 Runtime。
 
-## 驗證
+## 驗證結果
 
-預定 compileall、10 項單元測試與 clean-process walkthrough。Runner 完成前不宣稱 PASS。
+- GitHub Actions：[Run 50895731065](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50895731065) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：10/10 PASS。
+- Clean-process walkthrough：PASS。
+- Pending proposal：PROPOSAL_PENDING，staging 未改變 Runtime。
+- Explicit recipient DECLINE：COMMITTED，兩筆事件寫入。
+- Runtime Ledger：PASS。
+- SAVE：NONE；MAIN modification：NONE；deployment：NONE。
 
 ## 限制
 
