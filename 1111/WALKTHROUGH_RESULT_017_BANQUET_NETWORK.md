@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED BANQUET NETWORK / INFORMATION ASYMMETRY / RUMOR PROVENANCE  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / MAIN NOT MODIFIED / NOT DEPLOYED
 
 ## 1｜研究問題
 
@@ -30,16 +30,18 @@
 
 本輪保留此限制，將 rumor forwarding 記為下一個研究缺口；沒有擅自擴充授權。
 
-## 4｜驗證狀態
+## 4｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 公開資訊逐層傳遞；
-- 私人商業資訊的授權隔離；
-- 同一人物同時持有 verified fact 與 rumor；
-- rumor 不升格、路線不等於送達、snapshot 唯讀。
+- GitHub Actions：[Run 50810077159](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50810077159) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- 公開資訊由 npc-host → npc-companion → player 逐層傳遞；npc-senior-guest 未接觸資訊。
+- 私人商業資訊只有 npc-host 與 npc-senior-guest 可見。
+- npc-companion 同時持有已驗證公開事實與一則保留不確定性的傳聞；兩者未混同。
+- 未授權私人轉傳遭拒；rumor-only 人物不能經 fact-only relay 轉傳傳聞。
+- Snapshot 唯讀；World Runtime 維持 version 2，沒有事件變動。
 
 MAIN 未修改；沒有正式 SAVE；沒有部署。
 
