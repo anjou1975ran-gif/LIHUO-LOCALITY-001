@@ -1,0 +1,34 @@
+name: Walkthrough 013 - Social State and Interaction Load
+
+on:
+  push:
+    branches:
+      - "node505/walkthrough-013-social-state-interaction-load"
+    paths:
+      - "1111/game_room_v040/character_knowledge.py"
+      - "1111/game_room_v040/perception_ledger.py"
+      - "1111/game_room_v040/social_state.py"
+      - "1111/game_room_v040/test_social_state.py"
+      - "1111/game_room_v040/run_social_walkthrough_013.py"
+      - ".github/workflows/walkthrough-013-social-state.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-social-state:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile source and tests
+        run: python -m compileall -q 1111/game_room_v040
+      - name: Run social state tests
+        working-directory: 1111/game_room_v040
+        run: python -m unittest -v test_social_state
+      - name: Run clean-process walkthrough
+        working-directory: 1111/game_room_v040
+        run: python run_social_walkthrough_013.py
