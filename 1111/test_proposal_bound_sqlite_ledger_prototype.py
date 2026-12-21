@@ -2,8 +2,10 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from durable_replay_registry_prototype import MonotonicEpochAnchor
+from filesystem_durability_prototype import DurabilityResult
 from proposal_bound_sqlite_ledger_prototype import ProposalBoundSQLiteLedgerStore
 from proposal_runtime_handoff_prototype import ProposalBinding
 from world_runtime import CommitStatus, WorldRuntime, WorldTransaction
@@ -312,6 +314,55 @@ class ProposalBoundSQLiteLedgerPrototypeTests(unittest.TestCase):
         self.assertIn(
             "PROPOSAL_INTENT_PAYLOAD_DIGEST_MISMATCH:tx-026", errors
         )
+
+
+
+    def test_backup_file_fsync_failure_after_link_recovers_on_retry(self):
+        tx = self.transaction()
+        binding = self.register(tx)
+        committed = self.runtime.commit(tx)
+        self.assertEqual(committed.status, CommitStatus.COMMITTED)
+        backup = os.path.join(self.tempdir.name, "durable-retry.backup.sqlite")
+        injected = DurabilityResult("HOLD", ("INJECTED_PARENT_FSYNC_FAILURE",))
+        with patch(
+            "filesystem_durability_prototype.fsync_directory",
+            return_value=injected,
+        ):
+            ok, _, reasons = self.store.create_backup(backup, self.world_id)
+        self.assertFalse(ok)
+        self.assertTrue(os.path.isfile(backup))
+        self.assertTrue(any("BACKUP_PUBLICATION_HOLD" in reason for reason in reasons))
+
+        retried, manifest, retry_reasons = self.store.create_backup(backup, self.world_id)
+        self.assertTrue(retried, retry_reasons)
+        self.assertEqual(manifest["proposal_extension"]["proposal_link_count"], 1)
+
+    def test_restore_file_fsync_failure_after_link_recovers_on_retry(self):
+        tx = self.transaction()
+        self.register(tx)
+        committed = self.runtime.commit(tx)
+        self.assertEqual(committed.status, CommitStatus.COMMITTED)
+        backup = os.path.join(self.tempdir.name, "restore-source.backup.sqlite")
+        ok, _, reasons = self.store.create_backup(backup, self.world_id)
+        self.assertTrue(ok, reasons)
+        destination = os.path.join(self.tempdir.name, "restore-durable-retry.sqlite")
+        injected = DurabilityResult("HOLD", ("INJECTED_PARENT_FSYNC_FAILURE",))
+        with patch(
+            "filesystem_durability_prototype.fsync_directory",
+            return_value=injected,
+        ):
+            first, first_reasons = ProposalBoundSQLiteLedgerStore.restore_backup(
+                backup, destination, self.world_id, require_authenticated=False
+            )
+        self.assertIsNone(first)
+        self.assertTrue(os.path.isfile(destination))
+        self.assertTrue(any("RESTORE_PUBLICATION_HOLD" in reason for reason in first_reasons))
+
+        restored, retry_reasons = ProposalBoundSQLiteLedgerStore.restore_backup(
+            backup, destination, self.world_id, require_authenticated=False
+        )
+        self.assertIsNotNone(restored, retry_reasons)
+        self.assertTrue(restored.verify_and_replay(self.world_id)[0])
 
 
 
