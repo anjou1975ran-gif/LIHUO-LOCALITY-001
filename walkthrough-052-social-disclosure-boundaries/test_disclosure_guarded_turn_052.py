@@ -1,4 +1,6 @@
 import unittest
+import os
+import tempfile
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 
@@ -6,6 +8,7 @@ from actor_perspective_turn_assembly_051 import ActorVoice051, DirectedRelations
 from social_disclosure_052 import Scene, SceneScope, Sensitivity, Intelligence, DisclosureGrant, DisclosureRequest
 from grant_registry_052 import GrantRegistry
 from disclosure_guarded_turn_052 import DisclosureGuardedTurnAssembler052
+from sqlite_grant_registry_052 import SQLiteGrantRegistry052
 
 NOW = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
 
@@ -205,6 +208,24 @@ class Native051DisclosureIntegrationTests(unittest.TestCase):
         self.assertNotIn("乙的私密情報", turn_a.turn.text)
         self.assertIn("乙的私密情報", turn_b.turn.text)
         self.assertNotIn("甲的私密情報", turn_b.turn.text)
+
+
+    def test_16_sqlite_registry_revoke_from_second_instance_blocks_guarded_emit(self):
+        runtime, disposition, relationship, clause = setup_turn()
+        request, grant = make_request_and_grant(disposition, clause)
+        with tempfile.TemporaryDirectory() as folder:
+            db = os.path.join(folder, "shared-grants.sqlite3")
+            registry_a = SQLiteGrantRegistry052(db)
+            registry_b = SQLiteGrantRegistry052(db)
+            registry_a.register(grant)
+            guarded = DisclosureGuardedTurnAssembler052(runtime, registry_a)
+            prepared = guarded.prepare(disposition=disposition, voice=ActorVoice051(),
+                relationship=relationship, disclosure_requests={clause.candidate_id: request})
+            registry_b.revoke(grant.grant_id, 2)
+            emitted = []
+            ok, reasons = guarded.emit(prepared, emission_time=NOW, sink=emitted.append)
+            self.assertFalse(ok); self.assertEqual(emitted, [])
+            registry_a.close(); registry_b.close()
 
     def test_15_one_npcs_grant_cannot_be_replayed_by_another_npc(self):
         runtime = RuntimeStub()
