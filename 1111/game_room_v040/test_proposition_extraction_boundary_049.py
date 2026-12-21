@@ -100,7 +100,16 @@ class PropositionExtractionBoundary049Tests(unittest.TestCase):
             "host_response_to_toast","declined",.95)
         batch=boundary.review(actor_id="player",counterpart_id="npc-host",
             utterance=utterance,candidates=(item,))
-        runtime.version += 1
+        class AdvancedVersionView:
+            def __init__(self, wrapped):
+                self.wrapped=wrapped
+            @property
+            def version(self):
+                return self.wrapped.version+1
+            @property
+            def state(self):
+                return self.wrapped.state
+        boundary.runtime=AdvancedVersionView(runtime)
         with self.assertRaisesRegex(PropositionExtractionError049,"WORLD_VERSION_CHANGED_REQUIRES_REVIEW"):
             boundary.audit_ready(batch=batch,packet=packet,evidence_positions=positions)
 
