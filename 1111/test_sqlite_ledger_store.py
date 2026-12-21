@@ -86,6 +86,31 @@ class SQLiteLedgerStoreTests(unittest.TestCase):
         self.assertEqual(result.status, StoreStatus.REJECTED)
         self.assertIn("INITIAL_STATE_MISMATCH", result.reasons)
 
+
+    def test_schema_version_is_recorded_and_future_version_is_rejected(self):
+        with sqlite3.connect(self.path) as connection:
+            version = connection.execute(
+                "SELECT value FROM schema_meta WHERE key='schema_version'"
+            ).fetchone()[0]
+            self.assertEqual(version, "1")
+            connection.execute(
+                "UPDATE schema_meta SET value='999' WHERE key='schema_version'"
+            )
+        with self.assertRaisesRegex(RuntimeError, "UNSUPPORTED_SCHEMA_VERSION:999"):
+            SQLiteLedgerStore(self.path)
+
+    def test_corrupted_idempotency_index_is_detected(self):
+        self.store.append_batch("shanghai", 0, "tx-1", "idem-1", self.events)
+        with sqlite3.connect(self.path) as connection:
+            connection.execute(
+                "UPDATE idempotency SET event_ids_json='[\"wrong-event\"]' "
+                "WHERE world_id='shanghai' AND idempotency_key='idem-1'"
+            )
+        ok, projection, errors = self.store.verify_and_replay("shanghai")
+        self.assertFalse(ok)
+        self.assertIsNone(projection)
+        self.assertIn("IDEMPOTENCY_INDEX_MISMATCH", errors)
+
     def test_persisted_tampering_is_detected(self):
         self.store.append_batch("shanghai", 0, "tx-1", "idem-1", self.events)
         with sqlite3.connect(self.path) as connection:
