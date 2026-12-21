@@ -1,7 +1,8 @@
-"""Actor-owned memory lifecycle with deterministic retrieval decay.
+"""Actor-owned memory lifecycle with deterministic decay and contextual retrieval.
 
 This is an in-memory prototype. World Runtime events remain the immutable
 source history; memory decay/forgetting changes only character recall state.
+Contextual retrieval ranks actor-owned memories without exposing unrelated views.
 """
 from __future__ import annotations
 
