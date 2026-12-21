@@ -26,7 +26,7 @@ class ShanghaiBanquetFirstPulseWalkthroughTests(unittest.TestCase):  # four-puls
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('"runtime_version": 5', result.stdout)
         self.assertIn('"unknowns_preserved": true', result.stdout)
-        self.assertIn('"grounding_actor_ids": ["player", "npc-host"]', result.stdout)
+        self.assertIn('"grounding_actor_ids": ["player", "npc-host", "npc-host", "npc-companion"]', result.stdout)
         self.assertIn('"seat_offer": "seat-04-near-host"', result.stdout)
         self.assertIn('"companion_position": "continues-observing-from-service-area"', result.stdout)
         self.assertIn('"companion_agency_preserved": true', result.stdout)
