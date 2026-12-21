@@ -656,7 +656,8 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
             if ledger is None:
                 return reject("BACKUP_WORLD_NOT_FOUND")
             expected_manifest = verifier._backup_manifest_with_proposal_extension(
-                ledger, cls.SCHEMA_VERSION
+                ledger, cls.SCHEMA_VERSION,
+                backup_epoch=int(extension["backup_epoch"]),
             )
             core_manifest = {
                 key: value for key, value in manifest.items()
