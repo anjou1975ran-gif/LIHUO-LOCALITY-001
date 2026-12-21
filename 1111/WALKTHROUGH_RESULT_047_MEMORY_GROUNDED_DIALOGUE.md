@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 12 TESTS PASS / NOT DEPLOYED
 
 ## 目標
 
@@ -20,9 +20,19 @@
 - 明列不得捏造共同經歷、不得把推測說成事實、不得洩漏對方私有記憶。
 - 只產生 context packet/reply seed，不呼叫 LLM，不寫入 Runtime 或 SAVE。
 
-## 驗證
+## 驗證結果
 
-預定 compileall、12 項單元測試與 clean-process walkthrough。Runner 完成前不宣稱 PASS。
+- GitHub Actions：[Run 50900400938](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50900400938) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：12/12 PASS。
+- Clean-process walkthrough：PASS。
+- Business/introduction context：2 個來源 claim；grounding mode：GROUNDED_MEMORY。
+- Reply seed 引用 actor-owned source `private-business-guest-memory`，明示來源 ID。
+- 無記憶、低信心、跨人物來源偽造、未知來源及 Runtime 不變性測試通過。
+- World ledger valid；SAVE：NONE；MAIN modification：NONE；deployment：NONE。
+
+首輪測試指出低信心測試同時檢索到較高信心觀察，故測試情境收窄為只檢索「relationship estimate」這項低信心記憶；未降低信心門檻或放寬來源驗證。第二輪 Runner 全部通過。
 
 ## 限制
 
