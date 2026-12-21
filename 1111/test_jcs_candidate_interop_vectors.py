@@ -17,7 +17,7 @@ class JCSCandidateInteropVectorTests(unittest.TestCase):
             [node, str(script)], capture_output=True, text=True, check=False
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("JCS_CANDIDATE_VECTORS_PASS=6", result.stdout)
+        self.assertIn("JCS_CANDIDATE_VECTORS_PASS=7", result.stdout)
 
     def test_existing_python_prototype_is_not_jcs_number_serialization(self):
         self.assertNotEqual(
