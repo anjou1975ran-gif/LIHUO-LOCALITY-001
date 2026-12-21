@@ -10,6 +10,7 @@ on:
       - "1111/game_room_v040/test_information_relay.py"
       - "1111/game_room_v040/test_rumor_provenance_audit.py"
       - "1111/game_room_v040/run_rumor_provenance_audit_027.py"
+      - "1111/game_room_v040/WALKTHROUGH_027_RETRY_TRIGGER.md"
       - ".github/workflows/walkthrough-027-provenance-integrity.yml"
 
 permissions:
