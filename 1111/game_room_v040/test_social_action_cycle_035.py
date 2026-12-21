@@ -56,8 +56,8 @@ class SocialActionCycle035Tests(unittest.TestCase):
                 ("player",ids[1],"The host accepted or declined my toast."),
                 ("npc-host",ids[0],"I received a toast from the guest."),
                 ("npc-senior-guest",ids[1],"I saw the host's response from across the table."),
-            ]) if ids
-        )
+            ])
+        ) if ids else ()
         result=execute_social_cycle(runtime,p,response,expected_world_version=runtime.version,
             authority_verified=authority,authorized_observers_by_event=policies,observations=obs)
         return runtime,result,ids
@@ -88,9 +88,15 @@ class SocialActionCycle035Tests(unittest.TestCase):
         self.assertEqual(runtime.version,0)
 
     def test_failed_preconditions_mean_no_commit(self):
-        runtime,result,ids=self._cycle(preconditions=False)
-        self.assertEqual(result.outcome.status,"HOLD")
-        self.assertIsNone(result.aftermath)
+        runtime,_=make_world()
+        p=proposal()
+        p=SocialActionProposal(p.action_id,p.actor_id,p.recipient_id,p.kind,p.intent,False,p.context_note)
+        from social_actions import SocialActionError
+        with self.assertRaisesRegex(SocialActionError,"ACTION_PRECONDITIONS_NOT_MET"):
+            execute_social_cycle(runtime,p,RecipientResponse.ACCEPT,
+                expected_world_version=runtime.version,authority_verified=True,
+                authorized_observers_by_event={})
+        self.assertEqual(runtime.version,2)
 
     def test_policies_must_match_exact_committed_event_pair(self):
         runtime,_=make_world(); p=proposal()
