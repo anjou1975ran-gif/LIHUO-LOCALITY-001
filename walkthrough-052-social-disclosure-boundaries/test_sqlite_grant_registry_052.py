@@ -1,4 +1,5 @@
 import os
+import multiprocessing
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -26,6 +27,15 @@ def fixture():
         NOW - timedelta(minutes=1), None, False, 1
     )
     return request, grant
+
+
+
+def _revoke_in_separate_process(database_path, grant_id, started, completed):
+    registry = SQLiteGrantRegistry052(database_path)
+    started.set()
+    registry.revoke(grant_id, 2)
+    registry.close()
+    completed.set()
 
 
 class SQLiteGrantRegistry052Tests(unittest.TestCase):
@@ -124,6 +134,40 @@ class SQLiteGrantRegistry052Tests(unittest.TestCase):
         a = SQLiteGrantRegistry052(self.db)
         with self.assertRaises(KeyError):
             a.revoke("missing", 2)
+        a.close()
+
+
+    def test_10_separate_process_revoke_waits_for_atomic_emission(self):
+        context = multiprocessing.get_context("spawn")
+        a = SQLiteGrantRegistry052(self.db); a.register(self.grant)
+        entered = Event(); release = Event()
+        started = context.Event(); completed = context.Event()
+        outcomes = []
+        def sink(dialogue):
+            self.assertTrue(a._conn.in_transaction)
+            entered.set()
+            if not release.wait(8):
+                raise TimeoutError("emission sink release timed out")
+        def emit():
+            outcomes.append(a.emit_if_authorized(
+                (self.request,), (self.request.item.content,), "dialogue", sink))
+        emitter = Thread(target=emit); emitter.start()
+        self.assertTrue(entered.wait(5))
+        process = context.Process(
+            target=_revoke_in_separate_process,
+            args=(self.db, self.grant.grant_id, started, completed),
+        )
+        process.start()
+        self.assertTrue(started.wait(8))
+        self.assertFalse(completed.wait(0.25))
+        release.set()
+        emitter.join(8); process.join(8)
+        self.assertFalse(emitter.is_alive())
+        self.assertFalse(process.is_alive())
+        self.assertEqual(process.exitcode, 0)
+        self.assertTrue(outcomes[0][0])
+        self.assertTrue(completed.is_set())
+        self.assertEqual(a.evaluate(self.request).decision, Decision.HOLD)
         a.close()
 
     def test_09_bad_version_rejected(self):
