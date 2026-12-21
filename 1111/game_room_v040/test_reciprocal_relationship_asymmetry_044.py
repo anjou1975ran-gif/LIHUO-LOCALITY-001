@@ -4,6 +4,7 @@ from world_runtime import WorldRuntime
 from social_action_aftermath import SocialActionAftermathLedger,ActionObservationPolicy
 from social_actions import RecipientResponse,SocialActionKind,SocialActionProposal,resolve_and_commit
 from reciprocal_relationship_asymmetry_044 import ReciprocalRelationshipFixture044
+from relationship_consequence_043 import RelationshipConsequenceError043
 from test_character_knowledge import make_world
 
 
