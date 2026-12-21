@@ -13,7 +13,7 @@ def setup_case():
     chain=BanquetRumorChain041(runtime,RumorSource041(
         runtime.events[1].event_id,"private-dispute",
         "The senior guest disclosed a business dispute to the host.",
-        ("npc-host","npc-senior-guest"),(("npc-host","player"),)))
+        ("npc-host","npc-senior-guest"),(("npc-host","player"),("npc-senior-guest","player"))))
     chain.observe_source("npc-host")
     rumor=chain.start_rumor("npc-host","player","There may be a commercial dispute.","unverified paraphrase")
     notice=chain.correct_rumor("npc-host","player",rumor.rumor_id,
@@ -59,14 +59,16 @@ class ActorBeliefRevision042Tests(unittest.TestCase):
 
     def test_notice_must_belong_to_recipient(self):
         runtime,chain,ledger,rumor,notice=setup_case()
+        child=chain.forward_rumor("player","npc-companion",rumor.rumor_id)
+        forwarded=chain.forward_notice("player","npc-companion",notice.notice_id,child.rumor_id)
         with self.assertRaisesRegex(BeliefRevisionError042,"ACTOR_DOES_NOT_HOLD_NOTICE"):
-            ledger.revise(actor_id="npc-host",rumor_id=rumor.rumor_id,
-                notice_id=notice.notice_id,revision_id="bad",
+            ledger.revise(actor_id="player",rumor_id=rumor.rumor_id,
+                notice_id=forwarded.notice_id,revision_id="bad",
                 assessment=NoticeAssessment042.ACCEPT_CORRECTION,uncertainty_label="x")
 
     def test_notice_must_target_same_rumor(self):
         runtime,chain,ledger,rumor,notice=setup_case()
-        second=chain.start_rumor("npc-host","player","Another possible issue.","uncertain")
+        second=chain.start_rumor("npc-senior-guest","player","Another possible issue.","uncertain")
         with self.assertRaisesRegex(BeliefRevisionError042,"NOTICE_RUMOR_MISMATCH"):
             ledger.revise(actor_id="player",rumor_id=second.rumor_id,
                 notice_id=notice.notice_id,revision_id="bad",
