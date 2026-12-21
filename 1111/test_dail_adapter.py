@@ -13,7 +13,8 @@ class DAILAdapterTests(unittest.TestCase):
             state_facts=("player-not-yet-seated",),
             unknowns=("guest-private-motive-unknown",),
         )
-        result = review_path_grounding(PathCandidate("p1", "npc1", "observe"), ctx)
+        path = PathCandidate("p1", "npc1", "observe")
+        result = review_path_grounding(path, ctx)
         self.assertEqual(result.status, GroundingStatus.GROUNDED)
         self.assertEqual(result.actor_id, path.actor_id)
         self.assertEqual(result.preserved_unknowns, ("guest-private-motive-unknown",))
