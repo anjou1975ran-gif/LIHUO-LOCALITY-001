@@ -1,0 +1,33 @@
+name: Walkthrough 019 - Rumor Corrections and Retractions
+
+on:
+  push:
+    branches:
+      - "node505/walkthrough-019-rumor-corrections-retractions"
+    paths:
+      - "1111/game_room_v040/character_knowledge.py"
+      - "1111/game_room_v040/test_information_relay.py"
+      - "1111/game_room_v040/test_rumor_notices.py"
+      - "1111/game_room_v040/run_rumor_notices_walkthrough_019.py"
+      - ".github/workflows/walkthrough-019-rumor-notices.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-rumor-notices:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile source and tests
+        run: python -m compileall -q 1111/game_room_v040
+      - name: Run rumor notice tests
+        working-directory: 1111/game_room_v040
+        run: python -m unittest -v test_rumor_notices
+      - name: Run clean-process walkthrough
+        working-directory: 1111/game_room_v040
+        run: python run_rumor_notices_walkthrough_019.py
