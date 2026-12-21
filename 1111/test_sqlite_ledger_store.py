@@ -1,10 +1,44 @@
 import os
 import sqlite3
+import hashlib
+import hmac
 import tempfile
 import unittest
 
 from sqlite_ledger_store import SQLiteLedgerStore, StoreStatus
 from world_runtime import WorldRuntime, WorldTransaction
+from backup_auth import backup_scope
+
+
+class TestBackupSigner:
+    signer_id = "test-signer"
+    key_id = "test-key-1"
+    secret = b"test-only-secret-do-not-use-in-production"
+
+    def __init__(self, scopes=None):
+        self.scopes = scopes or (backup_scope("shanghai"),)
+
+    def sign(self, payload):
+        return hmac.new(self.secret, payload, hashlib.sha256).digest()
+
+
+class TestBackupTrustStore:
+    def __init__(self, known=True, secret=TestBackupSigner.secret, scope_ok=True):
+        self.known = known
+        self.secret = secret
+        self.scope_ok = scope_ok
+
+    def verify(self, signer_id, key_id, scope, payload, signature):
+        if not self.known or key_id != "test-key-1":
+            return False, "UNKNOWN_KEY"
+        if signer_id != "test-signer":
+            return False, "UNKNOWN_SIGNER"
+        if not self.scope_ok or scope != backup_scope("shanghai"):
+            return False, "SIGNER_SCOPE_MISMATCH"
+        expected = hmac.new(self.secret, payload, hashlib.sha256).digest()
+        if not hmac.compare_digest(expected, signature):
+            return False, "INVALID_SIGNATURE"
+        return True, "OK"
 
 
 class SQLiteLedgerStoreTests(unittest.TestCase):
@@ -180,6 +214,100 @@ class SQLiteLedgerStoreTests(unittest.TestCase):
         self.assertIsNone(restored)
         self.assertTrue(any(reason.startswith("BACKUP_RESTORE_FAILED:") for reason in errors))
         self.assertFalse(os.path.exists(restore_path))
+
+
+    def test_unsigned_backup_rejected_when_authentication_required(self):
+        backup_path = os.path.join(self.tempdir.name, "unsigned.sqlite")
+        restore_path = os.path.join(self.tempdir.name, "unsigned-restore.sqlite")
+        ok, _, _ = self.store.create_backup(backup_path, "shanghai")
+        self.assertTrue(ok)
+        restored, errors = SQLiteLedgerStore.restore_backup(
+            backup_path, restore_path, "shanghai", require_authenticated=True
+        )
+        self.assertIsNone(restored)
+        self.assertIn("BACKUP_SIGNATURE_REQUIRED", errors)
+
+    def test_valid_signed_backup_restores_with_trusted_key(self):
+        backup_path = os.path.join(self.tempdir.name, "signed.sqlite")
+        restore_path = os.path.join(self.tempdir.name, "signed-restore.sqlite")
+        self.store.append_batch("shanghai", 0, "tx-1", "idem-1", self.events)
+        ok, manifest, reasons = self.store.create_backup(
+            backup_path, "shanghai", signer=TestBackupSigner()
+        )
+        self.assertTrue(ok)
+        self.assertEqual(reasons, ())
+        self.assertEqual(manifest["authentication"]["signer_id"], "test-signer")
+        restored, errors = SQLiteLedgerStore.restore_backup(
+            backup_path, restore_path, "shanghai",
+            trust_store=TestBackupTrustStore(), require_authenticated=True,
+        )
+        self.assertEqual(errors, ())
+        self.assertIsNotNone(restored)
+        self.assertTrue(restored.verify_and_replay("shanghai")[0])
+
+    def test_invalid_backup_signature_is_rejected(self):
+        backup_path = os.path.join(self.tempdir.name, "invalid-signature.sqlite")
+        restore_path = os.path.join(self.tempdir.name, "invalid-signature-restore.sqlite")
+        self.store.create_backup(backup_path, "shanghai", signer=TestBackupSigner())
+        with sqlite3.connect(backup_path) as connection:
+            row = connection.execute(
+                "SELECT manifest_json FROM backup_manifest WHERE world_id='shanghai'"
+            ).fetchone()
+            manifest = json.loads(row[0])
+            manifest["authentication"]["signature_hex"] = "00" * 32
+            connection.execute(
+                "UPDATE backup_manifest SET manifest_json=? WHERE world_id='shanghai'",
+                (json.dumps(manifest, sort_keys=True, separators=(",", ":")),),
+            )
+        restored, errors = SQLiteLedgerStore.restore_backup(
+            backup_path, restore_path, "shanghai",
+            trust_store=TestBackupTrustStore(), require_authenticated=True,
+        )
+        self.assertIsNone(restored)
+        self.assertIn("BACKUP_INVALID_SIGNATURE", errors)
+
+    def test_unknown_backup_signing_key_is_rejected(self):
+        backup_path = os.path.join(self.tempdir.name, "unknown-key.sqlite")
+        restore_path = os.path.join(self.tempdir.name, "unknown-key-restore.sqlite")
+        self.store.create_backup(backup_path, "shanghai", signer=TestBackupSigner())
+        restored, errors = SQLiteLedgerStore.restore_backup(
+            backup_path, restore_path, "shanghai",
+            trust_store=TestBackupTrustStore(known=False),
+            require_authenticated=True,
+        )
+        self.assertIsNone(restored)
+        self.assertIn("BACKUP_UNKNOWN_KEY", errors)
+
+    def test_wrong_signer_scope_is_rejected(self):
+        backup_path = os.path.join(self.tempdir.name, "wrong-scope.sqlite")
+        restore_path = os.path.join(self.tempdir.name, "wrong-scope-restore.sqlite")
+        self.store.create_backup(backup_path, "shanghai", signer=TestBackupSigner())
+        with sqlite3.connect(backup_path) as connection:
+            row = connection.execute(
+                "SELECT manifest_json FROM backup_manifest WHERE world_id='shanghai'"
+            ).fetchone()
+            manifest = json.loads(row[0])
+            manifest["authentication"]["scope"] = "world_backup:taipei"
+            connection.execute(
+                "UPDATE backup_manifest SET manifest_json=? WHERE world_id='shanghai'",
+                (json.dumps(manifest, sort_keys=True, separators=(",", ":")),),
+            )
+        restored, errors = SQLiteLedgerStore.restore_backup(
+            backup_path, restore_path, "shanghai",
+            trust_store=TestBackupTrustStore(), require_authenticated=True,
+        )
+        self.assertIsNone(restored)
+        self.assertIn("BACKUP_SIGNER_SCOPE_MISMATCH", errors)
+
+    def test_signed_backup_fails_closed_without_trust_store(self):
+        backup_path = os.path.join(self.tempdir.name, "no-trust.sqlite")
+        restore_path = os.path.join(self.tempdir.name, "no-trust-restore.sqlite")
+        self.store.create_backup(backup_path, "shanghai", signer=TestBackupSigner())
+        restored, errors = SQLiteLedgerStore.restore_backup(
+            backup_path, restore_path, "shanghai", require_authenticated=True
+        )
+        self.assertIsNone(restored)
+        self.assertIn("BACKUP_TRUST_STORE_UNAVAILABLE", errors)
 
     def test_persisted_tampering_is_detected(self):
         self.store.append_batch("shanghai", 0, "tx-1", "idem-1", self.events)
