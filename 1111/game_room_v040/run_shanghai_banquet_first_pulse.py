@@ -410,7 +410,7 @@ fourth = runtime.commit(companion_bridge.transaction)
 assert fourth.status is CommitStatus.COMMITTED
 
 assert runtime.state["player"]["position"] == "waiting-near-host"
-assert runtime.state["npc-host"]["current_action"] == "arrange-introductions-before-seating"
+assert runtime.state["npc-host"]["current_action"] == "offers-seat-04-near-host"
 assert runtime.state["npc-companion"]["current_activity"] == "observing-room"
 assert "seat_id" not in runtime.state["player"]
 assert runtime.version == 4
