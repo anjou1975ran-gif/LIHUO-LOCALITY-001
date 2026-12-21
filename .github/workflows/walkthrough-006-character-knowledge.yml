@@ -1,0 +1,32 @@
+name: Walkthrough 006 - Character Knowledge Boundary
+
+on:
+  push:
+    branches:
+      - "node505/walkthrough-006-character-knowledge-boundary"
+    paths:
+      - "1111/game_room_v040/character_knowledge.py"
+      - "1111/game_room_v040/test_character_knowledge.py"
+      - "1111/game_room_v040/run_character_knowledge_walkthrough_006.py"
+      - ".github/workflows/walkthrough-006-character-knowledge.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-knowledge-boundary:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile source and tests
+        run: python -m compileall -q 1111/game_room_v040
+      - name: Run character knowledge tests
+        working-directory: 1111/game_room_v040
+        run: python -m unittest -v test_character_knowledge
+      - name: Run clean-process walkthrough
+        working-directory: 1111/game_room_v040
+        run: python run_character_knowledge_walkthrough_006.py
