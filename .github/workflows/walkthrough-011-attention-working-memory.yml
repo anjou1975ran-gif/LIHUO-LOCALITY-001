@@ -1,0 +1,34 @@
+name: Walkthrough 011 - Attention and Working Memory
+
+on:
+  push:
+    branches:
+      - "node505/walkthrough-011-attention-working-memory"
+    paths:
+      - "1111/game_room_v040/character_knowledge.py"
+      - "1111/game_room_v040/perception_ledger.py"
+      - "1111/game_room_v040/attention_controller.py"
+      - "1111/game_room_v040/test_attention_controller.py"
+      - "1111/game_room_v040/run_attention_walkthrough_011.py"
+      - ".github/workflows/walkthrough-011-attention-working-memory.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-attention:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile source and tests
+        run: python -m compileall -q 1111/game_room_v040
+      - name: Run attention competition tests
+        working-directory: 1111/game_room_v040
+        run: python -m unittest -v test_attention_controller
+      - name: Run clean-process walkthrough
+        working-directory: 1111/game_room_v040
+        run: python run_attention_walkthrough_011.py
