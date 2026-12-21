@@ -30,7 +30,12 @@ class TrustBundleBootstrapVerifier(Protocol):
 
 class TrustBundleVersionStore(Protocol):
     def current_version(self, bundle_id: str) -> int: ...
-    def advance_version(self, bundle_id: str, new_version: int) -> bool: ...
+    def accept_bundle(
+        self, bundle_id: str, new_version: int, bundle_digest: str,
+        records: tuple[TrustKeyRecord, ...],
+    ) -> bool:
+        """Atomically persist accepted records and the anti-rollback high-water mark."""
+        ...
 
 
 def load_authenticated_trust_bundle(
@@ -92,8 +97,10 @@ def load_authenticated_trust_bundle(
         key_ids = [record.key_id for record in records]
         if len(key_ids) != len(set(key_ids)):
             return None, ("DUPLICATE_TRUST_KEY_ID",)
-        if not version_store.advance_version(bundle_id, version):
-            return None, ("TRUST_BUNDLE_VERSION_ADVANCE_FAILED",)
+        if not version_store.accept_bundle(
+            bundle_id, version, _digest(envelope), records
+        ):
+            return None, ("TRUST_BUNDLE_ACCEPTANCE_ATOMIC_COMMIT_FAILED",)
         return records, ()
     except (KeyError, TypeError, ValueError):
         return None, ("TRUST_BUNDLE_MALFORMED",)
