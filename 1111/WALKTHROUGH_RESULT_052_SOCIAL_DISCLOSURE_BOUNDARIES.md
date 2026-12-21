@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** LOCAL TEST PASS / 34 TESTS PASS / ISOLATED CANDIDATE / NOT DEPLOYED
+**狀態：** LOCAL TEST PASS / 39 TESTS PASS / ISOLATED CANDIDATE / NOT DEPLOYED
 
 ## 目標
 
@@ -27,6 +27,16 @@
 7. 熟悉度、信任度、尊重程度只屬關係語境，不參與披露授權判定。
 8. HOLD 使用不確認持有情報的通用回應；來源 ID、授權 ID、reason code 僅留內部 metadata。
 
+## 051 組裝閘門
+
+新增 \`qualify_051_clause\` 作為 051 回合組裝器的披露資格接口：
+- 只有 052 ALLOW 且候選台詞與授權內容逐字一致，才可通過。
+- 候選台詞追加未授權內容或自行改寫：HOLD。
+- 上游為 HOLD 時，051 不得以 accepted clause 形式重新輸出該資訊。
+- 暫不接受語義等價或自由 paraphrase；需要另立可驗證的 semantic-equivalence contract。
+
+這是接口級組合測試，不代表已接入 051 原生模組或正式 Runtime。
+
 ## 實作
 
 - \`walkthrough-052-social-disclosure-boundaries/social_disclosure_052.py\`
@@ -36,7 +46,7 @@
 
 ## 驗證
 
-本地 Python unittest：**34/34 PASS**。
+本地 Python unittest：**39/39 PASS**；compileall：PASS。
 
 覆蓋項目：
 - 正確授權可披露；缺少授權 HOLD。
@@ -49,23 +59,13 @@
 - grant 未生效、過期、撤回。
 - PersonalMemory 與 Intelligence 隔離。
 - source/grant metadata 不洩漏到 NPC 台詞。
-- 缺少必要身份或非時區時間時 fail closed。
-
-## 與 051 的關係
-
-051 的人物視角、定向關係與語域組裝仍是上游候選能力。052 是披露資格閘門，不替代 051，也不把關係強度轉成權限。後續整合順序應為：
-
-\`051 actor perspective / relation view\`
-→ \`052 disclosure qualification\`
-→ \`NPC utterance assembly\`
-
-未取得 052 ALLOW 時，不得把受限情報放進 051 的 accepted dialogue clauses；HOLD 只允許輸出不洩漏資訊存在與否的安全回應。
+- 051 候選句不得擴寫、改寫或繞過 052 HOLD。
 
 ## 未完成／限制
 
 - 尚未接入 1111 正式 Runtime、NPC 對話生成器或持久化 SAVE。
-- 尚未執行 GitHub-hosted Runner；34/34 是本地測試，不是 CI 證據。
-- 尚未完成 051→052 的整合測試。
+- 尚未執行 GitHub-hosted Runner；39/39 是本地測試，不是 CI 證據。
+- 尚未與 051 原生模組做真實整合測試。
 - 尚未建立正式情報登錄／撤回介面；本輪 grant 由測試 fixture 提供。
 - 不宣稱 MAIN 修改、正式部署或正式世界狀態變更。
 
@@ -77,4 +77,4 @@
 - 部署：未執行。
 - 新增支出：0。
 
-**結論：** 052 核心授權判定器與 34 項本地測試通過；仍屬隔離候選，等待 Runner 與整合測試，不升格為正式 Runtime 能力。
+**結論：** 052 披露授權核心及 051 接口級閘門通過 39 項本地測試；仍屬隔離候選，等待 Runner 與原生整合測試，不升格為正式 Runtime 能力。
