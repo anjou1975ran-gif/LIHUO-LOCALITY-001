@@ -58,4 +58,4 @@ const decomposed = {"s": "e" + String.fromCodePoint(0x0301)};
 assert.notEqual(jcsCandidate(composed), jcsCandidate(decomposed));
 assert.throws(() => jcsCandidate({"n": Number.NaN}), /NON_FINITE_NUMBER/);
 
-process.stdout.write("JCS_CANDIDATE_VECTORS_PASS=6\n");
+process.stdout.write("JCS_CANDIDATE_VECTORS_PASS=7\n");
