@@ -46,7 +46,7 @@ class BanquetRumorChain041Tests(unittest.TestCase):
         runtime,chain=setup_chain()
         rumor=chain.start_rumor("npc-host","player","Maybe there is a dispute.","uncertain")
         with self.assertRaisesRegex(KnowledgeError,"NOTICE_ISSUER_LACKS_VERIFIED_SOURCE"):
-            chain.correct_rumor("player","npc-companion",rumor.rumor_id,
+            chain.correct_rumor("npc-companion","player",rumor.rumor_id,
                 "There is no dispute.","I heard it second-hand.")
 
     def test_correction_can_be_forwarded_to_direct_rumor_descendant(self):
@@ -84,7 +84,7 @@ class BanquetRumorChain041Tests(unittest.TestCase):
         runtime,chain=setup_chain()
         rumor=chain.start_rumor("npc-host","player","Maybe there is a dispute.","uncertain")
         with self.assertRaisesRegex(KnowledgeError,"RUMOR_RELAY_NOT_AUTHORIZED"):
-            chain.forward_rumor("player","npc-host",rumor.rumor_id)
+            chain.forward_rumor("player","npc-senior-guest",rumor.rumor_id)
 
     def test_rumor_cycle_is_rejected(self):
         runtime,chain=setup_chain()
