@@ -1,6 +1,6 @@
 import unittest
 from dataclasses import replace
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from social_disclosure_052 import (
     Scene, SceneScope, Sensitivity, Decision, Intelligence, PersonalMemory,
     DisclosureGrant, DisclosureRequest, RelationshipContext, DisclosurePolicy,
@@ -118,6 +118,28 @@ class Disclosure052Tests(unittest.TestCase):
         r,g=fixture(); r=replace(r, scene=replace(r.scene, runtime_id="runtime-other")); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
     def test_43_one_co_owner_cannot_authorize_shared_information(self):
         r,g=fixture(co_owners=frozenset({"third-party"})); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
+
+    def test_45_tzinfo_without_utc_offset_holds(self):
+        class BrokenTZ(tzinfo):
+            def utcoffset(self, dt): return None
+        r, _ = fixture()
+        r = replace(r, now=datetime(2026, 12, 22, 12, 0, tzinfo=BrokenTZ()))
+        self.assertEqual(DisclosurePolicy().evaluate(r).reason_code, "REQUEST_TIME_NOT_TIMEZONE_AWARE")
+
+    def test_46_grant_issue_time_without_utc_offset_holds(self):
+        class BrokenTZ(tzinfo):
+            def utcoffset(self, dt): return None
+        r, g = fixture()
+        g = replace(g, issued_at=datetime(2026, 12, 22, 11, 0, tzinfo=BrokenTZ()))
+        self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
+
+    def test_47_grant_expiry_without_utc_offset_holds(self):
+        class BrokenTZ(tzinfo):
+            def utcoffset(self, dt): return None
+        r, g = fixture()
+        g = replace(g, expires_at=datetime(2026, 12, 22, 13, 0, tzinfo=BrokenTZ()))
+        self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
+
     def test_44_all_co_owners_must_be_recorded_as_grantors(self):
         r,g=fixture(co_owners=frozenset({"third-party"}), grantors={"guest","third-party"}); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.ALLOW)
 
