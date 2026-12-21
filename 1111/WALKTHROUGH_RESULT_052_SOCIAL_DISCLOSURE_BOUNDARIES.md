@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** LOCAL TEST PASS / 44 TESTS PASS / ISOLATED CANDIDATE / NOT DEPLOYED
+**狀態：** LOCAL TEST PASS / 54 TESTS PASS (44 CORE + 10 LIVE-STATE) / ISOLATED CANDIDATE / NOT DEPLOYED
 
 ## 目標
 
@@ -46,7 +46,7 @@
 
 ## 驗證
 
-本地 Python unittest：**44/44 PASS**；compileall：PASS。
+本地 Python unittest：核心授權 44/44 PASS；即時授權狀態與多人物對抗測試 10/10 PASS；合計 **54/54 PASS**。兩套測試分別執行。
 
 覆蓋項目：
 - 正確授權可披露；缺少授權 HOLD。
@@ -61,12 +61,16 @@
 - PersonalMemory 與 Intelligence 隔離。
 - source/grant metadata 不洩漏到 NPC 台詞。
 - 051 候選句不得擴寫、改寫或繞過 052 HOLD。
+- 即時 Grant Registry：每次決策重新讀取目前授權版本；撤回後舊快照不再有效。
+- 多人物桌面授權必須涵蓋實際全體聽眾；群體授權不可重用於私下側談。
+- 不同 Intelligence item、不同 owner、不同 scene 之間不可交叉重用授權。
 
 ## 未完成／限制
 
 - 尚未接入 1111 正式 Runtime、NPC 對話生成器或持久化 SAVE。
 - 尚未執行 GitHub-hosted Runner；44/44 是本地測試，不是 CI 證據。
 - 尚未與 051 原生模組做真實整合測試。
+- Grant Registry 目前為隔離候選記憶體實作，尚未接上正式持久化授權來源；程序重啟、跨節點一致性及撤回傳播仍待驗證。
 - 尚未建立正式情報登錄／授權／撤回介面；本輪 grant 由測試 fixture 提供。
 - 不宣稱 MAIN 修改、正式部署或正式世界狀態變更。
 
