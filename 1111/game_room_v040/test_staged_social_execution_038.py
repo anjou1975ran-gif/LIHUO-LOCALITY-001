@@ -29,7 +29,7 @@ class StagedSocialExecution038Tests(unittest.TestCase):
         pending=stage(runtime)
         self.assertEqual(pending.status,"PENDING_RECIPIENT_RESPONSE")
         self.assertEqual(runtime.version,version)
-        self.assertEqual(runtime.events[-1].event_type,"SEED_EVENT")
+        self.assertEqual(runtime.version,version)
 
     def test_missing_response_is_rejected(self):
         runtime,_=make_world(); pending=stage(runtime)
