@@ -461,7 +461,8 @@ class SQLiteLedgerStore:
                 if not verified:
                     allowed = {
                         "INVALID_SIGNATURE", "UNKNOWN_KEY", "UNKNOWN_SIGNER",
-                        "SIGNER_SCOPE_MISMATCH",
+                        "SIGNER_SCOPE_MISMATCH", "REVOKED_KEY",
+                        "KEY_EXPIRED", "KEY_NOT_YET_VALID",
                     }
                     reason = (
                         verification_reason
