@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "1111/save_compiler.py"
-      - "1111/test_save_compiler.py"
+      - "1111/*.py"
       - ".github/workflows/1111-save-compiler-tests.yml"
   workflow_dispatch:
 
@@ -31,21 +30,20 @@ jobs:
           python --version
           uname -a
           sha256sum 1111/save_compiler.py 1111/test_save_compiler.py
-      - name: Compile
+      - name: Compile all 1111 runtime and SAVE modules
         working-directory: 1111
-        run: python -m py_compile save_compiler.py test_save_compiler.py
-      - name: Execute unit tests
-        working-directory: 1111
+        run: python -m compileall -q .
+      - name: Execute 1111 unit and integration suite
         shell: bash
         run: |
           set -o pipefail
-          python -m unittest -v test_save_compiler.py 2>&1 | tee save-compiler-test-output.log
+          python -m unittest discover -s 1111 -p 'test_*.py' -v 2>&1 | tee 1111-test-output.log
       - name: Upload execution evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: 1111-save-compiler-test-evidence
+          name: 1111-runtime-integration-test-evidence
           path: |
-            1111/save-compiler-test-output.log
+            1111-test-output.log
           if-no-files-found: warn
           retention-days: 90
