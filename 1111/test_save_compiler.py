@@ -1,0 +1,92 @@
+import unittest
+
+from save_compiler import (
+    CompileStatus, SaveRequest, SaveType, SourceEvidence, compile_save
+)
+
+
+class SaveCompilerTests(unittest.TestCase):
+    def evidence(self, **overrides):
+        values = dict(
+            ref="event://e1", owner="world-runtime", route_id="route-a",
+            event_id="e1", occurred=True, valid=True, world_time="T1",
+            facts=({"entity_id": "npc1", "attribute": "mood", "value": "curious"},),
+            knowledge_edges=({"known_by": "npc1", "knowledge_source": "e1",
+                              "fact_ref": "rumor-1"},),
+            relation_evidence=({"pair": ["npc1", "player"], "evidence": "greeted"},),
+        )
+        values.update(overrides)
+        return SourceEvidence(**values)
+
+    def request(self, **overrides):
+        values = dict(
+            save_id="save-1", route_id="route-a", save_type=SaveType.HOT,
+            source_owner="world-runtime", source_refs=("event://e1",),
+            cutoff_world_time="T2",
+            unresolved={"unknown": ("player-origin",)},
+            negative_continuity=("deal-not-closed",),
+        )
+        values.update(overrides)
+        return SaveRequest(**values)
+
+    def test_hot_compile_preserves_unknown_and_negative_continuity(self):
+        result = compile_save(self.request(), [self.evidence()])
+        self.assertEqual(result.status, CompileStatus.VALID_WITH_UNKNOWN)
+        self.assertEqual(result.artifact["unresolved"]["unknown"], ["player-origin"])
+        self.assertEqual(result.artifact["negative_continuity"], ["deal-not-closed"])
+
+    def test_missing_source_holds(self):
+        result = compile_save(self.request(), [])
+        self.assertEqual(result.status, CompileStatus.HOLD)
+        self.assertIn("SOURCE_NOT_FOUND:event://e1", result.reasons)
+
+    def test_route_leak_holds(self):
+        result = compile_save(self.request(), [self.evidence(route_id="route-b")])
+        self.assertIn("ROUTE_ISOLATION_MISMATCH:event://e1", result.reasons)
+
+    def test_future_event_cutoff_holds(self):
+        result = compile_save(self.request(cutoff_world_time="T0"), [self.evidence()])
+        self.assertIn("FORWARD_CUTOFF_CONTAMINATION:event://e1", result.reasons)
+
+    def test_knowledge_without_provenance_holds(self):
+        bad = self.evidence(knowledge_edges=({"known_by": "npc1"},))
+        result = compile_save(self.request(), [bad])
+        self.assertIn("KNOWLEDGE_PROVENANCE_INCOMPLETE", result.reasons)
+
+    def test_invalid_source_rejected(self):
+        result = compile_save(
+            self.request(), [self.evidence()], invalid_source_refs=("event://e1",)
+        )
+        self.assertEqual(result.status, CompileStatus.REJECTED)
+
+    def test_master_requires_explicit_authorization(self):
+        result = compile_save(
+            self.request(save_type=SaveType.MASTER), [self.evidence()]
+        )
+        self.assertIn("MASTER_CONSOLIDATION_AUTHORIZATION_REQUIRED", result.reasons)
+
+    def test_patch_requires_sequence_and_base(self):
+        result = compile_save(
+            self.request(save_type=SaveType.PATCH), [self.evidence()]
+        )
+        self.assertIn("PATCH_SEQUENCE_REQUIRED", result.reasons)
+
+    def test_patch_order_conflict_holds(self):
+        result = compile_save(
+            self.request(save_type=SaveType.PATCH, patch_sequence=4,
+                         previous_patch_sequence=2, base_ref="master-v1"),
+            [self.evidence()],
+        )
+        self.assertIn("PATCH_ORDER_CONFLICT", result.reasons)
+
+    def test_valid_master_requires_explicit_authorization(self):
+        result = compile_save(
+            self.request(save_type=SaveType.MASTER, explicit_authorization="human-auth"),
+            [self.evidence()],
+        )
+        self.assertEqual(result.status, CompileStatus.VALID_WITH_UNKNOWN)
+        self.assertEqual(result.artifact["record_type"], "CONSOLIDATED_MASTER_ARCHIVE")
+
+
+if __name__ == "__main__":
+    unittest.main()
