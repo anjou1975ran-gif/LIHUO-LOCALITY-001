@@ -249,7 +249,7 @@ class MatchedSnapshotFailureInjectionTests(unittest.TestCase):
         self.assertEqual(status, "HOLD")
         self.assertTrue(os.path.isdir(destination))
         self.assertEqual(os.listdir(destination), [])
-        self.assertIn("DIRECTORY_RENAME_FAILED", reasons[0])
+        self.assertIn("PUBLISHED_DIRECTORY_DIGEST_MISMATCH", reasons[0])
         self.assert_no_staging()
 
 
