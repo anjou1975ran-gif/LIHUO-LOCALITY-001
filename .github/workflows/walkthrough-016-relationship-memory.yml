@@ -1,0 +1,35 @@
+name: Walkthrough 016 - Relationship Memory Revision
+
+on:
+  push:
+    branches:
+      - "node505/walkthrough-016-relationship-memory-revision"
+    paths:
+      - "1111/game_room_v040/character_knowledge.py"
+      - "1111/game_room_v040/perception_ledger.py"
+      - "1111/game_room_v040/relationship_memory.py"
+      - "1111/game_room_v040/test_information_relay.py"
+      - "1111/game_room_v040/test_relationship_memory.py"
+      - "1111/game_room_v040/run_relationship_memory_walkthrough_016.py"
+      - ".github/workflows/walkthrough-016-relationship-memory.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-relationship-memory:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile source and tests
+        run: python -m compileall -q 1111/game_room_v040
+      - name: Run relationship memory tests
+        working-directory: 1111/game_room_v040
+        run: python -m unittest -v test_relationship_memory
+      - name: Run clean-process walkthrough
+        working-directory: 1111/game_room_v040
+        run: python run_relationship_memory_walkthrough_016.py
