@@ -85,12 +85,12 @@ def resolve_staged_proposal038(runtime, proposal: PendingSocialProposal038,
         )
     if not preconditions_met:
         return StagedExecutionResult038(
-            proposal, "HOLD", before, runtime.version, ("PRECONDITIONS_NOT_MET",),
+            proposal, "HOLD", before, runtime.version, (), ("PRECONDITIONS_NOT_MET",),
             "No Runtime commit; preconditions must be satisfied before execution.",
         )
     if before != proposal.staged_at_world_version:
         return StagedExecutionResult038(
-            proposal, "HOLD", before, runtime.version, ("WORLD_VERSION_CONFLICT",),
+            proposal, "HOLD", before, runtime.version, (), ("WORLD_VERSION_CONFLICT",),
             "World changed after proposal staging; refresh the actor view and decide again.",
         )
     action = SocialActionProposal(
