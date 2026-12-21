@@ -15,6 +15,7 @@ import json
 import os
 import platform
 import shutil
+import sqlite3
 import tempfile
 
 
@@ -101,6 +102,7 @@ def run_probe() -> dict:
         "platform": platform.platform(),
         "windows_version": platform.version(),
         "python_version": platform.python_version(),
+        "sqlite_runtime_version": sqlite3.sqlite_version,
         "observation_only": True,
         "power_loss_guarantee": "NOT_ESTABLISHED",
         "admin_volume_flush_used": False,
