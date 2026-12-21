@@ -71,6 +71,7 @@ class CharacterMemoryLedger:
         self._superseded: set[tuple[str, str]] = set()
         self._ticks: dict[str, int] = {}
         self._history: dict[tuple[str, str], list[str]] = {}
+        self._root_by_memory: dict[tuple[str, str], str] = {}
 
     def _validate_source(self, actor_id: str, kind: MemoryKind, source_ref: str) -> None:
         if actor_id not in self._runtime.state:
@@ -130,6 +131,8 @@ class CharacterMemoryLedger:
             old_key = (actor_id, supersedes_memory_id)
             if old_key not in self._entries:
                 raise MemoryError("SUPERSEDED_MEMORY_NOT_FOUND")
+            if old_key in self._superseded:
+                raise MemoryError("CANNOT_SUPERSEDE_NONCURRENT_MEMORY")
             if not correction_reason.strip():
                 raise MemoryError("CORRECTION_REASON_REQUIRED")
             self._superseded.add(old_key)
@@ -144,7 +147,11 @@ class CharacterMemoryLedger:
             correction_reason=correction_reason,
         )
         self._entries[key] = entry
-        root = supersedes_memory_id or memory_id
+        root = (
+            self._root_by_memory[(actor_id, supersedes_memory_id)]
+            if supersedes_memory_id is not None else memory_id
+        )
+        self._root_by_memory[key] = root
         self._history.setdefault((actor_id, root), []).append(memory_id)
         return entry
 
