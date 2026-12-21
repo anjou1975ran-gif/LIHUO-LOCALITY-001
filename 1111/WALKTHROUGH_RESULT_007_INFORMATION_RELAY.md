@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED INFORMATION RELAY / PROVENANCE / NO-SAVE  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 7 TESTS PASS / MAIN NOT MODIFIED / NOT DEPLOYED
 
 ## 1｜問題
 
@@ -29,15 +29,17 @@ Walkthrough 006 已建立人物各自的知情視圖，但若人物能把知道�
 
 另一條路徑允許主人以 paraphrase 方式轉述，但接收者只能得到 rumor，不會把它當成已驗證知識。
 
-## 4｜驗證狀態
+## 4｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 7 個 relay／rumor 單元測試；
-- clean-process walkthrough；
-- 多跳 provenance、未授權阻擋、未持有資訊不得轉述、paraphrase 不升格事實。
-
-MAIN 未修改；沒有正式 SAVE；沒有部署。
+- GitHub Actions：[Run 50802947672](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50802947672) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：7/7 PASS。
+- Clean-process walkthrough：PASS。
+- Exact relay chain：npc-host → npc-companion → player；兩段 parent observation ID 均正確銜接，原始 source event 保留。
+- 未授權私人資訊轉述：BLOCKED。
+- Paraphrase：另存為 rumor，不升格為 verified knowledge。
+- World Runtime event ledger unchanged；沒有正式 SAVE、沒有 MAIN 修改、沒有部署。
 
 ## 5｜下一步
 
