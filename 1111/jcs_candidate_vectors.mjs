@@ -37,13 +37,13 @@ const orderSample = JSON.parse(String.raw`{
 }`);
 const orderCanonical = jcsCandidate(orderSample);
 const orderMarkers = [
-  JSON.stringify("\\r") + ":",
+  JSON.stringify(String.fromCharCode(0x000d)) + ":",
   JSON.stringify("1") + ":",
-  JSON.stringify("\\u0080") + ":",
-  JSON.stringify("\\u00f6") + ":",
-  JSON.stringify("\\u20ac") + ":",
-  JSON.stringify("\\ud83d\\ude00") + ":",
-  JSON.stringify("\\ufb33") + ":",
+  JSON.stringify(String.fromCharCode(0x0080)) + ":",
+  JSON.stringify(String.fromCodePoint(0x00f6)) + ":",
+  JSON.stringify(String.fromCodePoint(0x20ac)) + ":",
+  JSON.stringify(String.fromCodePoint(0x1f600)) + ":",
+  JSON.stringify(String.fromCodePoint(0xfb33)) + ":",
 ];
 const orderPositions = orderMarkers.map((marker) => orderCanonical.indexOf(marker));
 assert.ok(orderPositions.every((position) => position >= 0));
