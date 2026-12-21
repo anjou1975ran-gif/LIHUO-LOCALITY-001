@@ -1,0 +1,25 @@
+name: Walkthrough 039 - Integrated Character Turn
+on:
+  push:
+    branches: ["node505/walkthrough-039-integrated-character-turn"]
+    paths:
+      - "1111/game_room_v040/character_turn_orchestration_039.py"
+      - "1111/game_room_v040/test_character_turn_orchestration_039.py"
+      - "1111/game_room_v040/run_character_turn_orchestration_039.py"
+      - ".github/workflows/walkthrough-039-integrated-character-turn.yml"
+permissions:
+  contents: read
+jobs:
+  isolated-character-turn:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m compileall -q 1111/game_room_v040
+      - run: python -m unittest -v test_character_turn_orchestration_039
+        working-directory: 1111/game_room_v040
+      - run: python run_character_turn_orchestration_039.py
+        working-directory: 1111/game_room_v040
