@@ -27,6 +27,7 @@ class DispositionFixture:
 
 class RuntimeStub:
     def __init__(self):
+        self.world_id = "banquet-runtime-1"
         self.state = {"npc-host": {}, "guest": {}}
         self.version = 0
         self.events = ()
@@ -141,6 +142,47 @@ class Native051DisclosureIntegrationTests(unittest.TestCase):
         ok, _ = guarded.emit(prepared, emission_time=NOW, sink=emitted.append)
         self.assertTrue(ok); self.assertEqual(emitted, [prepared.turn.text])
 
+
+
+    def test_11_runtime_mutation_after_prepare_blocks_emission(self):
+        runtime, disposition, relationship, clause = setup_turn()
+        request, grant = make_request_and_grant(disposition, clause)
+        registry = GrantRegistry(); registry.register(grant)
+        guarded = DisclosureGuardedTurnAssembler052(runtime, registry)
+        prepared = guarded.prepare(disposition=disposition, voice=ActorVoice051(),
+            relationship=relationship, disclosure_requests={clause.candidate_id: request})
+        runtime.version += 1
+        runtime.state_hash = "changed-runtime-state-hash"
+        emitted = []
+        ok, reasons = guarded.emit(prepared, emission_time=NOW, sink=emitted.append)
+        self.assertFalse(ok); self.assertIn("RUNTIME_CHANGED_AFTER_PREPARE", reasons)
+        self.assertEqual(emitted, [])
+
+    def test_12_scene_from_another_runtime_suppresses_clause(self):
+        runtime, disposition, relationship, clause = setup_turn()
+        request, grant = make_request_and_grant(disposition, clause)
+        request = replace(request, scene=replace(request.scene, runtime_id="other-runtime"))
+        registry = GrantRegistry(); registry.register(grant)
+        prepared = DisclosureGuardedTurnAssembler052(runtime, registry).prepare(
+            disposition=disposition, voice=ActorVoice051(), relationship=relationship,
+            disclosure_requests={clause.candidate_id: request})
+        self.assertNotIn(clause.source_text, prepared.turn.text)
+        self.assertIn(clause.candidate_id, prepared.held_for_disclosure)
+
+    def test_13_scene_audience_must_exist_in_runtime(self):
+        runtime, disposition, relationship, clause = setup_turn()
+        request, grant = make_request_and_grant(disposition, clause)
+        audience = frozenset({"npc-host", "guest", "unknown-attendee"})
+        recipients = frozenset({"guest", "unknown-attendee"})
+        scene = replace(request.scene, audience_ids=audience)
+        request = replace(request, scene=scene, intended_recipients=recipients)
+        grant = replace(grant, recipient_ids=recipients)
+        registry = GrantRegistry(); registry.register(grant)
+        prepared = DisclosureGuardedTurnAssembler052(runtime, registry).prepare(
+            disposition=disposition, voice=ActorVoice051(), relationship=relationship,
+            disclosure_requests={clause.candidate_id: request})
+        self.assertNotIn(clause.source_text, prepared.turn.text)
+        self.assertIn(clause.candidate_id, prepared.held_for_disclosure)
 
     def test_10_dialogue_tampering_after_prepare_blocks_emission(self):
         runtime, disposition, relationship, clause = setup_turn()
