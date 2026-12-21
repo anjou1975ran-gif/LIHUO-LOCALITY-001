@@ -8,15 +8,21 @@ DurableReplayRegistry database.
 """
 from __future__ import annotations
 
+from contextlib import closing
 import json
+import os
 import sqlite3
+import tempfile
 from typing import Sequence
 
 from durable_replay_registry_prototype import DurableReplayRegistry
 from proposal_runtime_handoff_prototype import (
     ProposalBinding, fixture_digest, operation_manifest,
 )
-from sqlite_ledger_store import SQLiteLedgerStore, StoreResult, StoreStatus
+from sqlite_ledger_store import (
+    SQLiteLedgerStore, StoreResult, StoreStatus, _canonical, _digest,
+)
+from backup_auth import BackupSigner, BackupTrustStore, backup_scope
 from world_runtime import WorldEvent
 
 
@@ -328,3 +334,271 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
         return True, projection, ()
 
 
+
+
+    def _proposal_extension_manifest(self, db) -> dict:
+        links = [
+            dict(row) for row in db.execute(
+                "SELECT * FROM proposal_links ORDER BY world_id, transaction_id"
+            ).fetchall()
+        ]
+        intents = [
+            dict(row) for row in db.execute(
+                "SELECT * FROM proposal_binding_intents ORDER BY world_id, transaction_id"
+            ).fetchall()
+        ]
+        return {
+            "schema_version": 1,
+            "proposal_link_count": len(links),
+            "proposal_links_sha256": fixture_digest(links),
+            "pending_intent_count": len(intents),
+            "pending_intents_sha256": fixture_digest(intents),
+        }
+
+    def _backup_manifest_with_proposal_extension(self, ledger, schema_version: int):
+        manifest = SQLiteLedgerStore._backup_manifest_for(ledger, schema_version)
+        manifest.pop("manifest_sha256", None)
+        with self._connection_scope() as db:
+            manifest["proposal_extension"] = self._proposal_extension_manifest(db)
+        manifest["manifest_sha256"] = _digest(manifest)
+        return manifest
+
+    def create_backup(
+        self, destination_path: str, world_id: str,
+        signer: BackupSigner | None = None,
+    ):
+        if not destination_path.strip():
+            return False, None, ("BACKUP_PATH_REQUIRED",)
+        if os.path.abspath(destination_path) == os.path.abspath(self.database_path):
+            return False, None, ("BACKUP_PATH_EQUALS_SOURCE",)
+        if os.path.exists(destination_path):
+            return False, None, ("BACKUP_DESTINATION_ALREADY_EXISTS",)
+
+        staging_path = None
+        try:
+            descriptor, staging_path = tempfile.mkstemp(
+                prefix=".1111-proposal-backup-", suffix=".sqlite",
+                dir=os.path.dirname(os.path.abspath(destination_path)),
+            )
+            os.close(descriptor)
+            with closing(self._connect()) as source, closing(
+                sqlite3.connect(staging_path)
+            ) as target:
+                source.backup(target)
+                target.commit()
+
+            snapshot = ProposalBoundSQLiteLedgerStore(staging_path)
+            ok, _projection, errors = snapshot.verify_and_replay(world_id)
+            if not ok:
+                os.remove(staging_path)
+                return False, None, tuple(
+                    f"SOURCE_LEDGER_INVALID:{error}" for error in errors
+                )
+            ledger = snapshot.load_ledger(world_id)
+            if ledger is None:
+                os.remove(staging_path)
+                return False, None, ("WORLD_NOT_FOUND",)
+            with snapshot._connection_scope() as db:
+                version_row = db.execute(
+                    "SELECT value FROM schema_meta WHERE key='schema_version'"
+                ).fetchone()
+                if version_row is None:
+                    os.remove(staging_path)
+                    return False, None, ("SCHEMA_VERSION_MISSING",)
+                manifest = snapshot._backup_manifest_with_proposal_extension(
+                    ledger, int(version_row["value"])
+                )
+
+            if signer is not None:
+                scope = backup_scope(world_id)
+                if (
+                    not signer.signer_id.strip()
+                    or not signer.key_id.strip()
+                    or scope not in signer.scopes
+                ):
+                    os.remove(staging_path)
+                    return False, None, ("SIGNER_SCOPE_OR_IDENTITY_INVALID",)
+                try:
+                    signature = signer.sign(_canonical(manifest).encode("utf-8"))
+                except Exception as exc:
+                    os.remove(staging_path)
+                    return False, None, ("BACKUP_SIGNING_FAILED:" + type(exc).__name__,)
+                if not isinstance(signature, bytes) or not signature:
+                    os.remove(staging_path)
+                    return False, None, ("BACKUP_SIGNATURE_EMPTY",)
+                manifest["authentication"] = {
+                    "signer_id": signer.signer_id,
+                    "key_id": signer.key_id,
+                    "scope": scope,
+                    "signature_hex": signature.hex(),
+                }
+
+            with snapshot._connection_scope() as db:
+                db.execute("""
+                    CREATE TABLE IF NOT EXISTS backup_manifest (
+                        world_id TEXT PRIMARY KEY,
+                        manifest_json TEXT NOT NULL
+                    )
+                """)
+                db.execute(
+                    "INSERT INTO backup_manifest(world_id, manifest_json) VALUES (?, ?)",
+                    (world_id, _canonical(manifest)),
+                )
+            self._seal_snapshot(staging_path)
+            os.link(staging_path, destination_path)
+            os.remove(staging_path)
+            staging_path = None
+            return True, manifest, ()
+        except Exception as exc:
+            if staging_path and os.path.exists(staging_path):
+                os.remove(staging_path)
+            return False, None, ("BACKUP_CREATE_FAILED:" + type(exc).__name__,)
+
+    @classmethod
+    def restore_backup(
+        cls,
+        backup_path: str,
+        destination_path: str,
+        expected_world_id: str,
+        *,
+        trust_store: BackupTrustStore | None = None,
+        require_authenticated: bool = False,
+    ):
+        if not backup_path.strip() or not destination_path.strip():
+            return None, ("BACKUP_AND_DESTINATION_PATH_REQUIRED",)
+        if not expected_world_id.strip():
+            return None, ("EXPECTED_WORLD_ID_REQUIRED",)
+        if os.path.abspath(backup_path) == os.path.abspath(destination_path):
+            return None, ("RESTORE_PATH_EQUALS_BACKUP",)
+        if os.path.exists(destination_path):
+            return None, ("RESTORE_DESTINATION_ALREADY_EXISTS",)
+
+        staging_path = None
+
+        def reject(reason: str):
+            if staging_path and os.path.exists(staging_path):
+                os.remove(staging_path)
+            return None, (reason,)
+
+        try:
+            descriptor, staging_path = tempfile.mkstemp(
+                prefix=".1111-proposal-restore-", suffix=".sqlite",
+                dir=os.path.dirname(os.path.abspath(destination_path)),
+            )
+            os.close(descriptor)
+            with closing(sqlite3.connect(backup_path)) as source, closing(
+                sqlite3.connect(staging_path)
+            ) as target:
+                source.backup(target)
+                target.commit()
+
+            backup = sqlite3.connect(staging_path)
+            try:
+                schema_errors = cls._schema_validation_errors(
+                    backup, require_backup_manifest=True
+                )
+                if schema_errors:
+                    return reject("BACKUP_SCHEMA_INVALID:" + ",".join(schema_errors))
+                row = backup.execute(
+                    "SELECT manifest_json FROM backup_manifest WHERE world_id=?",
+                    (expected_world_id,),
+                ).fetchone()
+                if row is None:
+                    any_manifest = backup.execute(
+                        "SELECT world_id FROM backup_manifest LIMIT 1"
+                    ).fetchone()
+                    if any_manifest is not None:
+                        return reject("BACKUP_WORLD_MISMATCH")
+                    return reject("BACKUP_MANIFEST_NOT_FOUND")
+                manifest = json.loads(row[0])
+            finally:
+                backup.close()
+
+            authentication = manifest.pop("authentication", None)
+            recorded_digest = manifest.pop("manifest_sha256", None)
+            if recorded_digest != _digest(manifest):
+                return reject("BACKUP_MANIFEST_HASH_MISMATCH")
+            manifest["manifest_sha256"] = recorded_digest
+            if manifest.get("format") != "LIHUO_SQLITE_BACKUP_V1":
+                return reject("BACKUP_FORMAT_UNSUPPORTED")
+            if manifest.get("world_id") != expected_world_id:
+                return reject("BACKUP_WORLD_MISMATCH")
+            if manifest.get("schema_version") != cls.SCHEMA_VERSION:
+                return reject("BACKUP_SCHEMA_VERSION_UNSUPPORTED")
+            extension = manifest.get("proposal_extension")
+            if not isinstance(extension, dict) or extension.get("schema_version") != 1:
+                return reject("BACKUP_PROPOSAL_EXTENSION_REQUIRED")
+
+            if authentication is None:
+                if require_authenticated:
+                    return reject("BACKUP_SIGNATURE_REQUIRED")
+            else:
+                if trust_store is None:
+                    return reject("BACKUP_TRUST_STORE_UNAVAILABLE")
+                try:
+                    signature = bytes.fromhex(authentication["signature_hex"])
+                except (KeyError, TypeError, ValueError):
+                    return reject("BACKUP_SIGNATURE_MALFORMED")
+                expected_scope = backup_scope(expected_world_id)
+                if authentication.get("scope") != expected_scope:
+                    return reject("BACKUP_SIGNER_SCOPE_MISMATCH")
+                try:
+                    verified, verification_reason = trust_store.verify(
+                        authentication.get("signer_id", ""),
+                        authentication.get("key_id", ""),
+                        expected_scope,
+                        _canonical(manifest).encode("utf-8"),
+                        signature,
+                    )
+                except Exception:
+                    return reject("BACKUP_SIGNATURE_VERIFICATION_ERROR")
+                if not verified:
+                    allowed = {
+                        "INVALID_SIGNATURE", "UNKNOWN_KEY", "UNKNOWN_SIGNER",
+                        "SIGNER_SCOPE_MISMATCH", "REVOKED_KEY",
+                        "KEY_EXPIRED", "KEY_NOT_YET_VALID",
+                    }
+                    reason = (
+                        verification_reason
+                        if verification_reason in allowed else "INVALID_SIGNATURE"
+                    )
+                    return reject("BACKUP_" + reason)
+                manifest["authentication"] = authentication
+
+            verifier = cls(staging_path)
+            ok, _projection, errors = verifier.verify_and_replay(expected_world_id)
+            if not ok:
+                return reject("BACKUP_LEDGER_INVALID:" + ",".join(errors))
+            ledger = verifier.load_ledger(expected_world_id)
+            if ledger is None:
+                return reject("BACKUP_WORLD_NOT_FOUND")
+            expected_manifest = verifier._backup_manifest_with_proposal_extension(
+                ledger, cls.SCHEMA_VERSION
+            )
+            core_manifest = {
+                key: value for key, value in manifest.items()
+                if key != "authentication"
+            }
+            if core_manifest != expected_manifest:
+                return reject("BACKUP_MANIFEST_CONTENT_MISMATCH")
+
+            cls._seal_snapshot(staging_path)
+            os.link(staging_path, destination_path)
+            os.remove(staging_path)
+            staging_path = None
+            restored = cls(destination_path)
+            restored_ok, _projection, restored_errors = restored.verify_and_replay(
+                expected_world_id
+            )
+            if not restored_ok:
+                os.remove(destination_path)
+                return None, tuple(
+                    f"RESTORED_LEDGER_INVALID:{error}" for error in restored_errors
+                )
+            return restored, ()
+        except (sqlite3.DatabaseError, OSError, ValueError, TypeError, KeyError) as exc:
+            if staging_path and os.path.exists(staging_path):
+                os.remove(staging_path)
+            if os.path.exists(destination_path):
+                os.remove(destination_path)
+            return None, ("BACKUP_RESTORE_FAILED:" + type(exc).__name__,)
