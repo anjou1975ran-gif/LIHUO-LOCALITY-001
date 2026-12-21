@@ -15,6 +15,8 @@ class GrantRegistry:
 
     def register(self, grant: DisclosureGrant) -> None:
         with self._lock:
+            if not grant.grant_id or isinstance(grant.version, bool) or not isinstance(grant.version, int) or grant.version < 1:
+                raise ValueError("grant identity and positive integer version are required")
             old = self._current.get(grant.grant_id)
             if old is not None and grant.version <= old.version:
                 raise ValueError("grant version must increase")
@@ -25,6 +27,8 @@ class GrantRegistry:
             old = self._current.get(grant_id)
             if old is None:
                 raise KeyError(grant_id)
+            if isinstance(next_version, bool) or not isinstance(next_version, int) or next_version < 1:
+                raise ValueError("revocation version must be a positive integer")
             if next_version <= old.version:
                 raise ValueError("revocation version must increase")
             updated = replace(old, revoked=True, version=next_version)
