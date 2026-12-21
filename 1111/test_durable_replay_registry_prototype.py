@@ -9,6 +9,10 @@ from durable_replay_registry_prototype import (
 )
 
 
+from sqlite_ledger_store import SQLiteLedgerStore
+from world_runtime import CommitStatus, WorldRuntime, WorldTransaction
+
+
 class DurableReplayRegistryPrototypeTests(unittest.TestCase):
     def setUp(self):
         self.tempdir = tempfile.TemporaryDirectory()
