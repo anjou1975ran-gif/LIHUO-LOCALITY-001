@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 10 TESTS PASS / NOT DEPLOYED
 
 ## 研究結論
 
@@ -21,9 +21,22 @@
 - 舊條款永久保留於歷史記錄。
 - 關係記憶操作不改變 Runtime。
 
-## 驗證
+## 驗證結果
 
-預定 compileall、10 項單元測試及 clean-process walkthrough。未取得 Runner 結果前不宣稱 PASS。
+- GitHub Actions：[Run 50887475982](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50887475982) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：10/10 PASS。
+- Clean-process walkthrough：PASS。
+- 同一歷史事件可有不同人物記憶。
+- 非當事人不能建立個人記憶。
+- 承諾須經對方接受才生效。
+- 拒絕重新協商保留舊承諾。
+- 接受重新協商後，舊承諾標記 SUPERSEDED，新承諾 ACTIVE，舊條款保留。
+- review_due 不會自動使承諾失效；沒有明示到期條款就不能 expire。
+- Runtime／Knowledge 唯讀。
+
+本輪只在隔離分支通過；MAIN 未修改、沒有正式 SAVE、沒有部署。
 
 ## 下一步
 
