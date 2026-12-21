@@ -96,7 +96,7 @@ class SocialActionCycle035Tests(unittest.TestCase):
         runtime,_=make_world(); p=proposal()
         from social_actions import resolve_and_commit
         twin,_=make_world()
-        preview=resolve_and_commit(twin,p,RecipientResponse.ACCEPT,expected_version if False else expected_world_version=twin.version,authority_verified=True)
+        preview=resolve_and_commit(twin,p,RecipientResponse.ACCEPT,expected_world_version=twin.version,authority_verified=True)
         with self.assertRaisesRegex(SocialCycleError,"OBSERVER_POLICIES_MUST_MATCH"):
             execute_social_cycle(runtime,p,RecipientResponse.ACCEPT,expected_world_version=runtime.version,
                 authority_verified=True,authorized_observers_by_event={preview.committed_event_ids[0]:("player",)})
