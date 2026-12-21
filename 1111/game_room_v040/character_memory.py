@@ -36,6 +36,32 @@ class MemoryEntry:
     recall_threshold: float
     supersedes_memory_id: str | None = None
     correction_reason: str = ""
+    tags: tuple[str, ...] = ()
+    importance: float = 0.5
+    uncertainty_label: str = "unspecified"
+
+
+@dataclass(frozen=True)
+class MemoryRetrievalQuery:
+    actor_id: str
+    scene_id: str
+    context_tags: tuple[str, ...]
+    goal_tags: tuple[str, ...]
+    max_results: int = 5
+    minimum_score: float = 0.25
+
+
+@dataclass(frozen=True)
+class MemoryRetrievalResult:
+    memory: MemoryEntry
+    relevance_score: float
+    context_match: float
+    goal_match: float
+    recall_strength: float
+    matched_context_tags: tuple[str, ...]
+    matched_goal_tags: tuple[str, ...]
+    evidence_status: str
+    uncertainty_label: str
 
 
 @dataclass(frozen=True)
@@ -112,6 +138,9 @@ class CharacterMemoryLedger:
         recall_threshold: float = 0.2,
         supersedes_memory_id: str | None = None,
         correction_reason: str = "",
+        tags: tuple[str, ...] = (),
+        importance: float = 0.5,
+        uncertainty_label: str = "unspecified",
     ) -> MemoryEntry:
         if not memory_id.strip() or not summary.strip():
             raise MemoryError("MEMORY_ID_AND_SUMMARY_REQUIRED")
@@ -123,6 +152,14 @@ class CharacterMemoryLedger:
             raise MemoryError("DECAY_RATE_OUT_OF_RANGE")
         if not (0.0 <= recall_threshold <= 1.0):
             raise MemoryError("RECALL_THRESHOLD_OUT_OF_RANGE")
+        if not (0.0 <= importance <= 1.0):
+            raise MemoryError("IMPORTANCE_OUT_OF_RANGE")
+        if any(not isinstance(tag, str) or not tag.strip() for tag in tags):
+            raise MemoryError("MEMORY_TAG_INVALID")
+        if len(set(tag.strip().lower() for tag in tags)) != len(tags):
+            raise MemoryError("DUPLICATE_MEMORY_TAG")
+        if not uncertainty_label.strip():
+            raise MemoryError("MEMORY_UNCERTAINTY_REQUIRED")
         key = (actor_id, memory_id)
         if key in self._entries:
             raise MemoryError("MEMORY_ID_ALREADY_EXISTS")
@@ -145,6 +182,9 @@ class CharacterMemoryLedger:
             recall_threshold=recall_threshold,
             supersedes_memory_id=supersedes_memory_id,
             correction_reason=correction_reason,
+            tags=tuple(tag.strip().lower() for tag in tags),
+            importance=importance,
+            uncertainty_label=uncertainty_label,
         )
         self._entries[key] = entry
         root = (
@@ -184,6 +224,79 @@ class CharacterMemoryLedger:
             memory, tick, strength, available,
             "AVAILABLE" if available else "DECAYED_BELOW_THRESHOLD",
         )
+
+    def retrieve(self, query: MemoryRetrievalQuery) -> tuple[MemoryRetrievalResult, ...]:
+        """Rank only this actor's currently recallable memories for a scene/goal.
+
+        Relevance is deterministic and transparent:
+        40% context-tag coverage, 30% goal-tag coverage, 20% recall strength,
+        and 10% scenario-supplied importance. A memory with no context or goal
+        overlap is never returned, regardless of strength or importance.
+        """
+        actor_id = query.actor_id
+        if actor_id not in self._runtime.state:
+            raise MemoryError("CHARACTER_NOT_IN_WORLD")
+        if not query.scene_id.strip():
+            raise MemoryError("SCENE_ID_REQUIRED")
+        if not query.context_tags and not query.goal_tags:
+            raise MemoryError("RETRIEVAL_REQUIRES_CONTEXT_OR_GOAL")
+        if query.max_results < 1 or query.max_results > 50:
+            raise MemoryError("MAX_RESULTS_OUT_OF_RANGE")
+        if not (0.0 <= query.minimum_score <= 1.0):
+            raise MemoryError("MINIMUM_SCORE_OUT_OF_RANGE")
+
+        context = {tag.strip().lower() for tag in query.context_tags if tag.strip()}
+        goals = {tag.strip().lower() for tag in query.goal_tags if tag.strip()}
+        if not context and not goals:
+            raise MemoryError("RETRIEVAL_REQUIRES_CONTEXT_OR_GOAL")
+
+        ranked: list[MemoryRetrievalResult] = []
+        for (owner, memory_id), memory in self._entries.items():
+            if owner != actor_id:
+                continue
+            recall = self.recall(actor_id, memory_id)
+            if not recall.available:
+                continue
+            memory_tags = set(memory.tags)
+            matched_context = tuple(sorted(context & memory_tags))
+            matched_goals = tuple(sorted(goals & memory_tags))
+            if not matched_context and not matched_goals:
+                continue
+            context_score = len(matched_context) / len(context) if context else 0.0
+            goal_score = len(matched_goals) / len(goals) if goals else 0.0
+            score = (
+                0.40 * context_score
+                + 0.30 * goal_score
+                + 0.20 * recall.strength
+                + 0.10 * memory.importance
+            )
+            if score < query.minimum_score:
+                continue
+            evidence_status = {
+                MemoryKind.FACT: "KNOWN_FACT",
+                MemoryKind.PERCEPTION: "SUBJECTIVE_PERCEPTION",
+                MemoryKind.RUMOR: "UNVERIFIED_RUMOR",
+            }[memory.kind]
+            ranked.append(MemoryRetrievalResult(
+                memory=memory,
+                relevance_score=round(score, 6),
+                context_match=round(context_score, 6),
+                goal_match=round(goal_score, 6),
+                recall_strength=round(recall.strength, 6),
+                matched_context_tags=matched_context,
+                matched_goal_tags=matched_goals,
+                evidence_status=evidence_status,
+                uncertainty_label=memory.uncertainty_label,
+            ))
+        ranked.sort(
+            key=lambda item: (
+                -item.relevance_score,
+                -item.memory.importance,
+                item.memory.encoded_tick,
+                item.memory.memory_id,
+            )
+        )
+        return tuple(ranked[:query.max_results])
 
     def history_for(self, actor_id: str, root_memory_id: str) -> tuple[MemoryEntry, ...]:
         ids = self._history.get((actor_id, root_memory_id), ())
