@@ -12,7 +12,7 @@ def setup_flow():
         "The host introduced the new guest to the room.",Visibility.PUBLIC,()),
       BanquetFact040("private-business-dispute",runtime.events[1].event_id,
         "The senior guest disclosed a business dispute to the host.",Visibility.PRIVATE,
-        ("npc-host","npc-senior-guest"),(("npc-host","player"),("npc-host","npc-companion"))),
+        ("npc-host","npc-senior-guest"),(("npc-host","player"))),
     )
     return runtime,BanquetInformationFlow040(runtime,facts)
 
@@ -51,7 +51,7 @@ class BanquetInformationFlow040Tests(unittest.TestCase):
         runtime,flow=setup_flow()
         flow.observe_private_scene_fact("private-business-dispute","npc-host")
         with self.assertRaisesRegex(KnowledgeError,"RELAY_NOT_AUTHORIZED"):
-            flow.relay_exact("npc-host","not-a-character","private-business-dispute")
+            flow.relay_exact("npc-host","npc-companion","private-business-dispute")
 
     def test_rumor_does_not_become_verified_fact(self):
         runtime,flow=setup_flow()
