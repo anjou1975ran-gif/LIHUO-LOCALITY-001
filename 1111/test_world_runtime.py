@@ -99,6 +99,10 @@ class WorldRuntimeTests(unittest.TestCase):
             def initialize_world(self, world_id, initial_state):
                 from sqlite_ledger_store import StoreResult, StoreStatus
                 return StoreResult(StoreStatus.APPENDED, 0, (), ())
+            def verify_and_replay(self, world_id):
+                return True, {}, ()
+            def load_ledger(self, world_id):
+                return {"events": [], "idempotency": []}
             def append_batch(self, *args):
                 raise OSError("simulated disk failure")
 
@@ -118,6 +122,10 @@ class WorldRuntimeTests(unittest.TestCase):
             def initialize_world(self, world_id, initial_state):
                 from sqlite_ledger_store import StoreResult, StoreStatus
                 return StoreResult(StoreStatus.APPENDED, 0, (), ())
+            def verify_and_replay(self, world_id):
+                return True, {}, ()
+            def load_ledger(self, world_id):
+                return {"events": [], "idempotency": []}
             def append_batch(self, *args):
                 from sqlite_ledger_store import StoreResult, StoreStatus
                 return StoreResult(StoreStatus.REJECTED, 0, (), ("STORE_REJECTED",))
