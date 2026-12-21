@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** GITHUB ACTIONS VERIFIED / 101 TESTS PASS / DRAFT PR / NOT MERGED / NOT DEPLOYED
+**狀態：** GITHUB ACTIONS VERIFIED / 102 TESTS PASS / DRAFT PR / NOT MERGED / NOT DEPLOYED
 
 ## 目標
 
@@ -62,12 +62,12 @@
 | 即時授權、群體／跨情報隔離、撤回、版本、證據更新與併發 | 16/16 PASS |
 | 發話前核驗及 dialogue tamper | 4/4 PASS |
 | 051 guarded-turn adapter（Runtime snapshot／audience／tamper／multi-NPC／SQLite revoke） | 16/16 PASS |
-| SQLite 持久化／跨 Registry 實例 | 9/9 PASS |
-| **052 專項總計** | **101/101 PASS** |
+| SQLite 持久化／跨 Registry 實例／跨 Process | 10/10 PASS |
+| **052 專項總計** | **102/102 PASS** |
 
-- [052 專項 GitHub Actions｜Run 50916396242](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509128)：SUCCESS；log 明確記錄 \`Ran 69 tests\`、\`OK\`。
-- [Locality Kernel Tests｜Run 50916396291](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509122)：SUCCESS；整體 unittest discovery 記錄 \`Ran 77 tests\`、\`OK\`。
-- [FULL CI｜Run 50916396359](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509046)：SUCCESS；Locality Kernel 與 pinned RANA Stage 1 REC-L1 工作均完成。
+- [052 專項 GitHub Actions｜Run 50916591017](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509128)：SUCCESS；log 明確記錄 \`Ran 69 tests\`、\`OK\`。
+- [Locality Kernel Tests｜Run 50916591105](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509122)：SUCCESS；整體 unittest discovery 記錄 \`Ran 77 tests\`、\`OK\`。
+- [FULL CI｜Run 50916591056](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509046)：SUCCESS；Locality Kernel 與 pinned RANA Stage 1 REC-L1 工作均完成。
 - 052 專項 compileall 與 051 module py_compile：PASS。
 
 ## 對先前錯誤宣告的更正
@@ -112,3 +112,8 @@
 
 
 另新增一項 051 guarded-turn × SQLite registry 整合測試：回合 prepare 後，由第二個 Registry 實例撤回授權，第一個實例在 emit 時必須讀到最新撤回狀態並阻止輸出。該測試已包含於 101/101 專項 Runner。
+
+
+## 052-I｜SQLite 跨 Process 競態驗證
+
+新增 multiprocessing spawn 測試，讓獨立 OS process 對同一 SQLite DB 執行 revoke，並驗證其必須等待另一 process 所持有的 emission transaction 完成。測試確認同步 sink 在 SQLite transaction 內執行；輸出先線性化，撤回後完成，後續 evaluate 即為 HOLD。該測試已納入 102/102 專項 Runner 與 110/110 repository unittest 結果。此證據僅適用於本地 SQLite/WAL 與測試環境檔案系統，不推廣至未驗證的網路檔案系統。
