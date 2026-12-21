@@ -60,10 +60,15 @@ def load_authenticated_trust_bundle(
         raw_records = envelope["records"]
         if not isinstance(bundle_id, str) or not bundle_id.strip():
             return None, ("TRUST_BUNDLE_ID_REQUIRED",)
-        if not isinstance(version, int) or version < 1:
+        if type(version) is not int or version < 1:
             return None, ("TRUST_BUNDLE_VERSION_INVALID",)
-        if not isinstance(issued, int) or not isinstance(expires, int) or issued >= expires:
+        if type(issued) is not int or type(expires) is not int or issued >= expires:
             return None, ("TRUST_BUNDLE_VALIDITY_INVALID",)
+        if (
+            not isinstance(signer_id, str) or not signer_id.strip()
+            or not isinstance(key_id, str) or not key_id.strip()
+        ):
+            return None, ("TRUST_BUNDLE_SIGNER_IDENTITY_INVALID",)
         if not isinstance(raw_records, list) or not raw_records:
             return None, ("TRUST_BUNDLE_RECORDS_EMPTY",)
         signature = bytes.fromhex(signature_hex)
@@ -80,23 +85,57 @@ def load_authenticated_trust_bundle(
         if now >= expires:
             return None, ("TRUST_STATUS_UNKNOWN",)
 
-        current = version_store.current_version(bundle_id)
-        if version <= current:
-            return None, ("TRUST_BUNDLE_VERSION_ROLLBACK",)
-
-        records = tuple(TrustKeyRecord(
-            signer_id=item["signer_id"],
-            key_id=item["key_id"],
-            algorithm=item["algorithm"],
-            public_key_ref=item["public_key_ref"],
-            scopes=tuple(item["scopes"]),
-            valid_from_epoch=item["valid_from_epoch"],
-            expires_at_epoch=item["expires_at_epoch"],
-            revoked=item.get("revoked", False),
-        ) for item in raw_records)
+        parsed_records = []
+        for item in raw_records:
+            if not isinstance(item, Mapping):
+                return None, ("TRUST_BUNDLE_RECORD_MALFORMED",)
+            identities = (
+                item.get("signer_id"),
+                item.get("key_id"),
+                item.get("algorithm"),
+                item.get("public_key_ref"),
+            )
+            if not all(isinstance(value, str) and value.strip() for value in identities):
+                return None, ("TRUST_BUNDLE_RECORD_IDENTITY_INVALID",)
+            scopes = item.get("scopes")
+            if (
+                not isinstance(scopes, list)
+                or not scopes
+                or any(not isinstance(scope, str) or not scope.strip() for scope in scopes)
+                or len(scopes) != len(set(scopes))
+            ):
+                return None, ("TRUST_BUNDLE_RECORD_SCOPE_INVALID",)
+            valid_from = item.get("valid_from_epoch")
+            record_expires = item.get("expires_at_epoch")
+            if (
+                type(valid_from) is not int
+                or type(record_expires) is not int
+                or valid_from >= record_expires
+            ):
+                return None, ("TRUST_BUNDLE_RECORD_VALIDITY_INVALID",)
+            revoked = item.get("revoked", False)
+            if type(revoked) is not bool:
+                return None, ("TRUST_BUNDLE_RECORD_REVOCATION_INVALID",)
+            parsed_records.append(TrustKeyRecord(
+                signer_id=identities[0],
+                key_id=identities[1],
+                algorithm=identities[2],
+                public_key_ref=identities[3],
+                scopes=tuple(scopes),
+                valid_from_epoch=valid_from,
+                expires_at_epoch=record_expires,
+                revoked=revoked,
+            ))
+        records = tuple(parsed_records)
         key_ids = [record.key_id for record in records]
         if len(key_ids) != len(set(key_ids)):
             return None, ("DUPLICATE_TRUST_KEY_ID",)
+
+        current = version_store.current_version(bundle_id)
+        if type(current) is not int or current < 0:
+            return None, ("TRUST_BUNDLE_VERSION_STORE_INVALID",)
+        if version <= current:
+            return None, ("TRUST_BUNDLE_VERSION_ROLLBACK",)
         if not version_store.accept_bundle(
             bundle_id, version, _digest(envelope), records
         ):
