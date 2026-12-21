@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import os
+import sqlite3
 import tempfile
 import unittest
 
@@ -128,6 +129,67 @@ class EndToEndBackupTrustTests(unittest.TestCase):
             self.backup_path, "shanghai", signer=signer
         )
         self.assertTrue(ok, errors)
+
+
+
+    def test_unexpected_sqlite_table_is_rejected_before_restore(self):
+        self.make_backup(BackupSigner())
+        with sqlite3.connect(self.backup_path) as connection:
+            connection.execute(
+                "CREATE TABLE attacker_payload (payload TEXT NOT NULL)"
+            )
+            connection.execute(
+                "INSERT INTO attacker_payload(payload) VALUES ('untrusted')"
+            )
+        trust = self.load_trust(VersionStore(), self.trust_document())
+        restored, errors = SQLiteLedgerStore.restore_backup(
+            self.backup_path, self.restore_path, "shanghai",
+            trust_store=trust, require_authenticated=True,
+        )
+        self.assertIsNone(restored)
+        self.assertTrue(
+            any(error.startswith("BACKUP_SCHEMA_UNEXPECTED_OBJECTS") for error in errors),
+            errors,
+        )
+        self.assertFalse(os.path.exists(self.restore_path))
+
+    def test_unexpected_sqlite_trigger_is_rejected_before_restore(self):
+        self.make_backup(BackupSigner())
+        with sqlite3.connect(self.backup_path) as connection:
+            connection.execute("""
+                CREATE TRIGGER attacker_trigger AFTER INSERT ON events
+                BEGIN
+                    UPDATE worlds SET initial_state_json='{}'
+                    WHERE world_id='shanghai';
+                END
+            """)
+        trust = self.load_trust(VersionStore(), self.trust_document())
+        restored, errors = SQLiteLedgerStore.restore_backup(
+            self.backup_path, self.restore_path, "shanghai",
+            trust_store=trust, require_authenticated=True,
+        )
+        self.assertIsNone(restored)
+        self.assertTrue(
+            any(error.startswith("BACKUP_SCHEMA_UNEXPECTED_OBJECTS") for error in errors),
+            errors,
+        )
+        self.assertFalse(os.path.exists(self.restore_path))
+
+    def test_extra_ledger_column_is_rejected_before_restore(self):
+        self.make_backup(BackupSigner())
+        with sqlite3.connect(self.backup_path) as connection:
+            connection.execute("ALTER TABLE events ADD COLUMN injected TEXT")
+        trust = self.load_trust(VersionStore(), self.trust_document())
+        restored, errors = SQLiteLedgerStore.restore_backup(
+            self.backup_path, self.restore_path, "shanghai",
+            trust_store=trust, require_authenticated=True,
+        )
+        self.assertIsNone(restored)
+        self.assertTrue(
+            any(error.startswith("BACKUP_SCHEMA_UNEXPECTED_OBJECTS") for error in errors),
+            errors,
+        )
+        self.assertFalse(os.path.exists(self.restore_path))
 
     def test_signed_backup_restores_through_loaded_trust_bundle(self):
         self.make_backup(BackupSigner())
