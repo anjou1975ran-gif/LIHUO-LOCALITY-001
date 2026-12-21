@@ -27,10 +27,29 @@ def perform_encounter(runtime, aftermath, action_id, response=RecipientResponse.
 
 def setup_two_encounters():
     runtime,_=make_world()
-    aftermath=SocialActionAftermathLedger(runtime,())
-    first=perform_encounter(runtime,aftermath,"banquet-one")
-    second=perform_encounter(runtime,aftermath,"banquet-two",RecipientResponse.ACCEPT)
-    return runtime,aftermath,first,second
+    outcomes=[]
+    for action_id,response in (("banquet-one",RecipientResponse.DECLINE),
+                               ("banquet-two",RecipientResponse.ACCEPT)):
+        proposal=SocialActionProposal(action_id,"player","npc-host",SocialActionKind.TOAST,
+            "Offer a respectful toast.",True)
+        outcomes.append(resolve_and_commit(runtime,proposal,response,
+            expected_world_version=runtime.version,authority_verified=True))
+    policies=tuple(ActionObservationPolicy(event_id,("player","npc-host"))
+        for outcome in outcomes for event_id in outcome.committed_event_ids)
+    aftermath=SocialActionAftermathLedger(runtime,policies)
+    encounters=[]
+    for action_id,outcome in zip(("banquet-one","banquet-two"),outcomes):
+        ids=outcome.committed_event_ids
+        guest_obs=aftermath.observe(observer_id="player",event_id=ids[1],
+            observation_id=f"{action_id}-guest-observation",
+            interpretation=f"Guest sees host response during {action_id}.",
+            confidence=.8,uncertainty_label="intent may be ambiguous")
+        host_obs=aftermath.observe(observer_id="npc-host",event_id=ids[0],
+            observation_id=f"{action_id}-host-observation",
+            interpretation=f"Host sees guest toast during {action_id}.",
+            confidence=.85,uncertainty_label="first impression is incomplete")
+        encounters.append((guest_obs,host_obs))
+    return runtime,aftermath,encounters[0],encounters[1]
 
 
 class RelationshipMemoryAcrossEncounters045Tests(unittest.TestCase):
