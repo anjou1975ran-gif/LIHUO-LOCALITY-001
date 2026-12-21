@@ -124,6 +124,123 @@ class SQLiteLedgerStore:
             if mode is None or str(mode[0]).lower() != "delete":
                 raise RuntimeError("SNAPSHOT_JOURNAL_MODE_NOT_SEALED")
 
+
+    @staticmethod
+    def _schema_validation_errors(
+        connection: sqlite3.Connection, *, require_backup_manifest: bool = False
+    ) -> tuple[str, ...]:
+        """Reject unknown SQLite objects and schema drift before trusting a snapshot."""
+        base_tables = {"schema_meta", "worlds", "events", "idempotency"}
+        allowed_tables = base_tables | {"backup_manifest"}
+        expected_columns = {
+            "schema_meta": ("key", "value"),
+            "worlds": ("world_id", "initial_state_json"),
+            "events": ("world_id", "sequence", "event_id", "transaction_id", "event_json"),
+            "idempotency": ("world_id", "idempotency_key", "transaction_id", "event_ids_json"),
+            "backup_manifest": ("world_id", "manifest_json"),
+        }
+        expected_types = {
+            "schema_meta": ("TEXT", "TEXT"),
+            "worlds": ("TEXT", "TEXT"),
+            "events": ("TEXT", "INTEGER", "TEXT", "TEXT", "TEXT"),
+            "idempotency": ("TEXT", "TEXT", "TEXT", "TEXT"),
+            "backup_manifest": ("TEXT", "TEXT"),
+        }
+        expected_primary_keys = {
+            "schema_meta": ("key",),
+            "worlds": ("world_id",),
+            "events": ("world_id", "sequence"),
+            "idempotency": ("world_id", "idempotency_key"),
+            "backup_manifest": ("world_id",),
+        }
+        expected_unique_indexes = {
+            "schema_meta": {("key",)},
+            "worlds": {("world_id",)},
+            "events": {("world_id", "sequence"), ("world_id", "event_id")},
+            "idempotency": {
+                ("world_id", "idempotency_key"),
+                ("world_id", "transaction_id"),
+            },
+            "backup_manifest": {("world_id",)},
+        }
+        expected_foreign_keys = {
+            "schema_meta": set(),
+            "worlds": set(),
+            "events": {("worlds", "world_id", "world_id")},
+            "idempotency": {("worlds", "world_id", "world_id")},
+            "backup_manifest": set(),
+        }
+        expected_not_null = {
+            "schema_meta": {"value"},
+            "worlds": {"initial_state_json"},
+            "events": {"world_id", "sequence", "event_id", "transaction_id", "event_json"},
+            "idempotency": {
+                "world_id", "idempotency_key", "transaction_id", "event_ids_json"
+            },
+            "backup_manifest": {"manifest_json"},
+        }
+
+        objects = connection.execute(
+            "SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' "
+            "ORDER BY type, name"
+        ).fetchall()
+        errors = []
+        actual_tables = {name for object_type, name in objects if object_type == "table"}
+        unexpected = [
+            f"{object_type}:{name}"
+            for object_type, name in objects
+            if object_type != "table" or name not in allowed_tables
+        ]
+        if unexpected:
+            errors.append("SCHEMA_UNEXPECTED_OBJECTS:" + ",".join(unexpected))
+        if not base_tables.issubset(actual_tables):
+            missing = sorted(base_tables - actual_tables)
+            errors.append("SCHEMA_REQUIRED_TABLES_MISSING:" + ",".join(missing))
+        if actual_tables - allowed_tables:
+            errors.append(
+                "SCHEMA_UNEXPECTED_TABLES:" + ",".join(sorted(actual_tables - allowed_tables))
+            )
+        if require_backup_manifest and "backup_manifest" not in actual_tables:
+            errors.append("SCHEMA_BACKUP_MANIFEST_REQUIRED")
+
+        for table in sorted(actual_tables & allowed_tables):
+            info = connection.execute(f"PRAGMA table_info({table})").fetchall()
+            columns = tuple(row[1] for row in info)
+            if columns != expected_columns[table]:
+                errors.append(f"SCHEMA_COLUMNS_MISMATCH:{table}")
+                continue
+            types = tuple(str(row[2]).upper() for row in info)
+            if types != expected_types[table]:
+                errors.append(f"SCHEMA_COLUMN_TYPES_MISMATCH:{table}")
+            primary_key = tuple(
+                row[1] for row in sorted(info, key=lambda item: item[5]) if row[5]
+            )
+            if primary_key != expected_primary_keys[table]:
+                errors.append(f"SCHEMA_PRIMARY_KEY_MISMATCH:{table}")
+            not_null = {row[1] for row in info if row[3]}
+            if not_null != expected_not_null[table]:
+                errors.append(f"SCHEMA_NOT_NULL_MISMATCH:{table}")
+
+            unique_indexes = set()
+            for index in connection.execute(f"PRAGMA index_list({table})").fetchall():
+                if index[2]:
+                    index_name = index[1].replace("'", "''")
+                    index_columns = connection.execute(
+                        f"PRAGMA index_info('{index_name}')"
+                    ).fetchall()
+                    unique_indexes.add(tuple(row[2] for row in index_columns))
+            if unique_indexes != expected_unique_indexes[table]:
+                errors.append(f"SCHEMA_UNIQUE_INDEX_MISMATCH:{table}")
+
+            foreign_keys = {
+                (row[2], row[3], row[4])
+                for row in connection.execute(f"PRAGMA foreign_key_list({table})").fetchall()
+            }
+            if foreign_keys != expected_foreign_keys[table]:
+                errors.append(f"SCHEMA_FOREIGN_KEY_MISMATCH:{table}")
+
+        return tuple(errors)
+
     def initialize_world(
         self, world_id: str, initial_state: Mapping[str, Mapping[str, Any]] | None = None
     ) -> StoreResult:
@@ -382,6 +499,13 @@ class SQLiteLedgerStore:
                 source.backup(target)
                 target.commit()
 
+            with closing(sqlite3.connect(staging_path)) as snapshot_connection:
+                schema_errors = self._schema_validation_errors(snapshot_connection)
+            if schema_errors:
+                os.remove(staging_path)
+                return False, None, tuple(
+                    f"SOURCE_SCHEMA_INVALID:{error}" for error in schema_errors
+                )
             snapshot = SQLiteLedgerStore(staging_path)
             ok, _projection, errors = snapshot.verify_and_replay(world_id)
             if not ok:
@@ -497,6 +621,11 @@ class SQLiteLedgerStore:
 
             backup = sqlite3.connect(staging_path)
             try:
+                schema_errors = cls._schema_validation_errors(
+                    backup, require_backup_manifest=True
+                )
+                if schema_errors:
+                    return reject("BACKUP_SCHEMA_INVALID:" + ",".join(schema_errors))
                 row = backup.execute(
                     "SELECT manifest_json FROM backup_manifest WHERE world_id=?",
                     (expected_world_id,),
@@ -600,6 +729,12 @@ class SQLiteLedgerStore:
             return None, ("BACKUP_RESTORE_FAILED:" + type(exc).__name__,)
 
     def verify_and_replay(self, world_id: str) -> tuple[bool, Mapping[str, Any] | None, tuple[str, ...]]:
+        with closing(self._connect()) as connection:
+            schema_errors = self._schema_validation_errors(connection)
+        if schema_errors:
+            return False, None, tuple(
+                f"SCHEMA_INVALID:{error}" for error in schema_errors
+            )
         ledger = self.load_ledger(world_id)
         if ledger is None:
             return False, None, ("WORLD_NOT_FOUND",)
