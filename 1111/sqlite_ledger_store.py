@@ -16,6 +16,7 @@ import sqlite3
 from typing import Any, Mapping, Sequence
 
 from world_runtime import WorldEvent
+from backup_auth import BackupSigner, BackupTrustStore, backup_scope
 
 
 class StoreStatus(str, Enum):
@@ -331,9 +332,10 @@ class SQLiteLedgerStore:
         return manifest
 
     def create_backup(
-        self, destination_path: str, world_id: str
+        self, destination_path: str, world_id: str,
+        signer: BackupSigner | None = None,
     ) -> tuple[bool, Mapping[str, Any] | None, tuple[str, ...]]:
-        """Create a consistent SQLite snapshot with an integrity manifest."""
+        """Create a consistent SQLite snapshot; optionally authenticate its manifest."""
         if not destination_path.strip():
             return False, None, ("BACKUP_PATH_REQUIRED",)
         if os.path.abspath(destination_path) == os.path.abspath(self.database_path):
@@ -355,6 +357,27 @@ class SQLiteLedgerStore:
             if version_row is None:
                 return False, None, ("SCHEMA_VERSION_MISSING",)
             manifest = self._backup_manifest_for(ledger, int(version_row[0]))
+            if signer is not None:
+                scope = backup_scope(world_id)
+                if (
+                    not signer.signer_id.strip()
+                    or not signer.key_id.strip()
+                    or scope not in signer.scopes
+                ):
+                    return False, None, ("SIGNER_SCOPE_OR_IDENTITY_INVALID",)
+                payload = _canonical(manifest).encode("utf-8")
+                try:
+                    signature = signer.sign(payload)
+                except Exception as exc:
+                    return False, None, ("BACKUP_SIGNING_FAILED:" + type(exc).__name__,)
+                if not isinstance(signature, bytes) or not signature:
+                    return False, None, ("BACKUP_SIGNATURE_EMPTY",)
+                manifest["authentication"] = {
+                    "signer_id": signer.signer_id,
+                    "key_id": signer.key_id,
+                    "scope": scope,
+                    "signature_hex": signature.hex(),
+                }
             try:
                 with sqlite3.connect(destination_path) as target:
                     source.backup(target)
@@ -380,8 +403,11 @@ class SQLiteLedgerStore:
         backup_path: str,
         destination_path: str,
         expected_world_id: str,
+        *,
+        trust_store: BackupTrustStore | None = None,
+        require_authenticated: bool = False,
     ) -> tuple["SQLiteLedgerStore | None", tuple[str, ...]]:
-        """Verify manifest and ledger before copying a backup into a new store."""
+        """Verify manifest and optional signature before restoring into a new store."""
         if not backup_path.strip() or not destination_path.strip():
             return None, ("BACKUP_AND_DESTINATION_PATH_REQUIRED",)
         if not expected_world_id.strip():
@@ -404,10 +430,45 @@ class SQLiteLedgerStore:
                         return None, ("BACKUP_WORLD_MISMATCH",)
                     return None, ("BACKUP_MANIFEST_NOT_FOUND",)
                 manifest = json.loads(row[0])
+            authentication = manifest.pop("authentication", None)
             recorded_digest = manifest.pop("manifest_sha256", None)
             if recorded_digest != _digest(manifest):
                 return None, ("BACKUP_MANIFEST_HASH_MISMATCH",)
             manifest["manifest_sha256"] = recorded_digest
+            if authentication is None:
+                if require_authenticated:
+                    return None, ("BACKUP_SIGNATURE_REQUIRED",)
+            else:
+                if trust_store is None:
+                    return None, ("BACKUP_TRUST_STORE_UNAVAILABLE",)
+                try:
+                    signature = bytes.fromhex(authentication["signature_hex"])
+                except (KeyError, TypeError, ValueError):
+                    return None, ("BACKUP_SIGNATURE_MALFORMED",)
+                expected_scope = backup_scope(expected_world_id)
+                if authentication.get("scope") != expected_scope:
+                    return None, ("BACKUP_SIGNER_SCOPE_MISMATCH",)
+                try:
+                    verified, verification_reason = trust_store.verify(
+                        authentication.get("signer_id", ""),
+                        authentication.get("key_id", ""),
+                        expected_scope,
+                        _canonical(manifest).encode("utf-8"),
+                        signature,
+                    )
+                except Exception:
+                    return None, ("BACKUP_SIGNATURE_VERIFICATION_ERROR",)
+                if not verified:
+                    allowed = {
+                        "INVALID_SIGNATURE", "UNKNOWN_KEY", "UNKNOWN_SIGNER",
+                        "SIGNER_SCOPE_MISMATCH",
+                    }
+                    reason = (
+                        verification_reason
+                        if verification_reason in allowed else "INVALID_SIGNATURE"
+                    )
+                    return None, ("BACKUP_" + reason,)
+                manifest["authentication"] = authentication
             if manifest.get("format") != "LIHUO_SQLITE_BACKUP_V1":
                 return None, ("BACKUP_FORMAT_UNSUPPORTED",)
             if manifest.get("world_id") != expected_world_id:
@@ -425,7 +486,11 @@ class SQLiteLedgerStore:
             expected_manifest = cls._backup_manifest_for(
                 ledger, cls.SCHEMA_VERSION
             )
-            if manifest != expected_manifest:
+            core_manifest = {
+                key: value for key, value in manifest.items()
+                if key != "authentication"
+            }
+            if core_manifest != expected_manifest:
                 return None, ("BACKUP_MANIFEST_CONTENT_MISMATCH",)
 
             with sqlite3.connect(backup_path) as source:
