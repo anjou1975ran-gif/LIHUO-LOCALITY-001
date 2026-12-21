@@ -103,6 +103,57 @@ def _cross_store_consistency(
     return "CONSISTENT", ()
 
 
+def verify_published_pair(
+    directory: str,
+    world_id: str,
+    epoch_anchor: MonotonicEpochAnchor,
+):
+    registry_path = os.path.join(directory, "registry.sqlite")
+    runtime_path = os.path.join(directory, "runtime.sqlite")
+    if not os.path.isdir(directory) or not (
+        os.path.isfile(registry_path) and os.path.isfile(runtime_path)
+    ):
+        return "HOLD", "", None, None, ("PUBLISHED_PAIR_INCOMPLETE",)
+    try:
+        registry = DurableReplayRegistry(registry_path)
+        runtime_store = ProposalBoundSQLiteLedgerStore(runtime_path)
+        runtime_ok, _, runtime_errors = runtime_store.verify_and_replay(world_id)
+        if not runtime_ok:
+            return "HOLD", "", None, None, (
+                "PUBLISHED_RUNTIME_LEDGER_INVALID",
+            ) + tuple(runtime_errors)
+        with registry._connect() as db:
+            meta = db.execute(
+                "SELECT * FROM matched_snapshot_meta WHERE singleton_id=1"
+            ).fetchone()
+        if meta is None:
+            return "HOLD", "", None, None, ("PUBLISHED_PAIR_META_MISSING",)
+        extension = _runtime_backup_extension(runtime_path, world_id)
+        registry_digest = registry_state_digest(registry_path)
+        if meta["world_id"] != world_id:
+            return "REJECTED", "", None, None, ("MATCHED_SNAPSHOT_WORLD_MISMATCH",)
+        if meta["snapshot_id"] != extension.get("snapshot_id"):
+            return "REJECTED", "", None, None, ("MATCHED_SNAPSHOT_ID_MISMATCH",)
+        if int(meta["registry_epoch"]) != int(extension.get("registry_epoch", -1)):
+            return "REJECTED", "", None, None, ("MATCHED_SNAPSHOT_REGISTRY_EPOCH_MISMATCH",)
+        if int(meta["runtime_epoch"]) != int(extension.get("backup_epoch", -1)):
+            return "REJECTED", "", None, None, ("MATCHED_SNAPSHOT_RUNTIME_EPOCH_MISMATCH",)
+        if int(meta["runtime_epoch"]) != int(epoch_anchor.value):
+            return "HOLD", "", None, None, ("PUBLISHED_PAIR_EPOCH_ANCHOR_MISMATCH",)
+        if registry.current_epoch() != int(meta["registry_epoch"]):
+            return "HOLD", "", None, None, ("PUBLISHED_REGISTRY_EPOCH_MISMATCH",)
+        if meta["registry_snapshot_digest"] != extension.get("registry_snapshot_digest"):
+            return "REJECTED", "", None, None, ("MATCHED_SNAPSHOT_REGISTRY_DIGEST_MISMATCH",)
+        if registry_digest != meta["registry_snapshot_digest"]:
+            return "REJECTED", "", None, None, ("PUBLISHED_REGISTRY_DIGEST_MISMATCH",)
+        consistency, reasons = _cross_store_consistency(registry, runtime_store)
+        if consistency == "HOLD":
+            return "HOLD", "", None, None, reasons
+        return consistency, meta["snapshot_id"], registry, runtime_store, ()
+    except Exception as exc:
+        return "HOLD", "", None, None, ("PUBLISHED_PAIR_VERIFY_FAILED:" + type(exc).__name__,)
+
+
 def create_matched_snapshot(
     registry: DurableReplayRegistry,
     runtime_store: ProposalBoundSQLiteLedgerStore,
@@ -111,7 +162,12 @@ def create_matched_snapshot(
     epoch_anchor: MonotonicEpochAnchor,
 ) -> tuple[str, str, tuple[str, ...]]:
     if os.path.exists(destination_directory):
-        return "REJECTED", "", ("SNAPSHOT_DESTINATION_EXISTS",)
+        existing_status, snapshot_id, _, _, reasons = verify_published_pair(
+            destination_directory, world_id, epoch_anchor
+        )
+        if existing_status in ("CONSISTENT", "RECONCILIATION_PENDING"):
+            return "ALREADY_PUBLISHED", snapshot_id, ()
+        return "HOLD", "", ("DESTINATION_EXISTS_UNVERIFIED",) + reasons
     parent = os.path.dirname(os.path.abspath(destination_directory))
     os.makedirs(parent, exist_ok=True)
     staging = tempfile.mkdtemp(prefix=".1111-matched-snapshot-", dir=parent)
@@ -179,7 +235,12 @@ def create_matched_snapshot(
 
         os.rename(staging, destination_directory)
         staging = ""
-        return "CREATED", snapshot_id, ()
+        published_status, published_id, _, _, published_reasons = verify_published_pair(
+            destination_directory, world_id, epoch_anchor
+        )
+        if published_status not in ("CONSISTENT", "RECONCILIATION_PENDING"):
+            return "HOLD", "", ("PUBLISHED_PAIR_POSTCHECK_FAILED",) + published_reasons
+        return "CREATED", published_id, ()
     except Exception as exc:
         return "HOLD", "", ("MATCHED_SNAPSHOT_CREATE_FAILED:" + type(exc).__name__,)
     finally:
@@ -192,15 +253,24 @@ def restore_matched_snapshot(
     destination_directory: str,
     world_id: str,
     epoch_anchor: MonotonicEpochAnchor,
+    *,
+    restore_order: str = "registry_first",
 ):
+    if os.path.exists(destination_directory):
+        existing_status, _, registry, runtime_store, reasons = verify_published_pair(
+            destination_directory, world_id, epoch_anchor
+        )
+        if existing_status in ("CONSISTENT", "RECONCILIATION_PENDING"):
+            return "ALREADY_RESTORED", registry, runtime_store, ()
+        return "HOLD", None, None, ("RESTORE_DESTINATION_EXISTS_UNVERIFIED",) + reasons
     if not os.path.isdir(snapshot_directory):
         return "REJECTED", None, None, ("MATCHED_SNAPSHOT_DIRECTORY_MISSING",)
-    if os.path.exists(destination_directory):
-        return "REJECTED", None, None, ("RESTORE_DESTINATION_EXISTS",)
     source_registry = os.path.join(snapshot_directory, "registry.sqlite")
     source_runtime = os.path.join(snapshot_directory, "runtime.sqlite")
     if not os.path.isfile(source_registry) or not os.path.isfile(source_runtime):
         return "REJECTED", None, None, ("MATCHED_SNAPSHOT_MEMBER_MISSING",)
+    if restore_order not in ("registry_first", "runtime_first"):
+        return "REJECTED", None, None, ("RESTORE_ORDER_UNSUPPORTED",)
 
     parent = os.path.dirname(os.path.abspath(destination_directory))
     os.makedirs(parent, exist_ok=True)
@@ -208,18 +278,32 @@ def restore_matched_snapshot(
     registry_path = os.path.join(staging, "registry.sqlite")
     runtime_path = os.path.join(staging, "runtime.sqlite")
     try:
-        restored_registry, registry_result = DurableReplayRegistry.restore_backup(
-            source_registry, registry_path, anchor=epoch_anchor
-        )
-        if restored_registry is None:
-            return "HOLD", None, None, ("REGISTRY_RESTORE_FAILED",) + registry_result.reasons
+        restored_registry = None
+        restored_runtime = None
 
-        restored_runtime, runtime_errors = ProposalBoundSQLiteLedgerStore.restore_backup(
-            source_runtime, runtime_path, world_id,
-            require_authenticated=False, epoch_anchor=epoch_anchor,
-        )
-        if restored_runtime is None:
-            return "HOLD", None, None, ("RUNTIME_RESTORE_FAILED",) + tuple(runtime_errors)
+        def do_registry_restore():
+            nonlocal restored_registry
+            restored_registry, result = DurableReplayRegistry.restore_backup(
+                source_registry, registry_path, anchor=epoch_anchor
+            )
+            if restored_registry is None:
+                raise RuntimeError("REGISTRY_RESTORE_FAILED:" + ",".join(result.reasons))
+
+        def do_runtime_restore():
+            nonlocal restored_runtime
+            restored_runtime, errors = ProposalBoundSQLiteLedgerStore.restore_backup(
+                source_runtime, runtime_path, world_id,
+                require_authenticated=False, epoch_anchor=epoch_anchor,
+            )
+            if restored_runtime is None:
+                raise RuntimeError("RUNTIME_RESTORE_FAILED:" + ",".join(errors))
+
+        if restore_order == "registry_first":
+            do_registry_restore()
+            do_runtime_restore()
+        else:
+            do_runtime_restore()
+            do_registry_restore()
 
         with restored_registry._connect() as db:
             meta = db.execute(
@@ -251,15 +335,16 @@ def restore_matched_snapshot(
 
         os.rename(staging, destination_directory)
         staging = ""
-        final_registry = DurableReplayRegistry(
-            os.path.join(destination_directory, "registry.sqlite")
+        published_status, _, final_registry, final_runtime, published_reasons = (
+            verify_published_pair(destination_directory, world_id, epoch_anchor)
         )
-        final_runtime = ProposalBoundSQLiteLedgerStore(
-            os.path.join(destination_directory, "runtime.sqlite")
-        )
-        return consistency, final_registry, final_runtime, ()
+        if published_status not in ("CONSISTENT", "RECONCILIATION_PENDING"):
+            return "HOLD", None, None, (
+                "PUBLISHED_RESTORE_POSTCHECK_FAILED",
+            ) + published_reasons
+        return published_status, final_registry, final_runtime, ()
     except Exception as exc:
-        return "HOLD", None, None, ("MATCHED_SNAPSHOT_RESTORE_FAILED:" + type(exc).__name__,)
+        return "HOLD", None, None, ("MATCHED_SNAPSHOT_RESTORE_FAILED:" + str(exc),)
     finally:
         if staging and os.path.exists(staging):
             shutil.rmtree(staging, ignore_errors=True)
