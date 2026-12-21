@@ -5,14 +5,14 @@ from seat_allocation import SeatAllocationInvariant
 from world_runtime import CommitStatus, WorldRuntime, WorldTransaction
 
 
-def tx(world_id, transaction_id):
+def tx(world_id, transaction_id, operations=None):
     return WorldTransaction(
         transaction_id=transaction_id,
         idempotency_key="idem-" + transaction_id,
         world_id=world_id,
         actor_id="npc-host",
         expected_version=0,
-        operations=({
+        operations=operations or ({
             "entity_id": "npc-host",
             "attribute": "current_action",
             "event_type": "HOST_ACTION_TICK",
@@ -23,12 +23,12 @@ def tx(world_id, transaction_id):
     )
 
 
-def run_case(name, state, expected_reason=None):
+def run_case(name, state, expected_reason=None, operations=None):
     world_id = "seat-invariant-" + name
     runtime = WorldRuntime(
         world_id, state, invariants=(SeatAllocationInvariant(),)
     )
-    result = runtime.commit(tx(world_id, name))
+    result = runtime.commit(tx(world_id, name, operations=operations))
     if expected_reason is None:
         assert result.status is CommitStatus.COMMITTED, (name, result)
     else:
@@ -67,6 +67,10 @@ cases = {
         {"player": {"seat_id": "none"}, "npc-host": {"current_action": "idle"},
          "seat-x": {"kind": "seat", "status": "available", "occupied_by": "none", "offered_to": "none"}},
         "SEAT_UNAVAILABLE_SEAT_ASSIGNED",
+        operations=({
+            "entity_id": "player", "attribute": "seat_id",
+            "event_type": "PLAYER_PARTIAL_SEAT_ASSIGNMENT", "value": "seat-x",
+        },),
     ),
     "valid_unassigned_state": run_case(
         "valid-unassigned",
