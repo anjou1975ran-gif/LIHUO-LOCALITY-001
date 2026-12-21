@@ -125,6 +125,16 @@ class CharacterKnowledgeLedger:
                 raise KnowledgeError("DUPLICATE_AUTHORIZED_RELAY")
             self._policies[policy.source_event_id] = policy
 
+
+    def canonical_claim_for(self, source_event_id: str) -> str:
+        """Return the canonical claim bound to a known source event policy."""
+        if source_event_id not in self._event_by_id:
+            raise KnowledgeError("SOURCE_EVENT_NOT_IN_WORLD_LEDGER")
+        policy = self._policies.get(source_event_id)
+        if policy is None:
+            raise KnowledgeError("SOURCE_POLICY_MISSING")
+        return policy.canonical_claim
+
     def can_access_source(self, actor_id: str, source_event_id: str) -> bool:
         """Return whether this actor may directly observe this event source."""
         if actor_id not in self._runtime.state:
