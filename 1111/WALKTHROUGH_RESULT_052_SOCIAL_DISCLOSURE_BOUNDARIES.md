@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** GITHUB ACTIONS VERIFIED / 89 TESTS PASS / DRAFT PR / NOT MERGED / NOT DEPLOYED
+**狀態：** GITHUB ACTIONS VERIFIED / 91 TESTS PASS / DRAFT PR / NOT MERGED / NOT DEPLOYED
 
 ## 目標
 
@@ -59,14 +59,14 @@
 | 測試組 | 實際結果 |
 |---|---:|
 | 核心披露授權（含 malformed identity／scope／flag edge cases） | 56/56 PASS |
-| 即時授權、群體／跨情報隔離、撤回、版本與併發 | 14/14 PASS |
+| 即時授權、群體／跨情報隔離、撤回、版本、證據更新與併發 | 16/16 PASS |
 | 發話前核驗及 dialogue tamper | 4/4 PASS |
 | 051 guarded-turn adapter（Runtime snapshot／audience／tamper／multi-NPC） | 15/15 PASS |
-| **052 專項總計** | **89/89 PASS** |
+| **052 專項總計** | **91/91 PASS** |
 
-- [052 專項 GitHub Actions｜Run 50915642465](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509128)：SUCCESS；log 明確記錄 \`Ran 69 tests\`、\`OK\`。
-- [Locality Kernel Tests｜Run 50915642356](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509122)：SUCCESS；整體 unittest discovery 記錄 \`Ran 77 tests\`、\`OK\`。
-- [FULL CI｜Run 50915642388](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509046)：SUCCESS；Locality Kernel 與 pinned RANA Stage 1 REC-L1 工作均完成。
+- [052 專項 GitHub Actions｜Run 50915875295](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509128)：SUCCESS；log 明確記錄 \`Ran 69 tests\`、\`OK\`。
+- [Locality Kernel Tests｜Run 50915875407](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509122)：SUCCESS；整體 unittest discovery 記錄 \`Ran 77 tests\`、\`OK\`。
+- [FULL CI｜Run 50915875292](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509046)：SUCCESS；Locality Kernel 與 pinned RANA Stage 1 REC-L1 工作均完成。
 - 052 專項 compileall 與 051 module py_compile：PASS。
 
 ## 對先前錯誤宣告的更正
@@ -98,3 +98,8 @@
 ## 052-F｜輸入契約與型別邊界
 
 新增 malformed identity、空白 subject/content、空白 audience member、錯誤 SceneScope/Sensitivity 型別、非布林 verification/public-record flag、空白 grant/speaker ID，以及 Registry 非 Grant 物件拒絕測試。這些輸入一律 fail closed；新增測試已包含於 89/89 專項 Runner 與 97/97 repository unittest 結果。
+
+
+## 052-G｜授權撤回不可復活
+
+新增 Registry 狀態轉移限制：已撤回 grant ID 為終態，不能用更高 version 重新啟用；若要重新授權必須建立新 grant ID。對既有 grant 的範圍或主體變更必須提供新的授權證據 ID。新增兩項測試已納入 91/91 專項 Runner 與 99/99 repository unittest 結果。
