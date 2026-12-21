@@ -95,8 +95,7 @@ class SelectiveContextualRecall046Tests(unittest.TestCase):
         recall=SelectiveContextualRecall046(runtime,aftermath,memory)
         allowed={obs[0].event_type}
         result=recall.recall(actor_id="player",counterpart_id="npc-host",event_types=allowed)
-        self.assertTrue(all(x.event_type in allowed or x.source_kind=="RELATIONSHIP_REVISION"
-                            for x in result))
+        self.assertTrue(all(x.event_type in allowed for x in result))
 
     def test_results_preserve_chronological_order(self):
         runtime,aftermath,memory,obs=setup_recall()
