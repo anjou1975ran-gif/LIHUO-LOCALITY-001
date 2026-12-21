@@ -411,7 +411,7 @@ assert fourth.status is CommitStatus.COMMITTED
 
 assert runtime.state["player"]["position"] == "waiting-near-host"
 assert runtime.state["npc-host"]["current_action"] == "offers-seat-04-near-host"
-assert runtime.state["npc-companion"]["current_activity"] == "observing-room"
+assert runtime.state["npc-companion"]["current_activity"] == "continues-observing-from-service-area"
 assert "seat_id" not in runtime.state["player"]
 assert runtime.version == 4
 assert len(runtime.events) == 5
