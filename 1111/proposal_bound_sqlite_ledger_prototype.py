@@ -42,6 +42,11 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
         super().__init__(database_path)
         self._initialize_proposal_schema()
 
+    def _connect(self):
+        connection = super()._connect()
+        connection.row_factory = sqlite3.Row
+        return connection
+
     def _initialize_proposal_schema(self) -> None:
         with self._connection_scope() as db:
             db.executescript("""
