@@ -1,0 +1,38 @@
+name: Walkthrough 026 - Provenance Laundering
+
+on:
+  push:
+    branches:
+      - "node505/walkthrough-026-provenance-laundering"
+    paths:
+      - "1111/game_room_v040/character_knowledge.py"
+      - "1111/game_room_v040/perception_ledger.py"
+      - "1111/game_room_v040/test_information_relay.py"
+      - "1111/game_room_v040/test_perception_ledger.py"
+      - "1111/game_room_v040/test_provenance_laundering.py"
+      - "1111/game_room_v040/run_provenance_laundering_026.py"
+      - ".github/workflows/walkthrough-026-provenance-laundering.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-provenance-laundering:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile source and tests
+        run: python -m compileall -q 1111/game_room_v040
+      - name: Run existing perception regression tests
+        working-directory: 1111/game_room_v040
+        run: python -m unittest -v test_perception_ledger
+      - name: Run provenance laundering tests
+        working-directory: 1111/game_room_v040
+        run: python -m unittest -v test_provenance_laundering
+      - name: Run clean-process walkthrough
+        working-directory: 1111/game_room_v040
+        run: python run_provenance_laundering_026.py
