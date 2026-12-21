@@ -53,6 +53,7 @@ player_path = PathCandidate(
 )
 player_grounding = review_path_grounding(player_path, context)
 assert player_grounding.status.value == "GROUNDED"
+assert player_grounding.actor_id == player_path.actor_id
 player_pulse = run_attention_pulse(
     "banquet-player-pulse-001", [player_path], context.constraints
 )
@@ -129,6 +130,7 @@ host_path = PathCandidate(
 )
 host_grounding = review_path_grounding(host_path, host_context)
 assert host_grounding.status.value == "GROUNDED"
+assert host_grounding.actor_id == host_path.actor_id
 host_pulse = run_attention_pulse(
     "banquet-host-pulse-001", [host_path], host_context.constraints
 )
@@ -182,6 +184,7 @@ print(json.dumps({
     "world_id": WORLD_ID,
     "selected_paths": [player_pulse.selected_path_id, host_pulse.selected_path_id],
     "gate_statuses": [player_gate.status.value, host_gate.status.value],
+    "grounding_actor_ids": [player_grounding.actor_id, host_grounding.actor_id],
     "bridge_acceptances": [player_bridge.accepted_for_runtime, host_bridge.accepted_for_runtime],
     "runtime_version": runtime.version,
     "event_count": len(runtime.events),
