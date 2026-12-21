@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** GITHUB ACTIONS VERIFIED / 74 TESTS PASS / DRAFT PR / NOT MERGED / NOT DEPLOYED
+**狀態：** GITHUB ACTIONS VERIFIED / 77 TESTS PASS / DRAFT PR / NOT MERGED / NOT DEPLOYED
 
 ## 目標
 
@@ -61,12 +61,12 @@
 | 核心披露授權（含 timezone edge cases） | 47/47 PASS |
 | 即時授權、群體／跨情報隔離、撤回、版本與併發 | 13/13 PASS |
 | 發話前核驗及 dialogue tamper | 4/4 PASS |
-| 051 guarded-turn adapter | 10/10 PASS |
-| **052 專項總計** | **74/74 PASS** |
+| 051 guarded-turn adapter（Runtime snapshot／audience／tamper） | 13/13 PASS |
+| **052 專項總計** | **77/77 PASS** |
 
-- [052 專項 GitHub Actions｜Run 50914811285](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509128)：SUCCESS；log 明確記錄 \`Ran 69 tests\`、\`OK\`。
-- [Locality Kernel Tests｜Run 50914811326](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509122)：SUCCESS；整體 unittest discovery 記錄 \`Ran 77 tests\`、\`OK\`。
-- [FULL CI｜Run 50914811153](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509046)：SUCCESS；Locality Kernel 與 pinned RANA Stage 1 REC-L1 工作均完成。
+- [052 專項 GitHub Actions｜Run 50915097145](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509128)：SUCCESS；log 明確記錄 \`Ran 69 tests\`、\`OK\`。
+- [Locality Kernel Tests｜Run 50915097147](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509122)：SUCCESS；整體 unittest discovery 記錄 \`Ran 77 tests\`、\`OK\`。
+- [FULL CI｜Run 50915097153](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509046)：SUCCESS；Locality Kernel 與 pinned RANA Stage 1 REC-L1 工作均完成。
 - 052 專項 compileall 與 051 module py_compile：PASS。
 
 ## 對先前錯誤宣告的更正
