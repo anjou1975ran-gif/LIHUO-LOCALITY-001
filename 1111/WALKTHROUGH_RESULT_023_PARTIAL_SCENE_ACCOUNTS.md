@@ -4,7 +4,7 @@
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED PARTIAL SCENE ACCOUNT / OBSERVER-OWNED EVIDENCE / UNRESOLVED DIFFERENCE  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / BRANCH ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / BRANCH ISOLATED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -23,19 +23,20 @@
 - 不同解讀以 UNRESOLVED_DIFFERENCE 保留。
 - 比較結果不寫入 CharacterKnowledge、Belief、Relationship 或 Runtime。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- action-only／response-only 部分視角；
-- observation ownership；
-- 未觀察內容維持 UNKNOWN；
-- 不同解讀並存且不自動裁決；
-- Runtime ledger 與知識帳本唯讀。
+- GitHub Actions：[Run 50881068551](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50881068551) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- player 只觀察到敬酒行動，recipient_response 保持 UNKNOWN。
+- npc-senior-guest 只觀察到主人反應，actor_action 保持 UNKNOWN。
+- npc-host 與 npc-senior-guest 對同一回應形成不同解讀。
+- Auditor 標示 UNRESOLVED_DIFFERENCE，automatic_winner=null。
+- Runtime ledger 完整性有效，version 4；比較未改寫 Runtime、Knowledge 或角色信念。
 
-MAIN 未修改；沒有正式 SAVE；沒有部署。
+本輪僅隔離分支；沒有正式 SAVE；沒有部署。
 
 ## 4｜下一步
 
