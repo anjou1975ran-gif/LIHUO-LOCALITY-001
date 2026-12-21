@@ -4,7 +4,7 @@
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED PROVENANCE INTEGRITY / RELAY AUTHORIZATION / HOLD-UNKNOWN  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / BRANCH ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / BRANCH ISOLATED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -27,20 +27,23 @@
 
 CharacterKnowledgeLedger 新增 `relay_is_authorized`，供審計器檢查單一 relay edge。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 合法兩跳鏈；
-- root 缺失；
-- relay cycle；
-- parent 缺失與鏈斷裂；
-- 未授權 relay edge；
-- audit 唯讀。
+- GitHub Actions：[Run 50882706200](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50882706200) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- 合法兩跳來源鏈：VERIFIED。
+- root observation 缺失：UNKNOWN，不自動補造。
+- relay chain 缺失：UNKNOWN。
+- 重複 actor／循環路徑、hop count 錯誤、parent 缺失或鏈斷裂：HOLD。
+- 未授權 relay edge：HOLD。
+- audit 不修補、不升格、不改寫 Runtime／Knowledge。
 
-MAIN 未修改；沒有正式 SAVE；沒有部署。
+**倉庫操作異常：** 本輪一次 create_file 呼叫漏傳 branch 參數，短暫把 `rumor_provenance_audit.py` 寫入預設分支；已立即刪除，並在本隔離分支重建。預設分支目前查證該檔不存在，但建立／刪除提交仍留在 Git 歷史。不得宣稱預設分支歷史未變。
+
+沒有正式 SAVE；沒有部署。
 
 ## 4｜下一步
 
