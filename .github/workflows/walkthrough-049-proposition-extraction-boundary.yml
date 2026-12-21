@@ -1,0 +1,25 @@
+name: Walkthrough 049 - Proposition Extraction Boundary
+on:
+  push:
+    branches: ["node505/walkthrough-049-proposition-extraction-boundary"]
+    paths:
+      - "1111/game_room_v040/proposition_extraction_boundary_049.py"
+      - "1111/game_room_v040/test_proposition_extraction_boundary_049.py"
+      - "1111/game_room_v040/run_proposition_extraction_boundary_049.py"
+      - ".github/workflows/walkthrough-049-proposition-extraction-boundary.yml"
+permissions:
+  contents: read
+jobs:
+  isolated-proposition-extraction:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m compileall -q 1111/game_room_v040
+      - run: python -m unittest -v test_proposition_extraction_boundary_049
+        working-directory: 1111/game_room_v040
+      - run: python run_proposition_extraction_boundary_049.py
+        working-directory: 1111/game_room_v040
