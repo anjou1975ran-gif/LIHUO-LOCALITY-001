@@ -1,0 +1,35 @@
+name: Walkthrough 025 - Evidence Independence
+
+on:
+  push:
+    branches:
+      - "node505/walkthrough-025-evidence-independence"
+    paths:
+      - "1111/game_room_v040/character_knowledge.py"
+      - "1111/game_room_v040/evidence_lineage.py"
+      - "1111/game_room_v040/test_character_knowledge.py"
+      - "1111/game_room_v040/test_information_relay.py"
+      - "1111/game_room_v040/test_evidence_lineage.py"
+      - "1111/game_room_v040/run_evidence_lineage_025.py"
+      - ".github/workflows/walkthrough-025-evidence-independence.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-evidence-lineage:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile source and tests
+        run: python -m compileall -q 1111/game_room_v040
+      - name: Run evidence lineage tests
+        working-directory: 1111/game_room_v040
+        run: python -m unittest -v test_evidence_lineage
+      - name: Run clean-process walkthrough
+        working-directory: 1111/game_room_v040
+        run: python run_evidence_lineage_025.py
