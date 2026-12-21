@@ -111,6 +111,76 @@ class SQLiteLedgerStoreTests(unittest.TestCase):
         self.assertIsNone(projection)
         self.assertIn("IDEMPOTENCY_INDEX_MISMATCH", errors)
 
+
+    def test_backup_restore_preserves_ledger_and_idempotency(self):
+        backup_path = os.path.join(self.tempdir.name, "world.backup.sqlite")
+        restore_path = os.path.join(self.tempdir.name, "world.restored.sqlite")
+        self.store.append_batch("shanghai", 0, "tx-1", "idem-1", self.events)
+        ok, manifest, reasons = self.store.create_backup(backup_path, "shanghai")
+        self.assertTrue(ok)
+        self.assertEqual(reasons, ())
+        self.assertEqual(manifest["event_count"], 1)
+
+        restored, errors = SQLiteLedgerStore.restore_backup(
+            backup_path, restore_path, "shanghai"
+        )
+        self.assertEqual(errors, ())
+        self.assertIsNotNone(restored)
+        valid, projection, verify_errors = restored.verify_and_replay("shanghai")
+        self.assertTrue(valid)
+        self.assertEqual(verify_errors, ())
+        self.assertEqual(projection["npc-1"]["mood"], "curious")
+        replay = restored.append_batch(
+            "shanghai", 0, "tx-1", "idem-1", self.events
+        )
+        self.assertEqual(replay.status, StoreStatus.IDEMPOTENT_REPLAY)
+
+    def test_wrong_world_backup_restore_is_rejected(self):
+        backup_path = os.path.join(self.tempdir.name, "world.backup.sqlite")
+        restore_path = os.path.join(self.tempdir.name, "wrong-world.sqlite")
+        ok, _, _ = self.store.create_backup(backup_path, "shanghai")
+        self.assertTrue(ok)
+        restored, errors = SQLiteLedgerStore.restore_backup(
+            backup_path, restore_path, "taipei"
+        )
+        self.assertIsNone(restored)
+        self.assertIn("BACKUP_WORLD_MISMATCH", errors)
+        self.assertFalse(os.path.exists(restore_path))
+
+    def test_altered_backup_manifest_is_rejected(self):
+        import json
+        backup_path = os.path.join(self.tempdir.name, "world.backup.sqlite")
+        restore_path = os.path.join(self.tempdir.name, "altered.sqlite")
+        ok, _, _ = self.store.create_backup(backup_path, "shanghai")
+        self.assertTrue(ok)
+        with sqlite3.connect(backup_path) as connection:
+            row = connection.execute(
+                "SELECT manifest_json FROM backup_manifest WHERE world_id='shanghai'"
+            ).fetchone()
+            manifest = json.loads(row[0])
+            manifest["event_count"] = 999
+            connection.execute(
+                "UPDATE backup_manifest SET manifest_json=? WHERE world_id='shanghai'",
+                (json.dumps(manifest, sort_keys=True, separators=(",", ":")),),
+            )
+        restored, errors = SQLiteLedgerStore.restore_backup(
+            backup_path, restore_path, "shanghai"
+        )
+        self.assertIsNone(restored)
+        self.assertIn("BACKUP_MANIFEST_HASH_MISMATCH", errors)
+
+    def test_truncated_backup_is_rejected(self):
+        backup_path = os.path.join(self.tempdir.name, "truncated.sqlite")
+        restore_path = os.path.join(self.tempdir.name, "truncated-restored.sqlite")
+        with open(backup_path, "wb") as handle:
+            handle.write(b"SQLite format 3\\x00broken")
+        restored, errors = SQLiteLedgerStore.restore_backup(
+            backup_path, restore_path, "shanghai"
+        )
+        self.assertIsNone(restored)
+        self.assertTrue(any(reason.startswith("BACKUP_RESTORE_FAILED:") for reason in errors))
+        self.assertFalse(os.path.exists(restore_path))
+
     def test_persisted_tampering_is_detected(self):
         self.store.append_batch("shanghai", 0, "tx-1", "idem-1", self.events)
         with sqlite3.connect(self.path) as connection:
