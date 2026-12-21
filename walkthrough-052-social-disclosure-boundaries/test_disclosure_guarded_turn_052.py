@@ -9,6 +9,7 @@ from social_disclosure_052 import Scene, SceneScope, Sensitivity, Intelligence, 
 from grant_registry_052 import GrantRegistry
 from disclosure_guarded_turn_052 import DisclosureGuardedTurnAssembler052
 from sqlite_grant_registry_052 import SQLiteGrantRegistry052
+from world_runtime import WorldRuntime, WorldTransaction, CommitStatus
 
 NOW = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
 
@@ -291,5 +292,79 @@ class Native051DisclosureIntegrationTests(unittest.TestCase):
         emitted = []
         ok, _ = guarded.emit(prepared, emission_time=datetime(2026,12,22,12,0), sink=emitted.append)
         self.assertFalse(ok); self.assertEqual(emitted, [])
+
+
+    def test_17_native_world_runtime_and_051_assembly_complete_without_world_write(self):
+        runtime = WorldRuntime("banquet-runtime-1", {
+            "npc-host": {"kind": "npc", "name": "host"},
+            "guest": {"kind": "npc", "name": "guest"},
+        })
+        disposition = DispositionFixture("npc-host", "guest", "你剛才提到的事", (
+            ClauseFixture("native-accepted", "經明確授權的私人資訊",
+                          "SUPPORTED_ACCEPTED", ("native-evidence-1",)),
+        ))
+        relationship = DirectedRelationshipContext051("npc-host", "guest", .8, .75, .7)
+        clause = disposition.clauses[0]
+        audience = frozenset({"npc-host", "guest"})
+        scene = Scene("native-runtime-scene", SceneScope.PUBLIC_TABLE, audience,
+                      "social_exchange", runtime.world_id)
+        item = Intelligence("native-item", "guest", "npc-host", "native-source",
+                            clause.source_text, Sensitivity.PERSONAL, True)
+        request = DisclosureRequest("npc-host", scene, item, frozenset({"guest"}), NOW)
+        grant = DisclosureGrant("native-grant", "native-consent", True,
+            item.item_id, item.source_id, runtime.world_id, scene.scene_id,
+            frozenset({"npc-host"}), frozenset({"npc-host"}), frozenset({"guest"}),
+            scene.scope, scene.purpose, NOW - timedelta(minutes=1), None, False, 1)
+        registry = GrantRegistry(); registry.register(grant)
+        before = (runtime.version, runtime.events, runtime.state_hash)
+        guarded = DisclosureGuardedTurnAssembler052(runtime, registry)
+        prepared = guarded.prepare(disposition=disposition, voice=ActorVoice051(),
+            relationship=relationship, disclosure_requests={clause.candidate_id: request})
+        self.assertIn(clause.source_text, prepared.turn.text)
+        self.assertEqual((runtime.version, runtime.events, runtime.state_hash), before)
+        self.assertEqual(runtime.verify_ledger(), (True, ()))
+        emitted = []
+        ok, reasons = guarded.emit(prepared, emission_time=NOW, sink=emitted.append)
+        self.assertTrue(ok, reasons)
+        self.assertEqual(emitted, [prepared.turn.text])
+        self.assertEqual((runtime.version, runtime.events, runtime.state_hash), before)
+
+    def test_18_native_world_runtime_commit_invalidates_prepared_dialogue(self):
+        runtime = WorldRuntime("banquet-runtime-1", {
+            "npc-host": {"kind": "npc", "name": "host"},
+            "guest": {"kind": "npc", "name": "guest"},
+        })
+        disposition = DispositionFixture("npc-host", "guest", "你剛才提到的事", (
+            ClauseFixture("native-accepted", "經明確授權的私人資訊",
+                          "SUPPORTED_ACCEPTED", ("native-evidence-1",)),
+        ))
+        relationship = DirectedRelationshipContext051("npc-host", "guest", .8, .75, .7)
+        clause = disposition.clauses[0]
+        scene = Scene("native-runtime-scene", SceneScope.PUBLIC_TABLE,
+                      frozenset({"npc-host", "guest"}), "social_exchange", runtime.world_id)
+        item = Intelligence("native-item", "guest", "npc-host", "native-source",
+                            clause.source_text, Sensitivity.PERSONAL, True)
+        request = DisclosureRequest("npc-host", scene, item, frozenset({"guest"}), NOW)
+        grant = DisclosureGrant("native-grant", "native-consent", True,
+            item.item_id, item.source_id, runtime.world_id, scene.scene_id,
+            frozenset({"npc-host"}), frozenset({"npc-host"}), frozenset({"guest"}),
+            scene.scope, scene.purpose, NOW - timedelta(minutes=1), None, False, 1)
+        registry = GrantRegistry(); registry.register(grant)
+        guarded = DisclosureGuardedTurnAssembler052(runtime, registry)
+        prepared = guarded.prepare(disposition=disposition, voice=ActorVoice051(),
+            relationship=relationship, disclosure_requests={clause.candidate_id: request})
+        commit = runtime.commit(WorldTransaction(
+            transaction_id="native-world-change-1", idempotency_key="native-world-change-1",
+            world_id=runtime.world_id, actor_id="npc-host", expected_version=runtime.version,
+            operations=({"entity_id": "guest", "attribute": "mood", "value": "changed"},),
+            authority_verified=True, preconditions_met=True,
+        ))
+        self.assertEqual(commit.status, CommitStatus.COMMITTED)
+        emitted = []
+        ok, reasons = guarded.emit(prepared, emission_time=NOW, sink=emitted.append)
+        self.assertFalse(ok)
+        self.assertIn("RUNTIME_CHANGED_AFTER_PREPARE", reasons)
+        self.assertEqual(emitted, [])
+        self.assertEqual(runtime.verify_ledger(), (True, ()))
 
 if __name__ == "__main__": unittest.main(verbosity=2)
