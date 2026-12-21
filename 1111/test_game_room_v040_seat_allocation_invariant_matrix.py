@@ -18,7 +18,7 @@ class SeatAllocationInvariantMatrixTests(unittest.TestCase):  # rerun after part
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('"unknown_seat_reference": {"reasons": ["SEAT_REFERENCE_UNKNOWN"]', result.stdout)
-        self.assertIn('"partial_assignment_batch": {"reasons": ["SEAT_UNAVAILABLE_SEAT_ASSIGNED"]', result.stdout)
+        self.assertIn('"partial_assignment_batch": {"reasons": ["AVAILABLE_SEAT_ALREADY_ASSIGNED"]', result.stdout)
         self.assertIn('"valid_occupied_state": {"reasons": [], "status": "COMMITTED"', result.stdout)
         print(result.stdout.strip())
 
