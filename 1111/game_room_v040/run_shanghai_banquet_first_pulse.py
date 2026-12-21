@@ -421,15 +421,24 @@ assert runtime.verify_ledger()[0]
 
 print(json.dumps({
     "world_id": WORLD_ID,
-    "selected_paths": [player_pulse.selected_path_id, host_pulse.selected_path_id],
+    "selected_paths": [
+        player_pulse.selected_path_id, host_pulse.selected_path_id,
+        offer_pulse.selected_path_id, companion_pulse.selected_path_id,
+    ],
     "player_candidate_statuses": {
         d.path_id: d.status.value for d in player_pulse.decisions
     },
     "host_candidate_statuses": {
         d.path_id: d.status.value for d in host_pulse.decisions
     },
-    "gate_statuses": [player_gate.status.value, host_gate.status.value],
-    "grounding_actor_ids": [player_grounding.actor_id, host_grounding.actor_id],
+    "gate_statuses": [
+        player_gate.status.value, host_gate.status.value,
+        offer_gate.status.value, companion_gate.status.value,
+    ],
+    "grounding_actor_ids": [
+        player_grounding.actor_id, host_grounding.actor_id,
+        offer_grounding.actor_id, companion_grounding.actor_id,
+    ],
     "bridge_acceptances": [player_bridge.accepted_for_runtime, host_bridge.accepted_for_runtime],
     "runtime_version": runtime.version,
     "event_count": len(runtime.events),
@@ -440,9 +449,11 @@ print(json.dumps({
     "unknowns_preserved": (
         "companion-preferred-seat-unknown" in player_grounding.preserved_unknowns
         and "commercial-bottom-line-unknown" in host_grounding.preserved_unknowns
+        and "companion-preferred-seat-unknown" in companion_grounding.preserved_unknowns
     ),
     "companion_agency_preserved": (
-        runtime.state["npc-companion"]["current_activity"] == "observing-room"
+        runtime.state["npc-companion"]["current_activity"]
+        == "continues-observing-from-service-area"
     ),
     "seat_assigned": "seat_id" in runtime.state["player"],
     "save_created": False,
