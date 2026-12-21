@@ -7,6 +7,7 @@ on:
       - "1111/game_room_v040/test_memory_revision_033.py"
       - "1111/game_room_v040/run_memory_revision_033.py"
       - ".github/workflows/walkthrough-033-memory-revision.yml"
+      - "1111/game_room_v040/WALKTHROUGH_033_RETRY_TRIGGER.md"
 permissions:
   contents: read
 jobs:
