@@ -174,7 +174,7 @@ collision_allowed = collision_result.status is CommitStatus.COMMITTED
 assert not collision_allowed
 assert "SEAT_DOUBLE_ASSIGNED" in collision_result.reasons
 assert collision.state["player"]["seat_id"] == "seat-04-near-host"
-assert "seat_id" not in collision.state["npc-companion"]
+assert collision.state["npc-companion"]["seat_id"] == "none"
 assert collision.state["seat-04-near-host"]["occupied_by"] == "player"
 
 print(json.dumps({
