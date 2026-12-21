@@ -72,6 +72,7 @@ class DisclosureGrant:
     issued_at: datetime
     expires_at: Optional[datetime] = None
     revoked: bool = False
+    version: int = 1
 
 
 @dataclass(frozen=True)
