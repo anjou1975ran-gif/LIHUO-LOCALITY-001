@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 10 TESTS PASS / NOT DEPLOYED
 
 ## 目標
 
@@ -18,9 +18,21 @@
 - 修正通知可沿直接 rumor descendant 傳遞。
 - Correction/retraction 不刪除原 rumor，不改寫 World Runtime。
 
-## 驗證
+## 驗證結果
 
-預定 compileall、10 項單元測試與 clean-process walkthrough。Runner 完成前不宣稱 PASS。
+- GitHub Actions：[Run 50896468346](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50896468346) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：10/10 PASS。
+- Clean-process walkthrough：PASS。
+- Rumor chain：2 hops，保留 original source、parent rumor 與 uncertainty。
+- Rumor 未轉成 verified observation。
+- Correction notice 成功沿直接 rumor descendant 傳遞。
+- 原 rumor 保留；retraction 也是通知，不是刪除。
+- World Runtime 與 canonical event ledger 未改變。
+- SAVE：NONE；MAIN modification：NONE；deployment：NONE。
+
+第一輪測試的錯誤來自測試對驗證順序與循環路徑的錯誤假設；修正成真實授權路徑後，第二輪 Runner 通過。
 
 ## 限制
 
