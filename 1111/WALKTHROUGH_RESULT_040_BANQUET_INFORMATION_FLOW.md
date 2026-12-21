@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 10 TESTS PASS / NOT DEPLOYED
 
 ## 目標
 
@@ -18,9 +18,21 @@
 - paraphrase 以 rumor 記錄，不能提升成 verified fact。
 - Knowledge layer 不修改 World Runtime。
 
-## 驗證
+## 驗證結果
 
-預定 compileall、10 項單元測試與 clean-process walkthrough。Runner 完成前不宣稱 PASS。
+- GitHub Actions：[Run 50896135845](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50896135845) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：10/10 PASS。
+- Clean-process walkthrough：PASS。
+- Public introduction：各指定人物可各自觀察。
+- Private dispute：host 可見；companion 不可見。
+- Rumor：保留不確定性，未提升為 verified fact。
+- Authorized exact relay：取得來源與 relay provenance，接收者才看見該事實。
+- Runtime：未改變；Knowledge ledger source integrity：PASS。
+- SAVE：NONE；MAIN modification：NONE；deployment：NONE。
+
+首輪 Runner 找出 relay policy singleton tuple 缺少逗號，造成授權邊未正確形成；修正 fixture 後第二輪通過。
 
 ## 限制
 
