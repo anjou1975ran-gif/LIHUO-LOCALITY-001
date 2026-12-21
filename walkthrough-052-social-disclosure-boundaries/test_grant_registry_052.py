@@ -73,6 +73,12 @@ class GrantRegistry052Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             registry.register(replace(grant, version=True))
 
+
+    def test_14_registry_rejects_non_grant_objects(self):
+        registry = GrantRegistry()
+        with self.assertRaises(ValueError):
+            registry.register(None)
+
     def test_13_registry_rejects_non_positive_revocation_version(self):
         _, grant = fixture()
         registry = GrantRegistry(); registry.register(grant)
