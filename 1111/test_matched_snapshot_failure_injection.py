@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import matched_snapshot_prototype as matched
+import filesystem_durability_prototype as fsdurable
 from durable_replay_registry_prototype import (
     DurableReplayRegistry, MonotonicEpochAnchor, NonceScope,
 )
@@ -99,14 +100,15 @@ class MatchedSnapshotFailureInjectionTests(unittest.TestCase):
     def test_create_publish_ack_loss_is_recovered_idempotently(self):
         self.accepted_binding()
         destination = os.path.join(self.tempdir.name, "create-ack-lost")
-        original_rename = os.rename
+        original_publish = matched.publish_directory_durable
 
-        def rename_then_lose_ack(source, target):
-            original_rename(source, target)
-            if target == destination:
+        def publish_then_lose_ack(source, target, expected_digest):
+            result = original_publish(source, target, expected_digest)
+            if target == destination and result.status == "PUBLISHED":
                 raise RuntimeError("INJECTED_PUBLISH_ACK_LOSS")
+            return result
 
-        with patch("matched_snapshot_prototype.os.rename", side_effect=rename_then_lose_ack):
+        with patch("matched_snapshot_prototype.publish_directory_durable", side_effect=publish_then_lose_ack):
             first, _, reasons = create_matched_snapshot(
                 self.registry, self.runtime_store, self.world_id,
                 destination, self.anchor,
@@ -125,14 +127,15 @@ class MatchedSnapshotFailureInjectionTests(unittest.TestCase):
         self.accepted_binding()
         source, _ = self.make_pair("restore-source")
         destination = os.path.join(self.tempdir.name, "restore-ack-lost")
-        original_rename = os.rename
+        original_publish = matched.publish_directory_durable
 
-        def rename_then_lose_ack(src, target):
-            original_rename(src, target)
-            if target == destination:
+        def publish_then_lose_ack(src, target, expected_digest):
+            result = original_publish(src, target, expected_digest)
+            if target == destination and result.status == "PUBLISHED":
                 raise RuntimeError("INJECTED_RESTORE_ACK_LOSS")
+            return result
 
-        with patch("matched_snapshot_prototype.os.rename", side_effect=rename_then_lose_ack):
+        with patch("matched_snapshot_prototype.publish_directory_durable", side_effect=publish_then_lose_ack):
             first, _, _, reasons = restore_matched_snapshot(
                 source, destination, self.world_id, self.anchor
             )
@@ -237,7 +240,7 @@ class MatchedSnapshotFailureInjectionTests(unittest.TestCase):
                 raise FileExistsError("INJECTED_DESTINATION_RACE")
             return original_rename(source, target)
 
-        with patch("matched_snapshot_prototype.os.rename", side_effect=create_destination_then_fail):
+        with patch("filesystem_durability_prototype.os.rename", side_effect=create_destination_then_fail):
             status, _, reasons = create_matched_snapshot(
                 self.registry, self.runtime_store, self.world_id,
                 destination, self.anchor,
@@ -245,7 +248,7 @@ class MatchedSnapshotFailureInjectionTests(unittest.TestCase):
         self.assertEqual(status, "HOLD")
         self.assertTrue(os.path.isdir(destination))
         self.assertEqual(os.listdir(destination), [])
-        self.assertIn("MATCHED_SNAPSHOT_CREATE_FAILED", reasons[0])
+        self.assertIn("DIRECTORY_RENAME_FAILED", reasons[0])
         self.assert_no_staging()
 
 
