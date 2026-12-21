@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED MEMORY LIFECYCLE / RECALL DECAY / APPEND-ONLY CORRECTION  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / MAIN NOT MODIFIED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -27,13 +27,18 @@
 - 時間 tick 不允許倒退。
 - 記憶層不寫入 World Runtime。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- ownership、decay、explicit forget、correction chain、event immutability。
+- GitHub Actions：[Run 50803511311](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50803511311) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- 記憶衰退後低於 recall threshold：不可提取但記錄仍存在。
+- Explicit forgetting：寫入 ForgetEvent，歷史仍可查。
+- Correction：新增版本、舊版本保留並標記 SUPERSEDED。
+- 三版本修正鏈保留在同一 root history；不得從過時版本建立分支修正。
+- World Runtime version 維持 2，原始事件史未改變。
 
 MAIN 未修改；沒有正式 SAVE；沒有部署。
 
