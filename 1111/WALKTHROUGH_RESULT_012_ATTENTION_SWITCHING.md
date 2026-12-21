@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED FOCUS SWITCHING / SUSPENDED TASK / RECOVERY COST  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / MAIN NOT MODIFIED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -27,13 +27,18 @@
 - 所有轉換寫入 append-only transition history。
 - 禁止跨人物中斷、無 active task 中斷及任務狀態非法切換。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 原任務保存、恢復成本、巢狀中斷、歷史保留、跨人物隔離。
+- GitHub Actions：[Run 50806365541](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50806365541) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- 中斷前任務及上下文完整保留。
+- 插入任務完成後恢復原任務，支付 recovery cost = 3。
+- 巢狀中斷按 LIFO 順序恢復。
+- 跨人物中斷、無 active task 中斷及錯誤恢復狀態均遭拒絕。
+- Transition history 完整記錄 START／INTERRUPT／COMPLETE／RESUME。
 
 MAIN 未修改；沒有正式 SAVE；沒有部署。
 
