@@ -330,9 +330,30 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
             links = db.execute(
                 "SELECT * FROM proposal_links WHERE world_id=?", (world_id,)
             ).fetchall()
+            intents = db.execute(
+                "SELECT * FROM proposal_binding_intents WHERE world_id=?", (world_id,)
+            ).fetchall()
             if len(index_rows) != len(links):
                 failures.append("PROPOSAL_LINK_COUNT_MISMATCH")
             links_by_tx = {row["transaction_id"]: row for row in links}
+            for intent in intents:
+                expected_intent_payload = fixture_digest({
+                    "proposal_id": intent["proposal_id"],
+                    "receipt_id": intent["receipt_id"],
+                    "receipt_digest": intent["receipt_digest"],
+                    "contract_digest": intent["contract_digest"],
+                    "operation_manifest_digest": intent["operation_manifest_digest"],
+                    "world_id": intent["world_id"],
+                    "transaction_id": intent["transaction_id"],
+                    "idempotency_key": intent["idempotency_key"],
+                    "actor_id": intent["actor_id"],
+                    "expected_world_version": int(intent["expected_world_version"]),
+                })
+                if expected_intent_payload != intent["payload_digest"]:
+                    failures.append("PROPOSAL_INTENT_PAYLOAD_DIGEST_MISMATCH:" + intent["transaction_id"])
+                linked = links_by_tx.get(intent["transaction_id"])
+                if linked is not None and linked["payload_digest"] != intent["payload_digest"]:
+                    failures.append("PROPOSAL_INTENT_LINK_MISMATCH:" + intent["transaction_id"])
             for index in index_rows:
                 link = links_by_tx.get(index["transaction_id"])
                 if link is None:
@@ -380,7 +401,7 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
 
 
 
-    def _proposal_extension_manifest(self, db) -> dict:
+    def _proposal_extension_manifest(self, db, *, backup_epoch: int = 0) -> dict:
         links = [
             dict(row) for row in db.execute(
                 "SELECT * FROM proposal_links ORDER BY world_id, transaction_id"
@@ -393,23 +414,28 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
         ]
         return {
             "schema_version": 1,
+            "backup_epoch": int(backup_epoch),
             "proposal_link_count": len(links),
             "proposal_links_sha256": fixture_digest(links),
             "pending_intent_count": len(intents),
             "pending_intents_sha256": fixture_digest(intents),
         }
 
-    def _backup_manifest_with_proposal_extension(self, ledger, schema_version: int):
+    def _backup_manifest_with_proposal_extension(
+        self, ledger, schema_version: int, *, backup_epoch: int = 0
+    ):
         manifest = SQLiteLedgerStore._backup_manifest_for(ledger, schema_version)
         manifest.pop("manifest_sha256", None)
         with self._connection_scope() as db:
-            manifest["proposal_extension"] = self._proposal_extension_manifest(db)
+            manifest["proposal_extension"] = self._proposal_extension_manifest(
+                db, backup_epoch=backup_epoch
+            )
         manifest["manifest_sha256"] = _digest(manifest)
         return manifest
 
     def create_backup(
         self, destination_path: str, world_id: str,
-        signer: BackupSigner | None = None,
+        signer: BackupSigner | None = None, *, epoch_anchor=None,
     ):
         if not destination_path.strip():
             return False, None, ("BACKUP_PATH_REQUIRED",)
@@ -449,8 +475,12 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
                 if version_row is None:
                     os.remove(staging_path)
                     return False, None, ("SCHEMA_VERSION_MISSING",)
+                backup_epoch = int(epoch_anchor.value) if epoch_anchor is not None else 0
+                if backup_epoch < 0:
+                    os.remove(staging_path)
+                    return False, None, ("BACKUP_EPOCH_INVALID",)
                 manifest = snapshot._backup_manifest_with_proposal_extension(
-                    ledger, int(version_row["value"])
+                    ledger, int(version_row["value"]), backup_epoch=backup_epoch
                 )
 
             if signer is not None:
@@ -507,6 +537,7 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
         *,
         trust_store: BackupTrustStore | None = None,
         require_authenticated: bool = False,
+        epoch_anchor=None,
     ):
         if not backup_path.strip() or not destination_path.strip():
             return None, ("BACKUP_AND_DESTINATION_PATH_REQUIRED",)
@@ -572,6 +603,14 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
             extension = manifest.get("proposal_extension")
             if not isinstance(extension, dict) or extension.get("schema_version") != 1:
                 return reject("BACKUP_PROPOSAL_EXTENSION_REQUIRED")
+            if epoch_anchor is not None:
+                backup_epoch = extension.get("backup_epoch")
+                if not isinstance(backup_epoch, int) or isinstance(backup_epoch, bool):
+                    return reject("BACKUP_EPOCH_INVALID")
+                if backup_epoch < int(epoch_anchor.value):
+                    return reject("BACKUP_ROLLBACK_DETECTED")
+                if backup_epoch > int(epoch_anchor.value):
+                    return reject("BACKUP_EPOCH_AHEAD_OF_ANCHOR")
 
             if authentication is None:
                 if require_authenticated:
