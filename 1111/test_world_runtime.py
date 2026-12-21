@@ -175,6 +175,28 @@ class WorldRuntimeTests(unittest.TestCase):
             self.assertEqual(retry.status, CommitStatus.IDEMPOTENT_REPLAY)
             self.assertEqual(recovered.version, 1)
 
+
+    def test_concurrent_runtime_same_transaction_refreshes_from_durable_store(self):
+        import os
+        import tempfile
+        from sqlite_ledger_store import SQLiteLedgerStore
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "runtime.sqlite")
+            first = WorldRuntime(
+                "shanghai", {"npc-1": {"mood": "neutral"}},
+                ledger_store=SQLiteLedgerStore(path),
+            )
+            second = WorldRuntime(
+                "shanghai", {"npc-1": {"mood": "neutral"}},
+                ledger_store=SQLiteLedgerStore(path),
+            )
+            self.assertEqual(first.commit(self.tx(first)).status, CommitStatus.COMMITTED)
+            replay = second.commit(self.tx(second))
+            self.assertEqual(replay.status, CommitStatus.IDEMPOTENT_REPLAY)
+            self.assertEqual(second.version, 1)
+            self.assertEqual(second.state["npc-1"]["mood"], "curious")
+
     def test_no_implicit_noop_transaction(self):
         runtime = WorldRuntime("shanghai")
         empty = self.tx(runtime, operations=())
