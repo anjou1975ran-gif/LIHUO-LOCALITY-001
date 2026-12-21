@@ -4,7 +4,7 @@
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED DISCLOSURE CONTRACT / MATERIAL OMISSION / CONFIDENTIALITY  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / BRANCH ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / BRANCH ISOLATED / NOT DEPLOYED
 
 ## 1｜研究問題
 
@@ -21,21 +21,23 @@
 - 只有廣泛問題、預期完整回答、回答者宣稱完整、且省略未受保護的重大資訊時，才標示 POTENTIALLY_MISLEADING_OMISSION。
 - intent_verdict 永遠維持 UNRESOLVED。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 沉默與拒絕區分；
-- 合法保密；
-- 未宣稱完整的部分回答；
-- 重大資訊省略且宣稱完整；
-- 非重大資訊省略；
-- 明確陳述交由事實查核；
-- 對話範圍及契約完整性。
+- GitHub Actions：[Run 50885273223](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50885273223) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- SILENCE 與 REFUSAL 分開記錄，均不自動推斷欺騙。
+- 合法保密資訊標記 CONFIDENTIAL_WITHHOLDING。
+- 未宣稱完整的部分回答標記 LIMITED_RESPONSE。
+- 廣泛問題中省略重大且未受保護資訊，卻暗示完整回答：POTENTIALLY_MISLEADING_OMISSION。
+- 非重大省略不觸發重大誤導標記。
+- 明確事實主張交由獨立事實查核。
+- intent_verdict 保持 UNRESOLVED。
+- 問題範圍與契約完整性檢查通過。
 
-沒有正式 SAVE；沒有部署。
+本輪僅隔離分支；沒有正式 SAVE；沒有部署。
 
 ## 4｜下一步
 
