@@ -429,4 +429,50 @@ class Native051DisclosureIntegrationTests(unittest.TestCase):
         self.assertEqual(runtime.version, 1)
         self.assertEqual(runtime.verify_ledger(), (True, ()))
 
+
+    def test_20_missing_050_accepted_clause_provenance_fails_closed(self):
+        runtime, disposition, relationship, clause = setup_turn()
+        malformed = replace(disposition, clauses=(
+            replace(clause, accepted_source_ids=()),
+        ))
+        with self.assertRaisesRegex(ValueError, "ACCEPTED_PROVENANCE_MISSING"):
+            DisclosureGuardedTurnAssembler052(runtime, GrantRegistry()).prepare(
+                disposition=malformed, voice=ActorVoice051(),
+                relationship=relationship, disclosure_requests={})
+
+    def test_21_duplicate_050_candidate_ids_fail_closed(self):
+        runtime, disposition, relationship, clause = setup_turn()
+        duplicate = replace(clause, source_text="另一條候選")
+        malformed = replace(disposition, clauses=(clause, duplicate))
+        with self.assertRaisesRegex(ValueError, "CANDIDATE_ID_DUPLICATE"):
+            DisclosureGuardedTurnAssembler052(runtime, GrantRegistry()).prepare(
+                disposition=malformed, voice=ActorVoice051(),
+                relationship=relationship, disclosure_requests={})
+
+    def test_22_blank_050_actor_identity_fails_closed(self):
+        runtime, disposition, relationship, _ = setup_turn()
+        malformed = replace(disposition, actor_id=" ")
+        with self.assertRaisesRegex(ValueError, "ACTOR_ID_INVALID"):
+            DisclosureGuardedTurnAssembler052(runtime, GrantRegistry()).prepare(
+                disposition=malformed, voice=ActorVoice051(),
+                relationship=relationship, disclosure_requests={})
+
+    def test_23_blank_050_clause_text_fails_closed(self):
+        runtime, disposition, relationship, clause = setup_turn()
+        malformed = replace(disposition, clauses=(replace(clause, source_text=" "),))
+        with self.assertRaisesRegex(ValueError, "SOURCE_TEXT_INVALID"):
+            DisclosureGuardedTurnAssembler052(runtime, GrantRegistry()).prepare(
+                disposition=malformed, voice=ActorVoice051(),
+                relationship=relationship, disclosure_requests={})
+
+    def test_24_blank_050_provenance_id_fails_closed(self):
+        runtime, disposition, relationship, clause = setup_turn()
+        malformed = replace(disposition, clauses=(
+            replace(clause, accepted_source_ids=("evidence-1", " ")),
+        ))
+        with self.assertRaisesRegex(ValueError, "ACCEPTED_PROVENANCE_INVALID"):
+            DisclosureGuardedTurnAssembler052(runtime, GrantRegistry()).prepare(
+                disposition=malformed, voice=ActorVoice051(),
+                relationship=relationship, disclosure_requests={})
+
 if __name__ == "__main__": unittest.main(verbosity=2)
