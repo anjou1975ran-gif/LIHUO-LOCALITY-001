@@ -2,9 +2,9 @@ import unittest
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from social_disclosure_052 import (
-    Scene, SceneScope, Sensitivity, Decision, Intelligence, PersonalMemory, DisclosureGrant,
-    DisclosureRequest, RelationshipContext, DisclosurePolicy, result_to_dialogue,
-    qualify_051_clause,
+    Scene, SceneScope, Sensitivity, Decision, Intelligence, PersonalMemory,
+    DisclosureGrant, DisclosureRequest, RelationshipContext, DisclosurePolicy,
+    result_to_dialogue, qualify_051_clause,
 )
 
 NOW = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
@@ -12,14 +12,19 @@ NOW = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
 
 def fixture(scope=SceneScope.PUBLIC_TABLE, audience=frozenset({"npc", "guest"}),
             purpose="social_exchange", sensitivity=Sensitivity.PERSONAL,
-            public_record=False, verified=True, owner="guest", recipients=frozenset({"guest"}),
-            grantor="guest", grant_scope=None, grant_purpose=None, revoked=False,
+            public_record=False, verified=True, owner="guest", co_owners=frozenset(),
+            recipients=frozenset({"guest"}), grantor="guest", grantors=None,
+            grant_verified=True, grant_evidence_id="grant-evidence-1",
+            grant_scope=None, grant_purpose=None, revoked=False,
             expires=None, issued=None, source="source-1", item_id="item-1"):
     scene = Scene("scene-1", scope, audience, purpose, "runtime-1")
-    item = Intelligence(item_id, "guest", owner, source, "私下資訊內容", sensitivity,
-                        verified, public_record)
-    grant = DisclosureGrant("grant-1", item_id, source, "scene-1", grantor, frozenset({"npc"}), recipients,
-                            grant_scope or scope, grant_purpose or purpose,
+    item = Intelligence(item_id, "guest", owner, source, "私下資訊內容",
+                        sensitivity, verified, public_record, co_owners)
+    grant = DisclosureGrant("grant-1", grant_evidence_id, grant_verified, item_id,
+                            source, "runtime-1", "scene-1",
+                            frozenset(grantors if grantors is not None else {grantor}),
+                            frozenset({"npc"}), recipients, grant_scope or scope,
+                            grant_purpose or purpose,
                             issued or NOW - timedelta(hours=1), expires, revoked)
     req = DisclosureRequest("npc", scene, item, frozenset({"guest"}), NOW,
                             RelationshipContext("npc", "guest", "FAMILIAR", "HIGH", "HIGH"))
@@ -105,6 +110,16 @@ class Disclosure052Tests(unittest.TestCase):
         r,_=fixture(); result=DisclosurePolicy().evaluate(r); out=qualify_051_clause("私下資訊內容",result); self.assertEqual(out.reason_code, "UPSTREAM_DISCLOSURE_NOT_ALLOWED")
     def test_39_qualified_clause_keeps_internal_provenance(self):
         r,g=fixture(); result=DisclosurePolicy((g,)).evaluate(r); out=qualify_051_clause(result.speakable_text,result); self.assertEqual(out.source_id_internal, "source-1"); self.assertEqual(out.grant_id_internal, "grant-1")
+    def test_40_unverified_grant_holds(self):
+        r,g=fixture(grant_verified=False); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
+    def test_41_missing_grant_evidence_holds(self):
+        r,g=fixture(grant_evidence_id=""); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
+    def test_42_grant_cannot_cross_runtime(self):
+        r,g=fixture(); r=replace(r, scene=replace(r.scene, runtime_id="runtime-other")); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
+    def test_43_one_co_owner_cannot_authorize_shared_information(self):
+        r,g=fixture(co_owners=frozenset({"third-party"})); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
+    def test_44_all_co_owners_must_be_recorded_as_grantors(self):
+        r,g=fixture(co_owners=frozenset({"third-party"}), grantors={"guest","third-party"}); self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.ALLOW)
 
 
 if __name__ == "__main__":
