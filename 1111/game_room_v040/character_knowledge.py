@@ -29,6 +29,7 @@ class FactSourcePolicy:
     canonical_claim: str
     visibility: Visibility
     authorized_observers: tuple[str, ...] = ()
+    authorized_relays: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -39,6 +40,21 @@ class KnowledgeObservation:
     claim: str
     source_event_id: str
     observed_at_world_version: int
+    relayed_by: str | None = None
+    parent_observation_id: str | None = None
+
+
+@dataclass(frozen=True)
+class InformationRumor:
+    rumor_id: str
+    recipient_id: str
+    relay_actor_id: str
+    fact_id: str
+    original_source_event_id: str
+    parent_observation_id: str
+    transmitted_claim: str
+    transformation: str
+    uncertainty_label: str
 
 
 @dataclass(frozen=True)
@@ -63,6 +79,8 @@ class CharacterKnowledgeLedger:
         self._policies = {}
         self._observations: dict[str, list[KnowledgeObservation]] = {}
         self._beliefs: dict[str, list[CharacterBelief]] = {}
+        self._rumors: dict[str, list[InformationRumor]] = {}
+        self._rumor_ids: set[str] = set()
         self._observation_ids: set[str] = set()
         self._belief_ids: set[tuple[str, str]] = set()
         self._event_by_id = {event.event_id: event for event in runtime.events}
@@ -77,6 +95,8 @@ class CharacterKnowledgeLedger:
                 raise KnowledgeError("VISIBILITY_ENUM_REQUIRED")
             if len(set(policy.authorized_observers)) != len(policy.authorized_observers):
                 raise KnowledgeError("DUPLICATE_AUTHORIZED_OBSERVER")
+            if len(set(policy.authorized_relays)) != len(policy.authorized_relays):
+                raise KnowledgeError("DUPLICATE_AUTHORIZED_RELAY")
             self._policies[policy.source_event_id] = policy
 
     def observe(
@@ -112,6 +132,86 @@ class CharacterKnowledgeLedger:
         self._observations.setdefault(actor_id, []).append(record)
         self._observation_ids.add(observation_id)
         return record
+
+    def relay(
+        self,
+        relay_actor_id: str,
+        recipient_id: str,
+        fact_id: str,
+        transmitted_claim: str,
+        *,
+        transformation: str = "exact",
+        uncertainty_label: str = "",
+    ):
+        """Forward a known fact exactly, or record a traceable rumor.
+
+        Exact forwarding adds a recipient observation only when the source
+        policy explicitly authorizes this actor-recipient pair. A paraphrase
+        or distortion is stored as a rumor, never silently promoted to fact.
+        """
+        if relay_actor_id not in self._runtime.state or recipient_id not in self._runtime.state:
+            raise KnowledgeError("CHARACTER_NOT_IN_WORLD")
+        parent = next(
+            (item for item in reversed(self._observations.get(relay_actor_id, ()))
+             if item.fact_id == fact_id),
+            None,
+        )
+        if parent is None:
+            raise KnowledgeError("RELAY_SOURCE_NOT_KNOWN")
+        policy = self._policies[parent.source_event_id]
+        if (relay_actor_id, recipient_id) not in policy.authorized_relays:
+            raise KnowledgeError("RELAY_NOT_AUTHORIZED")
+        if transformation == "exact":
+            if transmitted_claim != parent.claim:
+                raise KnowledgeError("RELAY_CLAIM_MISMATCH")
+            observation_id = (
+                f"{recipient_id}:{fact_id}:{parent.source_event_id}:"
+                f"via:{relay_actor_id}:{parent.observation_id}"
+            )
+            if observation_id in self._observation_ids:
+                raise KnowledgeError("OBSERVATION_ALREADY_RECORDED")
+            record = KnowledgeObservation(
+                observation_id=observation_id,
+                actor_id=recipient_id,
+                fact_id=fact_id,
+                claim=parent.claim,
+                source_event_id=parent.source_event_id,
+                observed_at_world_version=self._runtime.version,
+                relayed_by=relay_actor_id,
+                parent_observation_id=parent.observation_id,
+            )
+            self._observations.setdefault(recipient_id, []).append(record)
+            self._observation_ids.add(observation_id)
+            return record
+        if transformation not in ("paraphrase", "distorted"):
+            raise KnowledgeError("RELAY_TRANSFORMATION_INVALID")
+        if not transmitted_claim.strip() or not uncertainty_label.strip():
+            raise KnowledgeError("RUMOR_REQUIRES_CLAIM_AND_UNCERTAINTY")
+        rumor_id = (
+            f"{recipient_id}:{fact_id}:rumor:{relay_actor_id}:"
+            f"{parent.observation_id}"
+        )
+        if rumor_id in self._rumor_ids:
+            raise KnowledgeError("RUMOR_ALREADY_RECORDED")
+        rumor = InformationRumor(
+            rumor_id=rumor_id,
+            recipient_id=recipient_id,
+            relay_actor_id=relay_actor_id,
+            fact_id=fact_id,
+            original_source_event_id=parent.source_event_id,
+            parent_observation_id=parent.observation_id,
+            transmitted_claim=transmitted_claim,
+            transformation=transformation,
+            uncertainty_label=uncertainty_label,
+        )
+        self._rumors.setdefault(recipient_id, []).append(rumor)
+        self._rumor_ids.add(rumor_id)
+        return rumor
+
+    def rumors_for(self, actor_id: str) -> tuple[InformationRumor, ...]:
+        if actor_id not in self._runtime.state:
+            raise KnowledgeError("CHARACTER_NOT_IN_WORLD")
+        return tuple(self._rumors.get(actor_id, ()))
 
     def record_belief(
         self,
