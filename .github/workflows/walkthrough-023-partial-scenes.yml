@@ -1,0 +1,38 @@
+name: Walkthrough 023 - Partial Scene Visibility
+
+on:
+  push:
+    branches:
+      - "node505/walkthrough-023-partial-scene-visibility"
+    paths:
+      - "1111/game_room_v040/social_action_aftermath.py"
+      - "1111/game_room_v040/partial_scene_accounts.py"
+      - "1111/game_room_v040/social_actions.py"
+      - "1111/game_room_v040/world_runtime.py"
+      - "1111/game_room_v040/test_character_knowledge.py"
+      - "1111/game_room_v040/test_social_actions.py"
+      - "1111/game_room_v040/test_social_action_aftermath.py"
+      - "1111/game_room_v040/test_partial_scene_accounts.py"
+      - "1111/game_room_v040/run_partial_scene_accounts_023.py"
+      - ".github/workflows/walkthrough-023-partial-scenes.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-partial-scenes:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile source and tests
+        run: python -m compileall -q 1111/game_room_v040
+      - name: Run partial scene tests
+        working-directory: 1111/game_room_v040
+        run: python -m unittest -v test_partial_scene_accounts
+      - name: Run clean-process walkthrough
+        working-directory: 1111/game_room_v040
+        run: python run_partial_scene_accounts_023.py
