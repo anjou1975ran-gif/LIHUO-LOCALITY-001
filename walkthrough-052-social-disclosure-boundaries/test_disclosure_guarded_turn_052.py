@@ -1,6 +1,7 @@
 import unittest
 import os
 import tempfile
+from threading import Event, Thread
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 
@@ -365,6 +366,67 @@ class Native051DisclosureIntegrationTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("RUNTIME_CHANGED_AFTER_PREPARE", reasons)
         self.assertEqual(emitted, [])
+        self.assertEqual(runtime.verify_ledger(), (True, ()))
+
+
+    def test_19_world_commit_waits_until_final_dialogue_emission_finishes(self):
+        runtime = WorldRuntime("banquet-runtime-1", {
+            "npc-host": {"kind": "npc", "name": "host"},
+            "guest": {"kind": "npc", "name": "guest"},
+        })
+        disposition = DispositionFixture("npc-host", "guest", "你剛才提到的事", (
+            ClauseFixture("native-accepted", "經明確授權的私人資訊",
+                          "SUPPORTED_ACCEPTED", ("native-evidence-1",)),
+        ))
+        relationship = DirectedRelationshipContext051("npc-host", "guest", .8, .75, .7)
+        clause = disposition.clauses[0]
+        scene = Scene("native-runtime-scene", SceneScope.PUBLIC_TABLE,
+                      frozenset({"npc-host", "guest"}), "social_exchange", runtime.world_id)
+        item = Intelligence("native-item", "guest", "npc-host", "native-source",
+                            clause.source_text, Sensitivity.PERSONAL, True)
+        request = DisclosureRequest("npc-host", scene, item, frozenset({"guest"}), NOW)
+        grant = DisclosureGrant("native-grant", "native-consent", True,
+            item.item_id, item.source_id, runtime.world_id, scene.scene_id,
+            frozenset({"npc-host"}), frozenset({"npc-host"}), frozenset({"guest"}),
+            scene.scope, scene.purpose, NOW - timedelta(minutes=1), None, False, 1)
+        registry = GrantRegistry(); registry.register(grant)
+        guarded = DisclosureGuardedTurnAssembler052(runtime, registry)
+        prepared = guarded.prepare(disposition=disposition, voice=ActorVoice051(),
+            relationship=relationship, disclosure_requests={clause.candidate_id: request})
+        sink_entered = Event(); release_sink = Event()
+        commit_started = Event(); commit_done = Event()
+        emitted = []; commit_results = []
+        def sink(text):
+            sink_entered.set()
+            if not release_sink.wait(5):
+                raise TimeoutError("release sink timeout")
+            emitted.append(text)
+        def do_emit():
+            result = guarded.emit(prepared, emission_time=NOW, sink=sink)
+            self.assertTrue(result[0], result[1])
+        def do_commit():
+            commit_started.set()
+            result = runtime.commit(WorldTransaction(
+                transaction_id="concurrent-world-change",
+                idempotency_key="concurrent-world-change",
+                world_id=runtime.world_id, actor_id="npc-host",
+                expected_version=runtime.version,
+                operations=({"entity_id": "guest", "attribute": "mood", "value": "new"},),
+                authority_verified=True, preconditions_met=True,
+            ))
+            commit_results.append(result)
+            commit_done.set()
+        emitter = Thread(target=do_emit); emitter.start()
+        self.assertTrue(sink_entered.wait(5))
+        committer = Thread(target=do_commit); committer.start()
+        self.assertTrue(commit_started.wait(5))
+        self.assertFalse(commit_done.wait(.2))
+        release_sink.set()
+        emitter.join(5); committer.join(5)
+        self.assertFalse(emitter.is_alive()); self.assertFalse(committer.is_alive())
+        self.assertEqual(emitted, [prepared.turn.text])
+        self.assertEqual(commit_results[0].status, CommitStatus.COMMITTED)
+        self.assertEqual(runtime.version, 1)
         self.assertEqual(runtime.verify_ledger(), (True, ()))
 
 if __name__ == "__main__": unittest.main(verbosity=2)
