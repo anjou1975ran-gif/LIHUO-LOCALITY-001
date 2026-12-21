@@ -169,6 +169,68 @@ class Native051DisclosureIntegrationTests(unittest.TestCase):
         self.assertNotIn(clause.source_text, prepared.turn.text)
         self.assertIn(clause.candidate_id, prepared.held_for_disclosure)
 
+
+    def test_14_two_npcs_disclose_only_their_own_group_authorized_information(self):
+        runtime = RuntimeStub()
+        runtime.state["npc-second"] = {}
+        audience = frozenset({"npc-host", "npc-second", "guest"})
+        recipients_a = frozenset({"npc-second", "guest"})
+        recipients_b = frozenset({"npc-host", "guest"})
+        scene = Scene("shared-banquet", SceneScope.PUBLIC_TABLE, audience,
+                      "social_exchange", runtime.world_id)
+        def build(actor, item_id, source_id, secret, recipients):
+            item = Intelligence(item_id, "guest", actor, source_id, secret,
+                                Sensitivity.PERSONAL, True)
+            request = DisclosureRequest(actor, scene, item, recipients, NOW)
+            grant = DisclosureGrant(
+                "grant-" + actor, "consent-" + actor, True, item_id, source_id,
+                runtime.world_id, scene.scene_id, frozenset({actor}),
+                frozenset({actor}), recipients, scene.scope, scene.purpose,
+                NOW - timedelta(minutes=1), None, False, 1
+            )
+            clause = ClauseFixture("claim-" + actor, secret, "SUPPORTED_ACCEPTED",
+                                   ("evidence-" + actor,))
+            disposition = DispositionFixture(actor, "guest", "你剛才提到的事", (clause,))
+            relation = DirectedRelationshipContext051(actor, "guest", .8, .7, .7)
+            return request, grant, clause, disposition, relation
+        a = build("npc-host", "item-a", "source-a", "甲的私密情報", recipients_a)
+        b = build("npc-second", "item-b", "source-b", "乙的私密情報", recipients_b)
+        registry = GrantRegistry(); registry.register(a[1]); registry.register(b[1])
+        guarded = DisclosureGuardedTurnAssembler052(runtime, registry)
+        turn_a = guarded.prepare(disposition=a[3], voice=ActorVoice051(),
+            relationship=a[4], disclosure_requests={a[2].candidate_id: a[0]})
+        turn_b = guarded.prepare(disposition=b[3], voice=ActorVoice051(),
+            relationship=b[4], disclosure_requests={b[2].candidate_id: b[0]})
+        self.assertIn("甲的私密情報", turn_a.turn.text)
+        self.assertNotIn("乙的私密情報", turn_a.turn.text)
+        self.assertIn("乙的私密情報", turn_b.turn.text)
+        self.assertNotIn("甲的私密情報", turn_b.turn.text)
+
+    def test_15_one_npcs_grant_cannot_be_replayed_by_another_npc(self):
+        runtime = RuntimeStub()
+        runtime.state["npc-second"] = {}
+        audience = frozenset({"npc-host", "npc-second", "guest"})
+        scene = Scene("shared-banquet", SceneScope.PUBLIC_TABLE, audience,
+                      "social_exchange", runtime.world_id)
+        recipients = frozenset({"npc-second", "guest"})
+        item = Intelligence("item-a", "guest", "npc-host", "source-a",
+                            "甲的私密情報", Sensitivity.PERSONAL, True)
+        request_a = DisclosureRequest("npc-host", scene, item, recipients, NOW)
+        grant_a = DisclosureGrant("grant-a", "consent-a", True, "item-a", "source-a",
+            runtime.world_id, scene.scene_id, frozenset({"npc-host"}),
+            frozenset({"npc-host"}), recipients, scene.scope, scene.purpose,
+            NOW - timedelta(minutes=1), None, False, 1)
+        clause_b = ClauseFixture("claim-b", "乙的私密情報", "SUPPORTED_ACCEPTED", ("evidence-b",))
+        disposition_b = DispositionFixture("npc-second", "guest", "你剛才提到的事", (clause_b,))
+        relation_b = DirectedRelationshipContext051("npc-second", "guest", .8, .7, .7)
+        registry = GrantRegistry(); registry.register(grant_a)
+        prepared = DisclosureGuardedTurnAssembler052(runtime, registry).prepare(
+            disposition=disposition_b, voice=ActorVoice051(), relationship=relation_b,
+            disclosure_requests={clause_b.candidate_id: request_a})
+        self.assertNotIn("乙的私密情報", prepared.turn.text)
+        self.assertIn(clause_b.candidate_id, prepared.held_for_disclosure)
+
+
     def test_13_scene_audience_must_exist_in_runtime(self):
         runtime, disposition, relationship, clause = setup_turn()
         request, grant = make_request_and_grant(disposition, clause)
