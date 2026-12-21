@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 11 TESTS PASS / NOT DEPLOYED
 
 ## 目標
 
@@ -18,9 +18,20 @@
 - 未授權、前置條件不成立、世界版本過期均 HOLD，Runtime 不變。
 - 接受、拒絕、忽略、反提案均由獨立 RecipientResponse 表達，經授權後記錄為兩筆 Runtime 事件。
 
-## 驗證
+## 驗證結果
 
-預定 compileall、11 項單元測試與 clean-process walkthrough。Runner 完成前不宣稱 PASS。
+- GitHub Actions：[Run 50895517001](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50895517001) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：11/11 PASS。
+- Clean-process walkthrough：PASS。
+- Staging：Runtime version unchanged。
+- Recipient DECLINE：仍提交兩筆分離事件，Runtime version 由 2 變為 4。
+- Authority missing：HOLD，0 event，Runtime version 維持 2。
+- Ledger verification：PASS。
+- SAVE：NONE；MAIN modification：NONE；deployment：NONE。
+
+第一輪 Runner 找出 HOLD 結果資料欄位與測試夾具假設錯誤，依實際資料結構修正後重新通過；未弱化 HOLD 條件。
 
 ## 限制
 
