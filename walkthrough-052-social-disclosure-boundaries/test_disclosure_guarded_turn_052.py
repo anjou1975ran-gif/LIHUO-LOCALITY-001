@@ -1,7 +1,6 @@
 import unittest
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
-from types import SimpleNamespace
 
 from actor_perspective_turn_assembly_051 import ActorVoice051, DirectedRelationshipContext051
 from social_disclosure_052 import Scene, SceneScope, Sensitivity, Intelligence, DisclosureGrant, DisclosureRequest
@@ -35,14 +34,9 @@ class RuntimeStub:
 
 def setup_turn():
     runtime = RuntimeStub()
-    accepted = SimpleNamespace(candidate_id="accepted-1", source_text="客人甲的私人資訊",
-        status="SUPPORTED_ACCEPTED", accepted_source_ids=("evidence-1",),
-        hold_reason=None, clarification_prompt=None)
-    held = SimpleNamespace(candidate_id="held-1", source_text="可能答應介紹朋友",
-        status="HOLD_FOR_CLARIFICATION", accepted_source_ids=(),
-        hold_reason="MODALITY_AMBIGUOUS", clarification_prompt="請再確認")
-    disposition = SimpleNamespace(actor_id="npc-host", counterpart_id="guest",
-        original_utterance="你剛才提到的事", clauses=(accepted, held))
+    accepted = ClauseFixture("accepted-1", "客人甲的私人資訊", "SUPPORTED_ACCEPTED", ("evidence-1",))
+    held = ClauseFixture("held-1", "可能答應介紹朋友", "HOLD_FOR_CLARIFICATION", (), "MODALITY_AMBIGUOUS", "請再確認")
+    disposition = DispositionFixture("npc-host", "guest", "你剛才提到的事", (accepted, held))
     relationship = DirectedRelationshipContext051("npc-host", "guest", .8, .75, .7, "relation-revision-1")
     return runtime, disposition, relationship, accepted
 
