@@ -1,0 +1,25 @@
+name: Walkthrough 043 - Relationship Consequence
+on:
+  push:
+    branches: ["node505/walkthrough-043-relationship-consequence"]
+    paths:
+      - "1111/game_room_v040/relationship_consequence_043.py"
+      - "1111/game_room_v040/test_relationship_consequence_043.py"
+      - "1111/game_room_v040/run_relationship_consequence_043.py"
+      - ".github/workflows/walkthrough-043-relationship-consequence.yml"
+permissions:
+  contents: read
+jobs:
+  isolated-relationship-consequence:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m compileall -q 1111/game_room_v040
+      - run: python -m unittest -v test_relationship_consequence_043
+        working-directory: 1111/game_room_v040
+      - run: python run_relationship_consequence_043.py
+        working-directory: 1111/game_room_v040
