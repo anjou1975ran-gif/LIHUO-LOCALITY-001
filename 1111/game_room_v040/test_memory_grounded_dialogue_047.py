@@ -49,7 +49,7 @@ class MemoryGroundedDialogue047Tests(unittest.TestCase):
     def test_low_confidence_memory_is_qualified(self):
         runtime,aftermath,memory,obs,dialogue=self.setup_dialogue()
         packet=dialogue.build_packet(actor_id="player",counterpart_id="npc-host",
-            min_confidence=.0)
+            context_keywords=("relationship","estimate"),min_confidence=.0)
         # Relationship interpretations are deliberately below the 0.75 threshold.
         low=next(x for x in packet.claims if x.confidence<.75)
         self.assertIn(low.uncertainty_label,packet.reply_seed)
