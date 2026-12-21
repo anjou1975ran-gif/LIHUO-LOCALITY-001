@@ -99,6 +99,27 @@ class CharacterKnowledgeLedger:
                 raise KnowledgeError("DUPLICATE_AUTHORIZED_RELAY")
             self._policies[policy.source_event_id] = policy
 
+    def can_access_source(self, actor_id: str, source_event_id: str) -> bool:
+        """Return whether this actor may directly observe this event source."""
+        if actor_id not in self._runtime.state:
+            raise KnowledgeError("CHARACTER_NOT_IN_WORLD")
+        if source_event_id not in self._event_by_id:
+            raise KnowledgeError("SOURCE_EVENT_NOT_IN_WORLD_LEDGER")
+        policy = self._policies.get(source_event_id)
+        if policy is None:
+            raise KnowledgeError("SOURCE_POLICY_MISSING")
+        return (
+            policy.visibility is Visibility.PUBLIC
+            or actor_id in policy.authorized_observers
+        )
+
+    def source_event(self, source_event_id: str):
+        """Return the immutable World Runtime event used as source evidence."""
+        event = self._event_by_id.get(source_event_id)
+        if event is None:
+            raise KnowledgeError("SOURCE_EVENT_NOT_IN_WORLD_LEDGER")
+        return event
+
     def observe(
         self, actor_id: str, source_event_id: str, fact_id: str, claim: str
     ) -> KnowledgeObservation:
