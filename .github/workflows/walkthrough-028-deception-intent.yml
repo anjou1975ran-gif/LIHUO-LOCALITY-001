@@ -1,0 +1,34 @@
+name: Walkthrough 028 - Deception Intent
+
+on:
+  push:
+    branches:
+      - "node505/walkthrough-028-deception-intent"
+    paths:
+      - "1111/game_room_v040/character_knowledge.py"
+      - "1111/game_room_v040/deception_intent.py"
+      - "1111/game_room_v040/test_character_knowledge.py"
+      - "1111/game_room_v040/test_deception_intent.py"
+      - "1111/game_room_v040/run_deception_intent_028.py"
+      - ".github/workflows/walkthrough-028-deception-intent.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-deception-intent:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile source and tests
+        run: python -m compileall -q 1111/game_room_v040
+      - name: Run deception intent tests
+        working-directory: 1111/game_room_v040
+        run: python -m unittest -v test_deception_intent
+      - name: Run clean-process walkthrough
+        working-directory: 1111/game_room_v040
+        run: python run_deception_intent_028.py
