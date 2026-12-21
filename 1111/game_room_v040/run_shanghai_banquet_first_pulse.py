@@ -218,12 +218,205 @@ assert host_bridge.accepted_for_runtime, host_bridge.reasons
 second = runtime.commit(host_bridge.transaction)
 assert second.status is CommitStatus.COMMITTED
 
+# Third Pulse: host introduces the player and offers a seat, but does not
+# silently assign it before the player accepts.
+offer_context = DAILFieldContext(
+    world_id=WORLD_ID,
+    world_scope="same banquet room; host controls introductions and may offer a seat",
+    relation_facts=relations,
+    state_facts=(
+        "player-is-waiting-near-host",
+        "host-has-asked-player-to-wait",
+        "senior-guest-and-young-partner-are-seated",
+        "companion-remains-in-service-area-observing",
+    ),
+    unknowns=unknowns + ("player-seat-preference-unknown",),
+    owners=owners,
+    constraints=(),
+)
+offer_path = PathCandidate(
+    path_id="host-introduces-player-and-offers-seat",
+    actor_id="npc-host",
+    intent="introduce the guest and offer an available seat near the host",
+    relevance=4, actor_drive=4, relation_weight=4,
+    world_pressure=3, explicit_priority=1,
+)
+offer_alternatives = [
+    offer_path,
+    PathCandidate(
+        path_id="host-assigns-seat-without-acceptance",
+        actor_id="npc-host",
+        intent="assign a seat without waiting for the guest's response",
+        prerequisites_met=False,
+        relevance=2, actor_drive=2, relation_weight=1,
+        world_pressure=1, explicit_priority=0,
+    ),
+    PathCandidate(
+        path_id="host-starts-business-negotiation-now",
+        actor_id="npc-host",
+        intent="start commercial negotiation before the guest is seated",
+        prerequisites_met=False,
+        relevance=2, actor_drive=2, relation_weight=1,
+        world_pressure=2, explicit_priority=0,
+    ),
+]
+offer_grounding = review_path_grounding(offer_path, offer_context)
+assert offer_grounding.status.value == "GROUNDED"
+assert offer_grounding.actor_id == "npc-host"
+offer_pulse = run_attention_pulse(
+    "banquet-host-pulse-002", offer_alternatives, offer_context.constraints
+)
+assert offer_pulse.selected_path_id == offer_path.path_id
+offer_contract = ExecutionContract(
+    contract_id="banquet-contract-host-002",
+    path_id=offer_path.path_id,
+    actor_id="npc-host",
+    action_type="introduce-and-offer-seat",
+    owner_id="banquet-host",
+    executor_id="npc-host",
+    capability="social-hosting",
+    authority_grant_id="grant-host-introduction",
+    approver_id=None,
+    required_approver=False,
+    world_id=WORLD_ID,
+    preconditions=("player-waiting", "seat-offer-available"),
+    preconditions_met=True,
+    idempotency_key="banquet-host-offer-seat-001",
+)
+offer_grant = AuthorityGrant(
+    "grant-host-introduction", "npc-host", "introduce-and-offer-seat",
+    WORLD_ID, True, "scenario-host-role-fixture",
+)
+offer_gate = evaluate_execution_contract(
+    offer_pulse, offer_grounding, offer_contract, [offer_grant],
+    available_capabilities={"npc-host": ("social-hosting",)},
+)
+assert offer_gate.status.value == "READY_FOR_RUNTIME", offer_gate.reasons
+offer_bridge = prepare_world_transaction(
+    offer_gate, offer_contract, expected_world_version=runtime.version,
+    operations=(
+        {
+            "entity_id": "npc-host", "attribute": "current_action",
+            "event_type": "HOST_INTRODUCES_PLAYER_AND_OFFERS_SEAT",
+            "value": "offers-seat-04-near-host",
+        },
+        {
+            "entity_id": "player", "attribute": "seat_offer",
+            "event_type": "SEAT_OFFERED_TO_PLAYER",
+            "value": "seat-04-near-host",
+        },
+    ),
+)
+assert offer_bridge.accepted_for_runtime
+third = runtime.commit(offer_bridge.transaction)
+assert third.status is CommitStatus.COMMITTED
+
+# Fourth Pulse: the companion/hostess retains her own decision rights.
+companion_context = DAILFieldContext(
+    world_id=WORLD_ID,
+    world_scope="same banquet room; companion is an independent adult participant",
+    relation_facts=relations,
+    state_facts=(
+        "host-has-offered-player-seat-04",
+        "player-has-not-accepted-seat-offer",
+        "companion-is-at-service-area-observation-position",
+        "companion-controls-her-own-work-position",
+    ),
+    unknowns=unknowns + (
+        "companion-preferred-seat-unknown",
+        "companion-private-client-relations-unknown",
+    ),
+    owners=owners,
+    constraints=(),
+)
+companion_path = PathCandidate(
+    path_id="companion-maintains-service-position",
+    actor_id="npc-companion",
+    intent="continue observing the room from her current work position",
+    relevance=3, actor_drive=4, relation_weight=3,
+    world_pressure=2, explicit_priority=1,
+)
+companion_alternatives = [
+    companion_path,
+    PathCandidate(
+        path_id="companion-sits-next-to-player",
+        actor_id="npc-companion",
+        intent="take the offered player's adjacent seat without invitation",
+        prerequisites_met=False,
+        relevance=2, actor_drive=1, relation_weight=1,
+        world_pressure=1, explicit_priority=0,
+    ),
+    PathCandidate(
+        path_id="companion-joins-young-partner",
+        actor_id="npc-companion",
+        intent="join another guest without an established invitation",
+        prerequisites_met=False,
+        relevance=2, actor_drive=2, relation_weight=1,
+        world_pressure=1, explicit_priority=0,
+    ),
+    PathCandidate(
+        path_id="companion-leaves-room",
+        actor_id="npc-companion",
+        intent="leave the room before her work is complete",
+        prerequisites_met=False,
+        relevance=1, actor_drive=1, relation_weight=0,
+        world_pressure=0, explicit_priority=0,
+    ),
+]
+companion_grounding = review_path_grounding(companion_path, companion_context)
+assert companion_grounding.status.value == "GROUNDED"
+assert companion_grounding.actor_id == "npc-companion"
+companion_pulse = run_attention_pulse(
+    "banquet-companion-pulse-001",
+    companion_alternatives,
+    companion_context.constraints,
+)
+assert companion_pulse.selected_path_id == companion_path.path_id
+companion_contract = ExecutionContract(
+    contract_id="banquet-contract-companion-001",
+    path_id=companion_path.path_id,
+    actor_id="npc-companion",
+    action_type="maintain-service-position",
+    owner_id="npc-companion",
+    executor_id="npc-companion",
+    capability="self-directed-position",
+    authority_grant_id="grant-companion-position",
+    approver_id=None,
+    required_approver=False,
+    world_id=WORLD_ID,
+    preconditions=("companion-at-service-area", "work-not-complete"),
+    preconditions_met=True,
+    idempotency_key="banquet-companion-position-001",
+)
+companion_grant = AuthorityGrant(
+    "grant-companion-position", "npc-companion", "maintain-service-position",
+    WORLD_ID, True, "scenario-companion-role-fixture",
+)
+companion_gate = evaluate_execution_contract(
+    companion_pulse, companion_grounding, companion_contract, [companion_grant],
+    available_capabilities={"npc-companion": ("self-directed-position",)},
+)
+assert companion_gate.status.value == "READY_FOR_RUNTIME", companion_gate.reasons
+companion_bridge = prepare_world_transaction(
+    companion_gate, companion_contract, expected_world_version=runtime.version,
+    operations=({
+        "entity_id": "npc-companion", "attribute": "current_activity",
+        "event_type": "COMPANION_MAINTAINS_OWN_POSITION",
+        "value": "continues-observing-from-service-area",
+    },),
+)
+assert companion_bridge.accepted_for_runtime
+fourth = runtime.commit(companion_bridge.transaction)
+assert fourth.status is CommitStatus.COMMITTED
+
 assert runtime.state["player"]["position"] == "waiting-near-host"
 assert runtime.state["npc-host"]["current_action"] == "arrange-introductions-before-seating"
 assert runtime.state["npc-companion"]["current_activity"] == "observing-room"
 assert "seat_id" not in runtime.state["player"]
-assert runtime.version == 2
-assert len(runtime.events) == 2
+assert runtime.version == 4
+assert len(runtime.events) == 6
+assert runtime.state["player"]["seat_offer"] == "seat-04-near-host"
+assert runtime.state["npc-companion"]["current_activity"] == "continues-observing-from-service-area"
 assert runtime.verify_ledger()[0]
 
 print(json.dumps({
@@ -240,6 +433,10 @@ print(json.dumps({
     "bridge_acceptances": [player_bridge.accepted_for_runtime, host_bridge.accepted_for_runtime],
     "runtime_version": runtime.version,
     "event_count": len(runtime.events),
+    "seat_offer": runtime.state["player"]["seat_offer"],
+    "companion_position": runtime.state["npc-companion"]["current_activity"],
+    "companion_path": companion_pulse.selected_path_id,
+    "offer_path": offer_pulse.selected_path_id,
     "unknowns_preserved": (
         "companion-preferred-seat-unknown" in player_grounding.preserved_unknowns
         and "commercial-bottom-line-unknown" in host_grounding.preserved_unknowns
