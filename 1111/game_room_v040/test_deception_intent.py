@@ -99,8 +99,6 @@ class DeceptionIntentTests(unittest.TestCase):
             result = ledger.assess(
                 assessor_id="player", assessment_id=f"assessment-{signal.value}",
                 statement_id=statement.statement_id,
-                contradiction_observation_ids=(player_obs.observation_id,),
-                speaker_knowledge_observation_ids=(speaker_obs.observation_id,),
                 intent_signal=signal,
                 intent_evidence_observation_ids=(player_obs.observation_id,),
                 rationale="Record the alternative explanation as a signal.",
