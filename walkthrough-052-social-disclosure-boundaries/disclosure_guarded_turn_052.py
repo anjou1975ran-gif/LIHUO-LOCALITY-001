@@ -12,6 +12,7 @@ from typing import Callable, Mapping, Tuple
 from actor_perspective_turn_assembly_051 import ActorPerspectiveTurnAssembler051
 from grant_registry_052 import GrantRegistry
 from social_disclosure_052 import Decision, DisclosureRequest
+from disposition_contract_050_bridge import validate_disposition_for_051
 
 
 @dataclass(frozen=True)
@@ -33,6 +34,9 @@ class DisclosureGuardedTurnAssembler052:
 
     def prepare(self, *, disposition, voice, relationship,
                 disclosure_requests: Mapping[str, DisclosureRequest]) -> PreparedTurn052:
+        contract_errors = validate_disposition_for_051(disposition)
+        if contract_errors:
+            raise ValueError("050_TO_051_DISPOSITION_CONTRACT_INVALID:" + "|".join(contract_errors))
         before_version = self.runtime.version
         before_hash = self.runtime.state_hash
         safe_clauses = []
