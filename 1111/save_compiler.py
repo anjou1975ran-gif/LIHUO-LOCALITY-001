@@ -95,6 +95,9 @@ def compile_save(
     if not request.source_refs:
         return CompileResult(CompileStatus.HOLD, None,
                              ("NO_AUTHORITATIVE_SOURCE_REFS",), None)
+    if len(set(request.source_refs)) != len(request.source_refs):
+        return CompileResult(CompileStatus.REJECTED, None,
+                             ("DUPLICATE_SOURCE_REFS",), None)
 
     by_ref = {record.ref: record for record in evidence_records}
     missing = [ref for ref in request.source_refs if ref not in by_ref]
@@ -111,6 +114,19 @@ def compile_save(
         return CompileResult(CompileStatus.HOLD, None, tuple(reasons), None)
 
     records = [by_ref[ref] for ref in request.source_refs]
+    selected_refs = set(request.source_refs)
+    invalidated_selected = sorted({
+        invalidated_ref
+        for record in records
+        for invalidated_ref in record.invalidated_refs
+        if invalidated_ref in selected_refs
+    })
+    if invalidated_selected:
+        return CompileResult(
+            CompileStatus.REJECTED, None,
+            tuple(f"SOURCE_INVALIDATED_BY_SELECTED_EVIDENCE:{ref}"
+                  for ref in invalidated_selected), None
+        )
     for record in records:
         if not record.valid:
             reasons.append(f"SOURCE_NOT_VALID:{record.ref}")
@@ -212,10 +228,16 @@ def compile_save(
         if not request.explicit_authorization:
             return CompileResult(CompileStatus.HOLD, None,
                                  ("CORRECTION_AUTHORIZATION_REQUIRED",), None)
+        invalidated_refs = sorted({
+            ref for record in records for ref in record.invalidated_refs
+        })
+        if not invalidated_refs:
+            return CompileResult(CompileStatus.HOLD, None,
+                                 ("CORRECTION_INVALIDATION_TARGET_REQUIRED",), None)
         artifact = {
             **common,
             "record_type": "CORRECTION_AND_INVALIDATION_RECORD",
-            "invalidated_source_refs": [],
+            "invalidated_source_refs": invalidated_refs,
             "predecessor_refs": list(request.source_refs),
             "rebuild_required": True,
         }
