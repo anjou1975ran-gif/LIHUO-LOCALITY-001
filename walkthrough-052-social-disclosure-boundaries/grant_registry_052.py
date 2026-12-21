@@ -15,6 +15,8 @@ class GrantRegistry:
 
     def register(self, grant: DisclosureGrant) -> None:
         with self._lock:
+            if not isinstance(grant, DisclosureGrant):
+                raise ValueError("grant must be a DisclosureGrant record")
             if not grant.grant_id or isinstance(grant.version, bool) or not isinstance(grant.version, int) or grant.version < 1:
                 raise ValueError("grant identity and positive integer version are required")
             old = self._current.get(grant.grant_id)
