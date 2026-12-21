@@ -1,0 +1,25 @@
+name: Walkthrough 052 - Social Disclosure Policy
+on:
+  push:
+    branches: ["node505/walkthrough-052-social-disclosure-policy"]
+    paths:
+      - "1111/game_room_v040/social_disclosure_policy_052.py"
+      - "1111/game_room_v040/test_social_disclosure_policy_052.py"
+      - "1111/game_room_v040/run_social_disclosure_policy_052.py"
+      - ".github/workflows/walkthrough-052-social-disclosure-policy.yml"
+permissions:
+  contents: read
+jobs:
+  isolated-social-disclosure-policy:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m compileall -q 1111/game_room_v040
+      - run: python -m unittest -v test_social_disclosure_policy_052
+        working-directory: 1111/game_room_v040
+      - run: python run_social_disclosure_policy_052.py
+        working-directory: 1111/game_room_v040
