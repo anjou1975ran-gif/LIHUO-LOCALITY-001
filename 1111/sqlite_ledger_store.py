@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass
 from enum import Enum
 import hashlib
 import json
+import os
 import sqlite3
 from typing import Any, Mapping, Sequence
 
@@ -297,6 +298,148 @@ class SQLiteLedgerStore:
                 for row in idempotency
             ],
         }
+
+
+
+    @staticmethod
+    def _backup_manifest_for(ledger: Mapping[str, Any], schema_version: int) -> dict[str, Any]:
+        events = ledger["events"]
+        index = [
+            {
+                "key": item["key"],
+                "transaction_id": item["transaction_id"],
+                "event_ids": list(item["event_ids"]),
+            }
+            for item in ledger["idempotency"]
+        ]
+        manifest = {
+            "format": "LIHUO_SQLITE_BACKUP_V1",
+            "schema_version": schema_version,
+            "world_id": ledger["world_id"],
+            "event_count": len(events),
+            "terminal_event_hash": (
+                events[-1]["event_hash"]
+                if events else _digest({
+                    "world_id": ledger["world_id"],
+                    "initial_state": ledger["initial_state"],
+                })
+            ),
+            "initial_state_sha256": _digest(ledger["initial_state"]),
+            "idempotency_index_sha256": _digest(index),
+        }
+        manifest["manifest_sha256"] = _digest(manifest)
+        return manifest
+
+    def create_backup(
+        self, destination_path: str, world_id: str
+    ) -> tuple[bool, Mapping[str, Any] | None, tuple[str, ...]]:
+        """Create a consistent SQLite snapshot with an integrity manifest."""
+        if not destination_path.strip():
+            return False, None, ("BACKUP_PATH_REQUIRED",)
+        if os.path.abspath(destination_path) == os.path.abspath(self.database_path):
+            return False, None, ("BACKUP_PATH_EQUALS_SOURCE",)
+        if os.path.exists(destination_path):
+            return False, None, ("BACKUP_DESTINATION_ALREADY_EXISTS",)
+        ok, _projection, errors = self.verify_and_replay(world_id)
+        if not ok:
+            return False, None, tuple(
+                f"SOURCE_LEDGER_INVALID:{error}" for error in errors
+            )
+        ledger = self.load_ledger(world_id)
+        if ledger is None:
+            return False, None, ("WORLD_NOT_FOUND",)
+        with self._connect() as source:
+            version_row = source.execute(
+                "SELECT value FROM schema_meta WHERE key='schema_version'"
+            ).fetchone()
+            if version_row is None:
+                return False, None, ("SCHEMA_VERSION_MISSING",)
+            manifest = self._backup_manifest_for(ledger, int(version_row[0]))
+            try:
+                with sqlite3.connect(destination_path) as target:
+                    source.backup(target)
+                    target.execute("""
+                        CREATE TABLE IF NOT EXISTS backup_manifest (
+                            world_id TEXT PRIMARY KEY,
+                            manifest_json TEXT NOT NULL
+                        )
+                    """)
+                    target.execute(
+                        "INSERT INTO backup_manifest(world_id, manifest_json) VALUES (?, ?)",
+                        (world_id, _canonical(manifest)),
+                    )
+            except Exception:
+                if os.path.exists(destination_path):
+                    os.remove(destination_path)
+                raise
+        return True, manifest, ()
+
+    @classmethod
+    def restore_backup(
+        cls,
+        backup_path: str,
+        destination_path: str,
+        expected_world_id: str,
+    ) -> tuple["SQLiteLedgerStore | None", tuple[str, ...]]:
+        """Verify manifest and ledger before copying a backup into a new store."""
+        if not backup_path.strip() or not destination_path.strip():
+            return None, ("BACKUP_AND_DESTINATION_PATH_REQUIRED",)
+        if not expected_world_id.strip():
+            return None, ("EXPECTED_WORLD_ID_REQUIRED",)
+        if os.path.abspath(backup_path) == os.path.abspath(destination_path):
+            return None, ("RESTORE_PATH_EQUALS_BACKUP",)
+        if os.path.exists(destination_path):
+            return None, ("RESTORE_DESTINATION_ALREADY_EXISTS",)
+        try:
+            with sqlite3.connect(backup_path) as backup:
+                row = backup.execute(
+                    "SELECT manifest_json FROM backup_manifest WHERE world_id=?",
+                    (expected_world_id,),
+                ).fetchone()
+                if row is None:
+                    return None, ("BACKUP_MANIFEST_NOT_FOUND",)
+                manifest = json.loads(row[0])
+            recorded_digest = manifest.pop("manifest_sha256", None)
+            if recorded_digest != _digest(manifest):
+                return None, ("BACKUP_MANIFEST_HASH_MISMATCH",)
+            manifest["manifest_sha256"] = recorded_digest
+            if manifest.get("format") != "LIHUO_SQLITE_BACKUP_V1":
+                return None, ("BACKUP_FORMAT_UNSUPPORTED",)
+            if manifest.get("world_id") != expected_world_id:
+                return None, ("BACKUP_WORLD_MISMATCH",)
+            if manifest.get("schema_version") != cls.SCHEMA_VERSION:
+                return None, ("BACKUP_SCHEMA_VERSION_UNSUPPORTED",)
+
+            verifier = cls(backup_path)
+            ok, _projection, errors = verifier.verify_and_replay(expected_world_id)
+            if not ok:
+                return None, tuple(f"BACKUP_LEDGER_INVALID:{error}" for error in errors)
+            ledger = verifier.load_ledger(expected_world_id)
+            if ledger is None:
+                return None, ("BACKUP_WORLD_NOT_FOUND",)
+            expected_manifest = cls._backup_manifest_for(
+                ledger, cls.SCHEMA_VERSION
+            )
+            if manifest != expected_manifest:
+                return None, ("BACKUP_MANIFEST_CONTENT_MISMATCH",)
+
+            with sqlite3.connect(backup_path) as source:
+                with sqlite3.connect(destination_path) as target:
+                    source.backup(target)
+            restored = cls(destination_path)
+            restored_ok, _projection, restored_errors = restored.verify_and_replay(
+                expected_world_id
+            )
+            if not restored_ok:
+                os.remove(destination_path)
+                return None, tuple(
+                    f"RESTORED_LEDGER_INVALID:{error}" for error in restored_errors
+                )
+            return restored, ()
+        except (sqlite3.DatabaseError, OSError, ValueError, TypeError, KeyError) as exc:
+            if os.path.exists(destination_path):
+                os.remove(destination_path)
+            return None, ("BACKUP_RESTORE_FAILED:" + type(exc).__name__,)
 
     def verify_and_replay(self, world_id: str) -> tuple[bool, Mapping[str, Any] | None, tuple[str, ...]]:
         ledger = self.load_ledger(world_id)
