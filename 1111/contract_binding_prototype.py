@@ -110,6 +110,8 @@ class InProcessBoundBridge:
             reasons.append("GATE_RECEIPT_PROVENANCE_INVALID")
         if receipt.status != "READY":
             reasons.append("GATE_RECEIPT_NOT_READY")
+        if receipt.path_id != contract.get("path_id"):
+            reasons.append("PATH_ID_MISMATCH")
         if receipt.contract_digest != contract_digest:
             reasons.append("CONTRACT_DIGEST_MISMATCH")
         if receipt.operations_digest != operations_digest:
