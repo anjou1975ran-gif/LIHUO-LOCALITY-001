@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 9 TESTS PASS / NOT DEPLOYED
 
 ## 目標
 
@@ -19,9 +19,19 @@
 - Rumor 本身不能作為關係變化證據。
 - 不修改 World Runtime。
 
-## 驗證
+## 驗證結果
 
-預定 compileall、9 項單元測試與 clean-process walkthrough。Runner 完成前不宣稱 PASS。
+- GitHub Actions：[Run 50897274051](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50897274051) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：9/9 PASS。
+- Clean-process walkthrough：PASS。
+- Actor-owned observation supports relationship revision.
+- Rumor alone rejected as relationship evidence.
+- Relationship revision 1：trust 0.47 from baseline 0.50 with explicit uncertainty.
+- Runtime ledger remains valid; no SAVE／MAIN modification／deployment。
+
+另將 belief revision ledger 的 actor-owned rumor IDs 暴露為唯讀 accessor，供下游來源驗證使用。
 
 ## 限制
 
