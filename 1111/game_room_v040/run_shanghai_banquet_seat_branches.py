@@ -9,6 +9,7 @@ from attention_runtime import PathCandidate, run_attention_pulse
 from dail_adapter import DAILFieldContext, review_path_grounding
 from ranace_executor import AuthorityGrant, ExecutionContract, evaluate_execution_contract
 from runtime_bridge import prepare_world_transaction
+from seat_allocation import SeatAllocationInvariant
 from world_runtime import CommitStatus, WorldRuntime
 
 
@@ -30,6 +31,7 @@ INITIAL = {
         "seat_id": "none",
     },
     "seat-04-near-host": {
+        "kind": "seat",
         "status": "offered",
         "offered_to": "player",
         "occupied_by": "none",
@@ -66,7 +68,7 @@ def player_context(choice):
 
 
 def player_branch(choice):
-    runtime = WorldRuntime(WORLD + "-" + choice, INITIAL)
+    runtime = WorldRuntime(WORLD + "-" + choice, INITIAL, invariants=(SeatAllocationInvariant(),))
     action = "accept-seat-offer" if choice == "accept" else "decline-seat-offer"
     path = PathCandidate(
         path_id="player-" + action,
@@ -118,6 +120,8 @@ def player_branch(choice):
              "event_type": "SEAT_OCCUPIED", "value": "occupied"},
             {"entity_id": "seat-04-near-host", "attribute": "occupied_by",
              "event_type": "SEAT_OCCUPANT_SET", "value": "player"},
+            {"entity_id": "seat-04-near-host", "attribute": "offered_to",
+             "event_type": "SEAT_OFFER_CLOSED", "value": "none"},
         )
     else:
         operations = (
@@ -149,7 +153,7 @@ assert declined.state["seat-04-near-host"]["status"] == "available"
 assert declined.state["seat-04-near-host"]["offered_to"] == "none"
 
 # Characterization: current generic WorldRuntime has no seat uniqueness invariant.
-collision = WorldRuntime(WORLD + "-collision", accepted.state)
+collision = WorldRuntime(WORLD + "-collision", accepted.state, invariants=(SeatAllocationInvariant(),))
 collision_tx = __import__("world_runtime").WorldTransaction(
     transaction_id="companion-claims-player-seat",
     idempotency_key="companion-seat-collision-001",
@@ -167,10 +171,11 @@ collision_tx = __import__("world_runtime").WorldTransaction(
 )
 collision_result = collision.commit(collision_tx)
 collision_allowed = collision_result.status is CommitStatus.COMMITTED
-assert collision_allowed
+assert not collision_allowed
+assert "SEAT_DOUBLE_ASSIGNED" in collision_result.reasons
 assert collision.state["player"]["seat_id"] == "seat-04-near-host"
-assert collision.state["npc-companion"]["seat_id"] == "seat-04-near-host"
-assert collision.state["seat-04-near-host"]["occupied_by"] == "npc-companion"
+assert "seat_id" not in collision.state["npc-companion"]
+assert collision.state["seat-04-near-host"]["occupied_by"] == "player"
 
 print(json.dumps({
     "accept_branch": {
@@ -187,6 +192,7 @@ print(json.dumps({
     },
     "seat_collision_characterization": {
         "runtime_commit_status": collision_result.status.value,
+        "runtime_reasons": collision_result.reasons,
         "duplicate_assignment_allowed": collision_allowed,
         "player_seat_id": collision.state["player"]["seat_id"],
         "companion_seat_id": collision.state["npc-companion"]["seat_id"],
