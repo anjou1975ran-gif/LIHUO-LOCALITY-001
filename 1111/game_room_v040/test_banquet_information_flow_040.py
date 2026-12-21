@@ -12,7 +12,7 @@ def setup_flow():
         "The host introduced the new guest to the room.",Visibility.PUBLIC,()),
       BanquetFact040("private-business-dispute",runtime.events[1].event_id,
         "The senior guest disclosed a business dispute to the host.",Visibility.PRIVATE,
-        ("npc-host","npc-senior-guest"),(("npc-host","player"))),
+        ("npc-host","npc-senior-guest"),(("npc-host","player"),)),
     )
     return runtime,BanquetInformationFlow040(runtime,facts)
 
