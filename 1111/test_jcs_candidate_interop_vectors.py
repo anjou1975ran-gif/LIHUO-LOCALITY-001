@@ -6,7 +6,7 @@ import unittest
 from contract_binding_prototype import canonical_digest
 
 
-# The test invokes the independent Node.js vector runner from the Python suite.
+# The test invokes the independent Node.js vector runner from the Python suite; Unicode key markers use actual code points.
 class JCSCandidateInteropVectorTests(unittest.TestCase):
     def test_node_reference_vectors_match_expected_jcs_candidate_outputs(self):
         node = shutil.which("node")
