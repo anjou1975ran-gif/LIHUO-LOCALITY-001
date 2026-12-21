@@ -4,7 +4,7 @@
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED PROVENANCE LAUNDERING / DIRECT-PERCEPTION CLAIM BINDING  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / BRANCH ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 16 REGRESSION TESTS PASS / BRANCH ISOLATED / NOT DEPLOYED
 
 ## 1｜發現
 
@@ -20,20 +20,21 @@ PerceptionLedger 原本對 DIRECT／PARTIAL 檢查來源事件可見性，但 DI
 - HEARSAY 新增 root_observation_id 與 relay_chain，保存原始觀察與完整轉述路徑。
 - HEARSAY 的 source_actor_id 改為原始來源人物，而非只記錄最近一跳轉述者。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 原有 perception regression tests；
-- 8 個 provenance laundering tests；
-- clean-process walkthrough；
-- rumor-as-direct 攻擊阻擋；
-- direct claim/source binding；
-- partial perception 保持不確定；
-- hearsay root 與 relay chain 保真；
-- Runtime／Knowledge 唯讀。
+- GitHub Actions：[Run 50882217134](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50882217134) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- 原有 perception regression tests：8/8 PASS。
+- 新增 provenance laundering tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- 將兩跳傳聞冒充 DIRECT perception：BLOCKED。
+- DIRECT 必須精確符合來源政策 canonical claim。
+- PARTIAL 保留主觀性及不確定標籤，不成為 canonical knowledge。
+- HEARSAY 保留 root observation 與完整 relay chain。
+- Runtime／Knowledge 帳本唯讀。
 
-MAIN 未修改；沒有正式 SAVE；沒有部署。
+首輪執行失敗原因是兩個舊測試仍把自由改述標成 DIRECT；已修正為 canonical claim，回歸與新增測試均通過。
 
 ## 4｜下一步
 
