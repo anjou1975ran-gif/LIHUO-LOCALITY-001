@@ -24,9 +24,11 @@ class ShanghaiBanquetFirstPulseWalkthroughTests(unittest.TestCase):  # exact MAI
             check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn('"runtime_version": 2', result.stdout)
+        self.assertIn('"runtime_version": 4', result.stdout)
         self.assertIn('"unknowns_preserved": true', result.stdout)
         self.assertIn('"grounding_actor_ids": ["player", "npc-host"]', result.stdout)
+        self.assertIn('"seat_offer": "seat-04-near-host"', result.stdout)
+        self.assertIn('"companion_position": "continues-observing-from-service-area"', result.stdout)
         self.assertIn('"player-self-select-seat": "DEFERRED"', result.stdout)
         self.assertIn('"host-assign-seat-immediately": "DEFERRED"', result.stdout)
         print(result.stdout.strip())
