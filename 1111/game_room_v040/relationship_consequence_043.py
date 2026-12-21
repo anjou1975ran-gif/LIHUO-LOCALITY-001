@@ -62,7 +62,7 @@ class RelationshipConsequenceLedger043:
             if self.beliefs is None:
                 raise RelationshipConsequenceError043("BELIEF_LEDGER_NOT_CONFIGURED")
             owned=False
-            for rumor_id in {x.rumor_id for x in self.beliefs._all_actor_rumor_keys(actor_id)}:
+            for rumor_id in self.beliefs.rumor_ids_for_actor(actor_id):
                 owned = owned or any(x.revision_id==basis_belief_revision_id
                                      for x in self.beliefs.history(actor_id,rumor_id))
             if not owned:
