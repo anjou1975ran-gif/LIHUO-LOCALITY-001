@@ -67,7 +67,13 @@ def _digest(value: Any) -> str:
 class WorldRuntime:
     """Deterministic state projection over an append-only event ledger."""
 
-    def __init__(self, world_id: str, initial_state: Mapping[str, Mapping[str, Any]] | None = None):
+    def __init__(
+        self,
+        world_id: str,
+        initial_state: Mapping[str, Mapping[str, Any]] | None = None,
+        *,
+        ledger_store: Any | None = None,
+    ):
         if not world_id.strip():
             raise ValueError("world_id is required")
         self.world_id = world_id
@@ -77,6 +83,17 @@ class WorldRuntime:
         self._events: list[WorldEvent] = []
         self._idempotency: dict[str, str] = {}
         self._transactions: dict[str, tuple[str, ...]] = {}
+        self._ledger_store = ledger_store
+        if self._ledger_store is not None:
+            initialized = self._ledger_store.initialize_world(
+                self.world_id, self._initial_state
+            )
+            if initialized.status.value not in ("APPENDED", "IDEMPOTENT_REPLAY"):
+                raise RuntimeError(
+                    "DURABLE_WORLD_INITIALIZATION_FAILED:"
+                    + ",".join(initialized.reasons)
+                )
+            self._restore_from_durable_store()
 
     @property
     def version(self) -> int:
@@ -102,6 +119,31 @@ class WorldRuntime:
         for event in self._events[:limit]:
             projection.setdefault(event.entity_id, {})[event.attribute] = event.value
         return projection
+
+    def _restore_from_durable_store(self) -> None:
+        """Verify and restore event, projection and idempotency indexes on startup."""
+        ok, _projection, errors = self._ledger_store.verify_and_replay(self.world_id)
+        if not ok:
+            raise RuntimeError("DURABLE_LEDGER_VERIFICATION_FAILED:" + ",".join(errors))
+        ledger = self._ledger_store.load_ledger(self.world_id)
+        if ledger is None:
+            raise RuntimeError("DURABLE_LEDGER_NOT_FOUND")
+        self._events = [WorldEvent(**event) for event in ledger["events"]]
+        event_ids_by_transaction: dict[str, list[str]] = {}
+        for event in self._events:
+            event_ids_by_transaction.setdefault(event.transaction_id, []).append(event.event_id)
+        for item in ledger["idempotency"]:
+            transaction_id = item["transaction_id"]
+            event_ids = tuple(item["event_ids"])
+            actual_ids = tuple(event_ids_by_transaction.get(transaction_id, ()))
+            if actual_ids != event_ids:
+                raise RuntimeError(
+                    "DURABLE_IDEMPOTENCY_INDEX_MISMATCH:" + transaction_id
+                )
+            self._idempotency[item["key"]] = transaction_id
+            self._transactions[transaction_id] = event_ids
+        if set(event_ids_by_transaction) != set(self._transactions):
+            raise RuntimeError("DURABLE_TRANSACTION_INDEX_INCOMPLETE")
 
     def commit(self, tx: WorldTransaction) -> CommitResult:
         if tx.world_id != self.world_id:
@@ -171,7 +213,28 @@ class WorldRuntime:
             pending.append(event)
             previous_hash = event_hash
 
-        # Atomic visibility: publish only after every event has been constructed.
+        # Durable append is the commit point. Never publish memory state first.
+        if self._ledger_store is not None:
+            try:
+                durable = self._ledger_store.append_batch(
+                    self.world_id, tx.expected_version, tx.transaction_id,
+                    tx.idempotency_key, tuple(pending),
+                )
+            except Exception as exc:
+                return self._result(
+                    CommitStatus.HOLD,
+                    ("DURABLE_APPEND_FAILED:" + type(exc).__name__,),
+                )
+            if durable.status.value != "APPENDED":
+                mapped = (
+                    CommitStatus.HOLD if durable.status.value == "HOLD"
+                    else CommitStatus.REJECTED
+                )
+                return self._result(
+                    mapped, durable.reasons or ("DURABLE_APPEND_NOT_CONFIRMED",)
+                )
+
+        # Publish only after durable append has succeeded.
         self._events.extend(pending)
         event_ids = tuple(e.event_id for e in pending)
         self._idempotency[tx.idempotency_key] = tx.transaction_id
