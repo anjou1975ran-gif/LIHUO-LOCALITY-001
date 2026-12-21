@@ -61,10 +61,8 @@ class DeceptionIntentTests(unittest.TestCase):
         self.assertEqual(result.intent_verdict, "UNRESOLVED")
         self.assertEqual(result.intent_signal, IntentSignal.UNKNOWN)
 
-    def test_explicit_admission_is_recorded_as_signal_not_final_verdict(self):
+    def test_same_observation_cannot_be_double_counted_as_intent_evidence(self):
         runtime, knowledge, ledger, player_obs, speaker_obs, statement = fixture(True)
-        # A single observation cannot be double-counted as both contradiction
-        # and independent intent evidence; this case is deliberately rejected.
         with self.assertRaisesRegex(DeceptionAssessmentError, "DUPLICATE_ASSESSOR_EVIDENCE"):
             ledger.assess(
                 assessor_id="player", assessment_id="assessment-3-invalid",
@@ -75,19 +73,6 @@ class DeceptionIntentTests(unittest.TestCase):
                 rationale="Same evidence cannot prove two independent things.",
                 uncertainty_label="duplicate evidence role",
             )
-        return
-        result = ledger.assess(
-            assessor_id="player", assessment_id="assessment-3",
-            statement_id=statement.statement_id,
-            contradiction_observation_ids=(player_obs.observation_id,),
-            speaker_knowledge_observation_ids=(speaker_obs.observation_id,),
-            intent_signal=IntentSignal.EXPLICIT_ADMISSION,
-            intent_evidence_observation_ids=(player_obs.observation_id,),
-            rationale="An explicit admission signal is separately recorded.",
-            uncertainty_label="the signal's context and authenticity still require review",
-        )
-        self.assertEqual(result.intent_signal, IntentSignal.EXPLICIT_ADMISSION)
-        self.assertEqual(result.intent_verdict, "UNRESOLVED")
 
     def test_true_assertion_matching_observed_fact_is_not_a_contradiction(self):
         runtime, knowledge, ledger, player_obs, speaker_obs, statement = fixture(True)
