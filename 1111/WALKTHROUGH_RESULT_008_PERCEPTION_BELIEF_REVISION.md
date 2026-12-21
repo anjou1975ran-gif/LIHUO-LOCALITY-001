@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED PERCEPTION / EVIDENCE OWNERSHIP / APPEND-ONLY BELIEF HISTORY  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / MAIN NOT MODIFIED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -35,14 +35,17 @@
 - 新判斷可修正舊判斷，但舊版本仍完整保留。
 - stale revision、未授權 source 與跨人物 basis 均拒絕。
 
-## 4｜驗證狀態
+## 4｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough。
-
-MAIN 未修改；沒有正式 SAVE；沒有部署。
+- GitHub Actions：[Run 50803241677](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50803241677) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- Direct／partial／hearsay／inference 模式區分均通過測試。
+- 未授權直接觀察、未收到的 hearsay、跨人物 perception basis、stale belief revision 均遭拒絕。
+- Belief revision 保留舊版本並以 supersedes_version_id 指向前版。
+- World Runtime version 維持 2；沒有正式 SAVE、沒有 MAIN 修改、沒有部署。
 
 ## 5｜下一步
 
