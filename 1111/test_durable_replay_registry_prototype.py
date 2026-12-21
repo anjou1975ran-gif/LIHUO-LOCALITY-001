@@ -1,4 +1,5 @@
 import os
+import sqlite3
 import tempfile
 import threading
 import unittest
@@ -179,6 +180,72 @@ class DurableReplayRegistryPrototypeTests(unittest.TestCase):
             now=1001,
         )
         self.assertEqual(replay.status, "IDEMPOTENT_REPLAY")
+    def test_nonce_and_proposal_acceptance_persist_atomically(self):
+        self.assertEqual(self.consume().status, "CONSUMED")
+        self.assertEqual(self.registry.nonce_state(self.scope), "CONSUMED")
+        self.assertEqual(self.registry.proposal_count(), 1)
+        replay = self.consume()
+        self.assertEqual(replay.status, "IDEMPOTENT_REPLAY")
+        self.assertEqual(self.registry.proposal_count(), 1)
+
+    def test_proposal_persistence_failure_rolls_back_nonce_consumption(self):
+        with sqlite3.connect(self.db_path) as db:
+            db.execute("""
+                CREATE TRIGGER fail_proposal_insert
+                BEFORE INSERT ON bridge_proposals
+                BEGIN SELECT RAISE(ABORT, 'INJECTED_PROPOSAL_FAILURE'); END
+            """)
+        result = self.consume()
+        self.assertEqual(result.status, "HOLD")
+        self.assertIn(
+            "DURABLE_CONSUME_OR_PROPOSAL_PERSISTENCE_FAILED", result.reasons
+        )
+        self.assertEqual(self.registry.nonce_state(self.scope), "PENDING")
+        self.assertEqual(self.registry.proposal_count(), 0)
+        with sqlite3.connect(self.db_path) as db:
+            db.execute("DROP TRIGGER fail_proposal_insert")
+        self.assertEqual(self.consume().status, "CONSUMED")
+        self.assertEqual(self.registry.proposal_count(), 1)
+
+    def test_lost_commit_acknowledgement_recovers_as_idempotent_replay(self):
+        committed = self.consume()
+        self.assertEqual(committed.status, "CONSUMED")
+        reopened = DurableReplayRegistry(self.db_path)
+        retry = self.consume(registry=reopened)
+        self.assertEqual(retry.status, "IDEMPOTENT_REPLAY")
+        self.assertEqual(reopened.proposal_count(), 1)
+
+    def test_uncommitted_claim_rolls_back_when_connection_closes(self):
+        db = sqlite3.connect(self.db_path, isolation_level=None)
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("""
+            UPDATE nonce_receipts SET state='CONSUMED',
+                receipt_id='never-committed', payload_digest='never-committed',
+                proposal_id='never-committed', consumed_at=1000
+            WHERE nonce='nonce-001'
+        """)
+        db.close()  # Simulates process/connection termination before COMMIT.
+        reopened = DurableReplayRegistry(self.db_path)
+        self.assertEqual(reopened.nonce_state(self.scope), "PENDING")
+        self.assertEqual(self.consume(registry=reopened).status, "CONSUMED")
+        self.assertEqual(reopened.proposal_count(), 1)
+
+    def test_corrupt_backup_restore_cleans_temporary_file(self):
+        corrupt = os.path.join(self.tempdir.name, "corrupt.sqlite")
+        destination = os.path.join(self.tempdir.name, "restored-corrupt.sqlite")
+        with open(corrupt, "wb") as handle:
+            handle.write(b"not-a-sqlite-database")
+        with self.assertRaises(sqlite3.DatabaseError):
+            DurableReplayRegistry.restore_backup(
+                corrupt, destination, anchor=self.anchor
+            )
+        self.assertFalse(os.path.exists(destination))
+        leftovers = [
+            name for name in os.listdir(self.tempdir.name)
+            if name.startswith("replay-restore-")
+        ]
+        self.assertEqual(leftovers, [])
+
     def test_restore_does_not_overwrite_existing_destination(self):
         backup = os.path.join(self.tempdir.name, "backup.sqlite")
         destination = os.path.join(self.tempdir.name, "existing.sqlite")
