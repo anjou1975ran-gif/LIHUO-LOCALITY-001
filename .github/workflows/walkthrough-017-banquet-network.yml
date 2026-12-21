@@ -10,6 +10,7 @@ on:
       - "1111/game_room_v040/test_information_relay.py"
       - "1111/game_room_v040/test_banquet_information_network.py"
       - "1111/game_room_v040/run_banquet_network_walkthrough_017.py"
+      - "1111/game_room_v040/WALKTHROUGH_017_RETRY_TRIGGER.md"
       - ".github/workflows/walkthrough-017-banquet-network.yml"
 
 permissions:
