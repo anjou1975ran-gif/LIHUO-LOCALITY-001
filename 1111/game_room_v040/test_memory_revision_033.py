@@ -30,10 +30,11 @@ class MemoryRevision033Tests(unittest.TestCase):
         r,k,h,l,o=fixture(); l.create(revision_id="r1",actor_id="player",history_id="banquet",account="Old account.",confidence=.5)
         # actor-owned evidence may still refer to a different event
         other=r.events[1]
-        k.observe("player",other.event_id,"senior-guest-private-dispute","senior-guest-discloses-business-dispute-to-host")
-        other_obs=k.view_for("player")[0][-1]
+        k.observe("npc-host",other.event_id,"senior-guest-private-dispute","senior-guest-discloses-business-dispute-to-host")
+        other_obs=k.view_for("npc-host")[0][-1]
+        l.create(revision_id="host-r1",actor_id="npc-host",history_id="banquet",account="Original host memory.",confidence=.6)
         with self.assertRaisesRegex(MemoryRevisionError,"EVIDENCE_HISTORY_MISMATCH"):
-            l.correct(revision_id="r2",actor_id="player",history_id="banquet",account="New account.",confidence=.8,evidence_observation_ids=(other_obs.observation_id,),reason="Wrong event.")
+            l.correct(revision_id="host-r2",actor_id="npc-host",history_id="banquet",account="New account.",confidence=.8,evidence_observation_ids=(other_obs.observation_id,),reason="Wrong event.")
 
     def test_forgetting_creates_tombstone_without_deleting_history(self):
         r,k,h,l,o=fixture(); l.create(revision_id="r1",actor_id="player",history_id="banquet",account="Old account.",confidence=.5)
