@@ -27,6 +27,7 @@ class ShanghaiBanquetFirstPulseWalkthroughTests(unittest.TestCase):
         self.assertIn('"runtime_version": 2', result.stdout)
         self.assertIn('"unknowns_preserved": true', result.stdout)
         self.assertIn('"grounding_actor_ids": ["player", "npc-host"]', result.stdout)
+        print(result.stdout.strip())
 
 
 if __name__ == "__main__":
