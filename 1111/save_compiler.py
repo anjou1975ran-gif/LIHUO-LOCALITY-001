@@ -73,7 +73,7 @@ def _json(value: Any) -> str:
 
 def _is_canonical_utc(value: str) -> bool:
     """Accept only fixed-width UTC timestamps: YYYY-MM-DDTHH:MM:SSZ."""
-    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z", value):
+    if not re.fullmatch(r"\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z", value):
         return False
     try:
         datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
