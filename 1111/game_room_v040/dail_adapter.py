@@ -37,6 +37,7 @@ class DAILFieldContext:
 @dataclass(frozen=True)
 class GroundingReview:
     path_id: str
+    actor_id: str
     status: GroundingStatus
     preserved_unknowns: tuple[str, ...]
     reasons: tuple[str, ...]
@@ -98,6 +99,7 @@ def review_path_grounding(
     ).hexdigest()
     return GroundingReview(
         path_id=path.path_id,
+        actor_id=path.actor_id,
         status=status,
         preserved_unknowns=context.unknowns,
         reasons=tuple(reasons),
