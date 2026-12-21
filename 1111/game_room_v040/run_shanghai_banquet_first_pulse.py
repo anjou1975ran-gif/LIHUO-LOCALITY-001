@@ -8,6 +8,7 @@ from attention_runtime import PathCandidate, run_attention_pulse
 from dail_adapter import DAILFieldContext, review_path_grounding
 from ranace_executor import AuthorityGrant, ExecutionContract, evaluate_execution_contract
 from runtime_bridge import prepare_world_transaction
+from seat_allocation import SeatAllocationInvariant
 from world_runtime import CommitStatus, WorldRuntime
 
 
@@ -126,6 +127,7 @@ runtime = WorldRuntime(
         "npc-young-partner": {"seat_status": "seated"},
         "npc-companion": {"current_activity": "observing-room"},
     },
+    invariants=(SeatAllocationInvariant(),),
 )
 first = runtime.commit(player_bridge.transaction)
 assert first.status is CommitStatus.COMMITTED
