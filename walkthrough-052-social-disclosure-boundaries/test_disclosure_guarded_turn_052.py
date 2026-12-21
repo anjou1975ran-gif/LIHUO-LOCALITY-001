@@ -25,13 +25,13 @@ class Native051DisclosureIntegrationTests(unittest.TestCase):
         recipients = audience - {disposition.actor_id}
         scene = Scene("banquet-scene-1", scope, audience, "social_exchange", "banquet-runtime-1")
         item = Intelligence(
-            "memory-accepted-1", disposition.counterpart_id, disposition.counterpart_id,
+            "memory-accepted-1", disposition.counterpart_id, disposition.actor_id,
             "source-accepted-1", clause.source_text, Sensitivity.PERSONAL, True
         )
         request = DisclosureRequest(disposition.actor_id, scene, item, recipients, NOW)
         grant = DisclosureGrant(
             "grant-accepted-1", "consent-evidence-1", True, item.item_id, item.source_id,
-            scene.runtime_id, scene.scene_id, frozenset({item.owner_id}),
+            scene.runtime_id, scene.scene_id, frozenset({disposition.actor_id}),
             frozenset({disposition.actor_id}), recipients, scope, scene.purpose,
             NOW - timedelta(minutes=1), expires, False, 1
         )
