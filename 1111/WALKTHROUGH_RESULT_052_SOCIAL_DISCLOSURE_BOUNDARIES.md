@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** GITHUB ACTIONS VERIFIED / 100 TESTS PASS / DRAFT PR / NOT MERGED / NOT DEPLOYED
+**狀態：** GITHUB ACTIONS VERIFIED / 101 TESTS PASS / DRAFT PR / NOT MERGED / NOT DEPLOYED
 
 ## 目標
 
@@ -61,13 +61,13 @@
 | 核心披露授權（含 malformed identity／scope／flag edge cases） | 56/56 PASS |
 | 即時授權、群體／跨情報隔離、撤回、版本、證據更新與併發 | 16/16 PASS |
 | 發話前核驗及 dialogue tamper | 4/4 PASS |
-| 051 guarded-turn adapter（Runtime snapshot／audience／tamper／multi-NPC） | 15/15 PASS |
+| 051 guarded-turn adapter（Runtime snapshot／audience／tamper／multi-NPC／SQLite revoke） | 16/16 PASS |
 | SQLite 持久化／跨 Registry 實例 | 9/9 PASS |
-| **052 專項總計** | **100/100 PASS** |
+| **052 專項總計** | **101/101 PASS** |
 
-- [052 專項 GitHub Actions｜Run 50916218604](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509128)：SUCCESS；log 明確記錄 \`Ran 69 tests\`、\`OK\`。
-- [Locality Kernel Tests｜Run 50916218542](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509122)：SUCCESS；整體 unittest discovery 記錄 \`Ran 77 tests\`、\`OK\`。
-- [FULL CI｜Run 50916218566](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509046)：SUCCESS；Locality Kernel 與 pinned RANA Stage 1 REC-L1 工作均完成。
+- [052 專項 GitHub Actions｜Run 50916396242](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509128)：SUCCESS；log 明確記錄 \`Ran 69 tests\`、\`OK\`。
+- [Locality Kernel Tests｜Run 50916396291](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509122)：SUCCESS；整體 unittest discovery 記錄 \`Ran 77 tests\`、\`OK\`。
+- [FULL CI｜Run 50916396359](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509046)：SUCCESS；Locality Kernel 與 pinned RANA Stage 1 REC-L1 工作均完成。
 - 052 專項 compileall 與 051 module py_compile：PASS。
 
 ## 對先前錯誤宣告的更正
@@ -109,3 +109,6 @@
 ## 052-H｜SQLite 持久化授權 Registry
 
 新增標準函式庫 SQLite Registry 原型，使用 WAL、FULL synchronous、BEGIN IMMEDIATE 與跨連線資料庫鎖，讓不同 Registry 實例共享同一份持久化授權狀態。最終授權檢查與同步 sink 呼叫置於同一資料庫寫入交易中。9 項測試覆蓋重新開啟後持續存在、另一 Registry 實例撤回可見、撤回後不可復活、新 grant ID 重新授權、版本衝突及跨實例 emission/revocation 序列化。這仍是本地 SQLite 原型，尚未部署至正式 Runtime；不假設網路檔案系統具備可靠 SQLite locking。
+
+
+另新增一項 051 guarded-turn × SQLite registry 整合測試：回合 prepare 後，由第二個 Registry 實例撤回授權，第一個實例在 emit 時必須讀到最新撤回狀態並阻止輸出。該測試已包含於 101/101 專項 Runner。
