@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** GITHUB ACTIONS VERIFIED / 103 TESTS PASS / DRAFT PR / NOT MERGED / NOT DEPLOYED
+**狀態：** GITHUB ACTIONS VERIFIED / 106 TESTS PASS / DRAFT PR / NOT MERGED / NOT DEPLOYED
 
 ## 目標
 
@@ -11,10 +11,10 @@
 
 ## 核心資料邊界
 
-- \`PersonalMemory\`：人物自己的私人記憶，不是可披露情報，也不能直接轉換成披露授權。
-- \`Intelligence\`：明確記錄 item、subject、owner、co-owner、source、sensitivity 與 verification 狀態。
-- \`DisclosureGrant\`：授權記錄具有 grant evidence ID、verified 狀態及單調遞增 version，並綁定 item、source、Runtime、scene、grantors、speaker、recipient、scene scope、purpose、生效時間、到期時間及撤回狀態。
-- \`Scene\`：明確記錄 scene ID、場景類型、實際 audience、purpose 與 Runtime ID。
+- `PersonalMemory`：人物自己的私人記憶，不是可披露情報，也不能直接轉換成披露授權。
+- `Intelligence`：明確記錄 item、subject、owner、co-owner、source、sensitivity 與 verification 狀態。
+- `DisclosureGrant`：授權記錄具有 grant evidence ID、verified 狀態及單調遞增 version，並綁定 item、source、Runtime、scene、grantors、speaker、recipient、scene scope、purpose、生效時間、到期時間及撤回狀態。
+- `Scene`：明確記錄 scene ID、場景類型、實際 audience、purpose 與 Runtime ID。
 
 ## 決策規則
 
@@ -29,56 +29,86 @@
 
 ## 051 組裝閘門
 
-新增 \`DisclosureGuardedTurnAssembler052\`：
-- 以 051 的人物回合組裝器作為下游。
+新增 `DisclosureGuardedTurnAssembler052`：
+- 以 `1111/game_room_v040/actor_perspective_turn_assembly_051.py` 的原生 051 assembler 作為下游。
 - 只有 052 ALLOW 且候選子句與授權內容逐字一致，才保留 accepted status。
 - 缺少授權、發話者不匹配、接收者不匹配或文字不匹配時，將該子句轉為 HOLD，且不把原敏感文字回顯成追問。
-- 051 組裝後，保存 dialogue SHA-256；發話前檢查文字摘要未被替換。
-- 發話時重新讀取目前授權，並在 Registry 同一把鎖內完成授權檢查與 sink 呼叫，令撤回與輸出有明確線性化順序。
+- 051 組裝後保存 dialogue SHA-256；發話前檢查文字摘要未被替換。
+- 發話時重新讀取目前授權，並在 Registry 的序列化區間內完成授權檢查與 sink 呼叫。
+- 對原生 `WorldRuntime` 增加 commit lock 與 `emission_guard`；最終授權檢查、輸出 sink 與世界狀態交易互斥，避免 Runtime 在最後核驗與輸出之間改變。
+- Runtime snapshot 的 version/state hash 由同一把鎖保護讀取。
 
-此為隔離候選 adapter；測試使用 051 實際 assembler 類別及最小 dataclass disposition fixture。尚未接上完整 050→051 生產鏈、正式 NPC transport 或持久化 Runtime。
+## 本輪工程增量
+
+### 052-K｜原生 WorldRuntime × 051 × 052
+
+- 測試使用實際 `WorldRuntime`，而非只使用 RuntimeStub。
+- 使用原生 051 assembler。
+- 驗證已授權對話可以輸出，且對話組裝／輸出不寫入 World Runtime。
+- 驗證 prepare 後若 World Runtime 發生合法 commit，舊對話必須在 emit 前 HOLD。
+- 驗證 Runtime ledger hash chain 仍有效。
+
+### 052-L｜Runtime Commit／Dialogue Emission 互斥
+
+- WorldRuntime.commit 使用同一把 RLock。
+- Runtime version、events、state、state_hash 與 replay 讀取受同一把鎖保護。
+- 052 emit 持有 Runtime emission guard，直到最終授權檢查及同步 sink 完成。
+- 多執行緒測試證明：輸出尚未完成時，並行 WorldRuntime commit 必須等待；輸出完成後才可提交狀態變更。
+
+### 既有增量承接
+
+- 052-E：多 NPC 群體桌面與跨發話者 grant 隔離。
+- 052-F：malformed identity、scope、enum、audience 與 boolean 欄位 fail-closed。
+- 052-G：撤回 grant ID 為終態；授權範圍變更須有新證據。
+- 052-H：SQLite WAL/FULL synchronous 持久化 Registry 原型。
+- 052-I：跨 OS Process revoke/emission 序列化。
+- 052-J：未提交撤回遇 Process crash 的 SQLite recovery。
+- 052-K/L：原生 WorldRuntime 整合及 emission/commit 互斥。
 
 ## 實作檔案
 
-- \`walkthrough-052-social-disclosure-boundaries/social_disclosure_052.py\`
-- \`walkthrough-052-social-disclosure-boundaries/grant_registry_052.py\`
-- \`walkthrough-052-social-disclosure-boundaries/emission_gate_052.py\`
-- \`walkthrough-052-social-disclosure-boundaries/disclosure_guarded_turn_052.py\`
-- \`walkthrough-052-social-disclosure-boundaries/test_social_disclosure_052.py\`
-- \`walkthrough-052-social-disclosure-boundaries/test_grant_registry_052.py\`
-- \`walkthrough-052-social-disclosure-boundaries/test_emission_gate_052.py\`
-- \`walkthrough-052-social-disclosure-boundaries/test_disclosure_guarded_turn_052.py\`
-- \`1111/game_room_v040/actor_perspective_turn_assembly_051.py\`
+- `walkthrough-052-social-disclosure-boundaries/social_disclosure_052.py`
+- `walkthrough-052-social-disclosure-boundaries/grant_registry_052.py`
+- `walkthrough-052-social-disclosure-boundaries/emission_gate_052.py`
+- `walkthrough-052-social-disclosure-boundaries/disclosure_guarded_turn_052.py`
+- `walkthrough-052-social-disclosure-boundaries/sqlite_grant_registry_052.py`
+- `walkthrough-052-social-disclosure-boundaries/test_social_disclosure_052.py`
+- `walkthrough-052-social-disclosure-boundaries/test_grant_registry_052.py`
+- `walkthrough-052-social-disclosure-boundaries/test_emission_gate_052.py`
+- `walkthrough-052-social-disclosure-boundaries/test_disclosure_guarded_turn_052.py`
+- `walkthrough-052-social-disclosure-boundaries/test_sqlite_grant_registry_052.py`
+- `1111/game_room_v040/actor_perspective_turn_assembly_051.py`
+- `1111/game_room_v040/world_runtime.py`
 
 ## 驗證證據
 
-**乾淨主線候選分支：** \`node505/walkthrough-052-mainline-integration\`  
-**測試程式碼 HEAD（已實測）：** \`6cf5ef99efc1dc055bbd909ad75780821c18434b\`  
+**測試程式碼 HEAD（已實測）：** `990ab5fc4ab3cf0394036c65b136df5292a86507`  
 **Draft PR：** [#102](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/pull/102)
 
 | 測試組 | 實際結果 |
 |---|---:|
-| 核心披露授權（含 malformed identity／scope／flag edge cases） | 56/56 PASS |
-| 即時授權、群體／跨情報隔離、撤回、版本、證據更新與併發 | 16/16 PASS |
+| 核心披露授權與 malformed input | 56/56 PASS |
+| Registry 即時授權、群體隔離、撤回、版本、證據與併發 | 16/16 PASS |
 | 發話前核驗及 dialogue tamper | 4/4 PASS |
-| 051 guarded-turn adapter（Runtime snapshot／audience／tamper／multi-NPC／SQLite revoke） | 16/16 PASS |
-| SQLite 持久化／跨 Registry 實例／跨 Process／Crash Recovery | 11/11 PASS |
-| **052 專項總計** | **103/103 PASS** |
+| 051 guarded-turn、原生 WorldRuntime、Runtime commit race | 19/19 PASS |
+| SQLite 持久化、跨 Registry、跨 Process、Crash Recovery | 11/11 PASS |
+| **052 專項總計** | **106/106 PASS** |
 
-- [052 專項 GitHub Actions｜Run 50916821243](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509128)：SUCCESS；log 明確記錄 \`Ran 69 tests\`、\`OK\`。
-- [Locality Kernel Tests｜Run 50916821277](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509122)：SUCCESS；整體 unittest discovery 記錄 \`Ran 77 tests\`、\`OK\`。
-- [FULL CI｜Run 50916821381](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509046)：SUCCESS；Locality Kernel 與 pinned RANA Stage 1 REC-L1 工作均完成。
-- 052 專項 compileall 與 051 module py_compile：PASS。
+- [052 專項 GitHub Actions｜Run 50917705318](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50917705318)：SUCCESS；log 記錄 `Ran 106 tests`、`OK`。
+- [Locality Kernel Tests｜Run 50917705324](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50917705324)：SUCCESS；完整 unittest discovery 記錄 `Ran 114 tests`、`OK`。
+- [FULL CI｜Run 50917705278](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50917705278)：SUCCESS；Locality Kernel 與 pinned RANA Stage 1 REC-L1 均完成。
+- [Fireseed Return Station｜Run 50917705383](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50917705383)：SUCCESS。
+- 專項 compileall 與原生 051 module py_compile：PASS。
 
-## 對先前錯誤宣告的更正
+## 050→051 完整鏈接線狀態
 
-先前曾將 44+10+4 測試數量記為 58/58 PASS，但當時沒有實際執行證據；後續發現 DisclosureGrant 缺少 registry 所依賴的 version 欄位。該 58/58 宣告已正式撤回，不作為有效證據。本節所列 69/69 是修正後由 GitHub Actions 實際執行並取得 log 的結果。
+目前候選 repository tree 中有原生 051 assembler，但未找到可供本輪直接接線的 050 disposition producer/orchestrator。故本輪使用明確的 disposition fixture 驅動原生 051 與真實 WorldRuntime，不能宣稱完整 050→051 生產鏈已端到端驗收。下一階段須先定位或納入正式 050 產生器，再驗證完整資料契約與 provenance。
 
 ## 未完成／限制
 
-- Registry 仍為記憶體實作；鎖只保證單一 process 內的撤回／發話序列化，不代表跨程序或跨節點持久化一致性。
-- 尚未與完整 050→051 orchestration pipeline 做端到端整合；本輪使用真實 051 assembler class，但以最小 dataclass fixture 提供 disposition。
-- 尚未接入正式 NPC 對話 transport、正式情報登錄／授權／撤回儲存或正式上海飯局 Runtime。
+- SQLite 是本地持久化原型，尚未整合正式 Runtime 儲存層；不假設網路檔案系統具備可靠 SQLite locking。
+- 尚未接入正式 NPC transport、正式情報登錄／授權／撤回服務或正式上海飯局 Runtime。
+- 052 對同步 sink 的線性化保證不自動延伸至非同步外部 transport；正式 transport 必須提供可驗證的提交／回執契約。
 - dialogue hash 可偵測 prepare 後文字竄改，但不能取代受信任 transport、持久化授權服務或跨節點共識。
 - 不宣稱正式 Runtime 能力已部署。
 
@@ -89,36 +119,3 @@
 - SAVE：未寫入。
 - 部署：未執行。
 - 新增支出：0。
-
-
-## 052-E｜多 NPC 群體桌面隔離
-
-新增雙 NPC 同桌交錯回合測試：每名發話者只能使用自己的 owner-bound grant；同桌群體披露授權須精確覆蓋實際全體聽眾；另一名 NPC 的 grant 不得跨發話者重用。新增 2 項測試已包含於 79/79 專項 Runner 與 87/87 repository unittest 結果。
-
-
-## 052-F｜輸入契約與型別邊界
-
-新增 malformed identity、空白 subject/content、空白 audience member、錯誤 SceneScope/Sensitivity 型別、非布林 verification/public-record flag、空白 grant/speaker ID，以及 Registry 非 Grant 物件拒絕測試。這些輸入一律 fail closed；新增測試已包含於 89/89 專項 Runner 與 97/97 repository unittest 結果。
-
-
-## 052-G｜授權撤回不可復活
-
-新增 Registry 狀態轉移限制：已撤回 grant ID 為終態，不能用更高 version 重新啟用；若要重新授權必須建立新 grant ID。對既有 grant 的範圍或主體變更必須提供新的授權證據 ID。新增兩項測試已納入 91/91 專項 Runner 與 99/99 repository unittest 結果。
-
-
-## 052-H｜SQLite 持久化授權 Registry
-
-新增標準函式庫 SQLite Registry 原型，使用 WAL、FULL synchronous、BEGIN IMMEDIATE 與跨連線資料庫鎖，讓不同 Registry 實例共享同一份持久化授權狀態。最終授權檢查與同步 sink 呼叫置於同一資料庫寫入交易中。9 項測試覆蓋重新開啟後持續存在、另一 Registry 實例撤回可見、撤回後不可復活、新 grant ID 重新授權、版本衝突及跨實例 emission/revocation 序列化。這仍是本地 SQLite 原型，尚未部署至正式 Runtime；不假設網路檔案系統具備可靠 SQLite locking。
-
-
-另新增一項 051 guarded-turn × SQLite registry 整合測試：回合 prepare 後，由第二個 Registry 實例撤回授權，第一個實例在 emit 時必須讀到最新撤回狀態並阻止輸出。該測試已包含於 101/101 專項 Runner。
-
-
-## 052-I｜SQLite 跨 Process 競態驗證
-
-新增 multiprocessing spawn 測試，讓獨立 OS process 對同一 SQLite DB 執行 revoke，並驗證其必須等待另一 process 所持有的 emission transaction 完成。測試確認同步 sink 在 SQLite transaction 內執行；輸出先線性化，撤回後完成，後續 evaluate 即為 HOLD。該測試已納入 102/102 專項 Runner 與 110/110 repository unittest 結果。此證據僅適用於本地 SQLite/WAL 與測試環境檔案系統，不推廣至未驗證的網路檔案系統。
-
-
-## 052-J｜SQLite Crash Recovery
-
-新增獨立 OS Process 在 SQLite BEGIN IMMEDIATE 交易中更新撤回狀態、尚未 COMMIT 即遭終止的測試。重開 Registry 後，SQLite recovery 回滾未提交的撤回，原授權仍保持有效；已提交撤回則仍由先前測試確認可跨實例讀取。此結果只證明測試環境本地 SQLite WAL 的交易復原行為，不宣稱涵蓋硬體故障、儲存裝置損毀或網路檔案系統。
