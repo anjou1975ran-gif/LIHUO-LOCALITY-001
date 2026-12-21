@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED RUMOR CORRECTION / RETRACTION / DOWNSTREAM NOTICE  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / MAIN NOT MODIFIED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -20,17 +20,19 @@
 - notices_for(actor) 查詢實際收到的通知。
 - 原始 rumor 不刪除、不覆寫；更正和撤回均為 append-only 通知。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 更正／撤回格式約束；
-- 來源證據與授權；
-- 下游直接子傳聞匹配；
-- 通知實際送達追蹤；
-- 原始 rumor 保留與 Runtime 唯讀。
+- GitHub Actions：[Run 50810831496](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50810831496) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- CORRECT 通知保留 corrected claim；RETRACT 通知不允許替代 claim。
+- 初始通知要求發出者持有來源 verified observation，並檢查授權。
+- 下游通知只可送給持有直接子傳聞的收件者，且逐跳檢查授權。
+- 通知鏈 npc-host → npc-companion → player；兩位收件者均有各自通知紀錄。
+- 原始 rumor 及轉傳 rumor 均未刪除或覆寫。
+- World Runtime 未改變。
 
 MAIN 未修改；沒有正式 SAVE；沒有部署。
 
