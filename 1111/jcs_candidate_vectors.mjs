@@ -22,7 +22,7 @@ const sample = JSON.parse(String.raw`{
   "string": "\u20ac$\u000F\u000aA'\u0042\u0022\u005c\\\"\/",
   "literals": [null, true, false]
 }`);
-const sampleExpected = String.raw`{"literals":[null,true,false],"numbers":[333333333.3333333,1e+30,4.5,0.002,1e-27],"string":"€$\u000f\nA'B\"\\\\\"/" }`.replace(/" }$/, '"');
+const sampleExpected = String.raw`{"literals":[null,true,false],"numbers":[333333333.3333333,1e+30,4.5,0.002,1e-27],"string":"€$\u000f\nA'B\"\\\\\"/" }`.replace(/" }$/, '"}');
 assert.equal(jcsCandidate(sample), sampleExpected);
 
 // RFC 8785 property-name ordering sample: UTF-16 code units, not locale order.
