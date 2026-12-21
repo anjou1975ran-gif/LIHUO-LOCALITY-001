@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 9 TESTS PASS / NOT DEPLOYED
 
 ## 目標
 
@@ -18,9 +18,20 @@
 - WAIT_AND_OBSERVE 可獨立生成，不需要指定對象。
 - 生成結果仍交給 036 仲裁，不直接執行。
 
-## 驗證
+## 驗證結果
 
-預定 compileall、9 項單元測試與 clean-process walkthrough。Runner 完成前不宣稱 PASS。
+- GitHub Actions：[Run 50893866590](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50893866590) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：9/9 PASS。
+- Clean-process walkthrough：PASS。
+- Guest：4 candidates，選擇 ask about observed deal-terms。
+- Host：3 candidates，選擇 greet。
+- Companion：2 candidates，選擇 decline-to-answer。
+- All generated follow-up questions reference actor-observed facts only。
+- Protected disclosure generation：NONE；Runtime mutation：NONE；SAVE：NONE；MAIN modification：NONE；deployment：NONE。
+
+第一輪測試發現 WAIT_AND_OBSERVE 被錯誤綁定到每個 recipient；修正為獨立、無 recipient 的單一候選後，第二輪 Runner 全數通過。
 
 ## 限制
 
