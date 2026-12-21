@@ -100,6 +100,8 @@ class SelectiveContextualRecall046:
                 basis=actor_observations.get(revision.basis_observation_id)
                 if basis is None or basis.observed_entity_id != counterpart_id:
                     continue
+                if allowed_types and basis.event_type not in allowed_types:
+                    continue
                 searchable=self._tokens(" ".join((
                     revision.interpretation,revision.uncertainty_label,
                     basis.action_id,basis.event_type,basis.observed_attribute,
@@ -116,6 +118,7 @@ class SelectiveContextualRecall046:
                     uncertainty_label=revision.uncertainty_label,
                     summary=revision.interpretation,relevance_score=score,
                     basis_observation_id=revision.basis_observation_id,
+                    event_type=basis.event_type,
                     relationship_scores=(revision.familiarity,revision.trust,revision.respect),
                 ))
 
