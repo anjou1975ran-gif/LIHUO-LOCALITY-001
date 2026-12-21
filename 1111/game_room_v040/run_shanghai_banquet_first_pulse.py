@@ -413,7 +413,7 @@ assert runtime.state["player"]["position"] == "waiting-near-host"
 assert runtime.state["npc-host"]["current_action"] == "offers-seat-04-near-host"
 assert runtime.state["npc-companion"]["current_activity"] == "continues-observing-from-service-area"
 assert "seat_id" not in runtime.state["player"]
-assert runtime.version == 4
+assert runtime.version == 5
 assert len(runtime.events) == 5
 assert runtime.state["player"]["seat_offer"] == "seat-04-near-host"
 assert runtime.state["npc-companion"]["current_activity"] == "continues-observing-from-service-area"
