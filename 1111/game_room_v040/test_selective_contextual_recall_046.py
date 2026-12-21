@@ -19,7 +19,7 @@ def setup_recall():
         proposal=SocialActionProposal(action_id,"player","npc-host",SocialActionKind.TOAST,
             "A social gesture.",True)
         outcomes.append(resolve_and_commit(runtime,proposal,response,
-            expected_version=runtime.version,authority_verified=True))
+            expected_world_version=runtime.version,authority_verified=True))
     policies=tuple(ActionObservationPolicy(event_id,("player","npc-host"))
         for outcome in outcomes for event_id in outcome.committed_event_ids)
     aftermath=SocialActionAftermathLedger(runtime,policies)
