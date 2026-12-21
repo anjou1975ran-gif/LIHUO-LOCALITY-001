@@ -67,7 +67,7 @@ def _digest(value: Any) -> str:
 class WorldRuntime:
     """Deterministic state projection over an append-only event ledger."""
 
-    def __init__(self, world_id: str, initial_state: Mapping[str, Mapping[str, Any]] | None = None):
+    def __init__(\n        self, world_id: str,\n        initial_state: Mapping[str, Mapping[str, Any]] | None = None,\n        *, invariants: Iterable[Any] = (),\n    ):
         if not world_id.strip():
             raise ValueError("world_id is required")
         self.world_id = world_id
@@ -76,7 +76,7 @@ class WorldRuntime:
         }
         self._events: list[WorldEvent] = []
         self._idempotency: dict[str, str] = {}
-        self._transactions: dict[str, tuple[str, ...]] = {}
+        self._transactions: dict[str, tuple[str, ...]] = {}\n        self._invariants = tuple(invariants)
 
     @property
     def version(self) -> int:
@@ -147,6 +147,31 @@ class WorldRuntime:
                 _canonical(op.get("value"))
             except (TypeError, ValueError):
                 return self._result(CommitStatus.REJECTED, ("VALUE_NOT_JSON_SERIALIZABLE",))
+
+        if self._invariants:
+            current_state = self.replay()
+            proposed_state = {
+                entity: dict(attrs) for entity, attrs in current_state.items()
+            }
+            for op in tx.operations:
+                proposed_state.setdefault(op["entity_id"], {})[op["attribute"]] = op.get("value")
+            for invariant in self._invariants:
+                try:
+                    valid, reasons = invariant.validate(current_state, proposed_state, tx)
+                except Exception as exc:
+                    return self._result(
+                        CommitStatus.REJECTED,
+                        ("INVARIANT_EVALUATION_ERROR", type(exc).__name__),
+                    )
+                if not isinstance(valid, bool) or not isinstance(reasons, tuple):
+                    return self._result(
+                        CommitStatus.REJECTED, ("INVARIANT_RESULT_INVALID",)
+                    )
+                if not valid:
+                    return self._result(
+                        CommitStatus.REJECTED,
+                        reasons or ("WORLD_INVARIANT_VIOLATION",),
+                    )
 
         previous_hash = self._events[-1].event_hash if self._events else _digest({
             "world_id": self.world_id, "initial_state": self._initial_state
