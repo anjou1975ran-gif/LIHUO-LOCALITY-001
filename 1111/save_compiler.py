@@ -82,8 +82,10 @@ def compile_save(
 ) -> CompileResult:
     """Validate provenance and compile a typed SAVE candidate.
 
-    This function never creates an event. Missing or conflicting source
-    evidence yields HOLD; explicitly invalid/void/superseded inputs are rejected.
+    world_time and cutoff_world_time must use one canonical, lexically sortable
+    clock representation supplied by the source owner. This function never
+    parses or guesses clock semantics. Missing or conflicting evidence yields
+    HOLD; explicitly invalid/void/superseded inputs are rejected.
     """
     reasons: list[str] = []
     if not request.save_id.strip() or not request.route_id.strip():
@@ -92,6 +94,9 @@ def compile_save(
     if not request.source_owner.strip():
         return CompileResult(CompileStatus.HOLD, None,
                              ("SOURCE_OWNER_UNKNOWN",), None)
+    if not request.cutoff_world_time.strip():
+        return CompileResult(CompileStatus.HOLD, None,
+                             ("CUTOFF_WORLD_TIME_UNKNOWN",), None)
     if not request.source_refs:
         return CompileResult(CompileStatus.HOLD, None,
                              ("NO_AUTHORITATIVE_SOURCE_REFS",), None)
@@ -128,6 +133,10 @@ def compile_save(
                   for ref in invalidated_selected), None
         )
     for record in records:
+        if not all((record.ref.strip(), record.owner.strip(),
+                    record.route_id.strip(), record.event_id.strip(),
+                    record.world_time.strip())):
+            reasons.append(f"SOURCE_IDENTITY_OR_TIME_INCOMPLETE:{record.ref or '<empty-ref>'}")
         if not record.valid:
             reasons.append(f"SOURCE_NOT_VALID:{record.ref}")
         if record.owner != request.source_owner:
