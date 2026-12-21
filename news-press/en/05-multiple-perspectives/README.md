@@ -75,3 +75,10 @@ The English AI-ontology series includes articles on the human–AI translation i
 Additional English articles will be added in batches. The presence of an English title or an index entry is not a substitute for a complete translated text.
 
 [Chinese canonical section](../../zh/05-multiple-perspectives/README.md)｜[English home](../README.md)
+
+
+## Companion Book｜If This Is True
+
+- [If This Is True｜Rethinking Intelligence, the World, and Human Civilization](If%20This%20Is%20True%EF%BD%9CRethinking%20Intelligence%2C%20the%20World%2C%20and%20Human%20Civilization.md)
+
+A reader-facing companion to LIHUO Theory V3. This is a faithful English translation of the Chinese master; chapter-level manuscript status, evidentiary limits, and authorship notes are preserved from the source.
