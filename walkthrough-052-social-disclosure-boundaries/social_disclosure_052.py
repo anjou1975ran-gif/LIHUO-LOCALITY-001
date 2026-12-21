@@ -1,11 +1,7 @@
-"""Walkthrough 052: context-aware social disclosure authorization.
-
-A deterministic policy evaluator. It does not infer authorization from trust,
-familiarity, relationship rank, or the mere fact that an NPC remembers something.
-"""
+"""Walkthrough 052: context-aware social disclosure authorization."""
 from __future__ import annotations
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from dataclasses import dataclass
+from datetime import datetime
 from enum import Enum
 from typing import FrozenSet, Optional, Tuple
 
@@ -41,7 +37,6 @@ class Scene:
 
 @dataclass(frozen=True)
 class PersonalMemory:
-    """Private autobiographical memory; never a disclosure authorization object."""
     memory_id: str
     owner_id: str
     content: str
@@ -57,15 +52,19 @@ class Intelligence:
     sensitivity: Sensitivity
     verified: bool
     public_record: bool = False
+    co_owner_ids: FrozenSet[str] = frozenset()
 
 
 @dataclass(frozen=True)
 class DisclosureGrant:
     grant_id: str
+    grant_evidence_id: str
+    grant_verified: bool
     item_id: str
     source_id: str
+    runtime_id: str
     scene_id: str
-    grantor_id: str
+    grantor_ids: FrozenSet[str]
     speaker_ids: FrozenSet[str]
     recipient_ids: FrozenSet[str]
     scene_scope: SceneScope
@@ -105,8 +104,6 @@ class DisclosureResult:
 
 
 class DisclosurePolicy:
-    """Fail-closed disclosure policy with exact scope and recipient matching."""
-
     def __init__(self, grants: Tuple[DisclosureGrant, ...] = ()) -> None:
         self._grants = tuple(grants)
 
@@ -129,13 +126,9 @@ class DisclosurePolicy:
             return self._hold("RECIPIENT_OUTSIDE_SCENE_AUDIENCE", item.source_id)
         if request.intended_recipients != scene.audience_ids - {request.speaker_id}:
             return self._hold("AUDIENCE_SCOPE_MISMATCH", item.source_id)
-
-        # A verified public record may be disclosed to the current scene audience.
-        # Public-record status is explicit source metadata, never inferred from rumor.
         if item.sensitivity == Sensitivity.PUBLIC and item.public_record:
             return DisclosureResult(Decision.ALLOW, "VERIFIED_PUBLIC_RECORD",
                                     item.content, item.source_id, None)
-
         matching = [g for g in self._grants if self._grant_matches(g, request)]
         if not matching:
             return self._hold("NO_EXPLICIT_DISCLOSURE_GRANT", item.source_id)
@@ -146,9 +139,13 @@ class DisclosurePolicy:
     @staticmethod
     def _grant_matches(grant: DisclosureGrant, request: DisclosureRequest) -> bool:
         item, scene = request.item, request.scene
-        if grant.revoked or grant.item_id != item.item_id or grant.source_id != item.source_id:
+        if grant.revoked or not grant.grant_verified or not grant.grant_evidence_id:
             return False
-        if grant.grantor_id != item.owner_id:
+        if grant.item_id != item.item_id or grant.source_id != item.source_id:
+            return False
+        if grant.grantor_ids != frozenset({item.owner_id} | set(item.co_owner_ids)):
+            return False
+        if grant.runtime_id != scene.runtime_id:
             return False
         if grant.scene_id != scene.scene_id or request.speaker_id not in grant.speaker_ids:
             return False
@@ -170,12 +167,10 @@ class DisclosurePolicy:
 
 
 def result_to_dialogue(result: DisclosureResult) -> str:
-    """Only speakable text is projected; internal IDs/reason never leak."""
     return result.speakable_text or "這件事我不方便在這個場合談。"
 
 
 def qualify_051_clause(candidate_text: str, result: DisclosureResult) -> DisclosureResult:
-    """Allow 051 to project only the exact text authorized by the 052 gate."""
     if result.decision != Decision.ALLOW or result.speakable_text is None:
         return DisclosureResult(Decision.HOLD, "UPSTREAM_DISCLOSURE_NOT_ALLOWED",
                                 "這件事我不方便在這個場合談。",
