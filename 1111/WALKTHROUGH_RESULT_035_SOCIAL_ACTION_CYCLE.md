@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 9 TESTS PASS / NOT DEPLOYED
 
 ## 目標
 
@@ -19,9 +19,20 @@
 - 不同觀察者可以對同一事件形成不同解讀。
 - 不自動分享觀察，不產生全知結論。
 
-## 驗證
+## 驗證結果
 
-預定 compileall、8 項單元測試及 clean-process walkthrough。Runner 完成前不宣稱 PASS。
+- GitHub Actions：[Run 50890711046](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50890711046) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：9/9 PASS。
+- Clean-process walkthrough：PASS。
+- Social action and recipient response committed as two separate Runtime events.
+- Runtime ledger verification：PASS；version 4（兩筆 fixture seed events + 兩筆社交事件）。
+- Three observers retained three independent interpretations.
+- Unauthorized observer, incomplete policy pair, non-action event reference, and no-authority path verified.
+- Idempotent replay did not duplicate Runtime events.
+
+前兩次 Runner 分別暴露測試夾具語法錯誤與 no-commit 情境的測試假設錯誤；均依實際 API 與 fixture 狀態修正，未更動正式 Runtime。
 
 ## 限制
 
