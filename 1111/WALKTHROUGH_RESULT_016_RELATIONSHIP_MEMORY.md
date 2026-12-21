@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED RELATIONSHIP MEMORY / APPEND-ONLY REVISION / EVIDENCE OWNERSHIP  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / MAIN NOT MODIFIED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -28,13 +28,18 @@
 - 不確定性不得省略。
 - 單次互動不會自動改寫關係分數。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 證據所有權、版本衝突、歷史保留、主觀不確定性與唯讀性。
+- GitHub Actions：[Run 50808151420](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50808151420) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- 關係評估 v1 → v2 append-only 保存，舊版本未覆蓋。
+- 版本衝突遭拒；私人或人物未知證據不能用於修訂。
+- 信任評估由 0.50 修訂為 0.45，confidence 降至 0.30，並保留「ambiguous; do not infer hostility」。
+- 對方人物無法讀取玩家的私人關係評估歷史。
+- World Runtime 未修改；沒有自動把單次互動變成永久關係狀態。
 
 MAIN 未修改；沒有正式 SAVE；沒有部署。
 
