@@ -23,6 +23,7 @@ from sqlite_ledger_store import (
     SQLiteLedgerStore, StoreResult, StoreStatus, _canonical, _digest,
 )
 from backup_auth import BackupSigner, BackupTrustStore, backup_scope
+from filesystem_durability_prototype import file_digest, publish_file_durable
 from world_runtime import WorldEvent
 
 
@@ -453,9 +454,6 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
             return False, None, ("BACKUP_PATH_REQUIRED",)
         if os.path.abspath(destination_path) == os.path.abspath(self.database_path):
             return False, None, ("BACKUP_PATH_EQUALS_SOURCE",)
-        if os.path.exists(destination_path):
-            return False, None, ("BACKUP_DESTINATION_ALREADY_EXISTS",)
-
         staging_path = None
         try:
             descriptor, staging_path = tempfile.mkstemp(
@@ -540,8 +538,17 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
                     (world_id, _canonical(manifest)),
                 )
             self._seal_snapshot(staging_path)
-            os.link(staging_path, destination_path)
-            os.remove(staging_path)
+            publication = publish_file_durable(
+                staging_path, destination_path, file_digest(staging_path)
+            )
+            if publication.status not in ("PUBLISHED", "ALREADY_PUBLISHED"):
+                if publication.status == "REJECTED" or not os.path.exists(destination_path):
+                    if os.path.exists(staging_path):
+                        os.remove(staging_path)
+                    staging_path = None
+                return False, None, (
+                    "BACKUP_PUBLICATION_" + publication.status,
+                ) + tuple(publication.reasons)
             staging_path = None
             return True, manifest, ()
         except Exception as exc:
@@ -566,13 +573,10 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
             return None, ("EXPECTED_WORLD_ID_REQUIRED",)
         if os.path.abspath(backup_path) == os.path.abspath(destination_path):
             return None, ("RESTORE_PATH_EQUALS_BACKUP",)
-        if os.path.exists(destination_path):
-            return None, ("RESTORE_DESTINATION_ALREADY_EXISTS",)
-
         staging_path = None
 
-        def reject(reason: str):
-            if staging_path and os.path.exists(staging_path):
+        def reject(reason: str, *, preserve_staging: bool = False):
+            if not preserve_staging and staging_path and os.path.exists(staging_path):
                 os.remove(staging_path)
             return None, (reason,)
 
@@ -691,8 +695,20 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
                 return reject("BACKUP_MANIFEST_CONTENT_MISMATCH")
 
             cls._seal_snapshot(staging_path)
-            os.link(staging_path, destination_path)
-            os.remove(staging_path)
+            publication = publish_file_durable(
+                staging_path, destination_path, file_digest(staging_path)
+            )
+            if publication.status not in ("PUBLISHED", "ALREADY_PUBLISHED"):
+                preserve = (
+                    publication.status == "HOLD"
+                    and os.path.exists(destination_path)
+                    and os.path.exists(staging_path)
+                )
+                return reject(
+                    "RESTORE_PUBLICATION_" + publication.status + ":"
+                    + ",".join(publication.reasons),
+                    preserve_staging=preserve,
+                )
             staging_path = None
             restored = cls(destination_path)
             restored_ok, _projection, restored_errors = restored.verify_and_replay(
@@ -707,6 +723,4 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
         except (sqlite3.DatabaseError, OSError, ValueError, TypeError, KeyError) as exc:
             if staging_path and os.path.exists(staging_path):
                 os.remove(staging_path)
-            if os.path.exists(destination_path):
-                os.remove(destination_path)
             return None, ("BACKUP_RESTORE_FAILED:" + type(exc).__name__,)
