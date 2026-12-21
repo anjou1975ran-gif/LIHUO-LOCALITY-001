@@ -223,6 +223,124 @@ class EquipmentCognitionWalkthroughTests(unittest.TestCase):
         self.assertFalse(bridge.accepted_for_runtime)
         self.assertIsNone(bridge.transaction)
 
+
+
+    def test_durable_commit_restart_backup_restore_and_idempotent_retry(self):
+        import os
+        import tempfile
+
+        from sqlite_ledger_store import SQLiteLedgerStore
+        from world_runtime import CommitStatus, WorldRuntime, WorldTransaction
+
+        initial_state = {
+            "NPC_HOST": {"interaction_phase": "introducing"},
+            "SCENE": {"seating_interpretation": "UNRESOLVED"},
+        }
+        tx = WorldTransaction(
+            transaction_id="DURABLE-HOST-WAIT-001",
+            idempotency_key="DURABLE-IDEMPOTENCY-HOST-WAIT-001",
+            world_id=WORLD_ID,
+            actor_id="NPC_HOST",
+            expected_version=0,
+            operations=fixture_operations(),
+            authority_verified=True,
+            preconditions_met=True,
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = os.path.join(directory, "world.sqlite")
+            backup_path = os.path.join(directory, "world-backup.sqlite")
+            restored_path = os.path.join(directory, "world-restored.sqlite")
+
+            store = SQLiteLedgerStore(database_path)
+            runtime = WorldRuntime(WORLD_ID, initial_state, ledger_store=store)
+            committed = runtime.commit(tx)
+            self.assertEqual(committed.status, CommitStatus.COMMITTED)
+            self.assertEqual(committed.world_version, 2)
+
+            verified, projection, errors = store.verify_and_replay(WORLD_ID)
+            self.assertTrue(verified, errors)
+            self.assertEqual(
+                projection["NPC_HOST"]["interaction_phase"],
+                "awaiting_guest_response",
+            )
+
+            backup_ok, manifest, backup_errors = store.create_backup(
+                backup_path, WORLD_ID
+            )
+            self.assertTrue(backup_ok, backup_errors)
+            self.assertIsNotNone(manifest)
+
+            restored_store, restore_errors = SQLiteLedgerStore.restore_backup(
+                backup_path, restored_path, WORLD_ID
+            )
+            self.assertIsNotNone(restored_store, restore_errors)
+
+            recovered = WorldRuntime(
+                WORLD_ID, initial_state, ledger_store=restored_store
+            )
+            self.assertEqual(recovered.version, 2)
+            self.assertEqual(
+                recovered.state["SCENE"]["seating_interpretation"],
+                "UNRESOLVED",
+            )
+
+            replay = recovered.commit(tx)
+            self.assertEqual(replay.status, CommitStatus.IDEMPOTENT_REPLAY)
+            self.assertEqual(recovered.version, 2)
+            self.assertEqual(len(recovered.events), 2)
+
+    def test_save_compiler_emits_source_bound_candidate_and_preserves_unknown(self):
+        from save_compiler import (
+            CompileStatus,
+            SaveRequest,
+            SaveType,
+            SourceEvidence,
+            compile_save,
+        )
+
+        source = SourceEvidence(
+            ref="SRC-SHANGHAI-001",
+            owner="NODE-505",
+            route_id="ROUTE-SHANGHAI-TRAINING",
+            event_id="EV-HOST-WAIT-001",
+            occurred=True,
+            valid=True,
+            world_time="2026-12-21T09:00:00Z",
+            facts=(
+                {
+                    "entity_id": "NPC_HOST",
+                    "attribute": "interaction_phase",
+                    "value": "awaiting_guest_response",
+                },
+            ),
+            knowledge_edges=(),
+            relation_evidence=(),
+        )
+        request = SaveRequest(
+            save_id="HOT-SHANGHAI-001",
+            route_id="ROUTE-SHANGHAI-TRAINING",
+            save_type=SaveType.HOT,
+            source_owner="NODE-505",
+            source_refs=("SRC-SHANGHAI-001",),
+            cutoff_world_time="2026-12-21T10:00:00Z",
+            unresolved={"unknown": ("reason_for_seating",)},
+        )
+        result = compile_save(request, (source,))
+
+        self.assertEqual(result.status, CompileStatus.VALID_WITH_UNKNOWN)
+        self.assertIsNotNone(result.artifact)
+        self.assertEqual(result.artifact["compiler_created_facts"], False)
+        self.assertEqual(
+            result.artifact["facts"][0]["source_ref"],
+            "SRC-SHANGHAI-001",
+        )
+        self.assertEqual(
+            result.artifact["unresolved"]["unknown"],
+            ["reason_for_seating"],
+        )
+        self.assertNotIn("storage_path", result.artifact)
+
     def test_no_eligible_path_remains_no_op(self):
         pulse = run_attention_pulse("PULSE-NO-OP", [], [])
         self.assertIsNone(pulse.selected_path_id)
