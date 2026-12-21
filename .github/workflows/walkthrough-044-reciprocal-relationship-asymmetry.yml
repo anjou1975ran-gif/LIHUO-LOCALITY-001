@@ -1,0 +1,25 @@
+name: Walkthrough 044 - Reciprocal Relationship Asymmetry
+on:
+  push:
+    branches: ["node505/walkthrough-044-reciprocal-relationship-asymmetry"]
+    paths:
+      - "1111/game_room_v040/reciprocal_relationship_asymmetry_044.py"
+      - "1111/game_room_v040/test_reciprocal_relationship_asymmetry_044.py"
+      - "1111/game_room_v040/run_reciprocal_relationship_asymmetry_044.py"
+      - ".github/workflows/walkthrough-044-reciprocal-relationship-asymmetry.yml"
+permissions:
+  contents: read
+jobs:
+  isolated-reciprocal-relationship:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m compileall -q 1111/game_room_v040
+      - run: python -m unittest -v test_reciprocal_relationship_asymmetry_044
+        working-directory: 1111/game_room_v040
+      - run: python run_reciprocal_relationship_asymmetry_044.py
+        working-directory: 1111/game_room_v040
