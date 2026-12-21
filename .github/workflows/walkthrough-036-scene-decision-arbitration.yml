@@ -1,0 +1,26 @@
+name: Walkthrough 036 - Scene Decision Arbitration
+on:
+  push:
+    branches: ["node505/walkthrough-036-scene-decision-arbitration"]
+    paths:
+      - "1111/game_room_v040/scene_decision_arbitration_036.py"
+      - "1111/game_room_v040/test_scene_decision_arbitration_036.py"
+      - "1111/game_room_v040/run_scene_decision_arbitration_036.py"
+      - "1111/game_room_v040/WALKTHROUGH_036_RETRY_TRIGGER.md"
+      - ".github/workflows/walkthrough-036-scene-decision-arbitration.yml"
+permissions:
+  contents: read
+jobs:
+  isolated-scene-decision:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m compileall -q 1111/game_room_v040
+      - run: python -m unittest -v test_scene_decision_arbitration_036
+        working-directory: 1111/game_room_v040
+      - run: python run_scene_decision_arbitration_036.py
+        working-directory: 1111/game_room_v040
