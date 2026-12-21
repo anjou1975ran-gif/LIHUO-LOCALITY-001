@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED NOTICE RESPONSE / ACTOR-LOCAL STANCE / APPEND-ONLY HISTORY  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / MAIN NOT MODIFIED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -19,17 +19,18 @@
 - 同一人物可 append-only 修訂自己的回應，但必須接續最新版本。
 - 回應不刪除原始 rumor、不改寫 verified fact、不替其他人物作決定。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 收件權限；
-- 不同人物不同態度；
-- 回應修訂版本；
-- 原始傳聞保留；
-- Runtime／Knowledge 唯讀。
+- GitHub Actions：[Run 50811060260](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50811060260) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- npc-companion 對更正選擇 ACCEPT（confidence 0.8）；player 選擇 DEFER（confidence 0.3）。
+- 收件不自動建立接受回應；未收件人物不能回應。
+- 回應修訂 append-only，過期版本遭拒。
+- 拒絕或接受更正均不刪除原始傳聞。
+- World Runtime 與 Knowledge／Notice 帳本唯讀。 
 
 MAIN 未修改；沒有正式 SAVE；沒有部署。
 
