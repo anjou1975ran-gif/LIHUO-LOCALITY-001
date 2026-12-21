@@ -9,7 +9,7 @@ class SaveCompilerTests(unittest.TestCase):
     def evidence(self, **overrides):
         values = dict(
             ref="event://e1", owner="world-runtime", route_id="route-a",
-            event_id="e1", occurred=True, valid=True, world_time="T1",
+            event_id="e1", occurred=True, valid=True, world_time="2026-12-21T05:00:00Z",
             facts=({"entity_id": "npc1", "attribute": "mood", "value": "curious"},),
             knowledge_edges=({"known_by": "npc1", "knowledge_source": "e1",
                               "fact_ref": "rumor-1"},),
@@ -22,7 +22,7 @@ class SaveCompilerTests(unittest.TestCase):
         values = dict(
             save_id="save-1", route_id="route-a", save_type=SaveType.HOT,
             source_owner="world-runtime", source_refs=("event://e1",),
-            cutoff_world_time="T2",
+            cutoff_world_time="2026-12-21T06:00:00Z",
             unresolved={"unknown": ("player-origin",)},
             negative_continuity=("deal-not-closed",),
         )
@@ -45,7 +45,7 @@ class SaveCompilerTests(unittest.TestCase):
         self.assertIn("ROUTE_ISOLATION_MISMATCH:event://e1", result.reasons)
 
     def test_future_event_cutoff_holds(self):
-        result = compile_save(self.request(cutoff_world_time="T0"), [self.evidence()])
+        result = compile_save(self.request(cutoff_world_time="2026-12-21T04:00:00Z"), [self.evidence()])
         self.assertIn("FORWARD_CUTOFF_CONTAMINATION:event://e1", result.reasons)
 
     def test_missing_cutoff_time_holds(self):
@@ -57,6 +57,21 @@ class SaveCompilerTests(unittest.TestCase):
         result = compile_save(self.request(), [self.evidence(world_time="")])
         self.assertEqual(result.status, CompileStatus.HOLD)
         self.assertIn("SOURCE_IDENTITY_OR_TIME_INCOMPLETE:event://e1", result.reasons)
+
+    def test_noncanonical_source_time_holds(self):
+        result = compile_save(
+            self.request(), [self.evidence(world_time="2026-12-21T05:00:00+08:00")]
+        )
+        self.assertEqual(result.status, CompileStatus.HOLD)
+        self.assertIn("SOURCE_WORLD_TIME_NOT_CANONICAL_UTC:event://e1", result.reasons)
+
+    def test_noncanonical_cutoff_time_holds(self):
+        result = compile_save(
+            self.request(cutoff_world_time="2026-12-21T06:00:00+00:00"),
+            [self.evidence()],
+        )
+        self.assertEqual(result.status, CompileStatus.HOLD)
+        self.assertIn("CUTOFF_WORLD_TIME_NOT_CANONICAL_UTC", result.reasons)
 
     def test_knowledge_without_provenance_holds(self):
         bad = self.evidence(knowledge_edges=({"known_by": "npc1"},))
