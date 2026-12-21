@@ -1,5 +1,6 @@
 import os
 import multiprocessing
+import time
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -36,6 +37,26 @@ def _revoke_in_separate_process(database_path, grant_id, started, completed):
     registry.revoke(grant_id, 2)
     registry.close()
     completed.set()
+
+
+
+def _crash_during_uncommitted_revoke(database_path, grant_id, ready):
+    from dataclasses import replace
+    from sqlite_grant_registry_052 import _decode_grant, _encode_grant
+    registry = SQLiteGrantRegistry052(database_path)
+    registry._conn.execute("BEGIN IMMEDIATE")
+    row = registry._conn.execute(
+        "SELECT payload FROM disclosure_grants WHERE grant_id=?", (grant_id,)
+    ).fetchone()
+    old = _decode_grant(row[0])
+    updated = replace(old, revoked=True, version=old.version + 1)
+    registry._conn.execute(
+        "UPDATE disclosure_grants SET version=?, revoked=1, payload=? WHERE grant_id=?",
+        (updated.version, _encode_grant(updated), grant_id),
+    )
+    ready.set()
+    while True:
+        time.sleep(1)
 
 
 class SQLiteGrantRegistry052Tests(unittest.TestCase):
@@ -136,6 +157,25 @@ class SQLiteGrantRegistry052Tests(unittest.TestCase):
             a.revoke("missing", 2)
         a.close()
 
+
+
+    def test_11_process_crash_before_commit_rolls_back_partial_revocation(self):
+        context = multiprocessing.get_context("spawn")
+        initial = SQLiteGrantRegistry052(self.db)
+        initial.register(self.grant); initial.close()
+        ready = context.Event()
+        process = context.Process(
+            target=_crash_during_uncommitted_revoke,
+            args=(self.db, self.grant.grant_id, ready),
+        )
+        process.start()
+        self.assertTrue(ready.wait(8))
+        process.terminate(); process.join(8)
+        self.assertFalse(process.is_alive())
+        recovered = SQLiteGrantRegistry052(self.db)
+        self.assertEqual(recovered.evaluate(self.request).decision, Decision.ALLOW)
+        self.assertFalse(recovered.current(self.grant.grant_id).revoked)
+        recovered.close()
 
     def test_10_separate_process_revoke_waits_for_atomic_emission(self):
         context = multiprocessing.get_context("spawn")
