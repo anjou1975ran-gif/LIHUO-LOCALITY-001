@@ -225,6 +225,23 @@ class WorldRuntime:
                     CommitStatus.HOLD,
                     ("DURABLE_APPEND_FAILED:" + type(exc).__name__,),
                 )
+            if durable.status.value == "IDEMPOTENT_REPLAY":
+                try:
+                    self._restore_from_durable_store()
+                except Exception as exc:
+                    return self._result(
+                        CommitStatus.HOLD,
+                        ("DURABLE_REPLAY_RECOVERY_FAILED:" + type(exc).__name__,),
+                    )
+                if self._idempotency.get(tx.idempotency_key) == tx.transaction_id:
+                    return self._result(
+                        CommitStatus.IDEMPOTENT_REPLAY,
+                        ("ALREADY_COMMITTED_DURABLY",),
+                        self._transactions.get(tx.transaction_id, ()),
+                    )
+                return self._result(
+                    CommitStatus.REJECTED, ("DURABLE_IDEMPOTENCY_CONFLICT",)
+                )
             if durable.status.value != "APPENDED":
                 mapped = (
                     CommitStatus.HOLD if durable.status.value == "HOLD"
