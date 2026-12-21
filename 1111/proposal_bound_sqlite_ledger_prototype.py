@@ -401,7 +401,10 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
 
 
 
-    def _proposal_extension_manifest(self, db, *, backup_epoch: int = 0) -> dict:
+    def _proposal_extension_manifest(
+        self, db, *, backup_epoch: int = 0, snapshot_id: str = "",
+        registry_epoch: int = 0, registry_snapshot_digest: str = "",
+    ) -> dict:
         links = [
             dict(row) for row in db.execute(
                 "SELECT * FROM proposal_links ORDER BY world_id, transaction_id"
@@ -415,6 +418,9 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
         return {
             "schema_version": 1,
             "backup_epoch": int(backup_epoch),
+            "snapshot_id": snapshot_id,
+            "registry_epoch": int(registry_epoch),
+            "registry_snapshot_digest": registry_snapshot_digest,
             "proposal_link_count": len(links),
             "proposal_links_sha256": fixture_digest(links),
             "pending_intent_count": len(intents),
@@ -422,13 +428,17 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
         }
 
     def _backup_manifest_with_proposal_extension(
-        self, ledger, schema_version: int, *, backup_epoch: int = 0
+        self, ledger, schema_version: int, *, backup_epoch: int = 0,
+        snapshot_id: str = "", registry_epoch: int = 0,
+        registry_snapshot_digest: str = "",
     ):
         manifest = SQLiteLedgerStore._backup_manifest_for(ledger, schema_version)
         manifest.pop("manifest_sha256", None)
         with self._connection_scope() as db:
             manifest["proposal_extension"] = self._proposal_extension_manifest(
-                db, backup_epoch=backup_epoch
+                db, backup_epoch=backup_epoch, snapshot_id=snapshot_id,
+                registry_epoch=registry_epoch,
+                registry_snapshot_digest=registry_snapshot_digest,
             )
         manifest["manifest_sha256"] = _digest(manifest)
         return manifest
@@ -436,6 +446,8 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
     def create_backup(
         self, destination_path: str, world_id: str,
         signer: BackupSigner | None = None, *, epoch_anchor=None,
+        snapshot_id: str = "", registry_epoch: int = 0,
+        registry_snapshot_digest: str = "",
     ):
         if not destination_path.strip():
             return False, None, ("BACKUP_PATH_REQUIRED",)
@@ -479,8 +491,17 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
                 if backup_epoch < 0:
                     os.remove(staging_path)
                     return False, None, ("BACKUP_EPOCH_INVALID",)
+                if snapshot_id:
+                    if registry_epoch <= 0 or len(registry_snapshot_digest) != 64:
+                        os.remove(staging_path)
+                        return False, None, ("MATCHED_SNAPSHOT_METADATA_INVALID",)
+                elif registry_epoch != 0 or registry_snapshot_digest:
+                    os.remove(staging_path)
+                    return False, None, ("MATCHED_SNAPSHOT_METADATA_INCOMPLETE",)
                 manifest = snapshot._backup_manifest_with_proposal_extension(
-                    ledger, int(version_row["value"]), backup_epoch=backup_epoch
+                    ledger, int(version_row["value"]), backup_epoch=backup_epoch,
+                    snapshot_id=snapshot_id, registry_epoch=registry_epoch,
+                    registry_snapshot_digest=registry_snapshot_digest,
                 )
 
             if signer is not None:
@@ -658,6 +679,9 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
             expected_manifest = verifier._backup_manifest_with_proposal_extension(
                 ledger, cls.SCHEMA_VERSION,
                 backup_epoch=int(extension["backup_epoch"]),
+                snapshot_id=str(extension.get("snapshot_id", "")),
+                registry_epoch=int(extension.get("registry_epoch", 0)),
+                registry_snapshot_digest=str(extension.get("registry_snapshot_digest", "")),
             )
             core_manifest = {
                 key: value for key, value in manifest.items()
