@@ -1,0 +1,33 @@
+name: Walkthrough 008 - Perception and Belief Revision
+
+on:
+  push:
+    branches:
+      - "node505/walkthrough-008-perception-and-belief-revision"
+    paths:
+      - "1111/game_room_v040/character_knowledge.py"
+      - "1111/game_room_v040/perception_ledger.py"
+      - "1111/game_room_v040/test_perception_ledger.py"
+      - "1111/game_room_v040/run_perception_walkthrough_008.py"
+      - ".github/workflows/walkthrough-008-perception-belief.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-perception-boundary:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile source and tests
+        run: python -m compileall -q 1111/game_room_v040
+      - name: Run perception and belief tests
+        working-directory: 1111/game_room_v040
+        run: python -m unittest -v test_perception_ledger
+      - name: Run clean-process walkthrough
+        working-directory: 1111/game_room_v040
+        run: python run_perception_walkthrough_008.py
