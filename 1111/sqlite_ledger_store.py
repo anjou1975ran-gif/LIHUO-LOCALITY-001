@@ -134,6 +134,30 @@ class SQLiteLedgerStore:
                 (world_id,),
             ).fetchall()
             version = len(rows)
+            # Never extend a persisted chain that already fails verification.
+            initial_state = json.loads(world[0])
+            prior_hash = _digest({"world_id": world_id, "initial_state": initial_state})
+            for expected_sequence, row in enumerate(rows, start=1):
+                stored_event = json.loads(row[1])
+                if stored_event.get("sequence") != expected_sequence:
+                    return StoreResult(
+                        StoreStatus.REJECTED, version, (),
+                        (f"PERSISTED_SEQUENCE_GAP:{stored_event.get('event_id', 'UNKNOWN')}",),
+                    )
+                if stored_event.get("previous_hash") != prior_hash:
+                    return StoreResult(
+                        StoreStatus.REJECTED, version, (),
+                        (f"PERSISTED_PREVIOUS_HASH_MISMATCH:{stored_event.get('event_id', 'UNKNOWN')}",),
+                    )
+                stored_body = dict(stored_event)
+                stored_hash = stored_body.pop("event_hash", None)
+                if _digest(stored_body) != stored_hash:
+                    return StoreResult(
+                        StoreStatus.REJECTED, version, (),
+                        (f"PERSISTED_EVENT_HASH_MISMATCH:{stored_event.get('event_id', 'UNKNOWN')}",),
+                    )
+                prior_hash = stored_hash
+
             prior = connection.execute(
                 "SELECT transaction_id, event_ids_json FROM idempotency "
                 "WHERE world_id=? AND idempotency_key=?",
