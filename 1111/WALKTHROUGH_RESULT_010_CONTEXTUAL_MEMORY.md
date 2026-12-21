@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED CONTEXTUAL RETRIEVAL / ACTOR OWNERSHIP / UNCERTAINTY PRESERVATION  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / MAIN NOT MODIFIED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -29,13 +29,21 @@
 - 同分時以重要性、時間與 ID 作穩定排序。
 - 檢索不修改記憶或 World Runtime。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 情境與目標排序、無關記憶排除、跨人物隔離、衰退／遺忘／修正排除、不確定性保留、唯讀性。
+- GitHub Actions：[Run 50805927314](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50805927314) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- 情境＋目標檢索：依分數回傳 memory-business、memory-social。
+- 無標籤交集的 memory-unrelated：排除。
+- 跨人物私人記憶：無法進入玩家檢索結果。
+- 衰退、明確遺忘及 superseded 記憶：排除。
+- Rumor 保留 UNVERIFIED_RUMOR 與 uncertainty label；partial perception 保留 SUBJECTIVE_PERCEPTION。
+- 檢索為唯讀操作；World Runtime version 維持 2，事件帳本未變。
+
+首次 Runner 發現謠言測試 fixture 未先讓轉述者取得來源知識，且原測試使用未授權的接收者。依既有 relay contract 修正為 host → companion 的授權路徑；第一次失敗紀錄保留，第二次 Runner 通過。
 
 MAIN 未修改；沒有正式 SAVE；沒有部署。
 
