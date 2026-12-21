@@ -104,6 +104,16 @@ class SQLiteLedgerStoreTests(unittest.TestCase):
         self.assertIsNone(projection)
         self.assertTrue(any(error.startswith("EVENT_HASH_MISMATCH") for error in errors))
 
+        next_event = self.runtime.events[0]
+        blocked = self.store.append_batch(
+            "shanghai", 1, "tx-2", "idem-2", (next_event,)
+        )
+        self.assertEqual(blocked.status, StoreStatus.REJECTED)
+        self.assertTrue(any(
+            reason.startswith("PERSISTED_EVENT_HASH_MISMATCH:")
+            for reason in blocked.reasons
+        ))
+
 
 if __name__ == "__main__":
     unittest.main()
