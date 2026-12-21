@@ -74,6 +74,24 @@ class GrantRegistry052Tests(unittest.TestCase):
             registry.register(replace(grant, version=True))
 
 
+
+    def test_15_revoked_grant_id_cannot_be_reactivated(self):
+        _, grant = fixture()
+        registry = GrantRegistry(); registry.register(grant)
+        registry.revoke(grant.grant_id, 2)
+        resurrected = replace(grant, version=3, revoked=False,
+                              grant_evidence_id="new-consent-evidence")
+        with self.assertRaises(ValueError):
+            registry.register(resurrected)
+
+    def test_16_grant_scope_mutation_requires_new_evidence(self):
+        _, grant = fixture()
+        registry = GrantRegistry(); registry.register(grant)
+        widened = replace(grant, version=2,
+                          recipient_ids=frozenset({"guest", "other"}))
+        with self.assertRaises(ValueError):
+            registry.register(widened)
+
     def test_14_registry_rejects_non_grant_objects(self):
         registry = GrantRegistry()
         with self.assertRaises(ValueError):
