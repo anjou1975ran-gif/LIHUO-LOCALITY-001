@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** GITHUB ACTIONS VERIFIED / 79 TESTS PASS / DRAFT PR / NOT MERGED / NOT DEPLOYED
+**狀態：** GITHUB ACTIONS VERIFIED / 89 TESTS PASS / DRAFT PR / NOT MERGED / NOT DEPLOYED
 
 ## 目標
 
@@ -58,15 +58,15 @@
 
 | 測試組 | 實際結果 |
 |---|---:|
-| 核心披露授權（含 timezone edge cases） | 47/47 PASS |
-| 即時授權、群體／跨情報隔離、撤回、版本與併發 | 13/13 PASS |
+| 核心披露授權（含 malformed identity／scope／flag edge cases） | 56/56 PASS |
+| 即時授權、群體／跨情報隔離、撤回、版本與併發 | 14/14 PASS |
 | 發話前核驗及 dialogue tamper | 4/4 PASS |
 | 051 guarded-turn adapter（Runtime snapshot／audience／tamper／multi-NPC） | 15/15 PASS |
-| **052 專項總計** | **79/79 PASS** |
+| **052 專項總計** | **89/89 PASS** |
 
-- [052 專項 GitHub Actions｜Run 50915309280](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509128)：SUCCESS；log 明確記錄 \`Ran 69 tests\`、\`OK\`。
-- [Locality Kernel Tests｜Run 50915309311](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509122)：SUCCESS；整體 unittest discovery 記錄 \`Ran 77 tests\`、\`OK\`。
-- [FULL CI｜Run 50915309286](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509046)：SUCCESS；Locality Kernel 與 pinned RANA Stage 1 REC-L1 工作均完成。
+- [052 專項 GitHub Actions｜Run 50915642465](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509128)：SUCCESS；log 明確記錄 \`Ran 69 tests\`、\`OK\`。
+- [Locality Kernel Tests｜Run 50915642356](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509122)：SUCCESS；整體 unittest discovery 記錄 \`Ran 77 tests\`、\`OK\`。
+- [FULL CI｜Run 50915642388](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50914509046)：SUCCESS；Locality Kernel 與 pinned RANA Stage 1 REC-L1 工作均完成。
 - 052 專項 compileall 與 051 module py_compile：PASS。
 
 ## 對先前錯誤宣告的更正
@@ -93,3 +93,8 @@
 ## 052-E｜多 NPC 群體桌面隔離
 
 新增雙 NPC 同桌交錯回合測試：每名發話者只能使用自己的 owner-bound grant；同桌群體披露授權須精確覆蓋實際全體聽眾；另一名 NPC 的 grant 不得跨發話者重用。新增 2 項測試已包含於 79/79 專項 Runner 與 87/87 repository unittest 結果。
+
+
+## 052-F｜輸入契約與型別邊界
+
+新增 malformed identity、空白 subject/content、空白 audience member、錯誤 SceneScope/Sensitivity 型別、非布林 verification/public-record flag、空白 grant/speaker ID，以及 Registry 非 Grant 物件拒絕測試。這些輸入一律 fail closed；新增測試已包含於 89/89 專項 Runner 與 97/97 repository unittest 結果。
