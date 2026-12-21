@@ -91,8 +91,11 @@ class DurableReplayRegistry:
                     proposal_id TEXT PRIMARY KEY,
                     receipt_id TEXT NOT NULL UNIQUE,
                     payload_digest TEXT NOT NULL,
-                    state TEXT NOT NULL CHECK(state IN ('ACCEPTED')),
-                    created_at INTEGER NOT NULL
+                    state TEXT NOT NULL CHECK(state IN ('ACCEPTED','COMMITTED','HELD','REJECTED')),
+                    created_at INTEGER NOT NULL,
+                    runtime_status TEXT,
+                    runtime_version INTEGER,
+                    runtime_reasons TEXT
                 )
             """)
 
@@ -245,6 +248,59 @@ class DurableReplayRegistry:
                 return RegistryResult("HOLD", ("DURABLE_CONSUME_OR_PROPOSAL_PERSISTENCE_FAILED",))
         return RegistryResult("CONSUMED")
 
+
+
+    def record_runtime_outcome(
+        self, proposal_id: str, *, runtime_status: str,
+        world_version: int, reasons: tuple[str, ...] = (),
+    ) -> RegistryResult:
+        state_map = {
+            "COMMITTED": "COMMITTED",
+            "IDEMPOTENT_REPLAY": "COMMITTED",
+            "HOLD": "HELD",
+            "REJECTED": "REJECTED",
+        }
+        target_state = state_map.get(runtime_status)
+        if target_state is None:
+            return RegistryResult("REJECTED", ("RUNTIME_STATUS_UNKNOWN",))
+        encoded_reasons = "|".join(reasons)
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT * FROM bridge_proposals WHERE proposal_id=?",
+                (proposal_id,),
+            ).fetchone()
+            if row is None:
+                db.rollback()
+                return RegistryResult("REJECTED", ("PROPOSAL_NOT_FOUND",))
+            if row["state"] != "ACCEPTED":
+                same = (
+                    row["state"] == target_state
+                    and row["runtime_status"] == runtime_status
+                    and row["runtime_version"] == world_version
+                    and row["runtime_reasons"] == encoded_reasons
+                )
+                db.rollback()
+                return RegistryResult(
+                    "IDEMPOTENT_REPLAY" if same else "REJECTED",
+                    ("RUNTIME_OUTCOME_ALREADY_RECORDED",) if same
+                    else ("PROPOSAL_OUTCOME_CONFLICT",),
+                )
+            db.execute("""
+                UPDATE bridge_proposals
+                SET state=?, runtime_status=?, runtime_version=?, runtime_reasons=?
+                WHERE proposal_id=? AND state='ACCEPTED'
+            """, (target_state, runtime_status, world_version, encoded_reasons, proposal_id))
+            db.commit()
+        return RegistryResult("RECORDED")
+
+    def proposal_state(self, proposal_id: str) -> str | None:
+        with self._connect() as db:
+            row = db.execute(
+                "SELECT state FROM bridge_proposals WHERE proposal_id=?",
+                (proposal_id,),
+            ).fetchone()
+            return None if row is None else str(row["state"])
 
     def proposal_count(self) -> int:
         with self._connect() as db:
