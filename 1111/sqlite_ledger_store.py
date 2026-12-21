@@ -7,7 +7,7 @@ is pluggable and requires an externally managed signer and trust store.
 """
 from __future__ import annotations
 
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import asdict, dataclass
 from enum import Enum
 import hashlib
@@ -53,7 +53,7 @@ class SQLiteLedgerStore:
         if not database_path.strip():
             raise ValueError("database_path is required")
         self.database_path = database_path
-        with self._connect() as connection:
+        with self._connection_scope() as connection:
             connection.executescript("""
                 PRAGMA journal_mode=WAL;
                 PRAGMA synchronous=FULL;
@@ -101,6 +101,16 @@ class SQLiteLedgerStore:
         connection.execute("PRAGMA foreign_keys=ON")
         return connection
 
+    @contextmanager
+    def _connection_scope(self):
+        """Commit/rollback a connection scope and always close its handle."""
+        connection = self._connect()
+        try:
+            with connection:
+                yield connection
+        finally:
+            connection.close()
+
     @staticmethod
     def _seal_snapshot(database_path: str) -> None:
         """Checkpoint WAL data and leave a self-contained database file."""
@@ -121,7 +131,7 @@ class SQLiteLedgerStore:
             return StoreResult(StoreStatus.REJECTED, 0, (), ("WORLD_ID_REQUIRED",))
         state = {key: dict(value) for key, value in (initial_state or {}).items()}
         payload = _canonical(state)
-        with self._connect() as connection:
+        with self._connection_scope() as connection:
             connection.execute("BEGIN IMMEDIATE")
             row = connection.execute(
                 "SELECT initial_state_json FROM worlds WHERE world_id=?", (world_id,)
@@ -154,7 +164,7 @@ class SQLiteLedgerStore:
         if not events:
             return StoreResult(StoreStatus.REJECTED, 0, (), ("EMPTY_EVENT_BATCH",))
 
-        with self._connect() as connection:
+        with self._connection_scope() as connection:
             connection.execute("BEGIN IMMEDIATE")
             world = connection.execute(
                 "SELECT initial_state_json FROM worlds WHERE world_id=?", (world_id,)
@@ -290,7 +300,7 @@ class SQLiteLedgerStore:
             return StoreResult(StoreStatus.APPENDED, version + len(events), event_ids, ())
 
     def load_ledger(self, world_id: str) -> Mapping[str, Any] | None:
-        with self._connect() as connection:
+        with self._connection_scope() as connection:
             world = connection.execute(
                 "SELECT initial_state_json FROM worlds WHERE world_id=?", (world_id,)
             ).fetchone()
