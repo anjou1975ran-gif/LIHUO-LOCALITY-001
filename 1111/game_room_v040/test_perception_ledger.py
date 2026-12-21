@@ -137,7 +137,7 @@ class PerceptionLedgerTests(unittest.TestCase):
         ledger = PerceptionLedger(knowledge)
         ledger.record_perception(
             "npc-host", "host-view", PerceptionMode.DIRECT,
-            "The host introduces the player.",
+            PUBLIC,
             source_event_id=runtime.events[0].event_id,
         )
         with self.assertRaisesRegex(PerceptionError, "BASIS_PERCEPTION_NOT_OWNED_BY_ACTOR"):
