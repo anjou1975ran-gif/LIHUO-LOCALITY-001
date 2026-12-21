@@ -1,7 +1,7 @@
 """Walkthrough 006 tests: character knowledge and belief boundaries."""
 import unittest
 
-from game_room_v040.world_runtime import CommitStatus, WorldRuntime, WorldTransaction
+from world_runtime import CommitStatus, WorldRuntime, WorldTransaction
 from character_knowledge import (
     CharacterKnowledgeLedger,
     FactSourcePolicy,
