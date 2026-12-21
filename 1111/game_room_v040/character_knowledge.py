@@ -429,6 +429,9 @@ class CharacterKnowledgeLedger:
             raise KnowledgeError("NOTICE_NOT_RECEIVED_BY_RELAY_ACTOR")
         if recipient_id in parent.notice_chain:
             raise KnowledgeError("NOTICE_FORWARD_CYCLE_DETECTED")
+        policy = self._policies.get(parent.original_source_event_id)
+        if policy is None or (relay_actor_id, recipient_id) not in policy.authorized_relays:
+            raise KnowledgeError("RUMOR_NOTICE_NOT_AUTHORIZED")
         child_rumor = next(
             (item for item in self._rumors.get(recipient_id, ())
              if item.rumor_id == target_rumor_id),
@@ -440,9 +443,6 @@ class CharacterKnowledgeLedger:
             raise KnowledgeError("TARGET_RUMOR_NOT_DIRECT_DESCENDANT")
         if child_rumor.original_source_event_id != parent.original_source_event_id:
             raise KnowledgeError("NOTICE_SOURCE_MISMATCH")
-        policy = self._policies.get(parent.original_source_event_id)
-        if policy is None or (relay_actor_id, recipient_id) not in policy.authorized_relays:
-            raise KnowledgeError("RUMOR_NOTICE_NOT_AUTHORIZED")
 
         notice_id = (
             f"{recipient_id}:notice-forward:{relay_actor_id}:"
