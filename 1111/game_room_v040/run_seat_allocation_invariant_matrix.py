@@ -1,0 +1,88 @@
+"""SeatAllocationInvariant commit-time negative matrix; clean process."""
+import json
+
+from seat_allocation import SeatAllocationInvariant
+from world_runtime import CommitStatus, WorldRuntime, WorldTransaction
+
+
+def tx(world_id, transaction_id):
+    return WorldTransaction(
+        transaction_id=transaction_id,
+        idempotency_key="idem-" + transaction_id,
+        world_id=world_id,
+        actor_id="npc-host",
+        expected_version=0,
+        operations=({
+            "entity_id": "npc-host",
+            "attribute": "current_action",
+            "event_type": "HOST_ACTION_TICK",
+            "value": "CONTINUE",
+        },),
+        authority_verified=True,
+        preconditions_met=True,
+    )
+
+
+def run_case(name, state, expected_reason=None):
+    world_id = "seat-invariant-" + name
+    runtime = WorldRuntime(
+        world_id, state, invariants=(SeatAllocationInvariant(),)
+    )
+    result = runtime.commit(tx(world_id, name))
+    if expected_reason is None:
+        assert result.status is CommitStatus.COMMITTED, (name, result)
+    else:
+        assert result.status is CommitStatus.REJECTED, (name, result)
+        assert expected_reason in result.reasons, (name, result.reasons)
+        assert runtime.version == 0
+    return {"status": result.status.value, "reasons": result.reasons, "version": runtime.version}
+
+
+cases = {
+    "unknown_seat_reference": run_case(
+        "unknown-seat-reference",
+        {"player": {"seat_id": "seat-missing"}, "npc-host": {"current_action": "idle"}},
+        "SEAT_REFERENCE_UNKNOWN",
+    ),
+    "occupied_without_occupant": run_case(
+        "occupied-without-occupant",
+        {"npc-host": {"current_action": "idle"},
+         "seat-x": {"kind": "seat", "status": "occupied", "occupied_by": "none", "offered_to": "none"}},
+        "OCCUPIED_SEAT_WITHOUT_OCCUPANT",
+    ),
+    "offered_without_recipient": run_case(
+        "offered-without-recipient",
+        {"npc-host": {"current_action": "idle"},
+         "seat-x": {"kind": "seat", "status": "offered", "occupied_by": "none", "offered_to": "none"}},
+        "OFFERED_SEAT_RECIPIENT_MISSING",
+    ),
+    "seat_back_reference_mismatch": run_case(
+        "seat-backref-mismatch",
+        {"player": {"seat_id": "seat-x"}, "npc-host": {"current_action": "idle", "seat_id": "none"},
+         "seat-x": {"kind": "seat", "status": "occupied", "occupied_by": "npc-host", "offered_to": "none"}},
+        "SEAT_OCCUPANT_BACKREF_MISMATCH",
+    ),
+    "partial_assignment_batch": run_case(
+        "partial-assignment",
+        {"player": {"seat_id": "none"}, "npc-host": {"current_action": "idle"},
+         "seat-x": {"kind": "seat", "status": "available", "occupied_by": "none", "offered_to": "none"}},
+        "SEAT_UNAVAILABLE_SEAT_ASSIGNED",
+    ),
+    "valid_unassigned_state": run_case(
+        "valid-unassigned",
+        {"player": {"seat_id": "none"}, "npc-host": {"current_action": "idle"},
+         "seat-x": {"kind": "seat", "status": "available", "occupied_by": "none", "offered_to": "none"}},
+    ),
+    "valid_offered_state": run_case(
+        "valid-offered",
+        {"player": {"seat_id": "none"}, "npc-host": {"current_action": "idle"},
+         "seat-x": {"kind": "seat", "status": "offered", "occupied_by": "none", "offered_to": "player"}},
+    ),
+    "valid_occupied_state": run_case(
+        "valid-occupied",
+        {"player": {"seat_id": "seat-x"}, "npc-host": {"current_action": "idle"},
+         "seat-x": {"kind": "seat", "status": "occupied", "occupied_by": "player", "offered_to": "none"}},
+    ),
+}
+
+print(json.dumps(cases, ensure_ascii=False, sort_keys=True))
