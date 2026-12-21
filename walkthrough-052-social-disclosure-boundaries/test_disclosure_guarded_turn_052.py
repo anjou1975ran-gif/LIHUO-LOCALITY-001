@@ -1,5 +1,5 @@
 import unittest
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
@@ -9,6 +9,22 @@ from grant_registry_052 import GrantRegistry
 from disclosure_guarded_turn_052 import DisclosureGuardedTurnAssembler052
 
 NOW = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
+
+@dataclass(frozen=True)
+class ClauseFixture:
+    candidate_id: str
+    source_text: str
+    status: str
+    accepted_source_ids: tuple
+    hold_reason: str | None = None
+    clarification_prompt: str | None = None
+
+@dataclass(frozen=True)
+class DispositionFixture:
+    actor_id: str
+    counterpart_id: str
+    original_utterance: str
+    clauses: tuple
 
 class RuntimeStub:
     def __init__(self):
