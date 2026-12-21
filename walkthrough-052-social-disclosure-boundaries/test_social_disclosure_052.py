@@ -133,6 +133,53 @@ class Disclosure052Tests(unittest.TestCase):
         g = replace(g, issued_at=datetime(2026, 12, 22, 11, 0, tzinfo=BrokenTZ()))
         self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
 
+
+    def test_48_blank_subject_id_holds(self):
+        r, _ = fixture()
+        r = replace(r, item=replace(r.item, subject_id=" "))
+        self.assertEqual(DisclosurePolicy().evaluate(r).decision, Decision.HOLD)
+
+    def test_49_blank_intelligence_content_holds(self):
+        r, g = fixture()
+        r = replace(r, item=replace(r.item, content=""))
+        self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
+
+    def test_50_blank_scene_audience_member_holds(self):
+        r, g = fixture()
+        scene = replace(r.scene, audience_ids=frozenset({"npc", "guest", ""}))
+        r = replace(r, scene=scene, intended_recipients=frozenset({"guest", ""}))
+        self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
+
+    def test_51_invalid_scene_scope_type_holds(self):
+        r, g = fixture()
+        r = replace(r, scene=replace(r.scene, scope="PUBLIC_TABLE"))
+        self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
+
+    def test_52_invalid_sensitivity_type_holds(self):
+        r, g = fixture()
+        r = replace(r, item=replace(r.item, sensitivity="PERSONAL"))
+        self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
+
+    def test_53_truthy_non_boolean_source_verification_holds(self):
+        r, g = fixture()
+        r = replace(r, item=replace(r.item, verified="yes"))
+        self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
+
+    def test_54_truthy_non_boolean_public_record_flag_does_not_allow(self):
+        r, _ = fixture(sensitivity=Sensitivity.PUBLIC)
+        r = replace(r, item=replace(r.item, public_record="yes"))
+        self.assertEqual(DisclosurePolicy().evaluate(r).decision, Decision.HOLD)
+
+    def test_55_blank_grant_id_holds(self):
+        r, g = fixture()
+        g = replace(g, grant_id="")
+        self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
+
+    def test_56_blank_speaker_id_in_grant_holds(self):
+        r, g = fixture()
+        g = replace(g, speaker_ids=frozenset({"npc", ""}))
+        self.assertEqual(DisclosurePolicy((g,)).evaluate(r).decision, Decision.HOLD)
+
     def test_47_grant_expiry_without_utc_offset_holds(self):
         class BrokenTZ(tzinfo):
             def utcoffset(self, dt): return None
