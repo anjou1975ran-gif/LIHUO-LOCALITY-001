@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED PER-CHARACTER KNOWLEDGE / RUMOR PROVENANCE / REACTION PLANNING  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / MAIN NOT MODIFIED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -22,15 +22,17 @@
 - 謠言的不確定性標籤完整保留。
 - Planner 只提出候選，不執行社交行動、不修改 World Runtime。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 直接觀察者、謠言接收者、無資訊者三種不同反應權限；
-- 謠言不升格為事實；
-- 規劃唯讀。
+- GitHub Actions：[Run 50807877667](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50807877667) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- npc-host：KNOWN_FACT，可選擇 ACKNOWLEDGE／ASK_FOLLOW_UP／STAY_SILENT。
+- npc-companion：RUMOR_ONLY，只能 VERIFY_DISCREETLY／SEEK_SOURCE／STAY_SILENT，並保留不確定性。
+- npc-senior-guest：NO_ACCESS，沒有事件專屬反應選項。
+- Rumor 未升格為 fact；Planner 唯讀；World Runtime 未改變。
 
 MAIN 未修改；沒有正式 SAVE；沒有部署。
 
