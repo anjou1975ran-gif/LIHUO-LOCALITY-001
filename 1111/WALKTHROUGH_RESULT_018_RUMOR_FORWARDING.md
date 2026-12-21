@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED RUMOR RELAY / PROVENANCE CHAIN / AUTHORIZATION / UNCERTAINTY  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / MAIN NOT MODIFIED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -27,17 +27,18 @@
 - 阻止循環轉傳；
 - 不建立 KnowledgeObservation，不升格為 fact。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 原始來源、父傳聞、轉傳鏈與跳數；
-- 每跳授權；
-- 不確定性與轉換歷史；
-- 循環轉傳阻擋；
-- World Runtime 唯讀。
+- GitHub Actions：[Run 50810377564](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50810377564) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- 轉傳鏈 npc-host → npc-companion → player，hop_count=2。
+- 原始 source event、parent observation、parent rumor 全部保留。
+- Exact forward 保留原文與 uncertainty；paraphrase 追加轉換紀錄與新 uncertainty。
+- 每一跳授權檢查、循環阻擋、未知傳聞拒絕均 PASS。
+- 最終收件者只有 rumor，沒有 verified fact；World Runtime 未改變。
 
 MAIN 未修改；沒有正式 SAVE；沒有部署。
 
