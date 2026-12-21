@@ -19,7 +19,8 @@ class ShanghaiBanquetSeatDecisionBranchTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('"seat_id": "seat-04-near-host"', result.stdout)
         self.assertIn('"offer_status": "declined"', result.stdout)
-        self.assertIn('"duplicate_assignment_allowed": true', result.stdout)
+        self.assertIn('"duplicate_assignment_allowed": false', result.stdout)
+        self.assertIn('"SEAT_DOUBLE_ASSIGNED"', result.stdout)
         self.assertIn('"save_created": false', result.stdout)
         print(result.stdout.strip())
 
