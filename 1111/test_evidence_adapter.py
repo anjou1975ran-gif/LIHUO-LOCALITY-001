@@ -3,6 +3,7 @@ import unittest
 from evidence_adapter import (
     BindingStatus, ProvenanceAttestation, bind_world_event_to_save_evidence,
 )
+from save_compiler import CompileStatus, SaveRequest, SaveType, compile_save
 from world_runtime import WorldRuntime, WorldTransaction
 
 
@@ -38,6 +39,21 @@ class EvidenceAdapterTests(unittest.TestCase):
         self.assertEqual(evidence.world_time, "2026-12-21T05:00:00Z")
         self.assertEqual(evidence.facts[0]["value"], "curious")
         self.assertEqual(evidence.facts[0]["event_hash"], self.event.event_hash)
+
+    def test_bound_evidence_compiles_into_save_without_inventing_knowledge(self):
+        bound = bind_world_event_to_save_evidence(
+            self.runtime, self.event.event_id, self.attestation
+        )
+        request = SaveRequest(
+            save_id="save-from-ledger", route_id="route-a", save_type=SaveType.HOT,
+            source_owner="world-runtime", source_refs=(bound.evidence.ref,),
+            cutoff_world_time="2026-12-21T05:10:00Z",
+        )
+        result = compile_save(request, [bound.evidence])
+        self.assertEqual(result.status, CompileStatus.VALIDATED)
+        self.assertEqual(result.artifact["facts"][0]["value"], "curious")
+        self.assertEqual(result.artifact["knowledge_edges"], [])
+        self.assertEqual(result.artifact["relation_evidence"], [])
 
     def test_missing_attestation_holds(self):
         result = bind_world_event_to_save_evidence(
