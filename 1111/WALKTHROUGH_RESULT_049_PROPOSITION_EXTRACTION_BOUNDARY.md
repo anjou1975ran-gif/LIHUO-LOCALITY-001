@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 22 TESTS PASS / NOT DEPLOYED
 
 ## 目標
 
@@ -20,9 +20,21 @@
 - 若 Runtime world version 在抽取後改變，要求重新審查。
 - 不寫入 Runtime、記憶或 SAVE。
 
-## 驗證
+## 驗證結果
 
-預定 compileall、12 項單元測試與 clean-process walkthrough。Runner 完成前不宣稱 PASS。
+- GitHub Actions：[Run 50901860304](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50901860304) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12。
+- compileall：PASS。
+- Unit tests：22/22 PASS。
+- Clean-process walkthrough：PASS。
+- Clear utterance candidate：READY_FOR_EVIDENCE_AUDIT；source span verified。
+- 048 audit：SUPPORTED_ACCEPTED，source ID preserved。
+- Ambiguous、low-confidence、incomplete、forged span candidates：HOLD。
+- Unsupported but high-confidence candidate：仍由 048 拒絕。
+- World version drift：要求重新審查。
+- Runtime ledger valid；write_performed：false；SAVE：NONE；MAIN modification：NONE；deployment：NONE。
+
+首輪測試發現 Runtime.version 為唯讀 property；測試改用唯讀 version view 模擬版本變化，未修改 Runtime，也未繞過檢查。第二輪 Runner 全部通過。
 
 ## 限制
 
