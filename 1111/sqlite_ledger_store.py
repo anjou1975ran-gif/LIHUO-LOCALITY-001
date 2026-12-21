@@ -1,9 +1,9 @@
-"""SQLite-backed append-only event store prototype.
+"""SQLite-backed append-only event store and verified backup prototype.
 
-This is a durable storage primitive, not yet wired into WorldRuntime.commit.
-It accepts already-constructed WorldEvent batches and independently checks
-sequence, world identity, transaction identity, and the SHA-256 chain before
-an atomic SQLite commit.
+WorldRuntime can use this store as its durable commit boundary. The store
+independently checks sequence, world identity, transaction identity, event
+hashes, and idempotency indexes before atomic append. Backup authentication
+is pluggable and requires an externally managed signer and trust store.
 """
 from __future__ import annotations
 
