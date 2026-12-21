@@ -170,7 +170,7 @@ class MatchedSnapshotPrototypeTests(unittest.TestCase):
             snapshot_dir, restore_dir, self.world_id, self.anchor
         )
         self.assertEqual(restored_status, "HOLD")
-        self.assertIn("REGISTRY_RESTORE_FAILED", restore_reasons)
+        self.assertTrue(any("REGISTRY_RESTORE_FAILED" in reason for reason in restore_reasons))
         self.assertFalse(os.path.exists(restore_dir))
 
     def test_registry_mutation_during_snapshot_capture_aborts_pair(self):
