@@ -93,12 +93,16 @@ class SelectiveContextualRecall046:
             ))
 
         if include_relationship_revisions:
+            actor_observations={x.observation_id:x for x in self.aftermath.observations_for(actor_id)}
             for revision in self.relationship_memory.own_history(actor_id,counterpart_id):
                 if revision.confidence < min_confidence:
                     continue
+                basis=actor_observations.get(revision.basis_observation_id)
+                if basis is None or basis.observed_entity_id != counterpart_id:
+                    continue
                 searchable=self._tokens(" ".join((
                     revision.interpretation,revision.uncertainty_label,
-                    revision.action_id,
+                    basis.action_id,basis.event_type,basis.observed_attribute,
                 )))
                 score=len(query & searchable)
                 if query and score==0:
@@ -106,8 +110,8 @@ class SelectiveContextualRecall046:
                 candidates.append(RecallItem046(
                     source_id=revision.revision_id,source_kind="RELATIONSHIP_REVISION",
                     actor_id=actor_id,counterpart_id=counterpart_id,
-                    action_id=revision.action_id,
-                    recorded_at_world_version=revision.recorded_at_world_version,
+                    action_id=basis.action_id,
+                    recorded_at_world_version=basis.recorded_at_world_version,
                     confidence=revision.confidence,
                     uncertainty_label=revision.uncertainty_label,
                     summary=revision.interpretation,relevance_score=score,
