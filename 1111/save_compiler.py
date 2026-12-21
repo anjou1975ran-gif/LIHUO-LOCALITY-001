@@ -9,6 +9,8 @@ from dataclasses import dataclass, asdict
 from enum import Enum
 import hashlib
 import json
+import re
+from datetime import datetime
 from typing import Any, Mapping, Sequence
 
 
@@ -69,8 +71,15 @@ def _json(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
-def _sha(value: Any) -> str:
-    return hashlib.sha256(_json(value).encode("utf-8")).hexdigest()
+def _is_canonical_utc(value: str) -> bool:
+    """Accept only fixed-width UTC timestamps: YYYY-MM-DDTHH:MM:SSZ."""
+    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z", value):
+        return False
+    try:
+        datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return False
+    return True
 
 
 def compile_save(
@@ -97,6 +106,9 @@ def compile_save(
     if not request.cutoff_world_time.strip():
         return CompileResult(CompileStatus.HOLD, None,
                              ("CUTOFF_WORLD_TIME_UNKNOWN",), None)
+    if not _is_canonical_utc(request.cutoff_world_time):
+        return CompileResult(CompileStatus.HOLD, None,
+                             ("CUTOFF_WORLD_TIME_NOT_CANONICAL_UTC",), None)
     if not request.source_refs:
         return CompileResult(CompileStatus.HOLD, None,
                              ("NO_AUTHORITATIVE_SOURCE_REFS",), None)
@@ -145,7 +157,9 @@ def compile_save(
             reasons.append(f"ROUTE_ISOLATION_MISMATCH:{record.ref}")
         if not record.occurred:
             reasons.append(f"EVENT_NOT_ESTABLISHED:{record.ref}")
-        if record.world_time > request.cutoff_world_time:
+        if not _is_canonical_utc(record.world_time):
+            reasons.append(f"SOURCE_WORLD_TIME_NOT_CANONICAL_UTC:{record.ref}")
+        elif record.world_time > request.cutoff_world_time:
             reasons.append(f"FORWARD_CUTOFF_CONTAMINATION:{record.ref}")
     if reasons:
         return CompileResult(CompileStatus.HOLD, None, tuple(reasons), None)
