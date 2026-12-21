@@ -51,6 +51,8 @@ class ActorCandidateGenerator037:
         out=[]
         for recipient in policy.permitted_recipient_ids:
             for action in policy.permitted_actions:
+                if action == "WAIT_AND_OBSERVE":
+                    continue
                 if action == "ASK_FOLLOW_UP":
                     # Questions are grounded only in facts this actor observed.
                     for fact in view.observed_fact_ids:
