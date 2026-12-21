@@ -66,8 +66,8 @@ class ContractBindingBoundaryAttackTests(unittest.TestCase):
         self.assertIn("GATE_RECEIPT_PROVENANCE_INVALID", result.reasons)
 
     def test_unicode_normalization_forms_have_distinct_digests(self):
-        composed = {"guest": "\\u00e9"}
-        decomposed = {"guest": "e\\u0301"}
+        composed = {"guest": chr(0x00E9)}
+        decomposed = {"guest": chr(0x0065) + chr(0x0301)}
         self.assertNotEqual(canonical_digest(composed), canonical_digest(decomposed))
 
     def test_integer_and_float_representations_have_distinct_digests(self):
