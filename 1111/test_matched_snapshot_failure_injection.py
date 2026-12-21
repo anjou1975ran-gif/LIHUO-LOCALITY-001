@@ -260,7 +260,7 @@ class MatchedSnapshotFailureInjectionTests(unittest.TestCase):
         failed = DurabilityResult("HOLD", ("INJECTED_PARENT_FSYNC_FAILURE",))
         with patch(
             "filesystem_durability_prototype.fsync_directory",
-            side_effect=[synced, synced, failed],
+            side_effect=[synced, synced, synced, failed],
         ):
             first, _, reasons = create_matched_snapshot(
                 self.registry, self.runtime_store, self.world_id,
@@ -283,7 +283,7 @@ class MatchedSnapshotFailureInjectionTests(unittest.TestCase):
         failed = DurabilityResult("HOLD", ("INJECTED_PARENT_FSYNC_FAILURE",))
         with patch(
             "filesystem_durability_prototype.fsync_directory",
-            side_effect=[synced, synced, failed],
+            side_effect=[synced, synced, synced, failed],
         ):
             first, _, _, reasons = restore_matched_snapshot(
                 source, destination, self.world_id, self.anchor
