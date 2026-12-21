@@ -195,5 +195,80 @@ class ProposalBoundSQLiteLedgerPrototypeTests(unittest.TestCase):
         self.assertIn("PROPOSAL_PAYLOAD_DIGEST_MISMATCH:tx-026", errors)
 
 
+    def test_backup_preserves_pending_intent_for_post_restore_commit(self):
+        tx = self.transaction()
+        binding = self.register(tx)
+        backup = os.path.join(self.tempdir.name, "pending-intent.backup.sqlite")
+        restored_path = os.path.join(self.tempdir.name, "pending-intent.restored.sqlite")
+        ok, manifest, reasons = self.store.create_backup(backup, self.world_id)
+        self.assertTrue(ok, reasons)
+        self.assertEqual(manifest["proposal_extension"]["pending_intent_count"], 1)
+        restored, errors = ProposalBoundSQLiteLedgerStore.restore_backup(
+            backup, restored_path, self.world_id, require_authenticated=False
+        )
+        self.assertIsNotNone(restored, errors)
+        reopened = WorldRuntime(self.world_id, self.initial, ledger_store=restored)
+        committed = reopened.commit(tx)
+        self.assertEqual(committed.status, CommitStatus.COMMITTED)
+        self.assertIsNotNone(restored.proposal_link(binding.proposal_id))
+        self.assertTrue(restored.verify_and_replay(self.world_id)[0])
+
+    def test_backup_restore_rejects_tampered_proposal_link(self):
+        tx = self.transaction()
+        binding = self.register(tx)
+        committed = self.runtime.commit(tx)
+        self.assertEqual(committed.status, CommitStatus.COMMITTED)
+        backup = os.path.join(self.tempdir.name, "tampered-link.backup.sqlite")
+        destination = os.path.join(self.tempdir.name, "tampered-link.restored.sqlite")
+        ok, _, reasons = self.store.create_backup(backup, self.world_id)
+        self.assertTrue(ok, reasons)
+        connection = sqlite3.connect(backup)
+        try:
+            connection.execute(
+                "UPDATE proposal_links SET payload_digest='tampered' WHERE proposal_id=?",
+                (binding.proposal_id,),
+            )
+            connection.commit()
+        finally:
+            connection.close()
+        restored, errors = ProposalBoundSQLiteLedgerStore.restore_backup(
+            backup, destination, self.world_id, require_authenticated=False
+        )
+        self.assertIsNone(restored)
+        self.assertTrue(any("BACKUP_LEDGER_INVALID" in error for error in errors))
+        self.assertFalse(os.path.exists(destination))
+
+    def test_backup_manifest_extension_digest_tampering_is_rejected(self):
+        tx = self.transaction()
+        self.register(tx)
+        backup = os.path.join(self.tempdir.name, "tampered-manifest.backup.sqlite")
+        destination = os.path.join(self.tempdir.name, "tampered-manifest.restored.sqlite")
+        ok, _, reasons = self.store.create_backup(backup, self.world_id)
+        self.assertTrue(ok, reasons)
+        connection = sqlite3.connect(backup)
+        try:
+            row = connection.execute(
+                "SELECT manifest_json FROM backup_manifest WHERE world_id=?",
+                (self.world_id,),
+            ).fetchone()
+            manifest = __import__("json").loads(row[0])
+            manifest["proposal_extension"]["proposal_links_sha256"] = "0" * 64
+            connection.execute(
+                "UPDATE backup_manifest SET manifest_json=? WHERE world_id=?",
+                (__import__("json").dumps(manifest, ensure_ascii=False, sort_keys=True,
+                                           separators=(",", ":")), self.world_id),
+            )
+            connection.commit()
+        finally:
+            connection.close()
+        restored, errors = ProposalBoundSQLiteLedgerStore.restore_backup(
+            backup, destination, self.world_id, require_authenticated=False
+        )
+        self.assertIsNone(restored)
+        self.assertIn("BACKUP_MANIFEST_HASH_MISMATCH", errors)
+        self.assertFalse(os.path.exists(destination))
+
+
+
 if __name__ == "__main__":
     unittest.main()
