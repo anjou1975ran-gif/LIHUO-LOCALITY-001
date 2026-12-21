@@ -1,0 +1,25 @@
+name: Walkthrough 046 - Selective Contextual Recall
+on:
+  push:
+    branches: ["node505/walkthrough-046-selective-contextual-recall"]
+    paths:
+      - "1111/game_room_v040/selective_contextual_recall_046.py"
+      - "1111/game_room_v040/test_selective_contextual_recall_046.py"
+      - "1111/game_room_v040/run_selective_contextual_recall_046.py"
+      - ".github/workflows/walkthrough-046-selective-contextual-recall.yml"
+permissions:
+  contents: read
+jobs:
+  isolated-selective-recall:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m compileall -q 1111/game_room_v040
+      - run: python -m unittest -v test_selective_contextual_recall_046
+        working-directory: 1111/game_room_v040
+      - run: python run_selective_contextual_recall_046.py
+        working-directory: 1111/game_room_v040
