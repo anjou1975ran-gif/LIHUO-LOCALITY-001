@@ -74,6 +74,14 @@ class RumorProvenanceAuditTests(unittest.TestCase):
 
     def test_parent_and_child_relay_chain_discontinuity_is_held(self):
         runtime, knowledge, root, first, second, auditor = provenance_fixture()
+        policy = knowledge._policies[root.source_event_id]
+        knowledge._policies[root.source_event_id] = replace(
+            policy,
+            authorized_relays=policy.authorized_relays + (
+                ("npc-host", "npc-senior-guest"),
+                ("npc-senior-guest", "player"),
+            ),
+        )
         replace_held_rumor(
             knowledge, "player", second.rumor_id,
             relay_chain=("npc-host", "npc-senior-guest", "player"),
