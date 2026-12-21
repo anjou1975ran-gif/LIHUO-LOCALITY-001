@@ -11,6 +11,8 @@ from enum import Enum
 import hashlib
 import json
 from typing import Any, Iterable, Mapping
+from threading import RLock
+from contextlib import contextmanager
 
 
 class CommitStatus(str, Enum):
@@ -74,6 +76,7 @@ class WorldRuntime:
     ):
         if not world_id.strip():
             raise ValueError("world_id is required")
+        self._lock = RLock()
         self.world_id = world_id
         self._initial_state = {
             entity: dict(attrs) for entity, attrs in (initial_state or {}).items()
@@ -109,6 +112,10 @@ class WorldRuntime:
         return projection
 
     def commit(self, tx: WorldTransaction) -> CommitResult:
+        with self._lock:
+            return self._commit_unlocked(tx)
+
+    def _commit_unlocked(self, tx: WorldTransaction) -> CommitResult:
         if tx.world_id != self.world_id:
             return self._result(CommitStatus.REJECTED, ("WORLD_ID_MISMATCH",))
         if not tx.transaction_id.strip() or not tx.idempotency_key.strip():
@@ -207,6 +214,16 @@ class WorldRuntime:
         self._idempotency[tx.idempotency_key] = tx.transaction_id
         self._transactions[tx.transaction_id] = event_ids
         return self._result(CommitStatus.COMMITTED, (), event_ids)
+
+    @contextmanager
+    def emission_guard(self, expected_version: int, expected_state_hash: str):
+        """Hold the world commit lock while a prepared dialogue is finally emitted."""
+        with self._lock:
+            valid = (
+                self.version == expected_version
+                and self.state_hash == expected_state_hash
+            )
+            yield valid
 
     def verify_ledger(self) -> tuple[bool, tuple[str, ...]]:
         errors: list[str] = []
