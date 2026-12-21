@@ -27,6 +27,8 @@ class ShanghaiBanquetFirstPulseWalkthroughTests(unittest.TestCase):  # exact MAI
         self.assertIn('"runtime_version": 2', result.stdout)
         self.assertIn('"unknowns_preserved": true', result.stdout)
         self.assertIn('"grounding_actor_ids": ["player", "npc-host"]', result.stdout)
+        self.assertIn('"player-self-select-seat": "DEFERRED"', result.stdout)
+        self.assertIn('"host-assign-seat-immediately": "DEFERRED"', result.stdout)
         print(result.stdout.strip())
 
 
