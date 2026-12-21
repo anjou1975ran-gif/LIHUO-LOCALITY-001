@@ -1,0 +1,38 @@
+name: Walkthrough 024 - Source Credibility
+
+on:
+  push:
+    branches:
+      - "node505/walkthrough-024-source-credibility"
+    paths:
+      - "1111/game_room_v040/social_action_aftermath.py"
+      - "1111/game_room_v040/source_credibility.py"
+      - "1111/game_room_v040/social_actions.py"
+      - "1111/game_room_v040/world_runtime.py"
+      - "1111/game_room_v040/test_character_knowledge.py"
+      - "1111/game_room_v040/test_social_actions.py"
+      - "1111/game_room_v040/test_social_action_aftermath.py"
+      - "1111/game_room_v040/test_source_credibility.py"
+      - "1111/game_room_v040/run_source_credibility_024.py"
+      - ".github/workflows/walkthrough-024-source-credibility.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-source-credibility:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile source and tests
+        run: python -m compileall -q 1111/game_room_v040
+      - name: Run source credibility tests
+        working-directory: 1111/game_room_v040
+        run: python -m unittest -v test_source_credibility
+      - name: Run clean-process walkthrough
+        working-directory: 1111/game_room_v040
+        run: python run_source_credibility_024.py
