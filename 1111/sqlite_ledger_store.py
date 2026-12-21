@@ -397,6 +397,11 @@ class SQLiteLedgerStore:
                     (expected_world_id,),
                 ).fetchone()
                 if row is None:
+                    any_manifest = backup.execute(
+                        "SELECT world_id FROM backup_manifest LIMIT 1"
+                    ).fetchone()
+                    if any_manifest is not None:
+                        return None, ("BACKUP_WORLD_MISMATCH",)
                     return None, ("BACKUP_MANIFEST_NOT_FOUND",)
                 manifest = json.loads(row[0])
             recorded_digest = manifest.pop("manifest_sha256", None)
