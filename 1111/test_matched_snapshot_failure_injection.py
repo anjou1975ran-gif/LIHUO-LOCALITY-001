@@ -9,6 +9,7 @@ import filesystem_durability_prototype as fsdurable
 from durable_replay_registry_prototype import (
     DurableReplayRegistry, MonotonicEpochAnchor, NonceScope,
 )
+from filesystem_durability_prototype import DurabilityResult
 from matched_snapshot_prototype import (
     create_matched_snapshot, restore_matched_snapshot,
 )
@@ -250,6 +251,51 @@ class MatchedSnapshotFailureInjectionTests(unittest.TestCase):
         self.assertEqual(os.listdir(destination), [])
         self.assertIn("DIRECTORY_RENAME_FAILED", reasons[0])
         self.assert_no_staging()
+
+
+    def test_create_pair_parent_fsync_failure_recovers_on_retry(self):
+        self.accepted_binding()
+        destination = os.path.join(self.tempdir.name, "create-fsync-failure")
+        synced = DurabilityResult("SYNCED")
+        failed = DurabilityResult("HOLD", ("INJECTED_PARENT_FSYNC_FAILURE",))
+        with patch(
+            "filesystem_durability_prototype.fsync_directory",
+            side_effect=[synced, failed],
+        ):
+            first, _, reasons = create_matched_snapshot(
+                self.registry, self.runtime_store, self.world_id,
+                destination, self.anchor,
+            )
+        self.assertEqual(first, "HOLD")
+        self.assertTrue(os.path.isdir(destination))
+        second, snapshot_id, retry_reasons = create_matched_snapshot(
+            self.registry, self.runtime_store, self.world_id,
+            destination, self.anchor,
+        )
+        self.assertEqual(second, "ALREADY_PUBLISHED", retry_reasons)
+        self.assertTrue(snapshot_id)
+
+    def test_restore_pair_parent_fsync_failure_recovers_on_retry(self):
+        self.accepted_binding()
+        source, _ = self.make_pair("restore-fsync-source")
+        destination = os.path.join(self.tempdir.name, "restore-fsync-failure")
+        synced = DurabilityResult("SYNCED")
+        failed = DurabilityResult("HOLD", ("INJECTED_PARENT_FSYNC_FAILURE",))
+        with patch(
+            "filesystem_durability_prototype.fsync_directory",
+            side_effect=[synced, failed],
+        ):
+            first, _, _, reasons = restore_matched_snapshot(
+                source, destination, self.world_id, self.anchor
+            )
+        self.assertEqual(first, "HOLD")
+        self.assertTrue(os.path.isdir(destination))
+        second, registry, runtime_store, retry_reasons = restore_matched_snapshot(
+            source, destination, self.world_id, self.anchor
+        )
+        self.assertEqual(second, "ALREADY_RESTORED", retry_reasons)
+        self.assertEqual(registry.proposal_state("proposal-030"), "ACCEPTED")
+
 
 
 if __name__ == "__main__":
