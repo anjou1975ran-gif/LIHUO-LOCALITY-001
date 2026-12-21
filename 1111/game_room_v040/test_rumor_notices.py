@@ -91,7 +91,7 @@ class RumorNoticeTests(unittest.TestCase):
             "npc-host", "npc-companion", first.rumor_id,
             RumorNoticeType.RETRACT, "Withdraw the rumor.",
         )
-        with self.assertRaisesRegex(KnowledgeError, "TARGET_RUMOR_NOT_DIRECT_DESCENDANT"):
+        with self.assertRaisesRegex(KnowledgeError, "RECIPIENT_DOES_NOT_HOLD_TARGET_RUMOR"):
             knowledge.forward_rumor_notice(
                 "npc-companion", "player", notice.notice_id, first.rumor_id,
             )
