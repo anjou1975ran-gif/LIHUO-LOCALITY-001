@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 9 TESTS PASS / NOT DEPLOYED
 
 ## 目標
 
@@ -19,9 +19,18 @@
 - WAIT_AND_OBSERVE 可作為合法候選；不把不作為視為錯誤。
 - 不呼叫 LLM、不讀取其他人物私人視角、不修改 Runtime。
 
-## 驗證
+## 驗證結果
 
-預定 compileall、9 項單元測試與 clean-process walkthrough。Runner 完成前不宣稱 PASS。
+- GitHub Actions：[Run 50893559887](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50893559887) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：9/9 PASS。
+- Clean-process walkthrough：PASS。
+- 三個 actor 得出三種不同選擇：guest → ask-deal；host → greet；companion → wait。
+- Protected information blocking：PASS。
+- Runtime mutation：NONE；SAVE：NONE；MAIN modification：NONE；deployment：NONE。
+
+此結果證明明確輸入不同 actor-owned profile 與視角時，確定性仲裁可產生不同選擇；不代表人物已能從長期經歷自主學習偏好。
 
 ## 限制
 
