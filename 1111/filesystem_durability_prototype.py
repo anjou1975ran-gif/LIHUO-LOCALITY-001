@@ -72,30 +72,64 @@ def _sync_directory_or_hold(path: str) -> DurabilityResult:
     return result
 
 
+def ensure_file_durable(destination_path: str, expected_digest: str) -> DurabilityResult:
+    if not os.path.isfile(destination_path):
+        return DurabilityResult("HOLD", ("PUBLISHED_FILE_MISSING",))
+    try:
+        if file_digest(destination_path) != expected_digest:
+            return DurabilityResult("REJECTED", ("PUBLISHED_FILE_DIGEST_MISMATCH",))
+    except OSError as exc:
+        return DurabilityResult("HOLD", ("PUBLISHED_FILE_VERIFY_FAILED:" + type(exc).__name__,))
+    synced = fsync_file(destination_path)
+    if synced.status != "SYNCED":
+        return synced
+    parent = os.path.dirname(os.path.abspath(destination_path))
+    synced = _sync_directory_or_hold(parent)
+    if synced.status != "SYNCED":
+        return synced
+    return DurabilityResult("ALREADY_PUBLISHED")
+
+
+def ensure_directory_durable(
+    destination_directory: str, expected_digest: str,
+) -> DurabilityResult:
+    if not os.path.isdir(destination_directory):
+        return DurabilityResult("HOLD", ("PUBLISHED_DIRECTORY_MISSING",))
+    try:
+        if directory_digest(destination_directory) != expected_digest:
+            return DurabilityResult("REJECTED", ("PUBLISHED_DIRECTORY_DIGEST_MISMATCH",))
+        for name in sorted(os.listdir(destination_directory)):
+            synced = fsync_file(os.path.join(destination_directory, name))
+            if synced.status != "SYNCED":
+                return synced
+    except OSError as exc:
+        return DurabilityResult("HOLD", ("PUBLISHED_DIRECTORY_VERIFY_FAILED:" + type(exc).__name__,))
+    synced = _sync_directory_or_hold(destination_directory)
+    if synced.status != "SYNCED":
+        return synced
+    parent = os.path.dirname(os.path.abspath(destination_directory))
+    synced = _sync_directory_or_hold(parent)
+    if synced.status != "SYNCED":
+        return synced
+    return DurabilityResult("ALREADY_PUBLISHED")
+
+
 def publish_file_durable(
     staging_path: str, destination_path: str, expected_digest: str,
 ) -> DurabilityResult:
     parent = os.path.dirname(os.path.abspath(destination_path))
     if os.path.exists(destination_path):
-        try:
-            if file_digest(destination_path) != expected_digest:
-                return DurabilityResult("REJECTED", ("PUBLISHED_FILE_DIGEST_MISMATCH",))
-            synced = fsync_file(destination_path)
-            if synced.status != "SYNCED":
-                return synced
+        synced = ensure_file_durable(destination_path, expected_digest)
+        if synced.status != "ALREADY_PUBLISHED":
+            return synced
+        if os.path.exists(staging_path):
+            if file_digest(staging_path) != expected_digest:
+                return DurabilityResult("REJECTED", ("STAGING_FILE_DIGEST_MISMATCH",))
+            os.unlink(staging_path)
             synced = _sync_directory_or_hold(parent)
             if synced.status != "SYNCED":
                 return synced
-            if os.path.exists(staging_path):
-                if file_digest(staging_path) != expected_digest:
-                    return DurabilityResult("REJECTED", ("STAGING_FILE_DIGEST_MISMATCH",))
-                os.unlink(staging_path)
-                synced = _sync_directory_or_hold(parent)
-                if synced.status != "SYNCED":
-                    return synced
-            return DurabilityResult("ALREADY_PUBLISHED")
-        except OSError as exc:
-            return DurabilityResult("HOLD", ("PUBLISHED_FILE_VERIFY_FAILED:" + type(exc).__name__,))
+        return DurabilityResult("ALREADY_PUBLISHED")
 
     if not os.path.isfile(staging_path):
         return DurabilityResult("REJECTED", ("STAGING_FILE_MISSING",))
@@ -130,29 +164,17 @@ def publish_directory_durable(
     parent = os.path.dirname(os.path.abspath(destination_directory))
 
     def verify_and_sync_existing():
-        try:
-            if directory_digest(destination_directory) != expected_digest:
-                return DurabilityResult("REJECTED", ("PUBLISHED_DIRECTORY_DIGEST_MISMATCH",))
-            for name in sorted(os.listdir(destination_directory)):
-                synced_file = fsync_file(os.path.join(destination_directory, name))
-                if synced_file.status != "SYNCED":
-                    return synced_file
-            synced_dir = _sync_directory_or_hold(destination_directory)
-            if synced_dir.status != "SYNCED":
-                return synced_dir
+        synced = ensure_directory_durable(destination_directory, expected_digest)
+        if synced.status != "ALREADY_PUBLISHED":
+            return synced
+        if os.path.isdir(staging_directory):
+            if directory_digest(staging_directory) != expected_digest:
+                return DurabilityResult("REJECTED", ("STAGING_DIRECTORY_DIGEST_MISMATCH",))
+            shutil.rmtree(staging_directory)
             synced_parent = _sync_directory_or_hold(parent)
             if synced_parent.status != "SYNCED":
                 return synced_parent
-            if os.path.isdir(staging_directory):
-                if directory_digest(staging_directory) != expected_digest:
-                    return DurabilityResult("REJECTED", ("STAGING_DIRECTORY_DIGEST_MISMATCH",))
-                shutil.rmtree(staging_directory)
-                synced_parent = _sync_directory_or_hold(parent)
-                if synced_parent.status != "SYNCED":
-                    return synced_parent
-            return DurabilityResult("ALREADY_PUBLISHED")
-        except OSError as exc:
-            return DurabilityResult("HOLD", ("PUBLISHED_DIRECTORY_VERIFY_FAILED:" + type(exc).__name__,))
+        return DurabilityResult("ALREADY_PUBLISHED")
 
     if os.path.exists(destination_directory):
         return verify_and_sync_existing()
