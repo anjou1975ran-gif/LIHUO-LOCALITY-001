@@ -3,7 +3,7 @@
 
 **日期：** 2026-12-22  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / ISOLATED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 12 TESTS PASS / NOT DEPLOYED
 
 ## 目標
 
@@ -21,9 +21,19 @@
 - 關鍵詞使用可解釋的詞面重疊，不宣稱語義理解或心理推理。
 - 檢索不改變 Runtime 或記憶。
 
-## 驗證
+## 驗證結果
 
-預定 compileall、12 項單元測試與 clean-process walkthrough。Runner 完成前不宣稱 PASS。
+- GitHub Actions：[Run 50899290310](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50899290310) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：12/12 PASS。
+- Clean-process walkthrough：PASS。
+- Business/introduction context retrieved only matching guest-owned observation and its relationship revision (2 records).
+- All returned records actor-owned and counterpart-scoped.
+- Source IDs, confidence, uncertainty and chronological order preserved.
+- Runtime ledger valid; SAVE：NONE；MAIN modification：NONE；deployment：NONE。
+
+首輪測試暴露 fixture keyword 不符 Runtime API；第二輪暴露 RelationshipState043 沒有直接 action/time 欄位。修正為沿 basis observation 讀取來源 action/time，並讓 event-type filter 同時作用於關係修訂。最終 Runner 全部通過。
 
 ## 限制
 
