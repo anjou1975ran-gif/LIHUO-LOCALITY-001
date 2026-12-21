@@ -1,0 +1,32 @@
+name: Walkthrough 030 - Confidentiality and Loyalty
+
+on:
+  push:
+    branches:
+      - "node505/walkthrough-030-confidentiality-loyalty"
+    paths:
+      - "1111/game_room_v040/relationship_obligations.py"
+      - "1111/game_room_v040/test_relationship_obligations.py"
+      - "1111/game_room_v040/run_relationship_obligations_030.py"
+      - ".github/workflows/walkthrough-030-confidentiality-loyalty.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-relationship-obligations:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile source and tests
+        run: python -m compileall -q 1111/game_room_v040
+      - name: Run relationship obligation tests
+        working-directory: 1111/game_room_v040
+        run: python -m unittest -v test_relationship_obligations
+      - name: Run clean-process walkthrough
+        working-directory: 1111/game_room_v040
+        run: python run_relationship_obligations_030.py
