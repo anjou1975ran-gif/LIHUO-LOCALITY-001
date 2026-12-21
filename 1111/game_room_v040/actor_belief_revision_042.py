@@ -97,3 +97,8 @@ class ActorBeliefRevisionLedger042:
         if actor_id not in self.runtime.state:
             raise BeliefRevisionError042("ACTOR_NOT_IN_WORLD")
         return tuple(self._revisions.get((actor_id,rumor_id),()))
+
+    def rumor_ids_for_actor(self, actor_id: str) -> tuple[str, ...]:
+        if actor_id not in self.runtime.state:
+            raise BeliefRevisionError042("ACTOR_NOT_IN_WORLD")
+        return tuple(rumor_id for owner, rumor_id in self._revisions if owner == actor_id)
