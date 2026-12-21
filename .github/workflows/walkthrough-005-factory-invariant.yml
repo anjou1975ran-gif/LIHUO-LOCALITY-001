@@ -1,0 +1,32 @@
+name: Walkthrough 005 - Factory Enforced Seat Invariant
+
+on:
+  push:
+    branches:
+      - "node505/walkthrough-005-factory-enforced-seat-invariant"
+    paths:
+      - "1111/shanghai_banquet_factory.py"
+      - "1111/test_shanghai_banquet_factory.py"
+      - "1111/run_shanghai_banquet_walkthrough_005.py"
+      - ".github/workflows/walkthrough-005-factory-invariant.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-walkthrough:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile isolated game-room modules
+        run: python -m compileall -q 1111/game_room_v040 1111/shanghai_banquet_factory.py 1111/test_shanghai_banquet_factory.py 1111/run_shanghai_banquet_walkthrough_005.py
+      - name: Run factory invariant tests
+        working-directory: 1111
+        run: python -m unittest -v test_shanghai_banquet_factory
+      - name: Run clean-process walkthrough
+        working-directory: 1111
+        run: python run_shanghai_banquet_walkthrough_005.py
