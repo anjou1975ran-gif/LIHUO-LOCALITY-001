@@ -20,8 +20,12 @@ class GrantRegistry:
             if not grant.grant_id or isinstance(grant.version, bool) or not isinstance(grant.version, int) or grant.version < 1:
                 raise ValueError("grant identity and positive integer version are required")
             old = self._current.get(grant.grant_id)
+            if old is not None and old.revoked is True:
+                raise ValueError("revoked grant IDs are terminal; issue a new grant ID")
             if old is not None and grant.version <= old.version:
                 raise ValueError("grant version must increase")
+            if old is not None and grant != old and grant.grant_evidence_id == old.grant_evidence_id:
+                raise ValueError("grant mutation requires new authorization evidence")
             self._current[grant.grant_id] = grant
 
     def revoke(self, grant_id: str, next_version: int) -> DisclosureGrant:
