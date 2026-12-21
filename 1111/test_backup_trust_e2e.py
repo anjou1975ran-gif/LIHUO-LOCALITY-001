@@ -148,7 +148,7 @@ class EndToEndBackupTrustTests(unittest.TestCase):
         )
         self.assertIsNone(restored)
         self.assertTrue(
-            any(error.startswith("BACKUP_SCHEMA_UNEXPECTED_OBJECTS") for error in errors),
+            any(error.startswith("BACKUP_SCHEMA_INVALID:") and "SCHEMA_UNEXPECTED_OBJECTS" in error for error in errors),
             errors,
         )
         self.assertFalse(os.path.exists(self.restore_path))
@@ -170,7 +170,7 @@ class EndToEndBackupTrustTests(unittest.TestCase):
         )
         self.assertIsNone(restored)
         self.assertTrue(
-            any(error.startswith("BACKUP_SCHEMA_UNEXPECTED_OBJECTS") for error in errors),
+            any(error.startswith("BACKUP_SCHEMA_INVALID:") and "SCHEMA_UNEXPECTED_OBJECTS" in error for error in errors),
             errors,
         )
         self.assertFalse(os.path.exists(self.restore_path))
@@ -186,7 +186,7 @@ class EndToEndBackupTrustTests(unittest.TestCase):
         )
         self.assertIsNone(restored)
         self.assertTrue(
-            any(error.startswith("BACKUP_SCHEMA_UNEXPECTED_OBJECTS") for error in errors),
+            any(error.startswith("BACKUP_SCHEMA_INVALID:") and "SCHEMA_COLUMNS_MISMATCH" in error for error in errors),
             errors,
         )
         self.assertFalse(os.path.exists(self.restore_path))
