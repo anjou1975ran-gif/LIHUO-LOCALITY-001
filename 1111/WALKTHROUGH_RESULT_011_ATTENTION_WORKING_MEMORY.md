@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED ATTENTION / WORKING-MEMORY CAPACITY / EVIDENCE OWNERSHIP  
-**狀態：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED
+**狀態：** ISOLATED CANDIDATE PASS / 8 TESTS PASS / MAIN NOT MODIFIED / NOT DEPLOYED
 
 ## 1｜結構決定
 
@@ -24,13 +24,17 @@
 - 不允許跨人物線索注入。
 - Controller 不修改 knowledge、perception 或 World Runtime。
 
-## 3｜驗證狀態
+## 3｜驗證結果
 
-Runner 尚未完成前不宣稱 PASS。預定驗證：
-- compileall；
-- 8 個單元測試；
-- clean-process walkthrough；
-- 排序、容量限制、跨人物隔離、證據來源限制、不確定性保留與唯讀性。
+- GitHub Actions：[Run 50806144693](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50806144693) — SUCCESS。
+- Environment：GitHub-hosted Ubuntu 22.04／Python 3.12.16。
+- compileall：PASS。
+- Unit tests：8/8 PASS。
+- Clean-process walkthrough：PASS。
+- 工作記憶容量 2：選中 business、social；noise 標示 CAPACITY_DEFERRED。
+- 跨人物線索與未持有的私人事實：BLOCKED。
+- partial perception 的 uncertainty label 保留。
+- Attention evaluation 唯讀；World Runtime version 維持 2，事件帳本未變。
 
 MAIN 未修改；沒有正式 SAVE；沒有部署。
 
