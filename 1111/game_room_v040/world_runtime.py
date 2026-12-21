@@ -88,28 +88,33 @@ class WorldRuntime:
 
     @property
     def version(self) -> int:
-        return len(self._events)
+        with self._lock:
+            return len(self._events)
 
     @property
     def events(self) -> tuple[WorldEvent, ...]:
-        return tuple(self._events)
+        with self._lock:
+            return tuple(self._events)
 
     @property
     def state(self) -> dict[str, dict[str, Any]]:
-        return self.replay()
+        with self._lock:
+            return self.replay()
 
     @property
     def state_hash(self) -> str:
-        return _digest(self.replay())
+        with self._lock:
+            return _digest(self.replay())
 
     def replay(self, through_version: int | None = None) -> dict[str, dict[str, Any]]:
-        limit = self.version if through_version is None else through_version
-        if limit < 0 or limit > self.version:
-            raise ValueError("invalid replay version")
-        projection = {entity: dict(attrs) for entity, attrs in self._initial_state.items()}
-        for event in self._events[:limit]:
-            projection.setdefault(event.entity_id, {})[event.attribute] = event.value
-        return projection
+        with self._lock:
+            limit = self.version if through_version is None else through_version
+            if limit < 0 or limit > self.version:
+                raise ValueError("invalid replay version")
+            projection = {entity: dict(attrs) for entity, attrs in self._initial_state.items()}
+            for event in self._events[:limit]:
+                projection.setdefault(event.entity_id, {})[event.attribute] = event.value
+            return projection
 
     def commit(self, tx: WorldTransaction) -> CommitResult:
         with self._lock:
