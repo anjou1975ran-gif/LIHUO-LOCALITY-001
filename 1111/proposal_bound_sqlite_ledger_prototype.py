@@ -246,11 +246,14 @@ class ProposalBoundSQLiteLedgerStore(SQLiteLedgerStore):
                     StoreStatus.HOLD, result.world_version, (),
                     ("DURABLE_PROPOSAL_CROSS_REFERENCE_MISSING_OR_MISMATCH",),
                 )
-            db.execute(
-                "DELETE FROM proposal_binding_intents WHERE world_id=? AND transaction_id=?",
-                (world_id, transaction_id),
-            )
+            self._clear_binding_intent(db, world_id, transaction_id)
         return result
+
+    def _clear_binding_intent(self, db, world_id: str, transaction_id: str) -> None:
+        db.execute(
+            "DELETE FROM proposal_binding_intents WHERE world_id=? AND transaction_id=?",
+            (world_id, transaction_id),
+        )
 
     def proposal_link(self, proposal_id: str):
         with self._connection_scope() as db:
