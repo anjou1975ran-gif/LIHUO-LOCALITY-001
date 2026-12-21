@@ -15,6 +15,7 @@ def setup_case():
         "The senior guest disclosed a business dispute to the host.",
         ("npc-host","npc-senior-guest"),(("npc-host","player"),("npc-senior-guest","player"),("player","npc-companion"))))
     chain.observe_source("npc-host")
+    chain.observe_source("npc-senior-guest")
     rumor=chain.start_rumor("npc-host","player","There may be a commercial dispute.","unverified paraphrase")
     notice=chain.correct_rumor("npc-host","player",rumor.rumor_id,
         "The host confirms there is no active dispute.","The source was checked and the paraphrase was inaccurate.")
