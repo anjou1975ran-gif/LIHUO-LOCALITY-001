@@ -4,7 +4,6 @@ A deterministic policy evaluator. It does not infer authorization from trust,
 familiarity, relationship rank, or the mere fact that an NPC remembers something.
 """
 from __future__ import annotations
-
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
@@ -57,7 +56,6 @@ class Intelligence:
     content: str
     sensitivity: Sensitivity
     verified: bool
-    # Public facts are public only when source verification explicitly says so.
     public_record: bool = False
 
 
@@ -103,7 +101,6 @@ class DisclosureResult:
     speakable_text: Optional[str]
     source_id_internal: Optional[str]
     grant_id_internal: Optional[str]
-    # Never serialize internal provenance into NPC dialogue.
     dialogue_safe: bool = True
 
 
@@ -114,9 +111,7 @@ class DisclosurePolicy:
         self._grants = tuple(grants)
 
     def evaluate(self, request: DisclosureRequest) -> DisclosureResult:
-        item = request.item
-        scene = request.scene
-
+        item, scene = request.item, request.scene
         if not isinstance(item, Intelligence):
             return self._hold("PERSONAL_MEMORY_IS_NOT_SHAREABLE_INTELLIGENCE", None)
         if not request.now.tzinfo:
@@ -133,8 +128,6 @@ class DisclosurePolicy:
         if not request.intended_recipients.issubset(scene.audience_ids):
             return self._hold("RECIPIENT_OUTSIDE_SCENE_AUDIENCE", item.source_id)
         if request.intended_recipients != scene.audience_ids - {request.speaker_id}:
-            # No implicit widening or narrowing of the audience. A private aside
-            # requires its own scene context, not a verbal claim of privacy.
             return self._hold("AUDIENCE_SCOPE_MISMATCH", item.source_id)
 
         # A verified public record may be disclosed to the current scene audience.
@@ -146,7 +139,6 @@ class DisclosurePolicy:
         matching = [g for g in self._grants if self._grant_matches(g, request)]
         if not matching:
             return self._hold("NO_EXPLICIT_DISCLOSURE_GRANT", item.source_id)
-        # If multiple grants match, choose the narrowest deterministic grant ID.
         grant = sorted(matching, key=lambda g: (len(g.recipient_ids), g.grant_id))[0]
         return DisclosureResult(Decision.ALLOW, "EXPLICIT_GRANT_MATCHED",
                                 item.content, item.source_id, grant.grant_id)
@@ -173,11 +165,23 @@ class DisclosurePolicy:
 
     @staticmethod
     def _hold(reason: str, source_id: Optional[str]) -> DisclosureResult:
-        # Generic response does not confirm whether the NPC possesses the fact.
         return DisclosureResult(Decision.HOLD, reason,
                                 "這件事我不方便在這個場合談。", source_id, None)
 
 
 def result_to_dialogue(result: DisclosureResult) -> str:
-    """Only the speakable text is projected; internal IDs/reason never leak."""
+    """Only speakable text is projected; internal IDs/reason never leak."""
     return result.speakable_text or "這件事我不方便在這個場合談。"
+
+
+def qualify_051_clause(candidate_text: str, result: DisclosureResult) -> DisclosureResult:
+    """Allow 051 to project only the exact text authorized by the 052 gate."""
+    if result.decision != Decision.ALLOW or result.speakable_text is None:
+        return DisclosureResult(Decision.HOLD, "UPSTREAM_DISCLOSURE_NOT_ALLOWED",
+                                "這件事我不方便在這個場合談。",
+                                result.source_id_internal, None)
+    if candidate_text != result.speakable_text:
+        return DisclosureResult(Decision.HOLD, "CANDIDATE_TEXT_NOT_EXACTLY_AUTHORIZED",
+                                "這件事我不方便在這個場合談。",
+                                result.source_id_internal, None)
+    return result
