@@ -43,6 +43,8 @@ def _digest(value: Any) -> str:
 class SQLiteLedgerStore:
     """Small SQLite persistence boundary with atomic append and replay checks."""
 
+    SCHEMA_VERSION = 1
+
     def __init__(self, database_path: str):
         if not database_path.strip():
             raise ValueError("database_path is required")
@@ -51,6 +53,10 @@ class SQLiteLedgerStore:
             connection.executescript("""
                 PRAGMA journal_mode=WAL;
                 PRAGMA synchronous=FULL;
+                CREATE TABLE IF NOT EXISTS schema_meta (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS worlds (
                     world_id TEXT PRIMARY KEY,
                     initial_state_json TEXT NOT NULL
@@ -75,6 +81,16 @@ class SQLiteLedgerStore:
                     FOREIGN KEY (world_id) REFERENCES worlds(world_id)
                 );
             """)
+            version_row = connection.execute(
+                "SELECT value FROM schema_meta WHERE key='schema_version'"
+            ).fetchone()
+            if version_row is None:
+                connection.execute(
+                    "INSERT INTO schema_meta(key, value) VALUES ('schema_version', ?)",
+                    (str(self.SCHEMA_VERSION),),
+                )
+            elif int(version_row[0]) != self.SCHEMA_VERSION:
+                raise RuntimeError(f"UNSUPPORTED_SCHEMA_VERSION:{version_row[0]}")
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.database_path, timeout=10.0)
@@ -271,6 +287,16 @@ class SQLiteLedgerStore:
             entity: dict(attrs) for entity, attrs in ledger["initial_state"].items()
         }
         errors: list[str] = []
+        grouped: dict[str, list[str]] = {}
+        for event in ledger["events"]:
+            grouped.setdefault(event["transaction_id"], []).append(event["event_id"])
+        expected_index = {key: tuple(value) for key, value in grouped.items()}
+        actual_index = {
+            item["transaction_id"]: tuple(item["event_ids"])
+            for item in ledger["idempotency"]
+        }
+        if expected_index != actual_index:
+            errors.append("IDEMPOTENCY_INDEX_MISMATCH")
         for expected_sequence, event in enumerate(ledger["events"], start=1):
             if event["sequence"] != expected_sequence:
                 errors.append(f"SEQUENCE_GAP:{event['event_id']}")
