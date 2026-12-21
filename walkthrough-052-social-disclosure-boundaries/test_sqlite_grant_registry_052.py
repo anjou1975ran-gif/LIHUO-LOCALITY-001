@@ -1,0 +1,138 @@
+import os
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from threading import Event, Thread
+
+from social_disclosure_052 import (
+    Scene, SceneScope, Sensitivity, Intelligence, DisclosureGrant, DisclosureRequest,
+    Decision,
+)
+from sqlite_grant_registry_052 import SQLiteGrantRegistry052
+
+NOW = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
+
+
+def fixture():
+    scene = Scene("scene-db", SceneScope.PUBLIC_TABLE,
+                  frozenset({"npc", "guest"}), "social_exchange", "runtime-db")
+    item = Intelligence("item-db", "guest", "guest", "source-db",
+                        "database protected fact", Sensitivity.PERSONAL, True)
+    request = DisclosureRequest("npc", scene, item, frozenset({"guest"}), NOW)
+    grant = DisclosureGrant(
+        "grant-db", "consent-db-1", True, item.item_id, item.source_id,
+        scene.runtime_id, scene.scene_id, frozenset({"guest"}), frozenset({"npc"}),
+        frozenset({"guest"}), scene.scope, scene.purpose,
+        NOW - timedelta(minutes=1), None, False, 1
+    )
+    return request, grant
+
+
+class SQLiteGrantRegistry052Tests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.db = os.path.join(self.tmp.name, "grants.sqlite3")
+        self.request, self.grant = fixture()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_01_grant_survives_registry_reopen(self):
+        first = SQLiteGrantRegistry052(self.db)
+        first.register(self.grant); first.close()
+        second = SQLiteGrantRegistry052(self.db)
+        self.assertEqual(second.evaluate(self.request).decision, Decision.ALLOW)
+        second.close()
+
+    def test_02_revoke_from_one_instance_is_seen_by_another(self):
+        a = SQLiteGrantRegistry052(self.db); b = SQLiteGrantRegistry052(self.db)
+        a.register(self.grant)
+        self.assertEqual(b.evaluate(self.request).decision, Decision.ALLOW)
+        b.revoke(self.grant.grant_id, 2)
+        self.assertEqual(a.evaluate(self.request).decision, Decision.HOLD)
+        a.close(); b.close()
+
+    def test_03_revoked_grant_cannot_be_resurrected_after_reopen(self):
+        a = SQLiteGrantRegistry052(self.db); a.register(self.grant)
+        a.revoke(self.grant.grant_id, 2); a.close()
+        b = SQLiteGrantRegistry052(self.db)
+        from dataclasses import replace
+        with self.assertRaises(ValueError):
+            b.register(replace(self.grant, version=3, revoked=False,
+                               grant_evidence_id="new-evidence"))
+        b.close()
+
+    def test_04_stale_version_rejected_across_instances(self):
+        a = SQLiteGrantRegistry052(self.db); b = SQLiteGrantRegistry052(self.db)
+        a.register(self.grant)
+        b.revoke(self.grant.grant_id, 2)
+        from dataclasses import replace
+        with self.assertRaises(ValueError):
+            a.register(replace(self.grant, version=2, grant_evidence_id="new-evidence"))
+        a.close(); b.close()
+
+    def test_05_new_grant_id_can_be_issued_after_revocation(self):
+        a = SQLiteGrantRegistry052(self.db); a.register(self.grant)
+        a.revoke(self.grant.grant_id, 2)
+        from dataclasses import replace
+        renewed = replace(self.grant, grant_id="grant-db-renewed",
+                          grant_evidence_id="consent-db-renewed")
+        a.register(renewed)
+        self.assertEqual(a.evaluate(self.request).decision, Decision.ALLOW)
+        a.close()
+
+    def test_06_final_emission_uses_persisted_live_state(self):
+        a = SQLiteGrantRegistry052(self.db); a.register(self.grant)
+        b = SQLiteGrantRegistry052(self.db); b.revoke(self.grant.grant_id, 2)
+        emitted = []
+        ok, reasons = a.emit_if_authorized(
+            (self.request,), (self.grant and self.request.item.content,),
+            "protected dialogue", emitted.append
+        )
+        self.assertFalse(ok); self.assertEqual(emitted, [])
+        a.close(); b.close()
+
+    def test_07_revocation_waits_for_inflight_cross_instance_emission(self):
+        a = SQLiteGrantRegistry052(self.db); b = SQLiteGrantRegistry052(self.db)
+        a.register(self.grant)
+        entered = Event(); release = Event(); revoke_started = Event(); revoked = Event()
+        outcomes = []
+        def sink(dialogue):
+            entered.set()
+            if not release.wait(5):
+                raise TimeoutError("sink release timed out")
+        def emit():
+            outcomes.append(a.emit_if_authorized(
+                (self.request,), (self.request.item.content,), "dialogue", sink))
+        def revoke():
+            revoke_started.set()
+            b.revoke(self.grant.grant_id, 2)
+            revoked.set()
+        emitter = Thread(target=emit); emitter.start()
+        self.assertTrue(entered.wait(5))
+        revoker = Thread(target=revoke); revoker.start()
+        self.assertTrue(revoke_started.wait(5))
+        self.assertFalse(revoked.is_set())
+        release.set()
+        emitter.join(5); revoker.join(5)
+        self.assertFalse(emitter.is_alive()); self.assertFalse(revoker.is_alive())
+        self.assertTrue(outcomes[0][0]); self.assertTrue(revoked.is_set())
+        self.assertEqual(a.evaluate(self.request).decision, Decision.HOLD)
+        a.close(); b.close()
+
+    def test_08_unknown_grant_revoke_raises(self):
+        a = SQLiteGrantRegistry052(self.db)
+        with self.assertRaises(KeyError):
+            a.revoke("missing", 2)
+        a.close()
+
+    def test_09_bad_version_rejected(self):
+        a = SQLiteGrantRegistry052(self.db)
+        from dataclasses import replace
+        with self.assertRaises(ValueError):
+            a.register(replace(self.grant, version=0))
+        a.close()
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
