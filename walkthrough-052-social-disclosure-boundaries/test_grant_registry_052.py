@@ -1,4 +1,5 @@
 import unittest
+from threading import Event, Thread
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from social_disclosure_052 import (
@@ -62,6 +63,39 @@ class GrantRegistry052Tests(unittest.TestCase):
         wrong=replace(g,grant_id="foreign",item_id=r.item.item_id,
                       source_id=r.item.source_id,grantor_ids=frozenset({"other-owner"}))
         self.assertEqual(DisclosurePolicy((wrong,)).evaluate(r).decision,Decision.HOLD)
+
+    def test_11_revocation_is_serialized_after_in_progress_emission(self):
+        request, grant = fixture()
+        registry = GrantRegistry(); registry.register(grant)
+        entered = Event(); release = Event(); revoked = Event()
+        outcomes = []
+        def sink(dialogue):
+            entered.set()
+            if not release.wait(3):
+                raise TimeoutError("test sink release timed out")
+        def emit():
+            outcomes.append(registry.emit_if_authorized(
+                (request,), ("private fact",), "authorized dialogue", sink))
+        def revoke():
+            registry.revoke(grant.grant_id, 2)
+            revoked.set()
+        emitter = Thread(target=emit)
+        emitter.start()
+        self.assertTrue(entered.wait(3))
+        lock_was_free = registry._lock.acquire(blocking=False)
+        if lock_was_free:
+            registry._lock.release()
+        self.assertFalse(lock_was_free)
+        revoker = Thread(target=revoke)
+        revoker.start()
+        self.assertFalse(revoked.is_set())
+        release.set()
+        emitter.join(3); revoker.join(3)
+        self.assertFalse(emitter.is_alive()); self.assertFalse(revoker.is_alive())
+        self.assertTrue(outcomes[0][0])
+        self.assertTrue(revoked.is_set())
+        self.assertTrue(registry.current(grant.grant_id).revoked)
+
     def test_10_scene_identity_blocks_cross_scene_replay(self):
         r,g=fixture()
         r=replace(r,scene=replace(r.scene,scene_id="different-scene"))
