@@ -141,6 +141,21 @@ class Native051DisclosureIntegrationTests(unittest.TestCase):
         ok, _ = guarded.emit(prepared, emission_time=NOW, sink=emitted.append)
         self.assertTrue(ok); self.assertEqual(emitted, [prepared.turn.text])
 
+
+    def test_10_dialogue_tampering_after_prepare_blocks_emission(self):
+        runtime, disposition, relationship, clause = setup_turn()
+        request, grant = make_request_and_grant(disposition, clause)
+        registry = GrantRegistry(); registry.register(grant)
+        guarded = DisclosureGuardedTurnAssembler052(runtime, registry)
+        prepared = guarded.prepare(disposition=disposition, voice=ActorVoice051(),
+            relationship=relationship, disclosure_requests={clause.candidate_id: request})
+        altered_turn = replace(prepared.turn, text=prepared.turn.text + " 未授權的秘密")
+        prepared = replace(prepared, turn=altered_turn)
+        emitted = []
+        ok, reasons = guarded.emit(prepared, emission_time=NOW, sink=emitted.append)
+        self.assertFalse(ok); self.assertIn("PREPARED_DIALOGUE_TAMPERED", reasons)
+        self.assertEqual(emitted, [])
+
     def test_09_naive_emission_time_holds(self):
         runtime, disposition, relationship, clause = setup_turn()
         request, grant = make_request_and_grant(disposition, clause)
