@@ -1,0 +1,183 @@
+import os
+import tempfile
+import threading
+import unittest
+
+from durable_replay_registry_prototype import (
+    DurableReplayRegistry, MonotonicEpochAnchor, NonceScope,
+)
+
+
+class DurableReplayRegistryPrototypeTests(unittest.TestCase):
+    def setUp(self):
+        self.tempdir = tempfile.TemporaryDirectory()
+        self.db_path = os.path.join(self.tempdir.name, "replay.sqlite")
+        self.registry = DurableReplayRegistry(self.db_path)
+        self.anchor = MonotonicEpochAnchor(1)
+        self.scope = NonceScope(
+            "ranace-issuer", "key-1", "bridge-1111",
+            "world-transaction-gate", 1, "nonce-001",
+        )
+        self.assertEqual(
+            self.registry.register_pending(self.scope, expires_at=2000).status,
+            "REGISTERED",
+        )
+
+    def tearDown(self):
+        self.tempdir.cleanup()
+
+    def consume(self, registry=None, scope=None, **kwargs):
+        return (registry or self.registry).consume(
+            scope or self.scope,
+            receipt_id=kwargs.get("receipt_id", "receipt-001"),
+            payload_digest=kwargs.get("payload_digest", "payload-digest"),
+            proposal_id=kwargs.get("proposal_id", "proposal-001"),
+            now=kwargs.get("now", 1000),
+        )
+
+    def test_pending_nonce_consumes_once(self):
+        self.assertEqual(self.consume().status, "CONSUMED")
+
+    def test_same_receipt_retry_is_idempotent(self):
+        self.assertEqual(self.consume().status, "CONSUMED")
+        replay = self.consume()
+        self.assertEqual(replay.status, "IDEMPOTENT_REPLAY")
+
+    def test_same_nonce_different_receipt_is_rejected(self):
+        self.consume()
+        result = self.consume(receipt_id="receipt-002")
+        self.assertEqual(result.status, "REJECTED")
+        self.assertIn("NONCE_REUSE_CONTENT_MISMATCH", result.reasons)
+
+    def test_same_nonce_different_payload_digest_is_rejected(self):
+        self.consume()
+        result = self.consume(payload_digest="tampered-payload")
+        self.assertEqual(result.status, "REJECTED")
+        self.assertIn("NONCE_REUSE_CONTENT_MISMATCH", result.reasons)
+
+    def test_same_nonce_different_proposal_id_is_rejected(self):
+        self.consume()
+        result = self.consume(proposal_id="proposal-002")
+        self.assertEqual(result.status, "REJECTED")
+
+    def test_concurrent_claim_has_exactly_one_winner(self):
+        barrier = threading.Barrier(2)
+        outcomes = []
+        lock = threading.Lock()
+
+        def worker(receipt_id):
+            independent = DurableReplayRegistry(self.db_path)
+            barrier.wait()
+            result = self.consume(
+                registry=independent, receipt_id=receipt_id
+            )
+            with lock:
+                outcomes.append(result.status)
+
+        threads = [
+            threading.Thread(target=worker, args=("receipt-A",)),
+            threading.Thread(target=worker, args=("receipt-B",)),
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=10)
+        self.assertTrue(all(not thread.is_alive() for thread in threads))
+        self.assertEqual(outcomes.count("CONSUMED"), 1)
+        self.assertEqual(outcomes.count("REJECTED"), 1)
+
+    def test_consumed_state_survives_registry_reopen(self):
+        self.consume()
+        reopened = DurableReplayRegistry(self.db_path)
+        self.assertEqual(
+            self.consume(registry=reopened).status, "IDEMPOTENT_REPLAY"
+        )
+
+    def test_expired_nonce_is_rejected_and_marked_expired(self):
+        result = self.consume(now=2000)
+        self.assertEqual(result.status, "REJECTED")
+        self.assertIn("NONCE_EXPIRED", result.reasons)
+        self.assertEqual(
+            self.consume(now=1500).reasons, ("NONCE_NOT_PENDING",)
+        )
+
+    def test_unknown_nonce_is_rejected(self):
+        unknown = NonceScope(
+            "ranace-issuer", "key-1", "bridge-1111",
+            "world-transaction-gate", 1, "unknown",
+        )
+        result = self.consume(scope=unknown)
+        self.assertIn("UNKNOWN_NONCE", result.reasons)
+
+    def test_scope_mismatch_cannot_consume_registered_nonce(self):
+        wrong_audience = NonceScope(
+            "ranace-issuer", "key-1", "other-bridge",
+            "world-transaction-gate", 1, "nonce-001",
+        )
+        result = self.consume(scope=wrong_audience)
+        self.assertIn("UNKNOWN_NONCE", result.reasons)
+
+    def test_trust_epoch_must_match_registry_epoch(self):
+        stale = NonceScope(
+            "ranace-issuer", "key-1", "bridge-1111",
+            "world-transaction-gate", 0, "nonce-001",
+        )
+        result = self.consume(scope=stale)
+        self.assertIn("TRUST_EPOCH_MISMATCH", result.reasons)
+
+    def test_trust_epoch_advance_is_monotonic(self):
+        self.assertEqual(
+            self.registry.advance_epoch(2, self.anchor).status, "ADVANCED"
+        )
+        self.assertEqual(self.anchor.value, 2)
+        self.assertEqual(
+            self.registry.advance_epoch(1, self.anchor).status, "REJECTED"
+        )
+        self.assertEqual(
+            self.registry.advance_epoch(2, self.anchor).status, "REJECTED"
+        )
+
+    def test_old_backup_cannot_restore_below_external_epoch_anchor(self):
+        backup = os.path.join(self.tempdir.name, "old.sqlite")
+        restored_path = os.path.join(self.tempdir.name, "restored.sqlite")
+        DurableReplayRegistry.create_backup(self.db_path, backup)
+        self.registry.advance_epoch(2, self.anchor)
+        restored, result = DurableReplayRegistry.restore_backup(
+            backup, restored_path, anchor=self.anchor
+        )
+        self.assertIsNone(restored)
+        self.assertIn("TRUST_EPOCH_ROLLBACK", result.reasons)
+        self.assertFalse(os.path.exists(restored_path))
+
+    def test_current_epoch_backup_restores_and_keeps_consumed_nonce(self):
+        self.consume()
+        self.registry.advance_epoch(2, self.anchor)
+        backup = os.path.join(self.tempdir.name, "current.sqlite")
+        restored_path = os.path.join(self.tempdir.name, "restored.sqlite")
+        DurableReplayRegistry.create_backup(self.db_path, backup)
+        restored, result = DurableReplayRegistry.restore_backup(
+            backup, restored_path, anchor=self.anchor
+        )
+        self.assertEqual(result.status, "RESTORED")
+        self.assertIsNotNone(restored)
+        replay = self.consume(registry=restored)
+        self.assertEqual(replay.status, "REJECTED")
+        self.assertIn("TRUST_EPOCH_MISMATCH", replay.reasons)
+
+    def test_restore_does_not_overwrite_existing_destination(self):
+        backup = os.path.join(self.tempdir.name, "backup.sqlite")
+        destination = os.path.join(self.tempdir.name, "existing.sqlite")
+        DurableReplayRegistry.create_backup(self.db_path, backup)
+        with open(destination, "wb") as handle:
+            handle.write(b"preserve-me")
+        restored, result = DurableReplayRegistry.restore_backup(
+            backup, destination, anchor=self.anchor
+        )
+        self.assertIsNone(restored)
+        self.assertIn("RESTORE_DESTINATION_EXISTS", result.reasons)
+        with open(destination, "rb") as handle:
+            self.assertEqual(handle.read(), b"preserve-me")
+
+
+if __name__ == "__main__":
+    unittest.main()
