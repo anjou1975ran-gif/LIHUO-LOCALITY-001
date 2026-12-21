@@ -24,7 +24,7 @@ class ShanghaiBanquetFirstPulseWalkthroughTests(unittest.TestCase):  # four-puls
             check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn('"runtime_version": 4', result.stdout)
+        self.assertIn('"runtime_version": 5', result.stdout)
         self.assertIn('"unknowns_preserved": true', result.stdout)
         self.assertIn('"grounding_actor_ids": ["player", "npc-host"]', result.stdout)
         self.assertIn('"seat_offer": "seat-04-near-host"', result.stdout)
