@@ -59,6 +59,14 @@ class ContractBindingPrototypeTests(unittest.TestCase):
         self.assertFalse(result.accepted)
         self.assertIn("CONTRACT_DIGEST_MISMATCH", result.reasons)
 
+    def test_path_substitution_is_rejected(self):
+        changed = dict(self.contract, path_id="path-admin")
+        result = self.bridge.prepare(
+            self.receipt, changed, self.operations, current_world_version=4
+        )
+        self.assertFalse(result.accepted)
+        self.assertIn("PATH_ID_MISMATCH", result.reasons)
+
     def test_operation_substitution_is_rejected(self):
         changed = [dict(self.operations[0], event_type="ADMIN_OVERRIDE")]
         result = self.bridge.prepare(
