@@ -4,7 +4,7 @@
 **日期：** 2026-12-21  
 **責任節點：** NODE-505｜LH-N-060｜似伊  
 **測試類型：** ISOLATED FACTORY INTEGRATION / SOURCE TEST / NO SAVE  
-**法位：** CANDIDATE IMPLEMENTED / AWAITING RUNNER / MAIN NOT MODIFIED / NOT DEPLOYED  
+**法位：** ISOLATED CANDIDATE PASS / 7 TESTS PASS / MAIN NOT MODIFIED / NOT DEPLOYED  
 **成本：** ZERO-NEW-COST
 
 ## 1｜本輪目的
@@ -47,6 +47,11 @@ Factory 行為：
 - MAIN 未修改。
 - 沒有建立正式 SAVE。
 - 沒有部署 Host。
-- GitHub Actions 尚待本分支提交後實際執行；未有 Runner 結果前不宣稱測試 PASS。
+- Python：3.12.16；GitHub-hosted Ubuntu 22.04 Runner。
+- Compileall：PASS。
+- Factory unit tests：7/7 PASS（Run 50802012801）。
+- Clean-process walkthrough：PASS；Accept=COMMITTED、partial assignment=REJECTED、world version 保持 0、invalid initial state=REJECTED。
+- Workflow：[Run 50802012801](https://github.com/anjou1975ran-gif/LIHUO-LOCALITY-001/actions/runs/50802012801) — SUCCESS。
+- Runner log 已讀回；本 workflow 未配置 artifact upload，故沒有獨立 artifact ID。
 
-**下一步：** 取得本分支 Runner 證據；若通過，做 clean-process source readback，再設計 Walkthrough 006：人物知情／邀請關係與座位交易的跨回合一致性測試。
+**下一步：** 對本分支完整 source 做 clean-process readback；再設計 Walkthrough 006：人物知情／邀請關係與座位交易的跨回合一致性測試。
