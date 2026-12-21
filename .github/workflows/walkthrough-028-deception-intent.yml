@@ -10,6 +10,7 @@ on:
       - "1111/game_room_v040/test_character_knowledge.py"
       - "1111/game_room_v040/test_deception_intent.py"
       - "1111/game_room_v040/run_deception_intent_028.py"
+      - "1111/game_room_v040/WALKTHROUGH_028_RETRY_TRIGGER.md"
       - ".github/workflows/walkthrough-028-deception-intent.yml"
 
 permissions:
