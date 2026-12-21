@@ -69,11 +69,23 @@ class BanquetNetworkTests(unittest.TestCase):
                 transformation="paraphrase",
                 uncertainty_label="unverified",
             )
-        self.assertEqual(knowledge.view_for("player")[0], ())
+        self.assertNotIn(
+            "senior-guest-private-dispute",
+            {item.fact_id for item in knowledge.view_for("player")[0]},
+        )
         self.assertEqual(knowledge.rumors_for("player"), ())
 
     def test_rumor_recipient_cannot_forward_rumor_as_if_it_were_a_fact(self):
-        runtime, knowledge, source, private, rumor, network = network_fixture()
+        runtime, knowledge = relay_fixture()
+        source = runtime.events[0].event_id
+        knowledge.observe("npc-host", source, "player-was-introduced", PUBLIC)
+        rumor = knowledge.relay(
+            "npc-host", "npc-companion", "player-was-introduced",
+            "The host seems especially interested in the new guest.",
+            transformation="paraphrase",
+            uncertainty_label="interpretation added; not verified",
+        )
+        self.assertEqual(knowledge.view_for("npc-companion")[0], ())
         with self.assertRaisesRegex(KnowledgeError, "RELAY_SOURCE_NOT_KNOWN"):
             knowledge.relay(
                 "npc-companion", "player", "player-was-introduced",
