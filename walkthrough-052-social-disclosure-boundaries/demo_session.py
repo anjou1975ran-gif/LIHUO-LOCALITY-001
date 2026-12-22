@@ -4,6 +4,7 @@ No live provider, clock, or complete NPC policy is implemented here.
 from demo_semantic_input import translate_candidate
 from demo_movement import execute_movement, ACTORS
 from world_runtime import CommitStatus
+from demo_npc_round import npc_round
 
 class DemoSession:
     def __init__(self, world, actor, translator):
@@ -18,7 +19,18 @@ class DemoSession:
             actor for actor in ACTORS if actor in self.world.state
             and self.world.state[actor].get("location") == room))}
 
+    def advance_npcs(self):
+        self.turn += 1
+        results = npc_round(self.world, self.actor, self.turn)
+        room = self.observe()['location']
+        return tuple((actor, self.world.state[actor]['last_action'])
+                     for actor, result in results
+                     if result.status is CommitStatus.COMMITTED
+                     and self.world.state[actor].get('location') == room)
+
     def submit(self, utterance):
+        if utterance == '.':
+            return {'status':'IDLE', 'visible_actions':self.advance_npcs(), **self.observe()}
         intent = translate_candidate(self.actor, utterance, self.translator)
         if intent.action == "observe" and intent.target in ("", self.observe()["location"]):
             return {"status":"OBSERVED", **self.observe()}
