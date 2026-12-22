@@ -22,6 +22,7 @@ def write_checkpoint(path, session):
             f.flush()
             os.fsync(f.fileno())
         except BaseException:
+            f.close()
             os.unlink(temporary)
             raise
     try:
@@ -30,7 +31,7 @@ def write_checkpoint(path, session):
         if os.path.exists(temporary):
             os.unlink(temporary)
 
-def main():
+def main(save_path=None):
     session = DemoSession(opening(),"R_XIABINGBING",offline_translator)
     saved = None
     print("豪門壽宴｜離線技術 DEMO｜19:30")
@@ -44,8 +45,12 @@ def main():
             break
         if command == "save":
             saved = json.dumps(checkpoint(session),ensure_ascii=False)
-            print("暫存完成（僅本程序記憶體）")
+            if save_path is not None:
+                write_checkpoint(save_path, session)
+            print("暫存完成" if save_path is not None else "暫存完成（僅本程序記憶體）")
         elif command == "load":
+            if save_path is not None and Path(save_path).is_file():
+                saved = Path(save_path).read_text(encoding="utf-8")
             if saved is None:
                 print("沒有暫存")
             else:
@@ -55,4 +60,7 @@ def main():
             print(json.dumps(session.submit(command),ensure_ascii=False))
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--save-path", default=None)
+    main(parser.parse_args().save_path)
