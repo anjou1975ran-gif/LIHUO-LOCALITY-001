@@ -1,0 +1,29 @@
+import unittest
+from demo_session import DemoSession
+from test_demo_banquet_opening import opening
+
+class DemoSessionTests(unittest.TestCase):
+    def test_move_then_observe(self):
+        world = opening()
+        proposals = iter([
+            {"action":"move","target":"廚房","private_intent":"秘密觀察"},
+            {"action":"observe","target":"廚房","private_intent":""}])
+        session = DemoSession(world,"R_XIABINGBING",lambda _: next(proposals))
+        result = session.submit("去廚房")
+        self.assertEqual(result["status"],"COMMITTED")
+        self.assertEqual(result["location"],"廚房")
+        self.assertIn("R_LINSISI",result["present"])
+        self.assertNotIn("R_XIAXIN",result["present"])
+        self.assertNotIn("秘密觀察",str(result))
+        before = world.state_hash
+        self.assertEqual(session.submit("看看四周")["status"],"OBSERVED")
+        self.assertEqual(world.state_hash,before)
+        self.assertEqual(session.turn,1)
+
+    def test_unsupported_action_holds(self):
+        world = opening()
+        session = DemoSession(world,"R_XIABINGBING",lambda _: {
+            "action":"invent_evidence","target":"廚房","private_intent":""})
+        self.assertEqual(session.submit("創造證據"),{"status":"HOLD"})
+        self.assertEqual(world.version,0)
+        self.assertEqual(session.turn,0)
