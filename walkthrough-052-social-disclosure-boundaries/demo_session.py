@@ -1,5 +1,5 @@
 """Playable-loop candidate: movement and local observation, provider injected.
-No live provider, clock, or complete NPC policy is implemented here.
+No live provider or complete NPC policy is implemented here.
 """
 from demo_semantic_input import translate_candidate
 from demo_movement import execute_movement, ACTORS
@@ -43,5 +43,6 @@ class DemoSession:
         result = execute_movement(self.world, intent, self.actor, self.turn + 1)
         if result is None or result.status is not CommitStatus.COMMITTED:
             return {"status":"HOLD"}
-        self.turn += 1
-        return {"status":"COMMITTED", **self.observe()}
+        visible = self.advance_npcs()
+        return {"status":"COMMITTED", "visible_actions":visible,
+                "time":self.world.state["scene"]["time"], **self.observe()}
