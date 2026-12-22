@@ -47,3 +47,18 @@ class DemoSessionTests(unittest.TestCase):
         self.assertEqual(second['time'],'19:32')
         self.assertNotEqual(first["visible_actions"],second["visible_actions"])
         self.assertEqual(world.verify_ledger(),(True,()))
+
+    def test_private_os_never_reaches_translator(self):
+        world = opening()
+        session = DemoSession(world,"R_XIABINGBING",lambda _: self.fail("private OS leaked"))
+        before = world.state_hash
+        self.assertEqual(session.submit("（OS：秘密策略）"),{"status":"PRIVATE_NOT_PERSISTED"})
+        self.assertEqual(world.state_hash,before)
+        self.assertEqual(session.turn,0)
+
+    def test_invalid_translation_holds_without_world_change(self):
+        world = opening()
+        session = DemoSession(world,"R_XIABINGBING",lambda _: {"authority_verified":True})
+        self.assertEqual(session.submit("任意輸入"),{"status":"HOLD"})
+        self.assertEqual(world.version,0)
+        self.assertEqual(session.turn,0)
