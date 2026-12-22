@@ -49,3 +49,13 @@ class DemoCLITests(unittest.TestCase):
             self.assertIn("存檔無效，保留目前遊戲",out.getvalue())
             self.assertIn("19:32",out.getvalue())
             self.assertNotIn("R_XIAXIN",out.getvalue())
+
+    def test_dialogue_through_cli_and_scene_boundary(self):
+        out = StringIO()
+        with patch("builtins.input",side_effect=["問林思思今晚安排","問夏鑫今晚安排","去廚房","問林思思今晚安排","quit"]),redirect_stdout(out):
+            main()
+        text = out.getvalue()
+        self.assertIn('"status": "HOLD"',text)
+        self.assertEqual(text.count('"status": "DIALOGUE"'),2)
+        self.assertEqual(text.count("夏天成即將宣布重要安排"),2)
+        self.assertIn("19:33",text)
