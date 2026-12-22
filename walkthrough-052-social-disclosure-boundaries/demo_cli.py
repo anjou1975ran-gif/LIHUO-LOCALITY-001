@@ -9,7 +9,8 @@ from demo_opening import opening
 
 def offline_translator(text):
     commands = {"去廚房":("move","廚房"),"去客廳":("move","客廳"),
-                "觀察":("observe","")}
+                "觀察":("observe",""),"問夏鑫今晚安排":("ask_announcement","R_XIAXIN"),
+                "問林思思今晚安排":("ask_announcement","R_LINSISI")}
     action,target = commands.get(text,("unsupported",""))
     return {"action":action,"target":target,"private_intent":""}
 
@@ -35,7 +36,7 @@ def main(save_path=None):
     session = DemoSession(opening(),"R_XIABINGBING",offline_translator)
     saved = None
     print("豪門壽宴｜離線技術 DEMO｜19:30")
-    print("指令：去廚房／去客廳／觀察／.／save／load／quit")
+    print("指令：去廚房／去客廳／觀察／問夏鑫今晚安排／問林思思今晚安排／.／save／load／quit")
     while True:
         try:
             command = input("> ").strip()
