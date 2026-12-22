@@ -5,6 +5,7 @@ from demo_semantic_input import translate_candidate
 from demo_movement import execute_movement, ACTORS
 from world_runtime import CommitStatus
 from demo_npc_round import npc_round
+from demo_clock import advance_clock
 
 class DemoSession:
     def __init__(self, world, actor, translator):
@@ -22,6 +23,9 @@ class DemoSession:
     def advance_npcs(self):
         self.turn += 1
         results = npc_round(self.world, self.actor, self.turn)
+        clock = advance_clock(self.world, self.turn)
+        if clock.status is not CommitStatus.COMMITTED:
+            raise RuntimeError('CLOCK_COMMIT_FAILED')
         room = self.observe()['location']
         return tuple((actor, self.world.state[actor]['last_action'])
                      for actor, result in results
@@ -30,7 +34,7 @@ class DemoSession:
 
     def submit(self, utterance):
         if utterance == '.':
-            return {'status':'IDLE', 'visible_actions':self.advance_npcs(), **self.observe()}
+            return {'status':'IDLE', 'visible_actions':self.advance_npcs(), 'time':self.world.state['scene']['time'], **self.observe()}
         intent = translate_candidate(self.actor, utterance, self.translator)
         if intent.action == "observe" and intent.target in ("", self.observe()["location"]):
             return {"status":"OBSERVED", **self.observe()}
