@@ -62,3 +62,20 @@ class DemoSessionTests(unittest.TestCase):
         self.assertEqual(session.submit("任意輸入"),{"status":"HOLD"})
         self.assertEqual(world.version,0)
         self.assertEqual(session.turn,0)
+
+    def test_public_dialogue_advances_round(self):
+        world = opening()
+        session = DemoSession(world,"R_XIABINGBING",lambda _: {
+            "action":"ask_announcement","target":"R_XIAXIN","private_intent":""})
+        result = session.submit("祖父今晚有什麼安排？")
+        self.assertEqual(result["status"],"DIALOGUE")
+        self.assertIn("夏天成即將宣布重要安排",result["reply"])
+        self.assertEqual(result["time"],"19:31")
+        self.assertEqual(world.version,4)
+
+    def test_offstage_dialogue_holds(self):
+        world = opening()
+        session = DemoSession(world,"R_XIABINGBING",lambda _: {
+            "action":"ask_announcement","target":"R_LINSISI","private_intent":""})
+        self.assertEqual(session.submit("詢問"),{"status":"HOLD"})
+        self.assertEqual(world.version,0)
