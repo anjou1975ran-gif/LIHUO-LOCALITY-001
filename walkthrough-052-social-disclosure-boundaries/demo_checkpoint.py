@@ -27,5 +27,8 @@ def restore(saved, opening_factory, translator):
     if world.state_hash != saved["state_hash"] or world.verify_ledger() != (True,()):
         raise ValueError("CHECKPOINT_MISMATCH")
     session = DemoSession(world,saved["actor"],translator)
+    clocks = [e for e in world.events if e.entity_id == "scene" and e.attribute == "time"]
+    if len(clocks) != saved["turn"] or any(e.transaction_id != f"demo-clock-{i}" for i,e in enumerate(clocks,1)):
+        raise ValueError("ROUND_MISMATCH")
     session.turn = saved["turn"]
     return session
