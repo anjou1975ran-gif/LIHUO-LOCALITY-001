@@ -54,8 +54,13 @@ def main(save_path=None):
             if saved is None:
                 print("沒有暫存")
             else:
-                session = restore(json.loads(saved),opening,offline_translator)
-                print(session.observe())
+                try:
+                    candidate = restore(json.loads(saved),opening,offline_translator)
+                except (ValueError, KeyError, TypeError):
+                    print("存檔無效，保留目前遊戲")
+                else:
+                    session = candidate
+                    print(session.observe())
         elif command:
             print(json.dumps(session.submit(command),ensure_ascii=False))
 
