@@ -2,7 +2,7 @@
 import json
 from demo_session import DemoSession
 from demo_checkpoint import checkpoint, restore
-from test_demo_banquet_opening import opening
+from demo_opening import opening
 
 def offline_translator(text):
     commands = {"去廚房":("move","廚房"),"去客廳":("move","客廳"),
