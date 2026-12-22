@@ -35,7 +35,13 @@ class DemoSession:
     def submit(self, utterance):
         if utterance == '.':
             return {'status':'IDLE', 'visible_actions':self.advance_npcs(), 'time':self.world.state['scene']['time'], **self.observe()}
-        intent = translate_candidate(self.actor, utterance, self.translator)
+        if utterance.startswith('（OS：') and utterance.endswith('）'):
+            # Private strategy is acknowledged but not persisted in this prototype.
+            return {'status':'PRIVATE_NOT_PERSISTED'}
+        try:
+            intent = translate_candidate(self.actor, utterance, self.translator)
+        except ValueError:
+            return {'status':'HOLD'}
         if intent.action == "observe" and intent.target in ("", self.observe()["location"]):
             return {"status":"OBSERVED", **self.observe()}
         if intent.action != "move":
