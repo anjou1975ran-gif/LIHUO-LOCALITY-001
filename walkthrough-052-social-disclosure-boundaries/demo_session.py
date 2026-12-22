@@ -6,6 +6,7 @@ from demo_movement import execute_movement, ACTORS
 from world_runtime import CommitStatus
 from demo_npc_round import npc_round
 from demo_clock import advance_clock
+from demo_dialogue import public_reply
 
 class DemoSession:
     def __init__(self, world, actor, translator):
@@ -44,6 +45,13 @@ class DemoSession:
             return {'status':'HOLD'}
         if intent.action == "observe" and intent.target in ("", self.observe()["location"]):
             return {"status":"OBSERVED", **self.observe()}
+        if intent.action == "ask_announcement":
+            reply = public_reply(self.world, self.actor, intent.target, utterance, "announcement")
+            if reply is None:
+                return {"status":"HOLD"}
+            visible = self.advance_npcs()
+            return {"status":"DIALOGUE", "speaker":intent.target, "reply":reply,
+                    "visible_actions":visible, "time":self.world.state["scene"]["time"], **self.observe()}
         if intent.action != "move":
             return {"status":"HOLD"}
         result = execute_movement(self.world, intent, self.actor, self.turn + 1)
