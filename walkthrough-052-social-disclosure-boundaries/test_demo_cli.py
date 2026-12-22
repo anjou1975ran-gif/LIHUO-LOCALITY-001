@@ -36,3 +36,16 @@ class DemoCLITests(unittest.TestCase):
             self.assertIn("19:32",second.stdout)
             self.assertIn("R_LINSISI",second.stdout)
             self.assertNotIn("R_XIAXIN",second.stdout)
+
+    def test_invalid_disk_save_preserves_active_session(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            save = Path(folder)/"demo.json"
+            save.write_text("{broken",encoding="utf-8")
+            out = StringIO()
+            with patch("builtins.input",side_effect=["去廚房","load",".","quit"]),redirect_stdout(out):
+                main(save)
+            self.assertIn("存檔無效，保留目前遊戲",out.getvalue())
+            self.assertIn("19:32",out.getvalue())
+            self.assertNotIn("R_XIAXIN",out.getvalue())
