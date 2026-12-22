@@ -25,3 +25,11 @@ class DemoCheckpointTests(unittest.TestCase):
         saved["events"][0]["value"] = "corrupted"
         with self.assertRaises(ValueError):
             restore(saved,opening,translator)
+
+    def test_forged_round_counter_rejected(self):
+        session = DemoSession(opening(),"R_XIABINGBING",translator)
+        session.submit(".")
+        saved = checkpoint(session)
+        saved["turn"] += 1
+        with self.assertRaisesRegex(ValueError,"ROUND_MISMATCH"):
+            restore(saved,opening,translator)
