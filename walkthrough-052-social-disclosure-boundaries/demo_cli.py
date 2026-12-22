@@ -1,0 +1,38 @@
+"""Offline text entry for the limited DEMO; no live LLM provider."""
+import json
+from demo_session import DemoSession
+from demo_checkpoint import checkpoint, restore
+from test_demo_banquet_opening import opening
+
+def offline_translator(text):
+    commands = {"去廚房":("move","廚房"),"去客廳":("move","客廳"),
+                "觀察":("observe","")}
+    action,target = commands.get(text,("unsupported",""))
+    return {"action":action,"target":target,"private_intent":""}
+
+def main():
+    session = DemoSession(opening(),"R_XIABINGBING",offline_translator)
+    saved = None
+    print("豪門壽宴｜離線技術 DEMO｜19:30")
+    print("指令：去廚房／去客廳／觀察／.／save／load／quit")
+    while True:
+        try:
+            command = input("> ").strip()
+        except (EOFError,KeyboardInterrupt):
+            break
+        if command == "quit":
+            break
+        if command == "save":
+            saved = json.dumps(checkpoint(session),ensure_ascii=False)
+            print("暫存完成（僅本程序記憶體）")
+        elif command == "load":
+            if saved is None:
+                print("沒有暫存")
+            else:
+                session = restore(json.loads(saved),opening,offline_translator)
+                print(session.observe())
+        elif command:
+            print(json.dumps(session.submit(command),ensure_ascii=False))
+
+if __name__ == "__main__":
+    main()
