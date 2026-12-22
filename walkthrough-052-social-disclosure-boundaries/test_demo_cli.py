@@ -18,3 +18,21 @@ class DemoCLITests(unittest.TestCase):
         self.assertIn("R_LINSISI",text)
         self.assertNotIn("R_XIAXIN",text)
         self.assertIn("OBSERVED",text)
+
+    def test_disk_save_across_processes(self):
+        import tempfile
+        import subprocess
+        import sys
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            save = Path(folder)/"demo.json"
+            cli = Path(__file__).with_name("demo_cli.py")
+            command = [sys.executable,str(cli),"--save-path",str(save)]
+            first = subprocess.run(command,input="去廚房\nsave\nquit\n",
+                text=True,capture_output=True,check=True,encoding="utf-8")
+            self.assertTrue(save.is_file())
+            second = subprocess.run(command,input="load\n.\nquit\n",
+                text=True,capture_output=True,check=True,encoding="utf-8")
+            self.assertIn("19:32",second.stdout)
+            self.assertIn("R_LINSISI",second.stdout)
+            self.assertNotIn("R_XIAXIN",second.stdout)
