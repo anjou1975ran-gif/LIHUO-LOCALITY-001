@@ -1,5 +1,8 @@
 """Offline text entry for the limited DEMO; no live LLM provider."""
 import json
+from pathlib import Path
+import os
+import tempfile
 from demo_session import DemoSession
 from demo_checkpoint import checkpoint, restore
 from demo_opening import opening
@@ -9,6 +12,23 @@ def offline_translator(text):
                 "觀察":("observe","")}
     action,target = commands.get(text,("unsupported",""))
     return {"action":action,"target":target,"private_intent":""}
+
+def write_checkpoint(path, session):
+    path = Path(path)
+    with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False) as f:
+        temporary = f.name
+        try:
+            json.dump(checkpoint(session), f, ensure_ascii=False)
+            f.flush()
+            os.fsync(f.fileno())
+        except BaseException:
+            os.unlink(temporary)
+            raise
+    try:
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
 
 def main():
     session = DemoSession(opening(),"R_XIABINGBING",offline_translator)
