@@ -27,3 +27,18 @@ class DemoSessionTests(unittest.TestCase):
         self.assertEqual(session.submit("創造證據"),{"status":"HOLD"})
         self.assertEqual(world.version,0)
         self.assertEqual(session.turn,0)
+
+    def test_idle_advances_npcs_without_translator(self):
+        world = opening()
+        session = DemoSession(world,"R_XIABINGBING",lambda _: self.fail("translator called"))
+        first = session.submit(".")
+        self.assertEqual(first["status"],"IDLE")
+        self.assertEqual(world.version,3)
+        self.assertEqual(session.turn,1)
+        self.assertEqual({actor for actor,action in first["visible_actions"]},
+                         {"R_XIAXIN","R_XIAYUCHENG"})
+        self.assertNotIn("last_action",world.state["R_XIABINGBING"])
+        second = session.submit(".")
+        self.assertEqual(world.version,6)
+        self.assertNotEqual(first["visible_actions"],second["visible_actions"])
+        self.assertEqual(world.verify_ledger(),(True,()))
