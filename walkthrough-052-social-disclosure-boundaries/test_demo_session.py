@@ -93,3 +93,12 @@ class DemoSessionTests(unittest.TestCase):
         self.assertEqual(resumed.world.state["scene"]["time"],"21:10")
         self.assertEqual(session.world.state_hash,resumed.world.state_hash)
         self.assertTrue(resumed.world.verify_ledger()[0])
+
+    def test_seated_host_visible_only_in_living_room(self):
+        from demo_cli import offline_translator
+        session = DemoSession(opening(),"R_XIABINGBING",offline_translator)
+        before = session.world.state_hash
+        self.assertIn("夏天成",session.submit("觀察")["present"])
+        self.assertEqual(session.world.state_hash,before)
+        self.assertNotIn("夏天成",session.submit("去廚房")["present"])
+        self.assertIn("夏天成",session.submit("去客廳")["present"])
