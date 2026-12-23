@@ -1,0 +1,47 @@
+name: RANACE A1-11 pinned replay
+on:
+  push:
+    branches: [rana/alpha1-a1-11-replay-20261224]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: rana-alpha1-a1-11
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify exact source blobs
+        run: |
+          set -eu
+          test "$(git hash-object ranace_runtime.py)" = 42399608e61af58bdc35b375682f7966e2f64051
+          test "$(git hash-object test_ranace_runtime.py)" = e691081ac6da27b6b63d8ed1e8a10bdc4760c4ce
+          test "$(git hash-object ranace_cli.py)" = 836c9dde4c115ff7a26cc86072aaaad5c4de39d0
+          test "$(git hash-object test_cli.py)" = 44884fcbecd862c5a7361923d634bf161bccd8fd
+          test "$(git hash-object build_package.py)" = 79761a8dc89401df59327bb905f8b1bdf8fa6ab0
+          test "$(git hash-object README.md)" = 7ef2391318b170ff14719529cb67c4e7c6913655
+      - name: Test and package
+        run: |
+          set -eu
+          python --version
+          PYTHONWARNINGS=error python -m unittest -v
+          python -m compileall -q .
+          python build_package.py
+          sha256sum dist/*.zip
+          mkdir clean
+          python -m zipfile -e "$(find dist -name '*.zip' -print -quit)" clean
+          cd clean
+          PYTHONWARNINGS=error python -m unittest -v
+          python ranace_cli.py --root "$(mktemp -d)" doctor
+          python ranace_cli.py --root "$(mktemp -d)" demo
+          python build_package.py
+          cmp dist/*.zip ../dist/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ranace-a1-11-fixture
+          path: rana-alpha1-a1-11/dist/*.zip
