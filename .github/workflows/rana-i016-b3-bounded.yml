@@ -1,0 +1,166 @@
+name: RANA I016 B3 fixed Python offline API MCP
+on:
+  push:
+    branches: ["test/rana-i016-b3-bounded-20261223"]
+    paths: [".github/workflows/rana-i016-b3-bounded.yml", "rana-i013-replay/**"]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Verify and unpack frozen source bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python - <<'PY' | tee evidence/source-verification.log
+          import base64, hashlib, io, json, pathlib, zipfile
+          root = pathlib.Path("rana-i013-replay")
+          artifact = base64.b64decode("".join((root / f"part-{i:02}.b64").read_text().strip() for i in range(4)), validate=True)
+          expected = "5e604766d4ed4cb9ae4029bd86b29fd343e8a7c1dd304e96c037eb35efa599a4"
+          assert hashlib.sha256(artifact).hexdigest() == expected
+          with zipfile.ZipFile(io.BytesIO(artifact)) as z:
+              manifest = json.loads(z.read("MIRROR_MANIFEST.json"))
+              assert len(manifest) == 37
+              assert len(z.namelist()) == 38 and set(z.namelist()) == set(manifest) | {"MIRROR_MANIFEST.json"}
+              for path, metadata in manifest.items():
+                  p = pathlib.PurePosixPath(path)
+                  assert not p.is_absolute() and ".." not in p.parts
+                  data = z.read(path)
+                  assert hashlib.sha256(data).hexdigest() == metadata["sha256"]
+                  if "blob" in metadata:
+                      assert hashlib.sha1(b"blob " + str(len(data)).encode() + b"\x00" + data).hexdigest() == metadata["blob"]
+                  dest = pathlib.Path("replay") / p
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  dest.write_bytes(data)
+                  print(path, metadata.get("blob", metadata["sha256"]))
+          print("SOURCE_VERIFIED", expected, len(manifest))
+          PY
+      - name: Verify A3 delta and stage exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pair in "rana_i013_tls_fixture.py 64d1075493be9b3b59e1868c4fe037068c75df30" "test_rana_i013_tls_fixture.py 0914acd8e674979f7d8e5644f79fdc92d237fb21"; do
+            read -r file expected <<< "$pair"
+            actual="$(git hash-object "rana-i013-replay/a3/$file")"
+            test "$actual" = "$expected"
+            cp "rana-i013-replay/a3/$file" "replay/bridge/$file"
+            echo "$file $actual" | tee -a evidence/source-verification.log
+          done
+          openssl version | tee -a evidence/source-verification.log
+      - name: Install exact replay dependency versions
+        run: python -m pip install -r replay/requirements-replay.txt
+      - name: Verify A4 delta and test local gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pair in "rana_i013_qwen_local_model.py 221d3d800269be0ab0e0961e214b3e1dd4dd34a2" "test_rana_i013_qwen_local_model.py 3e45ddb4444991dd95a15e6d1a96f67c3fbd45e9"; do
+            read -r file expected <<< "$pair"
+            actual="$(git hash-object "rana-i013-replay/a4b/$file")"
+            test "$actual" = "$expected"
+            cp "rana-i013-replay/a4b/$file" "replay/bridge/$file"
+            echo "$file $actual" | tee -a evidence/source-verification.log
+          done
+          export PYTHONPATH="$PWD/replay/rana_stage1:$PWD/replay/vendor/rana-stage2-rec-l2:$PWD/replay/rana_cognitive_port:$PWD/replay/bridge"
+          python -B -m unittest -v test_rana_i013_qwen_local_model.QwenPortTests 2>&1 | tee evidence/a4-gate.log
+      - name: Verify A5 action delta and local gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pair in "rana_i013_a5_action.py 87f60a379fb2fa9640e6159ed9d15054069eda54" "test_rana_i013_a5_action.py 67e5a77eb1cd84af0a65dccfd615caf7e6ac1974"; do
+            read -r file expected <<< "$pair"
+            actual="$(git hash-object "rana-i013-replay/a5/$file")"
+            test "$actual" = "$expected"
+            cp "rana-i013-replay/a5/$file" "replay/bridge/$file"
+            echo "$file $actual" | tee -a evidence/source-verification.log
+          done
+          export PYTHONPATH="$PWD/replay/rana_stage1:$PWD/replay/vendor/rana-stage2-rec-l2:$PWD/replay/rana_cognitive_port:$PWD/replay/bridge"
+          python -B -m unittest -v test_rana_i013_a5_action.ActionTests 2>&1 | tee evidence/a5-gate.log
+      - name: Verify A6 and A7 delta and integrated fixture gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pair in "a6/rana_i013_a6_recovery.py 8ff9ff251fa8cc3bbfa8783f7d6b51a70ba8d2c4" "a6/test_rana_i013_a6_recovery.py 1864d8a65f9264d681caa2c19d49068ad4a0409a" "a7/rana_i013_a7_integrated.py d2602c1d507ac3996d7f0aa1ef7f7afaaa94c17a" "a7/test_rana_i013_a7_integrated.py 6ab4e30f7efa624ab32c5b18fce9b0b2c9110a49"; do
+            read -r file expected <<< "$pair"
+            actual="$(git hash-object "rana-i013-replay/$file")"
+            test "$actual" = "$expected"
+            cp "rana-i013-replay/$file" "replay/bridge/${file##*/}"
+            echo "$file $actual" | tee -a evidence/source-verification.log
+          done
+          export PYTHONPATH="$PWD/replay/rana_stage1:$PWD/replay/vendor/rana-stage2-rec-l2:$PWD/replay/rana_cognitive_port:$PWD/replay/bridge"
+          python -B -m unittest -v test_rana_i013_a6_recovery.RecoveryTests test_rana_i013_a7_integrated.IntegrationTests 2>&1 | tee evidence/a7-gate.log
+      - name: Verify B0 B1 exact sources and test two tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pair in "rana_i014_b0_registry.py e10c4de2dcda0e7388d0bd799e8b84cb59554e73" "rana_i014_b1_adapters.py 50045797c04081412996aa5438117238d8945336" "test_rana_i014_b1.py 144a5c6d852f8eb7b83893a4320451cb74a099ef" "rana_i014_b1_actual.py 61409b84e6d01db837ddf5e5ab9bdb8c1055bb6a"; do
+            read -r file expected <<< "$pair"
+            actual="$(git hash-object "rana-i014-replay/b0-b1/$file")"
+            test "$actual" = "$expected"
+            cp "rana-i014-replay/b0-b1/$file" "replay/bridge/$file"
+            echo "$file $actual" | tee -a evidence/source-verification.log
+          done
+          export PYTHONPATH="$PWD/replay/rana_stage1:$PWD/replay/vendor/rana-stage2-rec-l2:$PWD/replay/rana_cognitive_port:$PWD/replay/bridge"
+          python -B -m unittest -v test_rana_i014_b1.B1Tests 2>&1 | tee evidence/b1-gate.log
+      - name: Verify B2 source and shared registry mock gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pair in "rana_i015_b2_registry.py 5b2af4270214226afac6a64d45d686f1bae582d4" "rana_i015_b2_external.py af8dfb82df88375d5f8a7ea541c241afe0c278bd" "test_rana_i015_b2.py ef520962ab2c6a13e03f8b7082e9b699abed467f" "rana_i015_b2_live.py e003c26198a2ee15c9547e38bd737be4672ac180"; do
+            read -r file expected <<< "$pair"
+            actual="$(git hash-object "rana-i015-replay/b2/$file")"
+            test "$actual" = "$expected"
+            cp "rana-i015-replay/b2/$file" "replay/bridge/$file"
+            echo "$file $actual" | tee -a evidence/source-verification.log
+          done
+          export PYTHONPATH="$PWD/replay/rana_stage1:$PWD/replay/vendor/rana-stage2-rec-l2:$PWD/replay/rana_cognitive_port:$PWD/replay/bridge"
+          python -B -m unittest -v test_rana_i015_b2.B2Tests 2>&1 | tee evidence/b2-gate.log
+      - name: Verify B3 source and fixed capability gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pair in "rana_i016_b3_registry.py a1604e96a70469155e8e60288d6f7bd48dd9faeb" "rana_i016_b3_adapters.py 9c612dd78b03c4307162ac47965e3a55637eb1ac" "test_rana_i016_b3.py 00c054afdb425c5b79fb8ae12b90e535afb062dd" "rana_i016_b3_replay.py 014c2953981a9dacd8fd1e7290f80e6412ec6699"; do
+            read -r file expected <<< "$pair"
+            actual="$(git hash-object "rana-i016-replay/b3/$file")"
+            test "$actual" = "$expected"
+            cp "rana-i016-replay/b3/$file" "replay/bridge/$file"
+            echo "$file $actual" | tee -a evidence/source-verification.log
+          done
+          export PYTHONPATH="$PWD/replay/rana_stage1:$PWD/replay/vendor/rana-stage2-rec-l2:$PWD/replay/rana_cognitive_port:$PWD/replay/bridge"
+          python -B -m unittest -v test_rana_i016_b3.B3Tests 2>&1 | tee evidence/b3-gate.log
+      - name: Execute fixed Python and offline API MCP mocks and reentry
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$PWD/replay/rana_stage1:$PWD/replay/vendor/rana-stage2-rec-l2:$PWD/replay/rana_cognitive_port:$PWD/replay/bridge"
+          timeout 45s python -B replay/bridge/rana_i016_b3_replay.py --root "$PWD/b3-root" --output evidence/b3-output.json 2>&1 | tee evidence/b3-execute.log
+          timeout 45s python -B replay/bridge/rana_i016_b3_replay.py --root "$PWD/b3-root" --output evidence/b3-reentry.json --resume 2>&1 | tee evidence/b3-reentry.log
+          python - <<'PY'
+          import json
+          a=json.load(open("evidence/b3-output.json"));b=json.load(open("evidence/b3-reentry.json"))
+          assert len(a)==len(b)==4
+          for x,y in zip(a,b):
+              assert x["request"]==y["request"]
+              assert x["result"]["receipt_digest"]==y["result"]["receipt_digest"]
+              assert x["result"]["state"]==y["result"]["prior_state"]=="CONFIRMED"
+          assert a[0]["result"]["output"]=={"count":4,"sum":50,"min":7,"max":20}
+          assert a[1]["result"]["output"]=={"values":[60,21,39,30]}
+          assert all(x["result"]["output"]["mode"]=="MOCK" for x in a[2:])
+          print("B3_FIXED_PYTHON_AND_MOCK_RECEIPT_IDENTITY_VERIFIED")
+          PY
+      - name: Preserve fixture evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rana-i016-b3-bounded-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
