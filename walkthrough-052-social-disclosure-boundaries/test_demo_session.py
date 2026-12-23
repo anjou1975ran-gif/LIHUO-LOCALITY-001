@@ -36,14 +36,14 @@ class DemoSessionTests(unittest.TestCase):
         session = DemoSession(world,"R_XIABINGBING",lambda _: self.fail("translator called"))
         first = session.submit(".")
         self.assertEqual(first["status"],"IDLE")
-        self.assertEqual(world.version,4)
+        self.assertEqual(world.version,5)
         self.assertEqual(first['time'],'19:31')
         self.assertEqual(session.turn,1)
         self.assertEqual({actor for actor,action in first["visible_actions"]},
                          {"R_XIAXIN","R_XIAYUCHENG"})
         self.assertNotIn("last_action",world.state["R_XIABINGBING"])
         second = session.submit(".")
-        self.assertEqual(world.version,8)
+        self.assertEqual(world.version,9)
         self.assertEqual(second['time'],'19:32')
         self.assertNotEqual(first["visible_actions"],second["visible_actions"])
         self.assertEqual(world.verify_ledger(),(True,()))
@@ -71,7 +71,7 @@ class DemoSessionTests(unittest.TestCase):
         self.assertEqual(result["status"],"DIALOGUE")
         self.assertIn("夏天成即將宣布重要安排",result["reply"])
         self.assertEqual(result["time"],"19:31")
-        self.assertEqual(world.version,4)
+        self.assertEqual(world.version,5)
 
     def test_offstage_dialogue_holds(self):
         world = opening()

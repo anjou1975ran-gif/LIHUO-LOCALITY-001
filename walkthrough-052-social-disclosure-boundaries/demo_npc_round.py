@@ -6,6 +6,7 @@ from dail_adapter import DAILFieldContext, review_path_grounding
 from ranace_executor import ExecutionContract, AuthorityGrant, evaluate_execution_contract
 from runtime_bridge import prepare_world_transaction
 from demo_movement import ACTORS
+from demo_role_knowledge import npc_drive
 
 POLICY = {
     "R_XIAXIN": ("提醒父親休息", "觀察周圍"),
@@ -19,12 +20,15 @@ def npc_round(world, player, round_id):
         raise ValueError("INVALID_PLAYER")
     results = []
     for actor in sorted(ACTORS - {player}):
-        state = world.state[actor]
+        snapshot = world.state
+        state = snapshot[actor]
         key = f"npc-{round_id}-{actor}"
-        choices = [PathCandidate(f"{key}-{i}", actor, action,
-            actor_drive=3, relevance=0 if state.get("last_action")==action else 2,
-            prerequisites_met=(action!="準備牛奶" or state.get("location")=="廚房"))
-            for i,action in enumerate(POLICY[actor])]
+        choices = []
+        for i,action in enumerate(POLICY[actor]):
+            drive,allowed=npc_drive(actor,action,snapshot)
+            choices.append(PathCandidate(f"{key}-{i}",actor,action,
+                actor_drive=drive,relevance=0 if state.get("last_action")==action else 2,
+                prerequisites_met=allowed))
         pulse = run_attention_pulse(key, choices, ())
         if pulse.selected_path_id is None:
             continue
@@ -35,8 +39,11 @@ def npc_round(world, player, round_id):
         grant = AuthorityGrant(key,actor,path.intent,world.world_id,True,"demo-npc-policy")
         gate = evaluate_execution_contract(pulse,grounding,contract,[grant],
             available_capabilities={actor:("social",)})
+        operations=[{"entity_id":actor,"attribute":"last_action","value":path.intent}]
+        if actor=="R_LINSISI" and path.intent=="準備牛奶":
+            operations.append({"entity_id":"scene","attribute":"milk_preparation","value":"已準備"})
         bridge = prepare_world_transaction(gate,contract,expected_world_version=world.version,
-            operations=({"entity_id":actor,"attribute":"last_action","value":path.intent},))
+            operations=operations)
         if bridge.accepted_for_runtime:
             results.append((actor,world.commit(bridge.transaction)))
     return tuple(results)

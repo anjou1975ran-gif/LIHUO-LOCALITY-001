@@ -51,7 +51,9 @@ class BatchOne(unittest.TestCase):
             provider=LocalTranslator("transport-fixture",server.server_port)
             s=DemoSession(opening(),"R_XIABINGBING",provider)
             result=s.submit("我想往隔壁廚房走一趟（OS：不公開）")
-            self.assertEqual(result["location"],"廚房")
+            self.assertEqual(result["status"],"CONFIRM_CANDIDATE")
+            self.assertEqual(s.world.version,0)
+            self.assertEqual(s.submit("確認")["location"],"廚房")
             self.assertEqual(sent[0]["messages"][-1]["content"],"我想往隔壁廚房走一趟")
             self.assertNotIn("不公開",str(sent))
             before=s.world.state_hash

@@ -11,7 +11,7 @@ class NPCRoundTests(unittest.TestCase):
             results = npc_round(world, player, 1)
             self.assertEqual({a for a,r in results}, ACTORS-{player})
             self.assertTrue(all(r.status is CommitStatus.COMMITTED for a,r in results))
-            self.assertEqual(world.version,3)
+            self.assertEqual(world.version,3+(player!='R_LINSISI'))
             self.assertNotIn("last_action",world.state[player])
             self.assertEqual(world.verify_ledger(),(True,()))
 
@@ -22,6 +22,6 @@ class NPCRoundTests(unittest.TestCase):
         first = world.state["R_XIAXIN"]["last_action"]
         npc_round(world,player,2)
         self.assertNotEqual(first,world.state["R_XIAXIN"]["last_action"])
-        self.assertEqual(world.version,6)
+        self.assertEqual(world.version,7)
         self.assertEqual(world.verify_ledger(),(True,()))
         self.assertEqual(world.state["scene"]["milk"],"尚未分發")

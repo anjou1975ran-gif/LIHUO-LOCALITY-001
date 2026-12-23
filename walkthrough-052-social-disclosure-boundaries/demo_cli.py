@@ -37,7 +37,7 @@ def main(save_path=None, translator=None, actor="R_XIABINGBING"):
     session = DemoSession(opening(),actor,translator)
     saved = None
     print("豪門壽宴｜離線技術 DEMO｜19:30" if translator is offline_translator else "豪門壽宴｜本地語義 DEMO｜19:30")
-    print("指令：去廚房／去客廳／觀察／問夏鑫今晚安排／問林思思今晚安排／.／save／load／quit")
+    print("指令：角色／確認／取消／去廚房／去客廳／觀察／問夏鑫今晚安排／問林思思今晚安排／.／save／load／quit")
     while True:
         try:
             command = input("> ").strip()
@@ -58,6 +58,8 @@ def main(save_path=None, translator=None, actor="R_XIABINGBING"):
             else:
                 try:
                     candidate = restore(json.loads(saved),opening,translator)
+                    if candidate.actor != actor:
+                        raise ValueError("SESSION_ACTOR_MISMATCH")
                 except (ValueError, KeyError, TypeError):
                     print("存檔無效，保留目前遊戲")
                 else:
@@ -71,7 +73,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--save-path", default=None)
     parser.add_argument("--local-model", default=None, help="Existing loopback Ollama model; no automatic install")
+    parser.add_argument("--qwen-model-dir", default=None, help="Existing verified local Qwen assets")
     parser.add_argument("--actor", choices=("R_XIAXIN","R_XIAYUCHENG","R_XIABINGBING","R_LINSISI"), default="R_XIABINGBING")
     args = parser.parse_args()
     from demo_local_translator import LocalTranslator
-    main(args.save_path, LocalTranslator(args.local_model) if args.local_model else None, args.actor)
+    if args.local_model and args.qwen_model_dir:
+        parser.error("choose one local translator")
+    translator=LocalTranslator(args.local_model) if args.local_model else None
+    if args.qwen_model_dir:
+        from demo_qwen_cpu import QwenTranslator
+        from demo_role_knowledge import ROLES
+        translator=QwenTranslator(args.qwen_model_dir,ROLES[args.actor].name)
+    main(args.save_path,translator,args.actor)

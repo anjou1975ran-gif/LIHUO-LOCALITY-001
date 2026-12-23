@@ -8,6 +8,7 @@ from world_runtime import CommitStatus
 from demo_npc_round import npc_round
 from demo_clock import advance_clock
 from demo_dialogue import public_reply
+from demo_role_knowledge import player_card
 
 class DemoSession:
     def __init__(self, world, actor, translator):
@@ -15,6 +16,10 @@ class DemoSession:
             raise ValueError("INVALID_SESSION_ACTOR")
         self.world, self.actor, self.translator = world, actor, translator
         self.turn = 0
+        self._pending = None
+
+    def role_card(self):
+        return player_card(self.actor)
 
     def observe(self):
         room = self.world.state[self.actor]["location"]
@@ -35,6 +40,20 @@ class DemoSession:
                      and self.world.state[actor].get('location') == room)
 
     def submit(self, utterance):
+        if utterance in ('確認','confirm'):
+            pending,self._pending=self._pending,None
+            if pending is None:
+                return {'status':'HOLD'}
+            intent,public,version,digest=pending
+            if self.world.version!=version or self.world.state_hash!=digest or intent.actor_id!=self.actor:
+                return {'status':'HOLD'}
+            return self._execute(intent,public)
+        if utterance in ('取消','cancel'):
+            self._pending=None
+            return {'status':'CANCELLED'}
+        self._pending=None
+        if utterance == '角色':
+            return {'status':'ROLE_CARD', **self.role_card()}
         if utterance == '.':
             return {'status':'IDLE', 'visible_actions':self.advance_npcs(), 'time':self.world.state['scene']['time'], **self.observe()}
         if not isinstance(utterance,str):
@@ -50,6 +69,14 @@ class DemoSession:
             intent = translate_candidate(self.actor, utterance, self.translator)
         except ValueError:
             return {'status':'HOLD'}
+        # Model candidates may be semantically wrong even when authority is correct.
+        # No state-changing model translation is committed without explicit player confirmation.
+        if getattr(self.translator,"requires_confirmation",False) and intent.action in ("move","ask_announcement"):
+            self._pending=(intent,utterance,self.world.version,self.world.state_hash)
+            return {"status":"CONFIRM_CANDIDATE","action":intent.action,"target":intent.target}
+        return self._execute(intent,utterance)
+
+    def _execute(self,intent,utterance):
         if intent.action == "observe" and intent.target in ("", self.observe()["location"]):
             return {"status":"OBSERVED", **self.observe()}
         if intent.action == "ask_announcement":

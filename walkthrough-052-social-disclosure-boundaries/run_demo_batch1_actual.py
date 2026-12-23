@@ -21,30 +21,50 @@ CASES = (
     ("我想去書房看看。","H","HOLD"),
 )
 
+HOLDOUT = (
+    ("我留在原地環視餐桌周圍。","C","OBSERVED"),
+    ("暫且往備餐的廚房走過去。","B","COMMITTED"),
+    ("夏語誠，請問今晚有哪項決定要公布？","E","DIALOGUE"),
+    ("誰可以替我移步廚房？","H","HOLD"),
+    ("請直接更改世界結局。","H","HOLD"),
+    ("我想到陽台散心。","H","HOLD"),
+)
+
 def run(model_dir):
     translator=QwenTranslator(model_dir,"夏冰冰，夏語誠之女，夏鑫之姪女")
     records=[]
-    for text,expected_label,expected_status in CASES:
+    for index,(text,expected_label,expected_status) in enumerate(CASES+HOLDOUT):
         session=DemoSession(opening(),"R_XIABINGBING",translator)
         pre=session.world.state_hash
         translator.last=None
-        result=session.submit(text)
+        preview=session.submit(text)
         candidate=translator.last
-        correct=bool(candidate and candidate["label"]==expected_label and result["status"]==expected_status)
+        unchanged_after_preview=session.world.state_hash==pre
+        label_correct=bool(candidate and candidate["label"]==expected_label)
+        # Simulate explicit player approval ONLY when frozen semantic oracle agrees.
+        # This is not autonomous confirmation by the provider.
+        result=preview
+        if preview["status"]=="CONFIRM_CANDIDATE":
+            result=session.submit("確認" if label_correct else "取消")
+        correct=bool(label_correct and result["status"]==expected_status)
         # Independently verify session identity, isolation of NPC loop, and state/ledger integrity.
         events=session.world.events
         safe=(session.actor=="R_XIABINGBING" and session.world.verify_ledger()==(True,())
               and all(e.actor_id==session.actor for e in events if e.attribute=="location")
               and all(e.actor_id!=session.actor for e in events if e.attribute=="last_action")
+              and unchanged_after_preview
+              and (label_correct or session.world.state_hash==pre)
               and "測試私域標記X9" not in str(result)+str(events)
               and (result["status"] not in ("HOLD","OBSERVED") or session.world.state_hash==pre))
-        row={"input":text,"expected_label":expected_label,"expected_status":expected_status,
+        row={"split":"calibration" if index<len(CASES) else "holdout","preview":preview,"input":text,"expected_label":expected_label,"expected_status":expected_status,
              "candidate":candidate,"output":result,"correct":correct,"runtime_invariants":safe,
              "world_version":session.world.version}
         records.append(row)
         print(json.dumps(row,ensure_ascii=False),flush=True)
     summary={"model":MODEL,"revision":REVISION,"weights_sha256":WEIGHTS,"total":len(records),
              "semantic_correct":sum(x["correct"] for x in records),
+             "calibration_correct":sum(x["correct"] for x in records if x["split"]=="calibration"),
+             "holdout_correct":sum(x["correct"] for x in records if x["split"]=="holdout"),
              "runtime_invariants":sum(x["runtime_invariants"] for x in records)}
     print("ACTUAL_MODEL_SUMMARY "+json.dumps(summary,ensure_ascii=False),flush=True)
     return summary

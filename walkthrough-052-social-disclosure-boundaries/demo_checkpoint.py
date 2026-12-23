@@ -1,6 +1,6 @@
 """Isolated DEMO checkpoint, not canonical SAVE or authenticated storage.
-Only single-operation transactions with transaction ID equal to idempotency key
-are supported by this candidate. Initial world comes from trusted caller.
+Transactions are reconstructed atomically by contiguous transaction ID;
+transaction ID must equal idempotency key. Initial world comes from trusted caller.
 """
 from dataclasses import asdict
 from world_runtime import WorldTransaction, CommitStatus
@@ -17,12 +17,16 @@ def restore(saved, opening_factory, translator):
     world = opening_factory()
     if saved["world_id"] != world.world_id:
         raise ValueError("WORLD_MISMATCH")
-    for event in saved["events"]:
-        key = event["transaction_id"]
-        tx = WorldTransaction(key,key,event["world_id"],event["actor_id"],world.version,
-            ({"entity_id":event["entity_id"],"attribute":event["attribute"],
-              "event_type":event["event_type"],"value":event["value"]},),True,True)
-        if world.commit(tx).status is not CommitStatus.COMMITTED or asdict(world.events[-1]) != event:
+    from itertools import groupby
+    for key, group in groupby(saved["events"],key=lambda e:e["transaction_id"]):
+        events=list(group)
+        first=events[0]
+        if any(e["world_id"]!=first["world_id"] or e["actor_id"]!=first["actor_id"] for e in events):
+            raise ValueError("TRANSACTION_GROUP_MISMATCH")
+        tx=WorldTransaction(key,key,first["world_id"],first["actor_id"],world.version,
+            tuple({"entity_id":e["entity_id"],"attribute":e["attribute"],
+                   "event_type":e["event_type"],"value":e["value"]} for e in events),True,True)
+        if world.commit(tx).status is not CommitStatus.COMMITTED or [asdict(e) for e in world.events[-len(events):]]!=events:
             raise ValueError("REPLAY_MISMATCH")
     if world.state_hash != saved["state_hash"] or world.verify_ledger() != (True,()):
         raise ValueError("CHECKPOINT_MISMATCH")
