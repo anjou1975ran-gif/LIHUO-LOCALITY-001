@@ -6,3 +6,6 @@ Added four-role 100-round scripted play with midpoint checkpoint restore and pro
 
 ## Job log verification
 Run 51293894020, job 158451720261: test_all_roles_long_play_with_checkpoint ... ok; test_provider_failure_does_not_prevent_idle_or_role_read ... ok; Ran 161 tests in 4.024s; OK. This resolves the earlier individual-log evidence gap only. Free-language acceptance and human playtest remain OPEN.
+
+## Checkpoint I/O failure regression
+Code HEAD d006f5c09e7c970ec60f4a4e210460fb104df2cb. All four workflows SUCCESS. Dedicated run 51297801906, job 158464881072: read and write failure tests both ok; 163 tests in 4.107s, OK. Mocked I/O faults demonstrate CLI continuation, not physical disk durability. No MAIN merge.
