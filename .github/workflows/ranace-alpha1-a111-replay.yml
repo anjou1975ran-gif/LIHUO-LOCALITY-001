@@ -1,0 +1,48 @@
+name: RANACE A1-11 exact source replay
+on:
+  push:
+    branches: [rana-alpha1-a111-replay-20261224]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Verify exact source blobs
+        working-directory: rana-alpha1-a111
+        run: |
+          python - <<'PY'
+          import json, hashlib, pathlib
+          for f in json.load(open('SOURCE_PINS.json'))['files']:
+              b=pathlib.Path(f['name']).read_bytes()
+              assert hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()==f['blob'], f
+              print(f['name'], 'MATCH')
+          PY
+      - name: Test and build
+        working-directory: rana-alpha1-a111
+        run: |
+          PYTHONWARNINGS=error python -m unittest -v
+          python -m py_compile *.py
+          python build_package.py
+          sha256sum dist/*.zip
+          mkdir clean
+          unzip -q dist/*.zip -d clean
+          cd clean
+          PYTHONWARNINGS=error python -m unittest -v
+          python ranace_cli.py --root /tmp/ranace-doctor doctor
+          python ranace_cli.py --root /tmp/ranace-demo demo
+          python build_package.py
+          cmp dist/*.zip ../dist/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ranace-alpha1-python-${{ matrix.python }}
+          path: rana-alpha1-a111/dist/*.zip
