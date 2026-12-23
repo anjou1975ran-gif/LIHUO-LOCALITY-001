@@ -1,6 +1,7 @@
 """Playable-loop candidate: movement and local observation, provider injected.
 No live provider or complete NPC policy is implemented here.
 """
+import re
 from demo_semantic_input import translate_candidate
 from demo_movement import execute_movement, ACTORS
 from world_runtime import CommitStatus
@@ -36,9 +37,15 @@ class DemoSession:
     def submit(self, utterance):
         if utterance == '.':
             return {'status':'IDLE', 'visible_actions':self.advance_npcs(), 'time':self.world.state['scene']['time'], **self.observe()}
-        if utterance.startswith('（OS：') and utterance.endswith('）'):
-            # Private strategy is acknowledged but not persisted in this prototype.
+        if not isinstance(utterance,str):
+            return {'status':'HOLD'}
+        # OS may be mixed with public input. Never send private text to a provider.
+        public = re.sub(r"（OS：[^（）]*）", "", utterance).strip()
+        if "OS：" in public or "OS:" in public:
+            return {'status':'HOLD'}
+        if public != utterance and not public:
             return {'status':'PRIVATE_NOT_PERSISTED'}
+        utterance = public
         try:
             intent = translate_candidate(self.actor, utterance, self.translator)
         except ValueError:

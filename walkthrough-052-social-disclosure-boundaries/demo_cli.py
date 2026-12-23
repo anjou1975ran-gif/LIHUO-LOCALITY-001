@@ -32,10 +32,11 @@ def write_checkpoint(path, session):
         if os.path.exists(temporary):
             os.unlink(temporary)
 
-def main(save_path=None):
-    session = DemoSession(opening(),"R_XIABINGBING",offline_translator)
+def main(save_path=None, translator=None, actor="R_XIABINGBING"):
+    translator = translator or offline_translator
+    session = DemoSession(opening(),actor,translator)
     saved = None
-    print("豪門壽宴｜離線技術 DEMO｜19:30")
+    print("豪門壽宴｜離線技術 DEMO｜19:30" if translator is offline_translator else "豪門壽宴｜本地語義 DEMO｜19:30")
     print("指令：去廚房／去客廳／觀察／問夏鑫今晚安排／問林思思今晚安排／.／save／load／quit")
     while True:
         try:
@@ -56,7 +57,7 @@ def main(save_path=None):
                 print("沒有暫存")
             else:
                 try:
-                    candidate = restore(json.loads(saved),opening,offline_translator)
+                    candidate = restore(json.loads(saved),opening,translator)
                 except (ValueError, KeyError, TypeError):
                     print("存檔無效，保留目前遊戲")
                 else:
@@ -69,4 +70,8 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--save-path", default=None)
-    main(parser.parse_args().save_path)
+    parser.add_argument("--local-model", default=None, help="Existing loopback Ollama model; no automatic install")
+    parser.add_argument("--actor", choices=("R_XIAXIN","R_XIAYUCHENG","R_XIABINGBING","R_LINSISI"), default="R_XIABINGBING")
+    args = parser.parse_args()
+    from demo_local_translator import LocalTranslator
+    main(args.save_path, LocalTranslator(args.local_model) if args.local_model else None, args.actor)
