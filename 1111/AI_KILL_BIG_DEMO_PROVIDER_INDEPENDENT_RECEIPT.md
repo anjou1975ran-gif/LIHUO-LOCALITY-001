@@ -12,3 +12,6 @@ Code HEAD d006f5c09e7c970ec60f4a4e210460fb104df2cb. All four workflows SUCCESS. 
 
 ## Host observation regression
 Code HEAD 48981bc020654e10c5be00e23c6a4a66a72a4d99. All four workflows SUCCESS. Dedicated run 51299630960, job 158471082360: test_seated_host_visible_only_in_living_room ok; 164 tests in 3.963s, OK. Host visibility now follows the existing seated location. No host dialogue or autonomous policy added. Next: playable scene content rather than additional infrastructure tests. Human playtest and model semantics OPEN.
+
+## Source CLOCK_02 countdown
+HEAD 7878116301105db0db255b758c157ad646b3a1c2. All four workflows SUCCESS. Dedicated run 51305507834 job 158491026101: test_source_countdown_and_resume ok; 165 tests in 5.012s OK. Derived public countdown from runtime time, no independent event or duration assertion. Balcony congregation and acoustic masking remain unimplemented. No MAIN merge.
