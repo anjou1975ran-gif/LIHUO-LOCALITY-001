@@ -79,3 +79,17 @@ class DemoSessionTests(unittest.TestCase):
             "action":"ask_announcement","target":"R_LINSISI","private_intent":""})
         self.assertEqual(session.submit("詢問"),{"status":"HOLD"})
         self.assertEqual(world.version,0)
+
+    def test_long_play_checkpoint_continuation(self):
+        from demo_checkpoint import checkpoint, restore
+        translator = lambda _: {"action":"observe","target":"","private_intent":""}
+        session = DemoSession(opening(),"R_XIABINGBING",translator)
+        for _ in range(50):
+            self.assertEqual(session.submit(".")["status"],"IDLE")
+        resumed = restore(checkpoint(session),opening,translator)
+        for _ in range(50):
+            self.assertEqual(session.submit("."),resumed.submit("."))
+        self.assertEqual(resumed.turn,100)
+        self.assertEqual(resumed.world.state["scene"]["time"],"21:10")
+        self.assertEqual(session.world.state_hash,resumed.world.state_hash)
+        self.assertTrue(resumed.world.verify_ledger()[0])
