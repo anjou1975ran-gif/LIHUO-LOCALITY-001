@@ -48,11 +48,19 @@ def main(save_path=None, translator=None, actor="R_XIABINGBING"):
         if command == "save":
             saved = json.dumps(checkpoint(session),ensure_ascii=False)
             if save_path is not None:
-                write_checkpoint(save_path, session)
+                try:
+                    write_checkpoint(save_path, session)
+                except OSError:
+                    print("磁碟存檔失敗，遊戲仍可繼續")
+                    continue
             print("暫存完成" if save_path is not None else "暫存完成（僅本程序記憶體）")
         elif command == "load":
             if save_path is not None and Path(save_path).is_file():
-                saved = Path(save_path).read_text(encoding="utf-8")
+                try:
+                    saved = Path(save_path).read_text(encoding="utf-8")
+                except (OSError, UnicodeError):
+                    print("存檔讀取失敗，保留目前遊戲")
+                    continue
             if saved is None:
                 print("沒有暫存")
             else:
