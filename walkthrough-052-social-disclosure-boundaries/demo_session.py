@@ -22,10 +22,14 @@ class DemoSession:
         return player_card(self.actor)
 
     def observe(self):
-        room = self.world.state[self.actor]["location"]
-        return {"location": room, "present": tuple(sorted(
-            actor for actor in ACTORS if actor in self.world.state
-            and self.world.state[actor].get("location") == room))}
+        state = self.world.state
+        room = state[self.actor]["location"]
+        present = {actor for actor in ACTORS if actor in state
+                   and state[actor].get("location") == room}
+        host = state.get("夏天成", {})
+        if room == "客廳" and host.get("location") == "客廳輪椅":
+            present.add("夏天成")
+        return {"location": room, "present": tuple(sorted(present))}
 
     def advance_npcs(self):
         self.turn += 1
