@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from ranace_runtime import (
-    Grant, GateError, TaskEnvelope, build_fixture_runtime, fixture_request, REGISTRY, dbconnect, TaskCoordinator, TaskCoordinator,
+    Grant, GateError, TaskEnvelope, build_fixture_runtime, fixture_request, REGISTRY, dbconnect, TaskCoordinator, EvidenceLedger,
 )
 
 
