@@ -9,3 +9,6 @@ Run 51293894020, job 158451720261: test_all_roles_long_play_with_checkpoint ... 
 
 ## Checkpoint I/O failure regression
 Code HEAD d006f5c09e7c970ec60f4a4e210460fb104df2cb. All four workflows SUCCESS. Dedicated run 51297801906, job 158464881072: read and write failure tests both ok; 163 tests in 4.107s, OK. Mocked I/O faults demonstrate CLI continuation, not physical disk durability. No MAIN merge.
+
+## Host observation regression
+Code HEAD 48981bc020654e10c5be00e23c6a4a66a72a4d99. All four workflows SUCCESS. Dedicated run 51299630960, job 158471082360: test_seated_host_visible_only_in_living_room ok; 164 tests in 3.963s, OK. Host visibility now follows the existing seated location. No host dialogue or autonomous policy added. Next: playable scene content rather than additional infrastructure tests. Human playtest and model semantics OPEN.
