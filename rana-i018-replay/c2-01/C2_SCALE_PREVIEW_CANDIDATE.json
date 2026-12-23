@@ -1,0 +1,43 @@
+{
+  "candidate_id": "candidate.scale-preview",
+  "capability": "PURE_SCALE",
+  "content_sha256": "7c727d3d06ba46bb912a268a96959df4a37689b3b7e0a9b00ec29485c94596b7",
+  "domain": "SYNTHETIC_WORK",
+  "grant_id": "c2-fixture",
+  "mode": "TEST_FIXTURE_ONLY",
+  "owner": "actor-a",
+  "review_state": "DRAFT",
+  "scope": "project-1",
+  "side_effects": "NONE",
+  "source": "AI_AUTHORED_DESCRIPTOR_FIXTURE",
+  "template": {
+    "contract": {
+      "capability": "scale",
+      "domain": "SYNTHETIC_WORK",
+      "effect": "READ_ONLY",
+      "idempotency": "REQUEST_ID_NO_REDISPATCH",
+      "input_schema": {
+        "factor": "factor",
+        "values": "int_vector"
+      },
+      "output_schema": {
+        "values": "scaled_vector"
+      },
+      "receipt": "VERIFIED_RESULT_DIGEST",
+      "retry": "NEVER_AFTER_ADMISSION",
+      "revocation": "BOUNDARY_RECHECK",
+      "scope": "project-1",
+      "timeout_ms": 5000,
+      "tool": "python.fixed",
+      "uncertain": "UNKNOWN",
+      "version": "1.0.0"
+    },
+    "dependencies": {
+      "rana_i016_b3_adapters.py": "7008895041e9702ea2f4bd3f713c1a8719d17ee042c56f54985ee2a8ba8d10bd",
+      "rana_i016_b3_registry.py": "c6c1ab8478aa8868705f07c9f6737e987f820d42b4c8afc56e5d94cefe984c9c"
+    },
+    "id": "fixed.scale.v1",
+    "version": "1.0.0"
+  },
+  "version": "1.0.0"
+}
