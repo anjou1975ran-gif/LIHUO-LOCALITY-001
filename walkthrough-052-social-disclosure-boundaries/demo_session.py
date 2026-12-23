@@ -33,8 +33,14 @@ class DemoSession:
         hour, minute = map(int, time.split(":"))
         # Source CLOCK_02: fixed 19:50 onset; duration is unspecified.
         remaining = max(0, 19*60+50-hour*60-minute)
+        visible = {}
+        if room == "廚房":
+            visible["milk_preparation"] = state["scene"].get("milk_preparation", "未知")
+        if "夏天成" in present:
+            visible["host_condition"] = host.get("condition", "未知")
         return {"location": room, "present": tuple(sorted(present)),
-                "fireworks": {"started": remaining == 0, "minutes_until_start": remaining}}
+                "fireworks": {"started": remaining == 0, "minutes_until_start": remaining},
+                "visible_scene": visible}
 
     def advance_npcs(self):
         self.turn += 1
