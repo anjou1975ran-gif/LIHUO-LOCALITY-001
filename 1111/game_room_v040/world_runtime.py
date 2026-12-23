@@ -11,6 +11,8 @@ from enum import Enum
 import hashlib
 import json
 from typing import Any, Iterable, Mapping
+from threading import RLock
+from contextlib import contextmanager
 
 
 class CommitStatus(str, Enum):
@@ -74,6 +76,7 @@ class WorldRuntime:
     ):
         if not world_id.strip():
             raise ValueError("world_id is required")
+        self._lock = RLock()
         self.world_id = world_id
         self._initial_state = {
             entity: dict(attrs) for entity, attrs in (initial_state or {}).items()
@@ -85,30 +88,39 @@ class WorldRuntime:
 
     @property
     def version(self) -> int:
-        return len(self._events)
+        with self._lock:
+            return len(self._events)
 
     @property
     def events(self) -> tuple[WorldEvent, ...]:
-        return tuple(self._events)
+        with self._lock:
+            return tuple(self._events)
 
     @property
     def state(self) -> dict[str, dict[str, Any]]:
-        return self.replay()
+        with self._lock:
+            return self.replay()
 
     @property
     def state_hash(self) -> str:
-        return _digest(self.replay())
+        with self._lock:
+            return _digest(self.replay())
 
     def replay(self, through_version: int | None = None) -> dict[str, dict[str, Any]]:
-        limit = self.version if through_version is None else through_version
-        if limit < 0 or limit > self.version:
-            raise ValueError("invalid replay version")
-        projection = {entity: dict(attrs) for entity, attrs in self._initial_state.items()}
-        for event in self._events[:limit]:
-            projection.setdefault(event.entity_id, {})[event.attribute] = event.value
-        return projection
+        with self._lock:
+            limit = self.version if through_version is None else through_version
+            if limit < 0 or limit > self.version:
+                raise ValueError("invalid replay version")
+            projection = {entity: dict(attrs) for entity, attrs in self._initial_state.items()}
+            for event in self._events[:limit]:
+                projection.setdefault(event.entity_id, {})[event.attribute] = event.value
+            return projection
 
     def commit(self, tx: WorldTransaction) -> CommitResult:
+        with self._lock:
+            return self._commit_unlocked(tx)
+
+    def _commit_unlocked(self, tx: WorldTransaction) -> CommitResult:
         if tx.world_id != self.world_id:
             return self._result(CommitStatus.REJECTED, ("WORLD_ID_MISMATCH",))
         if not tx.transaction_id.strip() or not tx.idempotency_key.strip():
@@ -207,6 +219,16 @@ class WorldRuntime:
         self._idempotency[tx.idempotency_key] = tx.transaction_id
         self._transactions[tx.transaction_id] = event_ids
         return self._result(CommitStatus.COMMITTED, (), event_ids)
+
+    @contextmanager
+    def emission_guard(self, expected_version: int, expected_state_hash: str):
+        """Hold the world commit lock while a prepared dialogue is finally emitted."""
+        with self._lock:
+            valid = (
+                self.version == expected_version
+                and self.state_hash == expected_state_hash
+            )
+            yield valid
 
     def verify_ledger(self) -> tuple[bool, tuple[str, ...]]:
         errors: list[str] = []

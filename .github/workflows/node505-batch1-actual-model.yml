@@ -1,0 +1,52 @@
+name: NODE-505 batch 1 actual CPU model
+on:
+  push:
+    branches: ["node505/walkthrough-052-mainline-integration"]
+    paths:
+      - ".github/workflows/node505-batch1-actual-model.yml"
+      - "walkthrough-052-social-disclosure-boundaries/demo_qwen_cpu.py"
+      - "walkthrough-052-social-disclosure-boundaries/run_demo_batch1_actual.py"
+permissions:
+  contents: read
+jobs:
+  actual:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Install public CPU inference dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          python -m pip install transformers==4.57.1
+          python -m pip freeze | tee evidence/environment.log
+      - name: Fetch RANA A7 identical pinned model
+        run: |
+          set -euo pipefail
+          mkdir model
+          base="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/7ae557604adf67be50417f59c2c2f167def9a775"
+          for file in config.json generation_config.json merges.txt tokenizer.json tokenizer_config.json vocab.json model.safetensors; do
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 300 "$base/$file" -o "model/$file"
+          done
+          echo "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe  model/model.safetensors" | sha256sum -c
+          sha256sum model/* | tee evidence/weight-manifest.log
+      - name: Execute real model and session acceptance corpus
+        run: |
+          set -euo pipefail
+          export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
+          export PYTHONPATH="$PWD/1111/game_room_v040:$PWD/walkthrough-052-social-disclosure-boundaries"
+          timeout 450s python -B walkthrough-052-social-disclosure-boundaries/run_demo_batch1_actual.py --model-dir "$PWD/model" 2>&1 | tee evidence/actual-model.log
+      - name: Preserve complete evidence even on semantic failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: node505-batch1-actual-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14

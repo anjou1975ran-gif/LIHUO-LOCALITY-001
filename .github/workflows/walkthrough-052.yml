@@ -1,0 +1,36 @@
+name: Walkthrough 052 Disclosure Gate
+
+on:
+  push:
+    branches:
+      - node505/walkthrough-052-social-disclosure-boundaries
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "walkthrough-052-social-disclosure-boundaries/**"
+      - "1111/game_room_v040/actor_perspective_turn_assembly_051.py"
+      - "1111/game_room_v040/test_actor_perspective_turn_assembly_051.py"
+      - ".github/workflows/walkthrough-052.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  disclosure-gate:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile disclosure policy and native 051 module
+        run: |
+          python -m compileall -q walkthrough-052-social-disclosure-boundaries
+          python -m py_compile 1111/game_room_v040/actor_perspective_turn_assembly_051.py
+      - name: Run 052 core, live-state, emission and native integration tests
+        working-directory: walkthrough-052-social-disclosure-boundaries
+        env:
+          PYTHONPATH: ../1111/game_room_v040
+        run: python -m unittest discover -s . -p "test_*.py" -v
