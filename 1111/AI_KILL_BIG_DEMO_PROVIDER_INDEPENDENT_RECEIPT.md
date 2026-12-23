@@ -15,3 +15,6 @@ Code HEAD 48981bc020654e10c5be00e23c6a4a66a72a4d99. All four workflows SUCCESS. 
 
 ## Source CLOCK_02 countdown
 HEAD 7878116301105db0db255b758c157ad646b3a1c2. All four workflows SUCCESS. Dedicated run 51305507834 job 158491026101: test_source_countdown_and_resume ok; 165 tests in 5.012s OK. Derived public countdown from runtime time, no independent event or duration assertion. Balcony congregation and acoustic masking remain unimplemented. No MAIN merge.
+
+## Room-local visible facts
+HEAD dc3b605965bc0b5ff81f69e61ff2939f2ff43f4b. All four workflows SUCCESS. Dedicated run 51307233069 job 158496903188: test_local_facts_follow_player_and_runtime ok; 166 tests in 3.700s OK. Visibility is bounded to kitchen preparation and seated host condition, not full perception simulation. Consumption and health transitions remain unimplemented. No MAIN merge.
