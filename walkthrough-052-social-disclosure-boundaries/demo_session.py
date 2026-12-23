@@ -29,7 +29,12 @@ class DemoSession:
         host = state.get("夏天成", {})
         if room == "客廳" and host.get("location") == "客廳輪椅":
             present.add("夏天成")
-        return {"location": room, "present": tuple(sorted(present))}
+        time = state["scene"]["time"]
+        hour, minute = map(int, time.split(":"))
+        # Source CLOCK_02: fixed 19:50 onset; duration is unspecified.
+        remaining = max(0, 19*60+50-hour*60-minute)
+        return {"location": room, "present": tuple(sorted(present)),
+                "fireworks": {"started": remaining == 0, "minutes_until_start": remaining}}
 
     def advance_npcs(self):
         self.turn += 1
