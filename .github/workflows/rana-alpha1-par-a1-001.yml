@@ -1,0 +1,47 @@
+name: RANACE PAR-A1-001 candidate external replay
+on:
+  push:
+    branches: [rana/alpha1-par-a1-001-replay-20261224]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: rana-alpha1-par-a1-001
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Exact Git Blob identity gate
+        run: |
+          set -eu
+          test "$(git hash-object ranace_runtime.py)" = 02dc6b0f2697f40dea10a49ce976d62c51f2ed08
+          test "$(git hash-object test_ranace_runtime.py)" = b2d199494ffe0f7234226ca12d5798300eb7e440
+          test "$(git hash-object ranace_cli.py)" = 836c9dde4c115ff7a26cc86072aaaad5c4de39d0
+          test "$(git hash-object test_cli.py)" = 44884fcbecd862c5a7361923d634bf161bccd8fd
+          test "$(git hash-object build_package.py)" = 900c6b51114d9ca0c53ec1e324850391b4806c3f
+          test "$(git hash-object README.md)" = 3769241ce587e2e0c2e172bbd1f60599bb35913d
+      - name: Fresh regression including PAR-A1-001 and deterministic ZIP
+        run: |
+          set -eu
+          python --version
+          PYTHONWARNINGS=error python -m unittest -v
+          python -m compileall -q .
+          python build_package.py
+          sha256sum dist/*.zip
+          mkdir clean
+          python -m zipfile -e "$(find dist -name '*.zip' -print -quit)" clean
+          cd clean
+          PYTHONWARNINGS=error python -m unittest -v
+          python ranace_cli.py --root "$(mktemp -d)" doctor
+          python ranace_cli.py --root "$(mktemp -d)" demo
+          python build_package.py
+          cmp dist/*.zip ../dist/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ranace-a1-par-a1-001-candidate-fixture
+          path: rana-alpha1-par-a1-001/dist/*.zip
