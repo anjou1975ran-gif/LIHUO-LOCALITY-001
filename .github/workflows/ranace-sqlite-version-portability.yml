@@ -105,7 +105,7 @@ jobs:
           if pso not in s: raise SystemExit("winOpen PSOW assignment not found")
           s = s.replace(pso, pso + "\n  if( isOpenJournal ) pFile->ctrlFlags |= WINFILE_DIRSYNC;", 1)
           # Ensure the delete path is disabled under no-sync / disabled-dirsync.
-          del_start = s.index("static int winDelete(\n  sqlite3_vfs *pVfs", open_start)
+          del_start = s.rindex("static int winDelete(")
           del_end = s.index("\\n/*", del_start + 20)
           d = s[del_start:del_end]
           call = "  if( rc==SQLITE_OK && (syncDir & 1)!=0 ){"
