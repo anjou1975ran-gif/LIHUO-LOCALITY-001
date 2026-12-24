@@ -36,7 +36,7 @@ def main(argv=None):
     si.add_argument("--output", type=Path)
     args = p.parse_args(argv)
     if args.command == "version":
-        print(json.dumps({"package":"RANACE_BETA1_RC0","version":"0.1.1-beta1-rc0-candidate","mode":"TEST_FIXTURE_ONLY"}))
+        print(json.dumps({"package":"RANACE_BETA1_RC0","version":"0.1.2-beta1-rc0-candidate","mode":"TEST_FIXTURE_ONLY"}))
         return 0
     if args.command == "manifest-create":
         manifest = create_seat_manifest(**read_json(args.input))
