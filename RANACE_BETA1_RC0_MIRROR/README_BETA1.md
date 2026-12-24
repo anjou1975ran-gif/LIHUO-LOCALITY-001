@@ -1,12 +1,14 @@
 # RANACE BETA-1 RC0 Candidate
 
-**Version:** 0.1.0-beta1-rc0-candidate  
+**Version:** 0.1.1-beta1-rc0-candidate  
 **Mode:** TEST_FIXTURE_ONLY  
 **Standing:** ENGINEERING PACKAGE CANDIDATE / NOT RATIFIED / NOT RELEASED
 
 ## Included
 - Alpha-1.2 candidate bounded runtime, CLI, tests and package source.
-- BETA-1 Checkpoint, Receipt, Work Index, COPY/SUCCESSION/DIVERGENCE and Recovery contracts.
+- BETA-1 Checkpoint, Receipt, Work Index, COPY_EXACT/COPY_OPERATIONAL/SUCCESSION/DIVERGENCE and Recovery contracts.
+- Per-seat manifest schema with seat namespace binding, explicit TEST_FIXTURE_ONLY mode, no grant/identity minting, and quarantine-only import.
+- Portable SAVE export/inspect with digest verification, authority stripped, and quarantine-only import.
 - EQ25-R1 patched fixture equipment custody: L9 receipt, O9 observation, Trace, Radar and equipment-cycle composition.
 - Cross-layer tests connecting Alpha TaskCoordinator, Beta Receipt/Checkpoint/Work Index and EQ equipment custody.
 - Deterministic package manifest with SHA-256 and byte-length pins.
