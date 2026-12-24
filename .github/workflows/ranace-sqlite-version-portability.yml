@@ -1,4 +1,5 @@
 name: RANACE SQLite Win32 Directory-Sync Version Portability Matrix
+# Trigger target-release source applicability checks on the open Windows venue.
 
 on:
   push:
