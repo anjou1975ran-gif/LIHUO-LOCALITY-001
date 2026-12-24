@@ -77,10 +77,9 @@ jobs:
           if not hm: raise SystemExit("reviewed winSyncDirectory helper not found")
           helper = "static LPWSTR winConvertFromUtf8Filename(const char *zFilename);\n" + hm.group(0) + "\n\n"
           if "static int winSyncDirectory(" in s:
-              s, n = re.subn(r"static int winSyncDirectory\(const char \*zPath\)\{.*?\n\}", lambda m: hm.group(0), s, count=1, flags=re.S)
-              if n != 1: raise SystemExit("existing directory helper replacement failed")
-              if "static LPWSTR winConvertFromUtf8Filename(const char *zFilename);" not in s:
-                  s = s.replace(hm.group(0), helper, 1)
+              hs = s.index("static int winSyncDirectory(")
+              he = s.index("static int winSync(", hs)
+              s = s[:hs] + helper + s[he:]
           else:
               sync_marker = "static int winSync(sqlite3_file *id, int flags){"
               if sync_marker not in s: raise SystemExit("winSync definition missing")
