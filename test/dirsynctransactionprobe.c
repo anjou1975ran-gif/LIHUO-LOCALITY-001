@@ -655,6 +655,87 @@ cleanup:
   DeleteFileA(senderPath); DeleteFileA(receiverPath);
 }
 
+static void testDispatcherClaimFencing(const char *dbPath){
+  sqlite3 *dbA = 0, *dbB = 0;
+  int rc, changes = -1, count = -1;
+  DeleteFileA(dbPath);
+  rc = openDb(dbPath, &dbA);
+  check(rc==SQLITE_OK, "T13.0 open dispatcher claim database");
+  if( rc!=SQLITE_OK ) return;
+  rc = execSql(dbA,
+      "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;"
+      "CREATE TABLE task_claim("
+      " task_id TEXT PRIMARY KEY, state TEXT NOT NULL,"
+      " owner TEXT, generation INTEGER NOT NULL, lease_until INTEGER NOT NULL,"
+      " effect_count INTEGER NOT NULL DEFAULT 0);"
+      "INSERT INTO task_claim(task_id,state,owner,generation,lease_until,effect_count)"
+      " VALUES('task-1','PENDING',NULL,0,0,0);");
+  check(rc==SQLITE_OK, "T13.1 create task claim with monotonically increasing fencing generation");
+  rc = openDb(dbPath, &dbB);
+  check(rc==SQLITE_OK, "T13.2 open independent second dispatcher connection");
+  if( rc!=SQLITE_OK ) goto cleanup;
+  rc = execSql(dbA,
+      "BEGIN IMMEDIATE;"
+      "UPDATE task_claim SET state='CLAIMED',owner='worker-A',generation=generation+1,lease_until=100 "
+      "WHERE task_id='task-1' AND (state='PENDING' OR lease_until<=50);"
+      "COMMIT;");
+  check(rc==SQLITE_OK, "T13.3 dispatcher A atomically claims pending task");
+  changes = -1;
+  check(scalarInt(dbA, "SELECT changes()", &changes)==SQLITE_OK && changes==1,
+      "T13.4 dispatcher A is the only initial successful claimant");
+  rc = execSql(dbB,
+      "BEGIN IMMEDIATE;"
+      "UPDATE task_claim SET state='CLAIMED',owner='worker-B',generation=generation+1,lease_until=150 "
+      "WHERE task_id='task-1' AND (state='PENDING' OR lease_until<=50);"
+      "COMMIT;");
+  check(rc==SQLITE_OK, "T13.5 dispatcher B evaluates claim while A lease is live");
+  changes = -1;
+  check(scalarInt(dbB, "SELECT changes()", &changes)==SQLITE_OK && changes==0,
+      "T13.6 second dispatcher cannot claim a task with an unexpired lease");
+  /* Lease expiry permits a new generation; the old worker is now fenced. */
+  rc = execSql(dbB,
+      "BEGIN IMMEDIATE;"
+      "UPDATE task_claim SET state='CLAIMED',owner='worker-B',generation=generation+1,lease_until=200 "
+      "WHERE task_id='task-1' AND lease_until<=101;"
+      "COMMIT;");
+  check(rc==SQLITE_OK, "T13.7 dispatcher B claims after lease expiry with a new generation");
+  changes = -1;
+  check(scalarInt(dbB, "SELECT changes()", &changes)==SQLITE_OK && changes==1,
+      "T13.8 lease expiry permits exactly one successor claim");
+  count = -1;
+  check(scalarInt(dbB,
+      "SELECT generation FROM task_claim WHERE task_id='task-1' AND owner='worker-B' AND generation=2",
+      &count)==SQLITE_OK && count==2,
+      "T13.9 successor claim increments fencing generation to two");
+  rc = execSql(dbA,
+      "UPDATE task_claim SET effect_count=effect_count+1,state='DONE' "
+      "WHERE task_id='task-1' AND owner='worker-A' AND generation=1;");
+  check(rc==SQLITE_OK, "T13.10 stale worker conditional effect attempt executes");
+  changes = -1;
+  check(scalarInt(dbA, "SELECT changes()", &changes)==SQLITE_OK && changes==0,
+      "T13.11 stale worker A is fenced and cannot commit an effect after successor claim");
+  rc = execSql(dbB,
+      "UPDATE task_claim SET effect_count=effect_count+1,state='DONE' "
+      "WHERE task_id='task-1' AND owner='worker-B' AND generation=2;");
+  check(rc==SQLITE_OK, "T13.12 current worker B applies effect under current fencing generation");
+  count = -1;
+  check(scalarInt(dbB,
+      "SELECT effect_count FROM task_claim WHERE task_id='task-1' AND owner='worker-B' AND generation=2 AND state='DONE'",
+      &count)==SQLITE_OK && count==1,
+      "T13.13 exactly one effect is committed by the current claim holder");
+  check(integrityOk(dbA) && integrityOk(dbB), "T13.14 dispatcher claim database integrity_check=ok");
+cleanup:
+  if( dbA ) sqlite3_close(dbA);
+  if( dbB ) sqlite3_close(dbB);
+  DeleteFileA(dbPath);
+  {
+    char zWal[MAX_PATH], zShm[MAX_PATH];
+    snprintf(zWal, sizeof(zWal), "%s-wal", dbPath);
+    snprintf(zShm, sizeof(zShm), "%s-shm", dbPath);
+    DeleteFileA(zWal); DeleteFileA(zShm);
+  }
+}
+
 static void testIdempotentReconciliation(const char *dbPath){
   sqlite3 *db = 0;
   char zJournal[MAX_PATH];
@@ -1020,6 +1101,8 @@ int main(int argc, char **argv){
   testReconciliationNegativeStates(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-outbox-inbox", dbPath);
   testOutboxInboxIdempotency(dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-dispatcher-claim", dbPath);
+  testDispatcherClaimFencing(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiprocess", dbPath);
   testWalMultiProcess(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiwriter", dbPath);
