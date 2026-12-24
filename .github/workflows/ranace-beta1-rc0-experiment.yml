@@ -56,11 +56,13 @@ jobs:
             ["RANACE_BETA1_RC0_MIRROR/equipment_fixture/equipment_cycle.py"]="a031c4a05bf7e5550cdb4c3c4e2d7f34fb395e70"
             ["RANACE_BETA1_RC0_MIRROR/equipment_fixture/README.md"]="ede8b14262553761a48c11b69c9ff3281c3c9da1"
             ["RANACE_BETA1_RC0_MIRROR/runtime/test_beta1_equipment_integration.py"]="e0067bf5566c986814c04f87b4f32e86539e7150"
-            ["RANACE_BETA1_RC0_MIRROR/README_BETA1.md"]="11dff924d26def44a2d3e34dbfb063264b8d4997"
-            ["RANACE_BETA1_RC0_MIRROR/build_beta1_rc0.py"]="3c87efccfd172a9fec32fe29ed03375f2e3e2ef0"
+            ["RANACE_BETA1_RC0_MIRROR/README_BETA1.md"]="162497785ad80f45deec4635c22389950c4ebfbd"
+            ["RANACE_BETA1_RC0_MIRROR/build_beta1_rc0.py"]="623cd0c6546d8872da35cde11fb2faf341dee999"
             ["RANACE_BETA1_RC0_MIRROR/beta1_seat.py"]="0d51befb3b8b138eb78f1269eeabed9545333d2c"
             ["RANACE_BETA1_RC0_MIRROR/beta1_portable.py"]="9b0c44e6b6cc595642bd14793fb798d8715f1290"
             ["RANACE_BETA1_RC0_MIRROR/test_beta1_portable.py"]="66bf80b6350da64c87a8b0b7bc6e2a1fecf737f2"
+            ["RANACE_BETA1_RC0_MIRROR/beta1_cli.py"]="92e5fa9f96a523ee564c3ac3ac9ed3f02553a6d6"
+            ["RANACE_BETA1_RC0_MIRROR/test_beta1_cli.py"]="124e0e26436c5f1331a9c04bc8b8c422002c9845"
           )
           for path in "${!expected[@]}"; do
             actual="$(git rev-parse "HEAD:$path")"
@@ -83,7 +85,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m unittest -v test_beta1_contracts.py test_beta1_portable.py 2>&1 | tee beta1-contract-test-output.log
+          python -m unittest -v test_beta1_contracts.py test_beta1_portable.py test_beta1_cli.py 2>&1 | tee beta1-contract-test-output.log
 
       - name: Run Alpha runtime and Beta cross-layer integration regression
         working-directory: RANACE_BETA1_RC0_MIRROR/runtime
@@ -128,7 +130,7 @@ jobs:
                       assert hashlib.sha256(data).hexdigest() == pin["sha256"], rel
                   commands = [
                       ([sys.executable, "-m", "compileall", "-q", "."], "dist/clean-extract-compile.log"),
-                      ([sys.executable, "-m", "unittest", "-v", "test_beta1_contracts.py", "test_beta1_portable.py"], "dist/clean-extract-contract.log"),
+                      ([sys.executable, "-m", "unittest", "-v", "test_beta1_contracts.py", "test_beta1_portable.py", "test_beta1_cli.py"], "dist/clean-extract-contract.log"),
                       ([sys.executable, "-m", "unittest", "discover", "-s", "runtime", "-v"], "dist/clean-extract-runtime.log"),
                       ([sys.executable, "runtime/ranace_cli.py", "--root", str(root / "doctor-root"), "doctor"], "dist/clean-extract-doctor.json"),
                       ([sys.executable, "runtime/ranace_cli.py", "--root", str(root / "demo-root"), "demo"], "dist/clean-extract-demo.json"),
