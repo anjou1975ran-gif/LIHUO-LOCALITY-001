@@ -61,7 +61,7 @@ jobs:
             ["RANACE_BETA1_RC0_MIRROR/beta1_seat.py"]="0d51befb3b8b138eb78f1269eeabed9545333d2c"
             ["RANACE_BETA1_RC0_MIRROR/beta1_portable.py"]="9b0c44e6b6cc595642bd14793fb798d8715f1290"
             ["RANACE_BETA1_RC0_MIRROR/test_beta1_portable.py"]="66bf80b6350da64c87a8b0b7bc6e2a1fecf737f2"
-            ["RANACE_BETA1_RC0_MIRROR/beta1_cli.py"]="92e5fa9f96a523ee564c3ac3ac9ed3f02553a6d6"
+            ["RANACE_BETA1_RC0_MIRROR/beta1_cli.py"]="f54ef7bc0ad4ad4d865dc67320412d8bad83a90d"
             ["RANACE_BETA1_RC0_MIRROR/test_beta1_cli.py"]="124e0e26436c5f1331a9c04bc8b8c422002c9845"
           )
           for path in "${!expected[@]}"; do
