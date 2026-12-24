@@ -239,12 +239,12 @@ int main(int argc, char **argv){
     printf("FAIL initialize win32 VFS syscall hooks\n");
     return 2;
   }
-  n = GetTempPathA(sizeof(temp), temp);
+  n = GetCurrentDirectoryA(sizeof(temp), temp);
   if( n==0 || n>=sizeof(temp) ){
     printf("FAIL GetTempPathA\n");
     return 2;
   }
-  snprintf(dbPath, sizeof(dbPath), "%sranace-txn-%lu.db", temp, GetCurrentProcessId());
+  snprintf(dbPath, sizeof(dbPath), "%s\\ranace-txn-%lu.db", temp, GetCurrentProcessId());
   testCrashRecovery(argv[0], dbPath);
   testDeleteSyncFailure(dbPath, 0);
   testDeleteSyncFailure(dbPath, 1);
