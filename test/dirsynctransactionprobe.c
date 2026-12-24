@@ -357,6 +357,115 @@ done:
   if(digest) HeapFree(GetProcessHeap(),0,digest);
   return ok;
 }
+static int secureRandomNonce(char out[33]){
+  unsigned char bytes[16];
+  static const char hex[]="0123456789abcdef";
+  NTSTATUS status=BCryptGenRandom(0,bytes,sizeof(bytes),BCRYPT_USE_SYSTEM_PREFERRED_RNG);
+  int i;
+  if(!BCRYPT_SUCCESS(status)) return 0;
+  for(i=0;i<16;i++){out[i*2]=hex[bytes[i]>>4];out[i*2+1]=hex[bytes[i]&15];}
+  out[32]=0;
+  return 1;
+}
+static void receiptCanonicalV2(char *out,size_t cap,const char *version,
+    const char *algorithm,const char *keyId,const char *issuer,const char *audience,
+    const char *operation,const char *effect,const char *digest,int generation,
+    const char *nonce,long long issued,long long expires){
+  snprintf(out,cap,"%s|%s|%s|%s|%s|%s|%s|%s|%s|%d|%s|%lld|%lld",
+    version,algorithm,keyId,issuer,audience,operation,effect,digest,generation,
+    nonce,issued,expires);
+}
+static int verifyReceiptV2(sqlite3 *db,const char *expectedIssuer,const char *expectedAudience,
+    const char *expectedOperation,const char *expectedEffect,const char *expectedDigest,
+    int expectedGeneration,const char *version,const char *algorithm,const char *keyId,
+    const char *issuer,const char *audience,const char *operation,const char *effect,
+    const char *digest,int generation,const char *nonce,long long issued,long long expires,
+    long long now,const char *mac){
+  sqlite3_stmt *st=0;
+  char key[256],canonical[1400],expectedMac[65],sql[1800];
+  int rc,step;
+  key[0]=0;
+  if(strcmp(version,"R1") || strcmp(algorithm,"HMAC-SHA256")) return 0;
+  if(strcmp(issuer,expectedIssuer) || strcmp(audience,expectedAudience) ||
+     strcmp(operation,expectedOperation) || strcmp(effect,expectedEffect) ||
+     strcmp(digest,expectedDigest) || generation!=expectedGeneration ||
+     !nonce[0] || expires<now || issued>now || expires<issued) return 0;
+  rc=sqlite3_prepare_v2(db,
+      "SELECT secret FROM receipt_keys WHERE key_id=?1 AND algorithm='HMAC-SHA256' AND state IN ('ACTIVE','OVERLAP')",
+      -1,&st,0);
+  if(rc!=SQLITE_OK)return 0;
+  sqlite3_bind_text(st,1,keyId,-1,SQLITE_TRANSIENT);
+  step=sqlite3_step(st);
+  if(step==SQLITE_ROW) snprintf(key,sizeof(key),"%s",sqlite3_column_text(st,0));
+  sqlite3_finalize(st);
+  if(!key[0])return 0;
+  receiptCanonicalV2(canonical,sizeof(canonical),version,algorithm,keyId,issuer,audience,
+      operation,effect,digest,generation,nonce,issued,expires);
+  if(!hmacSha256Hex(key,canonical,expectedMac) || !constantTimeHexEqual(expectedMac,mac))return 0;
+  snprintf(sql,sizeof(sql),
+      "INSERT INTO receipt_seen_v2(nonce,key_id,operation_id,receipt_mac) VALUES('%s','%s','%s','%s');",
+      nonce,keyId,operation,mac);
+  return execSql(db,sql)==SQLITE_OK;
+}
+static void testReceiptKeyRotationAndCsprng(const char *dbPath){
+  sqlite3 *db=0;
+  char nonceA[33],nonceB[33],canonical[1400],macA[65],macB[65],zWal[MAX_PATH],zShm[MAX_PATH];
+  int rc,ok,count=-1;
+  const char *issuer="sink://lihuo-test-sink",*audience="dispatcher://rana-beta1";
+  const char *operation="op-t20-001",*effect="effect-t20-001",*digest="sha256:request-T20";
+  const long long issued=2000,expires=2100,now=2050;
+  snprintf(zWal,sizeof(zWal),"%s-wal",dbPath);snprintf(zShm,sizeof(zShm),"%s-shm",dbPath);
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+  rc=openDb(dbPath,&db);
+  check(rc==SQLITE_OK,"T20.0 open receipt key-rotation and CSPRNG ledger");
+  if(rc!=SQLITE_OK)return;
+  rc=execSql(db,
+    "CREATE TABLE receipt_keys(key_id TEXT PRIMARY KEY,algorithm TEXT NOT NULL,secret TEXT NOT NULL,state TEXT NOT NULL);"
+    "CREATE TABLE receipt_seen_v2(nonce TEXT PRIMARY KEY,key_id TEXT NOT NULL,operation_id TEXT NOT NULL,receipt_mac TEXT NOT NULL);"
+    "INSERT INTO receipt_keys VALUES('key-A','HMAC-SHA256','FIXTURE-KEY-A-DO-NOT-USE','OVERLAP');"
+    "INSERT INTO receipt_keys VALUES('key-B','HMAC-SHA256','FIXTURE-KEY-B-DO-NOT-USE','ACTIVE');");
+  check(rc==SQLITE_OK,"T20.1 create explicit key identity and overlap/revocation state registry");
+  check(secureRandomNonce(nonceA)&&secureRandomNonce(nonceB),"T20.2 generate two 128-bit nonces using Windows system-preferred CSPRNG");
+  check(strcmp(nonceA,nonceB)!=0,"T20.3 independent CSPRNG nonces differ in this execution");
+  receiptCanonicalV2(canonical,sizeof(canonical),"R1","HMAC-SHA256","key-A",issuer,audience,
+      operation,effect,digest,3,nonceA,issued,expires);
+  check(hmacSha256Hex("FIXTURE-KEY-A-DO-NOT-USE",canonical,macA),
+      "T20.4 create versioned receipt under overlapping key-A");
+  ok=verifyReceiptV2(db,issuer,audience,operation,effect,digest,3,"R1","HMAC-SHA256","key-A",
+      issuer,audience,operation,effect,digest,3,nonceA,issued,expires,now,macA);
+  check(ok,"T20.5 accept key-A receipt during configured rotation overlap");
+  receiptCanonicalV2(canonical,sizeof(canonical),"R1","HMAC-SHA256","key-B",issuer,audience,
+      operation,effect,digest,3,nonceB,issued,expires);
+  check(hmacSha256Hex("FIXTURE-KEY-B-DO-NOT-USE",canonical,macB),
+      "T20.6 create receipt under replacement key-B");
+  ok=verifyReceiptV2(db,issuer,audience,operation,effect,digest,3,"R1","HMAC-SHA256","key-B",
+      issuer,audience,operation,effect,digest,3,nonceB,issued,expires,now,macB);
+  check(ok,"T20.7 accept replacement key-B receipt");
+  rc=execSql(db,"UPDATE receipt_keys SET state='REVOKED' WHERE key_id='key-A';");
+  check(rc==SQLITE_OK,"T20.8 revoke retired key-A");
+  ok=verifyReceiptV2(db,issuer,audience,operation,effect,digest,3,"R1","HMAC-SHA256","key-A",
+      issuer,audience,operation,effect,digest,3,"nonce-after-revoke",issued,expires,now,macA);
+  check(!ok,"T20.9 reject key-A after revocation");
+  ok=verifyReceiptV2(db,issuer,audience,operation,effect,digest,3,"R1","HMAC-SHA256","unknown-key",
+      issuer,audience,operation,effect,digest,3,"nonce-unknown-key",issued,expires,now,macB);
+  check(!ok,"T20.10 reject unknown key ID");
+  ok=verifyReceiptV2(db,issuer,audience,operation,effect,digest,3,"R0","HMAC-SHA256","key-B",
+      issuer,audience,operation,effect,digest,3,"nonce-downgrade",issued,expires,now,macB);
+  check(!ok,"T20.11 reject unsupported receipt version downgrade");
+  ok=verifyReceiptV2(db,issuer,audience,operation,effect,digest,3,"R1","HMAC-SHA1","key-B",
+      issuer,audience,operation,effect,digest,3,"nonce-alg-downgrade",issued,expires,now,macB);
+  check(!ok,"T20.12 reject algorithm downgrade");
+  ok=verifyReceiptV2(db,issuer,audience,operation,effect,digest,3,"R1","HMAC-SHA256","key-B",
+      issuer,audience,operation,effect,digest,3,nonceB,issued,expires,now,macB);
+  check(!ok,"T20.13 reject replay of key-B nonce across rotation-aware verifier");
+  count=-1;
+  check(scalarInt(db,"SELECT count(*) FROM receipt_seen_v2",&count)==SQLITE_OK&&count==2,
+      "T20.14 only accepted key-A overlap and key-B receipts are consumed");
+  check(integrityOk(db),"T20.15 key registry and replay ledger integrity_check=ok");
+  sqlite3_close(db);db=0;
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+}
+
 static int constantTimeHexEqual(const char *a,const char *b){
   unsigned int diff=0;
   int i;
@@ -1820,6 +1929,8 @@ int main(int argc, char **argv){
   testEffectCommitReceiptRecovery(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-receipt-origin-replay", dbPath);
   testReceiptOriginBindingAndReplay(dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-receipt-key-rotation-csprng", dbPath);
+  testReceiptKeyRotationAndCsprng(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiprocess", dbPath);
   testWalMultiProcess(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiwriter", dbPath);
