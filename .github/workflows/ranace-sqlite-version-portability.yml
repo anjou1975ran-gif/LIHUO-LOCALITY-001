@@ -173,7 +173,15 @@ jobs:
           $probeRc = $LASTEXITCODE
           Pop-Location
           if ($probeRc -ne 0) { exit $probeRc }
-          # Repeat the same executable under a newly-created standard local account.
+          Copy-Item ../test/dirsynctransactionprobe.c target-source/test/dirsynctransactionprobe.c
+          Push-Location target-source
+          cl /nologo /O2 /I. test/dirsynctransactionprobe.c sqlite3.c /Fe:dirsynctransactionprobe.exe 2>&1 | Tee-Object -FilePath ../target-transaction-probe-build.log
+          if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
+          .\dirsynctransactionprobe.exe 2>&1 | Tee-Object -FilePath ../target-transaction-probe.log
+          $txnRc = $LASTEXITCODE
+          Pop-Location
+          if ($txnRc -ne 0) { exit $txnRc }
+          # Repeat both VFS and pager transaction probes under a standard local account.
           $user = "RanaProbeUser"
           $ephemeralPassword = [guid]::NewGuid().ToString() + "Aa1!"
           $password = ConvertTo-SecureString $ephemeralPassword -AsPlainText -Force
@@ -183,6 +191,7 @@ jobs:
           $probeDir = Join-Path $env:RUNNER_TEMP "ranace-nonadmin-$($env:GITHUB_RUN_ID)-${{ matrix.sqlite_version }}"
           New-Item -ItemType Directory -Force -Path $probeDir | Out-Null
           Copy-Item target-source/dirsyncprobe.exe $probeDir
+          Copy-Item target-source/dirsynctransactionprobe.exe $probeDir
           icacls $probeDir /grant "$($env:COMPUTERNAME)\$($user):(OI)(CI)M" | Out-Null
           if ($LASTEXITCODE -ne 0) { throw "failed to grant probe directory access to standard user" }
           $cred = [System.Management.Automation.PSCredential]::new(".\$user", $password)
@@ -194,6 +203,14 @@ jobs:
           if (Test-Path $err) { Get-Content $err | Add-Content target-vfs-probe-nonadmin.log }
           "STANDARD_USER=$user; EXIT_CODE=$($p.ExitCode)" | Add-Content target-vfs-probe-nonadmin.log
           if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+          $txnExe = Join-Path $probeDir "dirsynctransactionprobe.exe"
+          $txnOut = Join-Path $probeDir "transaction.stdout.log"
+          $txnErr = Join-Path $probeDir "transaction.stderr.log"
+          $txn = Start-Process -FilePath $txnExe -Credential $cred -WorkingDirectory $probeDir -Wait -PassThru -RedirectStandardOutput $txnOut -RedirectStandardError $txnErr
+          if (Test-Path $txnOut) { Get-Content $txnOut | Tee-Object -FilePath target-transaction-probe-nonadmin.log }
+          if (Test-Path $txnErr) { Get-Content $txnErr | Add-Content target-transaction-probe-nonadmin.log }
+          "STANDARD_USER=$user; EXIT_CODE=$($txn.ExitCode)" | Add-Content target-transaction-probe-nonadmin.log
+          if ($txn.ExitCode -ne 0) { exit $txn.ExitCode }
           git -C target-source diff -- src/os_win.c | Out-File -Encoding utf8 target-os-win-backport.diff
       - name: Record resulting source anchors
         if: always()
@@ -218,6 +235,9 @@ jobs:
             target-probe-build.log
             target-vfs-probe.log
             target-vfs-probe-nonadmin.log
+            target-transaction-probe-build.log
+            target-transaction-probe.log
+            target-transaction-probe-nonadmin.log
             target-os-win-backport.diff
           if-no-files-found: warn
           retention-days: 14
