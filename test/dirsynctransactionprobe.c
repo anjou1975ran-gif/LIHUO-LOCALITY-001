@@ -1,0 +1,255 @@
+/*
+** RANACE transaction-level Win32 directory-sync probe.
+** Exercises pager COMMIT, injected xSync failure + process-exit recovery,
+** and xDelete directory-sync failures after the journal sync has succeeded.
+*/
+#include "sqlite3.h"
+#include <windows.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
+typedef HANDLE (WINAPI *PFNCREATEFILEW)(
+  LPCWSTR,DWORD,DWORD,LPSECURITY_ATTRIBUTES,DWORD,DWORD,HANDLE);
+typedef BOOL (WINAPI *PFNFLUSHFILEBUFFERS)(HANDLE);
+static sqlite3_vfs *gVfs;
+static PFNCREATEFILEW gCreateFileW;
+static PFNFLUSHFILEBUFFERS gFlushFileBuffers;
+static HANDLE gDirHandles[128];
+static int gNDirHandles, gNDirOpen, gNDirFlush;
+static int gFailNextDirOpen, gFailNextDirFlush;
+static int gArmOpenFailureAfterFlush, gArmFlushFailureAfterFlush;
+static int gFailures;
+
+static void check(int ok, const char *msg){
+  printf("%s %s\n", ok ? "ok  " : "FAIL", msg);
+  fflush(stdout);
+  if( !ok ) gFailures++;
+}
+static void resetProbe(void){
+  gNDirHandles = gNDirOpen = gNDirFlush = 0;
+  gFailNextDirOpen = gFailNextDirFlush = 0;
+  gArmOpenFailureAfterFlush = gArmFlushFailureAfterFlush = 0;
+}
+static HANDLE WINAPI probeCreateFileW(
+  LPCWSTR name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES sa,
+  DWORD disposition, DWORD flags, HANDLE templ
+){
+  int isDir = (flags & FILE_FLAG_BACKUP_SEMANTICS)!=0;
+  HANDLE h;
+  if( isDir ){
+    gNDirOpen++;
+    if( gFailNextDirOpen ){
+      gFailNextDirOpen = 0;
+      SetLastError(ERROR_ACCESS_DENIED);
+      return INVALID_HANDLE_VALUE;
+    }
+  }
+  h = gCreateFileW(name, access, share, sa, disposition, flags, templ);
+  if( isDir && h!=INVALID_HANDLE_VALUE && gNDirHandles<128 ){
+    gDirHandles[gNDirHandles++] = h;
+  }
+  return h;
+}
+static BOOL WINAPI probeFlushFileBuffers(HANDLE h){
+  int i;
+  for(i=0; i<gNDirHandles; i++){
+    if( gDirHandles[i]==h ){
+      BOOL rc;
+      gNDirFlush++;
+      if( gFailNextDirFlush ){
+        gFailNextDirFlush = 0;
+        SetLastError(ERROR_INVALID_FUNCTION);
+        return FALSE;
+      }
+      rc = gFlushFileBuffers(h);
+      if( rc && gArmOpenFailureAfterFlush ){
+        gArmOpenFailureAfterFlush = 0;
+        gFailNextDirOpen = 1;
+      }
+      if( rc && gArmFlushFailureAfterFlush ){
+        gArmFlushFailureAfterFlush = 0;
+        gFailNextDirFlush = 1;
+      }
+      return rc;
+    }
+  }
+  return gFlushFileBuffers(h);
+}
+static int setupVfs(void){
+  gVfs = sqlite3_vfs_find("win32");
+  if( !gVfs ) return 0;
+  gCreateFileW = (PFNCREATEFILEW)GetProcAddress(
+      GetModuleHandleA("kernel32.dll"), "CreateFileW");
+  gFlushFileBuffers = (PFNFLUSHFILEBUFFERS)GetProcAddress(
+      GetModuleHandleA("kernel32.dll"), "FlushFileBuffers");
+  if( !gCreateFileW || !gFlushFileBuffers ) return 0;
+  if( gVfs->xSetSystemCall(gVfs, "CreateFileW",
+      (sqlite3_syscall_ptr)probeCreateFileW)!=SQLITE_OK ) return 0;
+  if( gVfs->xSetSystemCall(gVfs, "FlushFileBuffers",
+      (sqlite3_syscall_ptr)probeFlushFileBuffers)!=SQLITE_OK ) return 0;
+  return 1;
+}
+static int execSql(sqlite3 *db, const char *sql){
+  char *err = 0;
+  int rc = sqlite3_exec(db, sql, 0, 0, &err);
+  if( rc!=SQLITE_OK ){
+    printf("SQL rc=%d extended=%d: %s; SQL=%s\n",
+      rc, sqlite3_extended_errcode(db), err ? err : sqlite3_errmsg(db), sql);
+    fflush(stdout);
+  }
+  sqlite3_free(err);
+  return rc;
+}
+static int scalarInt(sqlite3 *db, const char *sql, int *out){
+  sqlite3_stmt *st = 0;
+  int rc = sqlite3_prepare_v2(db, sql, -1, &st, 0);
+  if( rc==SQLITE_OK && sqlite3_step(st)==SQLITE_ROW ){
+    *out = sqlite3_column_int(st, 0);
+    rc = SQLITE_OK;
+  }else if( rc==SQLITE_OK ){
+    rc = sqlite3_errcode(db);
+  }
+  sqlite3_finalize(st);
+  return rc;
+}
+static int integrityOk(sqlite3 *db){
+  sqlite3_stmt *st = 0;
+  int ok = 0;
+  if( sqlite3_prepare_v2(db, "PRAGMA integrity_check", -1, &st, 0)==SQLITE_OK
+      && sqlite3_step(st)==SQLITE_ROW ){
+    const unsigned char *z = sqlite3_column_text(st, 0);
+    ok = z && strcmp((const char*)z, "ok")==0;
+  }
+  sqlite3_finalize(st);
+  return ok;
+}
+static int openDb(const char *path, sqlite3 **pDb){
+  int rc = sqlite3_open_v2(path, pDb,
+      SQLITE_OPEN_READWRITE|SQLITE_OPEN_CREATE, "win32");
+  if( rc==SQLITE_OK ) sqlite3_extended_result_codes(*pDb, 1);
+  return rc;
+}
+static int prepareDb(const char *path, int baseline){
+  sqlite3 *db = 0;
+  int rc = openDb(path, &db);
+  if( rc==SQLITE_OK ) rc = execSql(db,
+      "PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL;"
+      "CREATE TABLE IF NOT EXISTS t(x INTEGER); DELETE FROM t;");
+  if( rc==SQLITE_OK && baseline ) rc = execSql(db, "INSERT INTO t VALUES(1);");
+  if( db ){
+    int closeRc = sqlite3_close(db);
+    if( rc==SQLITE_OK ) rc = closeRc;
+  }
+  return rc;
+}
+static int childCrashBeforeJournalSync(const char *path){
+  sqlite3 *db = 0;
+  int rc;
+  if( !setupVfs() ) ExitProcess(70);
+  rc = openDb(path, &db);
+  if( rc!=SQLITE_OK ) ExitProcess(71);
+  if( execSql(db, "BEGIN IMMEDIATE; INSERT INTO t VALUES(2);")!=SQLITE_OK )
+    ExitProcess(72);
+  resetProbe();
+  gFailNextDirOpen = 1;
+  rc = execSql(db, "COMMIT;");
+  printf("CHILD_COMMIT_RC=%d; EXTENDED=%d; DIR_OPEN=%d; DIR_FLUSH=%d\n",
+      rc, sqlite3_extended_errcode(db), gNDirOpen, gNDirFlush);
+  fflush(stdout);
+  ExitProcess(rc==SQLITE_IOERR_DIR_FSYNC ? 77 : 78);
+  return 79;
+}
+static int launchCrashChild(const char *exe, const char *dbPath){
+  char cmd[2048];
+  STARTUPINFOA si;
+  PROCESS_INFORMATION pi;
+  DWORD exitCode = 0;
+  memset(&si, 0, sizeof(si));
+  memset(&pi, 0, sizeof(pi));
+  si.cb = sizeof(si);
+  if( snprintf(cmd, sizeof(cmd), "\"%s\" --crash-before-sync \"%s\"",
+      exe, dbPath)>=(int)sizeof(cmd) ) return -1;
+  if( !CreateProcessA(exe, cmd, 0, 0, TRUE, 0, 0, 0, &si, &pi) ) return -2;
+  WaitForSingleObject(pi.hProcess, INFINITE);
+  GetExitCodeProcess(pi.hProcess, &exitCode);
+  CloseHandle(pi.hThread);
+  CloseHandle(pi.hProcess);
+  return (int)exitCode;
+}
+static int testCrashRecovery(const char *exe, const char *dbPath){
+  sqlite3 *db = 0;
+  int childRc, count = -1, rc;
+  DeleteFileA(dbPath);
+  DeleteFileA("txn-crash.db-journal");
+  check(prepareDb(dbPath, 0)==SQLITE_OK, "T1.0 create baseline database");
+  childRc = launchCrashChild(exe, dbPath);
+  check(childRc==77, "T1.1 child COMMIT receives SQLITE_IOERR_DIR_FSYNC then exits without SQLite close");
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T1.2 reopen database after process termination");
+  if( rc==SQLITE_OK ){
+    check(integrityOk(db), "T1.3 hot-journal recovery leaves integrity_check=ok");
+    check(scalarInt(db, "SELECT count(*) FROM t", &count)==SQLITE_OK && count==0,
+      "T1.4 transaction whose journal parent sync failed is absent after recovery");
+    sqlite3_close(db);
+  }
+  DeleteFileA(dbPath);
+  return childRc;
+}
+static void testDeleteSyncFailure(const char *dbPath, int failFlush){
+  sqlite3 *db = 0;
+  int rc, count = -1, openCount, flushCount;
+  DeleteFileA(dbPath);
+  check(prepareDb(dbPath, 1)==SQLITE_OK, "T2.0 prepare database with baseline row");
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T2.1 open database for commit/delete fault test");
+  if( rc!=SQLITE_OK ) return;
+  rc = execSql(db, "BEGIN IMMEDIATE; INSERT INTO t VALUES(2);");
+  check(rc==SQLITE_OK, "T2.2 begin transaction and insert second row");
+  resetProbe();
+  if( failFlush ) gArmFlushFailureAfterFlush = 1;
+  else gArmOpenFailureAfterFlush = 1;
+  rc = execSql(db, "COMMIT;");
+  openCount = gNDirOpen;
+  flushCount = gNDirFlush;
+  check(rc==SQLITE_IOERR_DIR_FSYNC,
+      failFlush ? "T2.3 journal-delete parent FlushFileBuffers failure reaches COMMIT"
+                : "T2.3 journal-delete parent directory-open failure reaches COMMIT");
+  check(openCount==2 && (failFlush ? flushCount==2 : flushCount==1),
+      "T2.4 fault was injected after successful journal parent sync, on xDelete");
+  sqlite3_close(db);
+  db = 0;
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T2.5 reopen database after xDelete directory-sync failure");
+  if( rc==SQLITE_OK ){
+    check(integrityOk(db), "T2.6 database integrity remains valid after xDelete sync error");
+    check(scalarInt(db, "SELECT count(*) FROM t", &count)==SQLITE_OK && count==2,
+      "T2.7 committed data remains present after journal deletion and directory-sync error");
+    sqlite3_close(db);
+  }
+  DeleteFileA(dbPath);
+}
+int main(int argc, char **argv){
+  char temp[MAX_PATH], dbPath[MAX_PATH];
+  DWORD n;
+  if( argc==3 && strcmp(argv[1], "--crash-before-sync")==0 ){
+    return childCrashBeforeJournalSync(argv[2]);
+  }
+  if( !setupVfs() ){
+    printf("FAIL initialize win32 VFS syscall hooks\n");
+    return 2;
+  }
+  n = GetTempPathA(sizeof(temp), temp);
+  if( n==0 || n>=sizeof(temp) ){
+    printf("FAIL GetTempPathA\n");
+    return 2;
+  }
+  snprintf(dbPath, sizeof(dbPath), "%sranace-txn-%lu.db", temp, GetCurrentProcessId());
+  testCrashRecovery(argv[0], dbPath);
+  testDeleteSyncFailure(dbPath, 0);
+  testDeleteSyncFailure(dbPath, 1);
+  printf("%s: %d transaction check(s) failed\n",
+      gFailures ? "FAILED" : "PASSED", gFailures);
+  fflush(stdout);
+  return gFailures ? 1 : 0;
+}
