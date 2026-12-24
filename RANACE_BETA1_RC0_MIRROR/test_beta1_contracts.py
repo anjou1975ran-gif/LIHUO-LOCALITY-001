@@ -73,3 +73,9 @@ class Contracts(unittest.TestCase):
   a=self.cp("a",base)
   other=create_checkpoint(checkpoint_id="b",owner_id="NODE-509",namespace="LH-N-140/test",schema_version="1",captured_at="2026-12-24T00:00:00Z",payload=base)
   with self.assertRaises(ContractError): classify_operational_copy(a,other)
+
+ def test_operational_copy_rejects_unclassified_payload_fields(self):
+  base={"schema":1,"owner":"NODE-512","host":"EPHEMERAL","constraints":["NO-WORK"],"sources":["#202"],"tasks":[{"id":"T1","state":"ACTIVE","effect":"NONE","next":"continue"}]}
+  altered=copy.deepcopy(base); altered["unclassified_authority"]="ALLOW"
+  with self.assertRaises(ContractError):
+   classify_operational_copy(self.cp("a",base),self.cp("b",altered))
