@@ -1,0 +1,152 @@
+name: RANACE Third-Party Win32 Directory Sync Probe
+# Trigger pinned source-level VFS validation under elevated runner and standard local account with a writable per-user C: current directory.
+
+on:
+  push:
+    branches:
+      - rana/win-dirflush-probe-20261224
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-run-pinned-third-party-probe:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout 001 evidence harness
+        uses: actions/checkout@v4
+      - name: Checkout exact third-party SQLite patch commit
+        uses: actions/checkout@v4
+        with:
+          repository: takomitkm/sqlite
+          ref: f6d1c1f788522c4c524da349ebbbce19e1c82e47
+          path: sqlite-source
+      - name: Configure MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Record exact source identity
+        shell: pwsh
+        run: |
+          git -C sqlite-source rev-parse HEAD | Tee-Object -FilePath thirdparty-source-commit.txt
+          git -C sqlite-source status --short | Tee-Object -FilePath thirdparty-source-status.txt
+          Get-Content sqlite-source/VERSION | Tee-Object -FilePath sqlite-version.txt
+      - name: Generate SQLite amalgamation from pinned patched source
+        shell: pwsh
+        working-directory: sqlite-source
+        run: |
+          nmake /f Makefile.msc sqlite3.c
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Extend isolated probe with delete-path failure injection
+        shell: pwsh
+        working-directory: sqlite-source
+        run: |
+          @'
+          from pathlib import Path
+          p = Path("test/dirsyncprobe.c")
+          s = p.read_text(encoding="utf-8")
+          marker = "  /* Clean up. */"
+          extra = r"""
+            /* S9: DeleteFile succeeds but parent-directory open fails. */
+            {
+              char zDel[600];
+              if( vfsFullPath("dirsync-probe-delete-open-fail-journal", zDel, sizeof(zDel)) ){
+                pFile = openJournal(zDel);
+                if( pFile ){
+                  pFile->pMethods->xClose(pFile);
+                  free(pFile);
+                  pFile = 0;
+                }
+                resetCounters();
+                failNextDirOpen = 1;
+                rc = winVfs->xDelete(winVfs, zDel, 1);
+                check( rc==SQLITE_IOERR_DIR_FSYNC,
+                       "S9.1 xDelete reports SQLITE_IOERR_DIR_FSYNC when parent open fails after file deletion" );
+                check( nDirOpen==1 && nDirFlush==0,
+                       "S9.2 delete-path directory-open failure is observed exactly once" );
+                check( GetFileAttributesA(zDel)==INVALID_FILE_ATTRIBUTES,
+                       "S9.3 file deletion occurred before directory-sync failure was returned" );
+              }
+            }
+
+            /* S10: DeleteFile succeeds but FlushFileBuffers fails. */
+            {
+              char zDel[600];
+              if( vfsFullPath("dirsync-probe-delete-flush-fail-journal", zDel, sizeof(zDel)) ){
+                pFile = openJournal(zDel);
+                if( pFile ){
+                  pFile->pMethods->xClose(pFile);
+                  free(pFile);
+                  pFile = 0;
+                }
+                resetCounters();
+                failNextDirFlush = 1;
+                rc = winVfs->xDelete(winVfs, zDel, 1);
+                check( rc==SQLITE_IOERR_DIR_FSYNC,
+                       "S10.1 xDelete reports SQLITE_IOERR_DIR_FSYNC when parent flush fails after file deletion" );
+                check( nDirOpen==1 && nDirFlush==1,
+                       "S10.2 delete-path directory flush failure is observed exactly once" );
+                check( GetFileAttributesA(zDel)==INVALID_FILE_ATTRIBUTES,
+                       "S10.3 file deletion occurred before directory-flush failure was returned" );
+              }
+            }
+
+          """
+          if marker not in s:
+              raise SystemExit("probe insertion marker not found")
+          p.write_text(s.replace(marker, extra + marker, 1), encoding="utf-8")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile and run upstream branch standalone VFS probe
+        shell: pwsh
+        working-directory: sqlite-source
+        run: |
+          cl /nologo /O2 /I. test/dirsyncprobe.c sqlite3.c /Fe:dirsyncprobe.exe 2>&1 | Tee-Object -FilePath ../thirdparty-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\dirsyncprobe.exe 2>&1 | Tee-Object -FilePath ../thirdparty-probe.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Re-run native VFS probe under a standard local Windows user
+        shell: pwsh
+        working-directory: sqlite-source
+        run: |
+          $user = "RanaProbeUser"
+          $password = ConvertTo-SecureString "Ephemeral-Only-2026-12-24!" -AsPlainText -Force
+          if (-not (Get-LocalUser -Name $user -ErrorAction SilentlyContinue)) {
+            New-LocalUser -Name $user -Password $password -PasswordNeverExpires | Out-Null
+          }
+          $probeDir = Join-Path $env:RUNNER_TEMP "ranace-nonadmin-vfs-probe"
+          New-Item -ItemType Directory -Force -Path $probeDir | Out-Null
+          Copy-Item "dirsyncprobe.exe" $probeDir
+          Copy-Item "..\1111\windows_directory_flush_probe.py" $probeDir
+          icacls $probeDir /grant "$($env:COMPUTERNAME)\$($user):(OI)(CI)M" | Out-Null
+          $cred = [System.Management.Automation.PSCredential]::new(".\$user", $password)
+          $exe = Join-Path $probeDir "dirsyncprobe.exe"
+          $out = Join-Path $probeDir "vfs-probe.stdout.log"
+          $err = Join-Path $probeDir "vfs-probe.stderr.log"
+          $cmdArgs = '/c cd /d "' + $env:USERPROFILE + '" && "' + $exe + '"'
+          $p = Start-Process -FilePath $env:ComSpec -ArgumentList $cmdArgs -Credential $cred -WorkingDirectory $probeDir -Wait -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+          Get-Content $out | Tee-Object -FilePath ..\thirdparty-probe-nonadmin.log
+          if (Test-Path $err) { Get-Content $err | Add-Content ..\thirdparty-probe-nonadmin.log }
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+          $python = (Get-Command python).Source
+          $jsonOut = Join-Path $probeDir "windows-directory-flush-nonadmin.json"
+          $p2 = Start-Process -FilePath $python -ArgumentList "windows_directory_flush_probe.py" -Credential $cred -WorkingDirectory $probeDir -Wait -PassThru -RedirectStandardOutput $jsonOut -RedirectStandardError (Join-Path $probeDir "python.stderr.log")
+          if ($p2.ExitCode -ne 0) { Get-Content (Join-Path $probeDir "python.stderr.log"); exit $p2.ExitCode }
+          Copy-Item $jsonOut ..\windows-directory-flush-nonadmin.json
+          whoami /groups | Out-File ..\nonadmin-whoami-groups.txt
+          Get-Content ..\windows-directory-flush-nonadmin.json
+      - name: Upload exact source, build and probe evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ranace-thirdparty-win32-dirsync-review
+          path: |
+            thirdparty-source-commit.txt
+            thirdparty-source-status.txt
+            sqlite-version.txt
+            thirdparty-build.log
+            thirdparty-probe.log
+            thirdparty-probe-nonadmin.log
+            windows-directory-flush-nonadmin.json
+            nonadmin-whoami-groups.txt
+          if-no-files-found: warn
+          retention-days: 14
