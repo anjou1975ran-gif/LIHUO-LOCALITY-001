@@ -289,11 +289,123 @@ static void testJournalModeReuse(const char *dbPath, const char *mode){
   DeleteFileA(zJournal); DeleteFileA(zWal); DeleteFileA(zShm);
 }
 
+
+static int childWalWriter(const char *path){
+  sqlite3 *db = 0;
+  int rc;
+  if( !setupVfs() ) ExitProcess(80);
+  rc = openDb(path, &db);
+  if( rc!=SQLITE_OK ) ExitProcess(81);
+  sqlite3_busy_timeout(db, 5000);
+  rc = execSql(db, "PRAGMA synchronous=FULL; BEGIN IMMEDIATE; INSERT INTO t VALUES(2); COMMIT;");
+  printf("WAL_CHILD_COMMIT_RC=%d; EXTENDED=%d\n", rc, sqlite3_extended_errcode(db));
+  fflush(stdout);
+  if( sqlite3_close(db)!=SQLITE_OK ) ExitProcess(82);
+  ExitProcess(rc==SQLITE_OK ? 0 : 83);
+  return 84;
+}
+static int launchWalWriter(const char *exe, const char *dbPath){
+  char cmd[2048];
+  STARTUPINFOA si;
+  PROCESS_INFORMATION pi;
+  DWORD exitCode = 0;
+  memset(&si, 0, sizeof(si));
+  memset(&pi, 0, sizeof(pi));
+  si.cb = sizeof(si);
+  if( snprintf(cmd, sizeof(cmd), "\"%s\" --wal-writer \"%s\"", exe, dbPath)>=(int)sizeof(cmd) ) return -1;
+  if( !CreateProcessA(exe, cmd, 0, 0, TRUE, 0, 0, 0, &si, &pi) ) return -2;
+  WaitForSingleObject(pi.hProcess, INFINITE);
+  GetExitCodeProcess(pi.hProcess, &exitCode);
+  CloseHandle(pi.hThread);
+  CloseHandle(pi.hProcess);
+  return (int)exitCode;
+}
+static void testSynchronousMode(const char *dbPath, const char *mode, int expected){
+  sqlite3 *db = 0;
+  char sql[128];
+  int rc, actual = -1, count = -1, openCount, flushCount;
+  DeleteFileA(dbPath);
+  check(prepareDb(dbPath, 1)==SQLITE_OK, "T4.0 prepare DELETE-mode database with baseline row");
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T4.1 open database for synchronous-setting test");
+  if( rc!=SQLITE_OK ) return;
+  snprintf(sql, sizeof(sql), "PRAGMA synchronous=%s", mode);
+  rc = execSql(db, sql);
+  check(rc==SQLITE_OK && scalarInt(db, "PRAGMA synchronous", &actual)==SQLITE_OK && actual==expected,
+      "T4.2 synchronous setting is active and read back exactly");
+  resetProbe();
+  rc = execSql(db, "BEGIN IMMEDIATE; INSERT INTO t VALUES(2); COMMIT;");
+  openCount = gNDirOpen;
+  flushCount = gNDirFlush;
+  check(rc==SQLITE_OK, "T4.3 transaction commits under selected synchronous setting");
+  check(openCount==flushCount && openCount<=2,
+      "T4.4 parent-directory open/flush counts are paired and bounded for this commit");
+  printf("SYNC_MODE=%s; READBACK=%d; DIR_OPEN=%d; DIR_FLUSH=%d; COMMIT_RC=%d\n",
+      mode, actual, openCount, flushCount, rc);
+  fflush(stdout);
+  resetProbe();
+  sqlite3_close(db);
+  db = 0;
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T4.5 reopen database after synchronous-mode commit");
+  if( rc==SQLITE_OK ){
+    check(integrityOk(db), "T4.6 synchronous-mode database integrity remains ok");
+    check(scalarInt(db, "SELECT count(*) FROM t", &count)==SQLITE_OK && count==2,
+      "T4.7 committed row remains present after reopen");
+    sqlite3_close(db);
+  }
+  DeleteFileA(dbPath);
+}
+static void testWalMultiProcess(const char *exe, const char *dbPath){
+  sqlite3 *db = 0;
+  char sql[128], zWal[MAX_PATH], zShm[MAX_PATH];
+  int rc, count = -1, childRc, nLog = -1, nCkpt = -1;
+  DeleteFileA(dbPath);
+  snprintf(zWal, sizeof(zWal), "%s-wal", dbPath);
+  snprintf(zShm, sizeof(zShm), "%s-shm", dbPath);
+  DeleteFileA(zWal); DeleteFileA(zShm);
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T5.0 open database for multi-process WAL test");
+  if( rc!=SQLITE_OK ) return;
+  rc = execSql(db, "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE t(x INTEGER); INSERT INTO t VALUES(1);");
+  check(rc==SQLITE_OK && journalModeIs(db, "WAL"),
+      "T5.1 WAL mode is active and baseline row is committed");
+  sqlite3_busy_timeout(db, 5000);
+  rc = execSql(db, "BEGIN");
+  check(rc==SQLITE_OK && scalarInt(db, "SELECT count(*) FROM t", &count)==SQLITE_OK && count==1,
+      "T5.2 parent establishes a read snapshot with one row");
+  childRc = launchWalWriter(exe, dbPath);
+  check(childRc==0, "T5.3 independent child process commits a WAL write while parent holds read snapshot");
+  count = -1;
+  check(scalarInt(db, "SELECT count(*) FROM t", &count)==SQLITE_OK && count==1,
+      "T5.4 parent read snapshot remains stable while child commits");
+  check(execSql(db, "COMMIT")==SQLITE_OK, "T5.5 parent read transaction completes");
+  count = -1;
+  check(scalarInt(db, "SELECT count(*) FROM t", &count)==SQLITE_OK && count==2,
+      "T5.6 parent sees child commit after ending old read snapshot");
+  rc = sqlite3_wal_checkpoint_v2(db, 0, SQLITE_CHECKPOINT_TRUNCATE, &nLog, &nCkpt);
+  check(rc==SQLITE_OK, "T5.7 WAL TRUNCATE checkpoint completes after child closes");
+  sqlite3_close(db);
+  db = 0;
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T5.8 reopen database after WAL checkpoint");
+  if( rc==SQLITE_OK ){
+    check(integrityOk(db), "T5.9 multi-process WAL database integrity remains ok");
+    check(scalarInt(db, "SELECT count(*) FROM t", &count)==SQLITE_OK && count==2,
+      "T5.10 both committed rows remain present after checkpoint and reopen");
+    sqlite3_close(db);
+  }
+  DeleteFileA(dbPath); DeleteFileA(zWal); DeleteFileA(zShm);
+}
+
 int main(int argc, char **argv){
   char temp[MAX_PATH], dbPath[MAX_PATH], dbPathFlush[MAX_PATH], dbPathMode[MAX_PATH];
   DWORD n;
   if( argc==3 && (strcmp(argv[1], "--crash-before-sync")==0 || strcmp(argv[1], "--crash-before-flush")==0) ){
     return childCrashBeforeJournalSync(argv[2], strcmp(argv[1], "--crash-before-flush")==0);
+  }
+  if( argc==3 && strcmp(argv[1], "--wal-writer")==0 ){
+    return childWalWriter(argv[2]);
   }
   if( !setupVfs() ){
     printf("FAIL initialize win32 VFS syscall hooks\n");
@@ -316,6 +428,16 @@ int main(int argc, char **argv){
   testJournalModeReuse(dbPathMode, "TRUNCATE");
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal", dbPath);
   testJournalModeReuse(dbPathMode, "WAL");
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-sync-full", dbPath);
+  testSynchronousMode(dbPathMode, "FULL", 2);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-sync-normal", dbPath);
+  testSynchronousMode(dbPathMode, "NORMAL", 1);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-sync-extra", dbPath);
+  testSynchronousMode(dbPathMode, "EXTRA", 3);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-sync-off", dbPath);
+  testSynchronousMode(dbPathMode, "OFF", 0);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiprocess", dbPath);
+  testWalMultiProcess(argv[0], dbPathMode);
   printf("%s: %d transaction check(s) failed\n",
       gFailures ? "FAILED" : "PASSED", gFailures);
   fflush(stdout);
