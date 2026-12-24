@@ -61,7 +61,7 @@ jobs:
             ["RANACE_BETA1_RC0_MIRROR/beta1_seat.py"]="0d51befb3b8b138eb78f1269eeabed9545333d2c"
             ["RANACE_BETA1_RC0_MIRROR/beta1_portable.py"]="9b0c44e6b6cc595642bd14793fb798d8715f1290"
             ["RANACE_BETA1_RC0_MIRROR/test_beta1_portable.py"]="66bf80b6350da64c87a8b0b7bc6e2a1fecf737f2"
-            ["RANACE_BETA1_RC0_MIRROR/beta1_cli.py"]="f54ef7bc0ad4ad4d865dc67320412d8bad83a90d"
+            ["RANACE_BETA1_RC0_MIRROR/beta1_cli.py"]="78de8b3102c06fbb7bc4448b5d723bd147c5b50c"
             ["RANACE_BETA1_RC0_MIRROR/test_beta1_cli.py"]="56ead4474fe33915b9a6113407f6b1326866da2c"
             ["RANACE_BETA1_RC0_MIRROR/profiles/NODE-512/seat_manifest.json"]="32bfb7a01ce63c19d58bb0833351e825fa2d4371"
             ["RANACE_BETA1_RC0_MIRROR/profiles/NODE-512/bootstrap_save.json"]="91edbab195918fa614b1dbd42ece54533ccf5ed6"
