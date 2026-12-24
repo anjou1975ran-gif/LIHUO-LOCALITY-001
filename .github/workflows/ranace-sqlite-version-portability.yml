@@ -118,9 +118,9 @@ jobs:
           '@ | Set-Content -Encoding utf8 port_semantic_backport.py
           python port_semantic_backport.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          nmake /f target-source/Makefile.msc /C target-source sqlite3.c
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Push-Location target-source
+          nmake /f Makefile.msc sqlite3.c
+          if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
           cl /nologo /O2 /c sqlite3.c 2>&1 | Tee-Object -FilePath ../target-amalgamation-build.log
           $rc = $LASTEXITCODE
           Pop-Location
