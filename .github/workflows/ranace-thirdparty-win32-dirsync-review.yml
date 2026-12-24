@@ -1,4 +1,5 @@
 name: RANACE Third-Party Win32 Directory Sync Probe
+# Trigger pinned source-level VFS validation on the isolated Windows host.
 
 on:
   push:
