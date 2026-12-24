@@ -45,7 +45,7 @@ jobs:
           p = Path("test/dirsyncprobe.c")
           s = p.read_text(encoding="utf-8")
           drive_marker = '    rc = winVfs->xFullPathname(winVfs, "C:dirsync-probe-drive-rel-journal",'
-          drive_replacement = '    rc = winVfs->xFullPathname(winVfs, "C:Users\\\\Public\\\\dirsync-probe-drive-rel-journal",'
+          drive_replacement = '    rc = winVfs->xFullPathname(winVfs, "C:..\\\\Public\\\\dirsync-probe-drive-rel-journal",'
           drive_setup = '    SetCurrentDirectoryA(getenv("USERPROFILE"));\n'
           if drive_marker not in s: raise SystemExit("drive test marker not found")
           s = s.replace(drive_marker, drive_setup + drive_replacement, 1)
@@ -119,8 +119,10 @@ jobs:
           if (-not (Get-LocalUser -Name $user -ErrorAction SilentlyContinue)) {
             New-LocalUser -Name $user -Password $password -PasswordNeverExpires | Out-Null
           }
-          $probeDir = Join-Path $env:RUNNER_TEMP "ranace-nonadmin-vfs-probe"
+          $probeDir = Join-Path $env:SystemDrive "Users\\$user"
           New-Item -ItemType Directory -Force -Path $probeDir | Out-Null
+          icacls $probeDir /grant "$($env:COMPUTERNAME)\\$($user):(OI)(CI)M" | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "failed to grant standard-user profile directory access" }
           Copy-Item "dirsyncprobe.exe" $probeDir
           Copy-Item "..\1111\windows_directory_flush_probe.py" $probeDir
           icacls $probeDir /grant "$($env:COMPUTERNAME)\$($user):(OI)(CI)M" | Out-Null
