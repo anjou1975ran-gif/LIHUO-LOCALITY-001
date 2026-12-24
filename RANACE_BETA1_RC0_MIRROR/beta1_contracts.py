@@ -176,3 +176,73 @@ def validate_unique_work_index_entries(entries):
     ids=[e.get("entry_id") for e in entries]
     if any(not isinstance(x,str) or not x for x in ids) or len(ids)!=len(set(ids)):
         raise ContractError("DUPLICATE_OR_MISSING_ENTRY_ID")
+
+
+def _operational_work_projection(payload):
+    """Project the authoritative work answer, excluding advisory next-action prose.
+
+    This projection is intentionally narrow. It preserves schema, owner, host,
+    constraints, source set, and each task's identity/state/effect. The task
+    'next' string is retained in the source record but is advisory metadata,
+    not a state transition or causal event.
+    """
+    required = {"schema", "owner", "host", "constraints", "sources", "tasks"}
+    if not isinstance(payload, dict) or not required.issubset(payload):
+        raise ContractError("OPERATIONAL_PROJECTION_SCHEMA")
+    if not isinstance(payload["tasks"], list):
+        raise ContractError("OPERATIONAL_PROJECTION_TASKS")
+    projected_tasks = []
+    for task in payload["tasks"]:
+        if not isinstance(task, dict) or not all(k in task for k in ("id", "state", "effect")):
+            raise ContractError("OPERATIONAL_PROJECTION_TASK_SCHEMA")
+        if not all(isinstance(task[k], str) and task[k] for k in ("id", "state", "effect")):
+            raise ContractError("OPERATIONAL_PROJECTION_TASK_VALUE")
+        projected_tasks.append({"id": task["id"], "state": task["state"], "effect": task["effect"]})
+    if len({t["id"] for t in projected_tasks}) != len(projected_tasks):
+        raise ContractError("OPERATIONAL_PROJECTION_DUPLICATE_TASK")
+    if not isinstance(payload["constraints"], list) or not isinstance(payload["sources"], list):
+        raise ContractError("OPERATIONAL_PROJECTION_LISTS")
+    return {
+        "schema": payload["schema"],
+        "owner": payload["owner"],
+        "host": payload["host"],
+        "constraints": list(payload["constraints"]),
+        "sources": list(payload["sources"]),
+        "tasks": projected_tasks,
+    }
+
+
+def classify_operational_copy(source, target):
+    """Classify equal operational work answers as COPY without causal lineage.
+
+    Full checkpoint hashes remain distinct and are never rewritten. Differences
+    in descriptive/advisory metadata are returned for inspection. This does not
+    claim SUCCESSION, FORK, chronological order, or authority inheritance.
+    """
+    a, b = validate_checkpoint(source), validate_checkpoint(target)
+    if a["owner_id"] != b["owner_id"] or a["namespace"] != b["namespace"]:
+        raise ContractError("COPY_OPERATIONAL_SCOPE_MISMATCH")
+    pa = _operational_work_projection(a["payload"])
+    pb = _operational_work_projection(b["payload"])
+    if pa != pb:
+        return {
+            "relation": "NOT_COPY_OPERATIONAL",
+            "standing": "OPERATIONAL_STATE_DIFFERENCE",
+            "causal_succession": False,
+            "authority_inherited": False,
+        }
+    metadata_differences = []
+    if a["payload"] != b["payload"]:
+        metadata_differences.append("NON_OPERATIONAL_OR_ADVISORY_METADATA_DIFFERS")
+    return {
+        "relation": "COPY_OPERATIONAL",
+        "standing": "SAME_OPERATIONAL_WORK_ANSWER",
+        "operational_projection_digest": digest(pa),
+        "source_checkpoint_id": a["checkpoint_id"],
+        "target_checkpoint_id": b["checkpoint_id"],
+        "full_checkpoint_hashes_equal": a["record_digest"] == b["record_digest"],
+        "metadata_differences": metadata_differences,
+        "causal_succession": False,
+        "fork_proven": False,
+        "authority_inherited": False,
+    }
