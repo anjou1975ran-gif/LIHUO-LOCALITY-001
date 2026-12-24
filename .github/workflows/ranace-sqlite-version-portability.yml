@@ -75,7 +75,7 @@ jobs:
           # Reuse the reviewed directory helper from the pinned patch source.
           hm = re.search(r"static int winSyncDirectory\(const char \*zPath\)\{.*?\n\}", patch, re.S)
           if not hm: raise SystemExit("reviewed winSyncDirectory helper not found")
-          helper = "static LPWSTR winConvertFromUtf8Filename(const char *zFilename);\n" + hm.group(0) + "\n\n"
+          helper = "static void *winConvertFromUtf8Filename(const char *zFilename);\n" + hm.group(0) + "\n\n"
           if "static int winSyncDirectory(" in s:
               hs = s.index("static int winSyncDirectory(")
               he = s.index("static int winSync(", hs)
