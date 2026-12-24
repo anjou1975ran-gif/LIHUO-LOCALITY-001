@@ -324,6 +324,42 @@ static int childDispatcherClaim(const char *path, const char *readyName,
   ExitProcess(changed==1 ? 0 : (changed==0 ? 10 : 115));
   return 116;
 }
+static int childEffectDelivery(const char *sinkPath,int generation,
+    const char *effectId,const char *digest,const char *payload,int crashAfterCommit){
+  sqlite3 *db=0;
+  char sql[1400];
+  int rc,count=-1;
+  if(!setupVfs()) ExitProcess(131);
+  rc=openDb(sinkPath,&db);
+  if(rc!=SQLITE_OK) ExitProcess(132);
+  sqlite3_busy_timeout(db,10000);
+  rc=execSql(db,"BEGIN IMMEDIATE;");
+  if(rc==SQLITE_OK){
+    snprintf(sql,sizeof(sql),
+      "INSERT OR IGNORE INTO external_effect(effect_id,request_digest,generation,payload) VALUES('%s','%s',%d,'%s');",
+      effectId,digest,generation,payload);
+    rc=execSql(db,sql);
+  }
+  if(rc==SQLITE_OK){
+    snprintf(sql,sizeof(sql),
+      "SELECT count(*) FROM external_effect WHERE effect_id='%s' AND request_digest='%s' AND generation=%d AND payload='%s';",
+      effectId,digest,generation,payload);
+    rc=scalarInt(db,sql,&count);
+  }
+  if(rc==SQLITE_OK && count!=1){
+    execSql(db,"ROLLBACK;");
+    sqlite3_close(db);
+    ExitProcess(10);
+  }
+  if(rc==SQLITE_OK) rc=execSql(db,"COMMIT;");
+  else execSql(db,"ROLLBACK;");
+  if(rc!=SQLITE_OK) ExitProcess(133);
+  sqlite3_close(db);
+  if(crashAfterCommit) ExitProcess(79);
+  ExitProcess(0);
+  return 134;
+}
+
 static int childExternalFenceEffect(const char *path, int generation,
     const char *effectId, const char *owner){
   sqlite3 *db=0;
@@ -475,6 +511,22 @@ static int startDispatcherClaim(const char *exe, const char *dbPath,
       exe, dbPath, readyName, goName, owner)>=(int)sizeof(cmd) ) return 0;
   return CreateProcessA(exe, cmd, 0, 0, TRUE, 0, 0, 0, &si, pi) ? 1 : 0;
 }
+static int launchEffectDelivery(const char *exe,const char *sinkPath,
+    int generation,const char *effectId,const char *digest,const char *payload,
+    int crashAfterCommit){
+  char cmd[2400],gen[32],crash[8];
+  STARTUPINFOA si; PROCESS_INFORMATION pi; DWORD exitCode=99;
+  memset(&si,0,sizeof(si));memset(&pi,0,sizeof(pi));si.cb=sizeof(si);
+  snprintf(gen,sizeof(gen),"%d",generation);snprintf(crash,sizeof(crash),"%d",crashAfterCommit);
+  if(snprintf(cmd,sizeof(cmd),"\"%s\" --effect-delivery \"%s\" %s \"%s\" \"%s\" \"%s\" %s",
+      exe,sinkPath,gen,effectId,digest,payload,crash)>=(int)sizeof(cmd)) return -1;
+  if(!CreateProcessA(exe,cmd,0,0,TRUE,0,0,0,&si,&pi)) return -2;
+  WaitForSingleObject(pi.hProcess,INFINITE);
+  GetExitCodeProcess(pi.hProcess,&exitCode);
+  CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
+  return (int)exitCode;
+}
+
 static int launchExternalFenceEffect(const char *exe,const char *dbPath,
     int generation,const char *effectId,const char *owner){
   char cmd[2048],gen[32];
@@ -1172,6 +1224,81 @@ static void testExternalEffectSinkFencing(const char *exe,const char *dbPath){
   DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
 }
 
+static void testEffectCommitReceiptRecovery(const char *exe,const char *sinkPath){
+  sqlite3 *sink=0,*dispatch=0;
+  char dispatchPath[MAX_PATH],zWal[MAX_PATH],zShm[MAX_PATH];
+  int rc,count=-1;
+  snprintf(dispatchPath,sizeof(dispatchPath),"%s-dispatch",sinkPath);
+  snprintf(zWal,sizeof(zWal),"%s-wal",sinkPath);
+  snprintf(zShm,sizeof(zShm),"%s-shm",sinkPath);
+  DeleteFileA(sinkPath);DeleteFileA(dispatchPath);DeleteFileA(zWal);DeleteFileA(zShm);
+  rc=openDb(sinkPath,&sink);
+  check(rc==SQLITE_OK,"T18.0 open independent effect sink for lost completion receipt test");
+  if(rc!=SQLITE_OK)return;
+  rc=execSql(sink,"PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;"
+    "CREATE TABLE external_effect(effect_id TEXT PRIMARY KEY,request_digest TEXT NOT NULL,generation INTEGER NOT NULL,payload TEXT NOT NULL);");
+  check(rc==SQLITE_OK,"T18.1 create sink idempotency receipt table");
+  sqlite3_close(sink);sink=0;
+  rc=openDb(dispatchPath,&dispatch);
+  check(rc==SQLITE_OK,"T18.2 open independent Dispatcher completion database");
+  if(rc!=SQLITE_OK)return;
+  rc=execSql(dispatch,
+    "CREATE TABLE dispatch_task(operation_id TEXT PRIMARY KEY,state TEXT NOT NULL,effect_id TEXT NOT NULL,request_digest TEXT NOT NULL);"
+    "INSERT INTO dispatch_task VALUES('op-1','PENDING','effect-1','sha256:payload-A');");
+  check(rc==SQLITE_OK,"T18.3 persist pending Dispatcher operation before remote effect");
+  sqlite3_close(dispatch);dispatch=0;
+  check(launchEffectDelivery(exe,sinkPath,2,"effect-1","sha256:payload-A","payload-A",1)==79,
+    "T18.4 sink effect COMMIT succeeds then worker terminates before Dispatcher completion receipt");
+  rc=openDb(sinkPath,&sink);
+  check(rc==SQLITE_OK,"T18.5 reopen sink after lost worker response");
+  if(rc==SQLITE_OK){
+    count=-1;
+    check(scalarInt(sink,"SELECT count(*) FROM external_effect WHERE effect_id='effect-1' AND request_digest='sha256:payload-A' AND generation=2 AND payload='payload-A'",&count)==SQLITE_OK&&count==1,
+      "T18.6 committed sink receipt is recoverable after worker response loss");
+    sqlite3_close(sink);sink=0;
+  }
+  rc=openDb(dispatchPath,&dispatch);
+  check(rc==SQLITE_OK,"T18.7 reopen Dispatcher database while completion remains pending");
+  if(rc==SQLITE_OK){
+    count=-1;
+    check(scalarInt(dispatch,"SELECT count(*) FROM dispatch_task WHERE operation_id='op-1' AND state='PENDING'",&count)==SQLITE_OK&&count==1,
+      "T18.8 Dispatcher remains pending because completion receipt was not received");
+    sqlite3_close(dispatch);dispatch=0;
+  }
+  check(launchEffectDelivery(exe,sinkPath,2,"effect-1","sha256:payload-A","payload-A",0)==0,
+    "T18.9 retry returns success from exact existing sink receipt without duplicating effect");
+  check(launchEffectDelivery(exe,sinkPath,2,"effect-1","sha256:payload-A","payload-B",0)==10,
+    "T18.10 same effect ID with conflicting payload is rejected");
+  rc=openDb(sinkPath,&sink);
+  check(rc==SQLITE_OK,"T18.11 reopen sink for receipt validation");
+  if(rc==SQLITE_OK){
+    count=-1;
+    check(scalarInt(sink,"SELECT count(*) FROM external_effect WHERE effect_id='effect-1' AND request_digest='sha256:payload-A' AND generation=2 AND payload='payload-A'",&count)==SQLITE_OK&&count==1,
+      "T18.12 exact sink receipt identity, digest and payload validated before local completion");
+    sqlite3_close(sink);sink=0;
+  }
+  rc=openDb(dispatchPath,&dispatch);
+  check(rc==SQLITE_OK,"T18.13 reopen Dispatcher before receipt-based completion");
+  if(rc==SQLITE_OK){
+    rc=execSql(dispatch,"UPDATE dispatch_task SET state='DONE' WHERE operation_id='op-1' AND effect_id='effect-1' AND request_digest='sha256:payload-A' AND state='PENDING';");
+    check(rc==SQLITE_OK,"T18.14 Dispatcher records completion only after exact sink receipt validation");
+    count=-1;
+    check(scalarInt(dispatch,"SELECT count(*) FROM dispatch_task WHERE operation_id='op-1' AND state='DONE'",&count)==SQLITE_OK&&count==1,
+      "T18.15 recovered operation reaches DONE exactly once");
+    check(integrityOk(dispatch),"T18.16 Dispatcher completion database integrity_check=ok");
+    sqlite3_close(dispatch);dispatch=0;
+  }
+  rc=openDb(sinkPath,&sink);
+  if(rc==SQLITE_OK){
+    count=-1;
+    check(scalarInt(sink,"SELECT count(*) FROM external_effect WHERE effect_id='effect-1'",&count)==SQLITE_OK&&count==1,
+      "T18.17 sink effect remains exactly once after retry and receipt reconciliation");
+    check(integrityOk(sink),"T18.18 sink database integrity_check=ok");
+    sqlite3_close(sink);sink=0;
+  }
+  DeleteFileA(sinkPath);DeleteFileA(dispatchPath);DeleteFileA(zWal);DeleteFileA(zShm);
+}
+
 static void testIdempotentReconciliation(const char *dbPath){
   sqlite3 *db = 0;
   char zJournal[MAX_PATH];
@@ -1489,6 +1616,9 @@ int main(int argc, char **argv){
   if( argc==3 && (strcmp(argv[1], "--crash-before-sync")==0 || strcmp(argv[1], "--crash-before-flush")==0) ){
     return childCrashBeforeJournalSync(argv[2], strcmp(argv[1], "--crash-before-flush")==0);
   }
+  if( argc==8 && strcmp(argv[1], "--effect-delivery")==0 ){
+    return childEffectDelivery(argv[2],atoi(argv[3]),argv[4],argv[5],argv[6],atoi(argv[7]));
+  }
   if( argc==6 && strcmp(argv[1], "--external-fence-effect")==0 ){
     return childExternalFenceEffect(argv[2],atoi(argv[3]),argv[4],argv[5]);
   }
@@ -1559,6 +1689,8 @@ int main(int argc, char **argv){
   testDispatcherCrashWindows(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-external-effect-fence", dbPath);
   testExternalEffectSinkFencing(argv[0], dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-effect-receipt-recovery", dbPath);
+  testEffectCommitReceiptRecovery(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiprocess", dbPath);
   testWalMultiProcess(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiwriter", dbPath);
