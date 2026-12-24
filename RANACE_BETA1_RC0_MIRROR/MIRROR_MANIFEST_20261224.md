@@ -55,6 +55,6 @@ The following source files are copied byte-for-byte from the canonical BETA-1 ca
 | `equipment_fixture/radar_receipt.py` | `810d55594666e574fb0a94ff4be1d0386c2de157` |
 | `equipment_fixture/equipment_cycle.py` | `a031c4a05bf7e5550cdb4c3c4e2d7f34fb395e70` |
 | `equipment_fixture/README.md` | `ede8b14262553761a48c11b69c9ff3281c3c9da1` |
-| `runtime/test_beta1_equipment_integration.py` | `3e4c2d43660b4ef77b996ec5e7c6a6ca52476551` |
+| `runtime/test_beta1_equipment_integration.py` | `e0067bf5566c986814c04f87b4f32e86539e7150` |
 
 The new test binds L9/O9/Trace/Radar equipment-cycle output into BETA Receipt, Checkpoint and Work Index contracts, checks post-build mutation isolation, and verifies fail-closed tamper behavior. All modules remain TEST_FIXTURE_ONLY / REFERENCE_ONLY; no native connector or live effect is present.
