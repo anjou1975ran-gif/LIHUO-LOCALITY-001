@@ -44,11 +44,11 @@ jobs:
           from pathlib import Path
           p = Path("test/dirsyncprobe.c")
           s = p.read_text(encoding="utf-8")
-          s = s.replace('"C:dirsync-probe-drive-rel-journal"', '"C:Users\\\\Public\\\\dirsync-probe-drive-rel-journal"')
           drive_marker = '    rc = winVfs->xFullPathname(winVfs, "C:dirsync-probe-drive-rel-journal",'
+          drive_replacement = '    rc = winVfs->xFullPathname(winVfs, "C:Users\\\\Public\\\\dirsync-probe-drive-rel-journal",'
           drive_setup = '    SetCurrentDirectoryA(getenv("USERPROFILE"));\n'
           if drive_marker not in s: raise SystemExit("drive test marker not found")
-          s = s.replace(drive_marker, drive_setup + drive_marker, 1)
+          s = s.replace(drive_marker, drive_setup + drive_replacement, 1)
           marker = "  /* Clean up. */"
           extra = r"""
             /* S9: DeleteFile succeeds but parent-directory open fails. */
