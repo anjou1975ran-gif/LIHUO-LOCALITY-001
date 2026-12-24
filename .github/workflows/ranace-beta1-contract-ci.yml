@@ -1,0 +1,61 @@
+name: RANACE BETA-1 RC0 Contract Candidate CI
+
+on:
+  push:
+    branches:
+      - ranace/beta1-contract-ci-20261224
+    paths:
+      - ".github/workflows/ranace-beta1-contract-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  beta1-contract-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout isolated 001 runner branch
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned LIHUOAISYS BETA-1 candidate
+        uses: actions/checkout@v4
+        with:
+          repository: anjou1975ran-gif/LIHUOAISYS
+          ref: ranace/beta1-rc0-contract-integration-20261224
+          path: beta1-source
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify exact candidate Git blob identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd beta1-source
+          test "$(git rev-parse HEAD:理火工程部/RANA/BETA-1/RC0-CANDIDATE/beta1_contracts.py)" = "09b43ee35549c2240069ab42d6e6f9b3934e4fca"
+          test "$(git rev-parse HEAD:理火工程部/RANA/BETA-1/RC0-CANDIDATE/test_beta1_contracts.py)" = "6e74b0d81156a652e40cc3a359776e902cd3df3f"
+          echo "SOURCE_BLOB_PIN_CHECK=PASS"
+
+      - name: Compile candidate contracts
+        working-directory: beta1-source/理火工程部/RANA/BETA-1/RC0-CANDIDATE
+        run: python -m py_compile beta1_contracts.py test_beta1_contracts.py
+
+      - name: Run negative-first contract regression
+        working-directory: beta1-source/理火工程部/RANA/BETA-1/RC0-CANDIDATE
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest -v test_beta1_contracts.py 2>&1 | tee beta1-contract-test-output.log
+
+      - name: Upload raw test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ranace-beta1-contract-candidate-evidence
+          path: beta1-source/理火工程部/RANA/BETA-1/RC0-CANDIDATE/beta1-contract-test-output.log
+          if-no-files-found: warn
+          retention-days: 90
