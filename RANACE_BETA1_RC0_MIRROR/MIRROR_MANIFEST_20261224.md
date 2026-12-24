@@ -66,3 +66,16 @@ The new test binds L9/O9/Trace/Radar equipment-cycle output into BETA Receipt, C
 - `build_beta1_rc0.py`: `a84aa74b66de2c439982e3791389d17a555026a0`
 
 The experiment workflow now builds a deterministic TEST_FIXTURE_ONLY RC0 ZIP, verifies its embedded manifest, performs a clean extraction, recompiles, reruns both test suites, and executes doctor/demo in the extracted package. The resulting package ZIP and clean-extract logs are attached to the workflow artifact. Package build success is not product acceptance or release.
+
+
+## Per-seat manifest and portable SAVE contracts
+
+| File | Git blob |
+|---|---|
+| `beta1_seat.py` | `0d51befb3b8b138eb78f1269eeabed9545333d2c` |
+| `beta1_portable.py` | `ca979dfa5f6bd4120dd4e65c7837e119bc63c0e6` |
+| `test_beta1_portable.py` | `68cc460905c2dfba93bad5657a93f7c66c8d1d4b` |
+| `build_beta1_rc0.py` | `3c87efccfd172a9fec32fe29ed03375f2e3e2ef0` |
+| `README_BETA1.md` | `11dff924d26def44a2d3e34dbfb063264b8d4997` |
+
+The RC0 package version is advanced to `0.1.1-beta1-rc0-candidate`. Contract tests now include seat-manifest scope/authority checks and Portable SAVE export/import quarantine. The clean-extract workflow runs both contract test modules.
