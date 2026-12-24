@@ -1,5 +1,5 @@
 name: RANACE SQLite Win32 Directory-Sync Version Portability Matrix
-# Execute target-release VFS probes in hosted and standard local-user contexts.
+# Execute target-release VFS and pager transaction-recovery probes in both user contexts.
 
 on:
   push:
