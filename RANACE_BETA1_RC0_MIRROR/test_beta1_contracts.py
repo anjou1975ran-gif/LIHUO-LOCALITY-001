@@ -1,3 +1,4 @@
+import copy
 import unittest
 from beta1_contracts import *
 class Contracts(unittest.TestCase):
