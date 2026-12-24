@@ -173,6 +173,27 @@ jobs:
           $probeRc = $LASTEXITCODE
           Pop-Location
           if ($probeRc -ne 0) { exit $probeRc }
+          # Repeat the same executable under a newly-created standard local account.
+          $user = "RanaProbeUser"
+          $ephemeralPassword = [guid]::NewGuid().ToString() + "Aa1!"
+          $password = ConvertTo-SecureString $ephemeralPassword -AsPlainText -Force
+          if (-not (Get-LocalUser -Name $user -ErrorAction SilentlyContinue)) {
+            New-LocalUser -Name $user -Password $password -PasswordNeverExpires -AccountNeverExpires | Out-Null
+          }
+          $probeDir = Join-Path $env:RUNNER_TEMP "ranace-nonadmin-$($env:GITHUB_RUN_ID)-${{ matrix.sqlite_version }}"
+          New-Item -ItemType Directory -Force -Path $probeDir | Out-Null
+          Copy-Item target-source/dirsyncprobe.exe $probeDir
+          icacls $probeDir /grant "$($env:COMPUTERNAME)\$($user):(OI)(CI)M" | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "failed to grant probe directory access to standard user" }
+          $cred = [System.Management.Automation.PSCredential]::new(".\$user", $password)
+          $exe = Join-Path $probeDir "dirsyncprobe.exe"
+          $out = Join-Path $probeDir "nonadmin.stdout.log"
+          $err = Join-Path $probeDir "nonadmin.stderr.log"
+          $p = Start-Process -FilePath $exe -Credential $cred -WorkingDirectory $probeDir -Wait -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+          if (Test-Path $out) { Get-Content $out | Tee-Object -FilePath target-vfs-probe-nonadmin.log }
+          if (Test-Path $err) { Get-Content $err | Add-Content target-vfs-probe-nonadmin.log }
+          "STANDARD_USER=$user; EXIT_CODE=$($p.ExitCode)" | Add-Content target-vfs-probe-nonadmin.log
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
           git -C target-source diff -- src/os_win.c | Out-File -Encoding utf8 target-os-win-backport.diff
       - name: Record resulting source anchors
         if: always()
@@ -196,6 +217,7 @@ jobs:
             target-amalgamation-build.log
             target-probe-build.log
             target-vfs-probe.log
+            target-vfs-probe-nonadmin.log
             target-os-win-backport.diff
           if-no-files-found: warn
           retention-days: 14
