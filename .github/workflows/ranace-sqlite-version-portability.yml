@@ -1,5 +1,5 @@
 name: RANACE SQLite Win32 Directory-Sync Version Portability Matrix
-# Rerun VFS probes after moving journal flag outside the MAIN_DB PSOW branch.
+# Execute target-release VFS probes in hosted and standard local-user contexts.
 
 on:
   push:
