@@ -1,0 +1,39 @@
+name: RANACE Windows Native Directory Flush Probe
+
+on:
+  push:
+    branches:
+      - rana/win-dirflush-probe-20261224
+
+permissions:
+  contents: read
+
+jobs:
+  windows-native-probe:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated probe branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Record Windows, filesystem, SQLite and native directory flush observations
+        shell: pwsh
+        run: |
+          python 1111/windows_directory_flush_probe.py | Tee-Object -FilePath windows_directory_flush_probe.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run platform guard test
+        shell: pwsh
+        run: |
+          python -m unittest discover -s 1111 -p "test_windows_directory_flush_probe.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload raw probe evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ranace-windows-dirflush-probe
+          path: windows_directory_flush_probe.json
+          if-no-files-found: warn
+          retention-days: 14
