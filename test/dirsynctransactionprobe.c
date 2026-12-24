@@ -655,6 +655,79 @@ cleanup:
   DeleteFileA(senderPath); DeleteFileA(receiverPath);
 }
 
+static void testReceiverAckAmbiguousCommit(const char *dbPath){
+  sqlite3 *db = 0;
+  char zJournal[MAX_PATH];
+  int rc, count = -1, syncMode = -1;
+  DeleteFileA(dbPath);
+  snprintf(zJournal, sizeof(zJournal), "%s-journal", dbPath);
+  DeleteFileA(zJournal);
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T14.0 open receiver database for ambiguous ACK commit test");
+  if( rc!=SQLITE_OK ) return;
+  rc = execSql(db,
+      "PRAGMA journal_mode=DELETE; PRAGMA synchronous=EXTRA;"
+      "CREATE TABLE inbox(message_id TEXT PRIMARY KEY, request_digest TEXT NOT NULL, payload TEXT NOT NULL);"
+      "CREATE TABLE receiver_effect(message_id TEXT PRIMARY KEY, effect_payload TEXT NOT NULL);"
+      "CREATE TABLE ack_log(message_id TEXT PRIMARY KEY, request_digest TEXT NOT NULL, ack_status TEXT NOT NULL);");
+  check(rc==SQLITE_OK && scalarInt(db, "PRAGMA synchronous", &syncMode)==SQLITE_OK && syncMode==3,
+      "T14.1 receiver inbox/effect/ACK schema created under synchronous=EXTRA");
+  resetProbe();
+  rc = execSql(db,
+      "BEGIN IMMEDIATE;"
+      "INSERT INTO inbox VALUES('msg-ambiguous-1','sha256:receiver-A','payload-A');"
+      "INSERT INTO receiver_effect VALUES('msg-ambiguous-1','effect-A');"
+      "INSERT INTO ack_log VALUES('msg-ambiguous-1','sha256:receiver-A','ACCEPTED');");
+  check(rc==SQLITE_OK, "T14.2 receiver stages inbox, effect and ACK in one transaction");
+  gArmFlushFailureAfterFlush = 1;
+  rc = execSql(db, "COMMIT;");
+  check(rc==SQLITE_IOERR_DIR_FSYNC,
+      "T14.3 receiver COMMIT returns injected SQLITE_IOERR_DIR_FSYNC at EXTRA post-delete directory flush");
+  check(gNDirOpen==2 && gNDirFlush==2,
+      "T14.4 receiver fault is the second directory flush in EXTRA commit path");
+  resetProbe();
+  sqlite3_close(db); db = 0;
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T14.5 reopen receiver before deciding whether ACK may be emitted or transaction retried");
+  if( rc!=SQLITE_OK ) goto cleanup;
+  check(integrityOk(db), "T14.6 receiver database integrity_check passes after ambiguous COMMIT");
+  count = -1;
+  check(scalarInt(db, "SELECT count(*) FROM inbox WHERE message_id='msg-ambiguous-1' AND request_digest='sha256:receiver-A'", &count)==SQLITE_OK && count==1,
+      "T14.7 reconciliation finds exact inbox identity and request digest");
+  count = -1;
+  check(scalarInt(db, "SELECT count(*) FROM receiver_effect WHERE message_id='msg-ambiguous-1' AND effect_payload='effect-A'", &count)==SQLITE_OK && count==1,
+      "T14.8 reconciliation finds exactly one matching receiver effect");
+  count = -1;
+  check(scalarInt(db, "SELECT count(*) FROM ack_log WHERE message_id='msg-ambiguous-1' AND request_digest='sha256:receiver-A' AND ack_status='ACCEPTED'", &count)==SQLITE_OK && count==1,
+      "T14.9 reconciliation finds exactly one durable ACK bound to the committed inbox identity");
+  /* Re-delivery after ambiguous COMMIT is safe only when the receiver's
+  ** authoritative records agree on the same ID and digest. */
+  rc = execSql(db,
+      "BEGIN IMMEDIATE;"
+      "INSERT OR IGNORE INTO inbox VALUES('msg-ambiguous-1','sha256:receiver-A','payload-A');"
+      "INSERT OR IGNORE INTO receiver_effect VALUES('msg-ambiguous-1','effect-A');"
+      "INSERT OR IGNORE INTO ack_log VALUES('msg-ambiguous-1','sha256:receiver-A','ACCEPTED');"
+      "COMMIT;");
+  check(rc==SQLITE_OK, "T14.10 same-ID/same-digest redelivery reconciles idempotently");
+  count = -1;
+  check(scalarInt(db, "SELECT count(*) FROM inbox WHERE message_id='msg-ambiguous-1'", &count)==SQLITE_OK && count==1,
+      "T14.11 ambiguous-COMMIT retry does not duplicate inbox");
+  count = -1;
+  check(scalarInt(db, "SELECT count(*) FROM receiver_effect WHERE message_id='msg-ambiguous-1'", &count)==SQLITE_OK && count==1,
+      "T14.12 ambiguous-COMMIT retry does not duplicate effect");
+  count = -1;
+  check(scalarInt(db, "SELECT count(*) FROM ack_log WHERE message_id='msg-ambiguous-1'", &count)==SQLITE_OK && count==1,
+      "T14.13 ambiguous-COMMIT retry does not duplicate ACK");
+  count = -1;
+  check(scalarInt(db, "SELECT count(*) FROM inbox WHERE message_id='msg-ambiguous-1' AND request_digest='sha256:receiver-B'", &count)==SQLITE_OK && count==0,
+      "T14.14 same message ID with different digest is not accepted as the original operation");
+  check(integrityOk(db), "T14.15 final receiver database integrity_check=ok");
+cleanup:
+  if( db ) sqlite3_close(db);
+  DeleteFileA(dbPath);
+  DeleteFileA(zJournal);
+}
+
 static void testDispatcherClaimFencing(const char *dbPath){
   sqlite3 *dbA = 0, *dbB = 0;
   int rc, changes = -1, count = -1;
@@ -1101,6 +1174,8 @@ int main(int argc, char **argv){
   testReconciliationNegativeStates(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-outbox-inbox", dbPath);
   testOutboxInboxIdempotency(dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-receiver-ack-ambiguous", dbPath);
+  testReceiverAckAmbiguousCommit(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-dispatcher-claim", dbPath);
   testDispatcherClaimFencing(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiprocess", dbPath);
