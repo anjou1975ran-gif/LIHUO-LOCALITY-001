@@ -466,11 +466,11 @@ static void testAtomicReceiptConsumption(const char *exe,const char *dbPath){
     check(scalarInt(db,"SELECT count(*) FROM dispatch_task WHERE operation_id='op-t21-race' AND state='DONE'",&count)==SQLITE_OK&&count==1,
       "T21.9 accepted receipt and Dispatcher DONE transition commit atomically");
     rc=execSql(db,"INSERT INTO dispatch_task VALUES('op-t21-ledger-down','PENDING');");
-    check(rc==SQLITE_OK,"T21.10 create second pending operation for crash rollback");
+    check(rc==SQLITE_OK,"T21.10 create second pending operation for replay-ledger outage");
     receiptCanonicalV2(canonical,sizeof(canonical),"R1","HMAC-SHA256","key-B",
       "sink://lihuo-test-sink","dispatcher://rana-beta1","op-t21-ledger-down","effect-t21-ledger-down",
       "sha256:request-T21-ledger-down",4,"nonce-ledger-unavailable",3000,3100);
-    check(hmacSha256Hex(key,canonical,mac),"T21.11 prepare valid receipt for transaction crash test");
+    check(hmacSha256Hex(key,canonical,mac),"T21.11 prepare valid receipt for replay-ledger outage test");
     rc=execSql(db,"DROP TABLE receipt_seen_v2;");
     check(rc==SQLITE_OK,"T21.12 simulate unavailable replay ledger");
     rc=execSql(db,"BEGIN IMMEDIATE;");
