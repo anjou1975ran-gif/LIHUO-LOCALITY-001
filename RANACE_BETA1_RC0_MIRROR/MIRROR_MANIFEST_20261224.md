@@ -93,3 +93,18 @@ Portable SAVE follow-up: import now validates `exported_at` and optional source-
 | `README_BETA1.md` | `162497785ad80f45deec4635c22389950c4ebfbd` |
 
 The package is now versioned `0.1.2-beta1-rc0-candidate`. CLI regression covers version, per-seat manifest creation/readback, portable SAVE export/readback, and wrong-seat rejection. The clean-extract workflow reruns the CLI tests as part of the full package suite.
+
+
+## RC0 0.1.3 NODE-512 pilot profile pins
+
+| File | Git blob |
+|---|---|
+| `build_beta1_rc0.py` | `b7066b8ca665d5ff2537b5399fbe8627866f42f0` |
+| `beta1_cli.py` | `78de8b3102c06fbb7bc4448b5d723bd147c5b50c` |
+| `README_BETA1.md` | `ee47947718f1badaf7c29552fd7772e7b2204a9f` |
+| `test_beta1_cli.py` | `56ead4474fe33915b9a6113407f6b1326866da2c` |
+| `profiles/NODE-512/seat_manifest.json` | `32bfb7a01ce63c19d58bb0833351e825fa2d4371` |
+| `profiles/NODE-512/bootstrap_save.json` | `91edbab195918fa614b1dbd42ece54533ccf5ed6` |
+| `profiles/NODE-512/README.md` | `057608cc74ae25c684cf61e791bbb99cd83a13fb` |
+
+The pilot profile is derived from the exact EQ15 SAVE state. Its task statuses are preserved verbatim (PAR-A1-001 OPEN; ALPHA11-GATE-A ACTIVE; BASE-ROLLOUT HOLD). The new Beta checkpoint envelope records the source timestamp as UNKNOWN. The profile carries no grant, no authenticated identity and no Host binding. The new test validates the bundled manifest and SAVE in the package.
