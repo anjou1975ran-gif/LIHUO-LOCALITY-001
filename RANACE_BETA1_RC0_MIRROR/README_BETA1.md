@@ -1,6 +1,6 @@
 # RANACE BETA-1 RC0 Candidate
 
-**Version:** 0.1.1-beta1-rc0-candidate  
+**Version:** 0.1.2-beta1-rc0-candidate  
 **Mode:** TEST_FIXTURE_ONLY  
 **Standing:** ENGINEERING PACKAGE CANDIDATE / NOT RATIFIED / NOT RELEASED
 
@@ -32,3 +32,20 @@ python runtime/ranace_cli.py --root ./fixture-root demo
 ```
 
 No production credentials or real-world authority are included or may be inferred.
+
+## Added portable seat and SAVE contracts
+
+- `beta1_seat.py`: seat-scoped manifest with a unique namespace, equipment/source refs, explicit fixture mode and host mode; importing a manifest is quarantine-only and does not authenticate identity or grant authority.
+- `beta1_portable.py`: portable checkpoint export/inspection; authority is explicitly NOT_CARRIED, and import remains QUARANTINED_REFERENCE with grant null and dispatch false.
+- Contract tests include tamper, wrong-seat/owner, duplicate/unclassified manifest data and portable SAVE scope checks.
+
+## BETA-1 CLI
+
+The package includes `beta1_cli.py`:
+- `version`
+- `manifest-create --input profile.json --output seat-manifest.json`
+- `manifest-inspect --input seat-manifest.json --expected-seat LH-N-140 --expected-owner NODE-512`
+- `save-export --input checkpoint.json --output portable-save.json --exported-at <timestamp>`
+- `save-inspect --input portable-save.json --expected-owner NODE-512 --expected-namespace LH-N-140/BETA1`
+
+All imports remain quarantine-only; the CLI never authenticates a seat, creates a grant, verifies a live Host or dispatches work.
