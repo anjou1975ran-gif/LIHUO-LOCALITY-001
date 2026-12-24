@@ -49,3 +49,27 @@ class Contracts(unittest.TestCase):
  def test_missing_authority_holds(self):
   x=decide_recovery(effect_state="NONE",checkpoint_valid=True,ledger_reconciled=True,current_authority="UNKNOWN")
   self.assertEqual(x["decision"],"HOLD"); self.assertFalse(x["dispatch"])
+
+ def test_operational_copy_ignores_advisory_next_text_without_lineage(self):
+  base={"schema":1,"owner":"NODE-512","host":"EPHEMERAL","constraints":["NO-WORK","TEST_FIXTURE_ONLY"],"sources":["#202","#189"],"tasks":[{"id":"ALPHA11-GATE-A","state":"ACTIVE","effect":"NONE","next":"Read pinned checkpoint and verify before continuing"}]}
+  changed_advice=copy.deepcopy(base)
+  changed_advice["tasks"][0]["next"]="Freeze source and logs; verify clean replay; then new ordinary conversation"
+  a=self.cp("save-a",base); b=self.cp("index-b",changed_advice)
+  out=classify_operational_copy(a,b)
+  self.assertEqual(out["relation"],"COPY_OPERATIONAL")
+  self.assertEqual(out["standing"],"SAME_OPERATIONAL_WORK_ANSWER")
+  self.assertFalse(out["full_checkpoint_hashes_equal"])
+  self.assertFalse(out["causal_succession"])
+  self.assertFalse(out["fork_proven"])
+  self.assertEqual(out["metadata_differences"],["NON_OPERATIONAL_OR_ADVISORY_METADATA_DIFFERS"])
+ def test_operational_copy_rejects_actual_task_state_difference(self):
+  base={"schema":1,"owner":"NODE-512","host":"EPHEMERAL","constraints":["NO-WORK"],"sources":["#202"],"tasks":[{"id":"T1","state":"ACTIVE","effect":"NONE","next":"A"}]}
+  changed=copy.deepcopy(base); changed["tasks"][0]["state"]="HOLD"
+  out=classify_operational_copy(self.cp("a",base),self.cp("b",changed))
+  self.assertEqual(out["relation"],"NOT_COPY_OPERATIONAL")
+  self.assertEqual(out["standing"],"OPERATIONAL_STATE_DIFFERENCE")
+ def test_operational_copy_requires_same_owner_namespace(self):
+  base={"schema":1,"owner":"NODE-512","host":"EPHEMERAL","constraints":["NO-WORK"],"sources":["#202"],"tasks":[{"id":"T1","state":"ACTIVE","effect":"NONE"}]}
+  a=self.cp("a",base)
+  other=create_checkpoint(checkpoint_id="b",owner_id="NODE-509",namespace="LH-N-140/test",schema_version="1",captured_at="2026-12-24T00:00:00Z",payload=base)
+  with self.assertRaises(ContractError): classify_operational_copy(a,other)
