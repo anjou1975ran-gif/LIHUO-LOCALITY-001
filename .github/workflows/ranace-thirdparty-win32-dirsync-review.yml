@@ -45,7 +45,7 @@ jobs:
           p = Path("test/dirsyncprobe.c")
           s = p.read_text(encoding="utf-8")
           drive_marker = '    rc = winVfs->xFullPathname(winVfs, "C:dirsync-probe-drive-rel-journal",'
-          drive_setup = '    SetCurrentDirectoryA(getenv("USERPROFILE"));\\n'
+          drive_setup = '    SetCurrentDirectoryA(getenv("USERPROFILE"));\n'
           if drive_marker not in s: raise SystemExit("drive test marker not found")
           s = s.replace(drive_marker, drive_setup + drive_marker, 1)
           marker = "  /* Clean up. */"
@@ -113,7 +113,8 @@ jobs:
         working-directory: sqlite-source
         run: |
           $user = "RanaProbeUser"
-          $password = ConvertTo-SecureString "Ephemeral-Only-2026-12-24!" -AsPlainText -Force
+          $ephemeralPassword = [guid]::NewGuid().ToString() + "Aa1!"
+          $password = ConvertTo-SecureString $ephemeralPassword -AsPlainText -Force
           if (-not (Get-LocalUser -Name $user -ErrorAction SilentlyContinue)) {
             New-LocalUser -Name $user -Password $password -PasswordNeverExpires | Out-Null
           }
