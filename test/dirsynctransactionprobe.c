@@ -8,6 +8,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <bcrypt.h>
+#pragma comment(lib, "bcrypt.lib")
 
 typedef HANDLE (WINAPI *PFNCREATEFILEW)(
   LPCWSTR,DWORD,DWORD,LPSECURITY_ATTRIBUTES,DWORD,DWORD,HANDLE);
@@ -324,6 +326,131 @@ static int childDispatcherClaim(const char *path, const char *readyName,
   ExitProcess(changed==1 ? 0 : (changed==0 ? 10 : 115));
   return 116;
 }
+static int hmacSha256Hex(const char *key,const char *message,char out[65]){
+  BCRYPT_ALG_HANDLE alg=0;
+  BCRYPT_HASH_HANDLE hash=0;
+  DWORD objectLen=0,resultLen=0;
+  PUCHAR object=0,digest=0;
+  NTSTATUS status;
+  char *p;
+  static const char hex[]="0123456789abcdef";
+  int i,ok=0;
+  status=BCryptOpenAlgorithmProvider(&alg,BCRYPT_SHA256_ALGORITHM,0,BCRYPT_ALG_HANDLE_HMAC_FLAG);
+  if(!BCRYPT_SUCCESS(status)) goto done;
+  status=BCryptGetProperty(alg,BCRYPT_OBJECT_LENGTH,(PUCHAR)&objectLen,sizeof(objectLen),&resultLen,0);
+  if(!BCRYPT_SUCCESS(status) || objectLen==0) goto done;
+  object=(PUCHAR)HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,objectLen);
+  digest=(PUCHAR)HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,32);
+  if(!object || !digest) goto done;
+  status=BCryptCreateHash(alg,&hash,object,objectLen,(PUCHAR)key,(ULONG)strlen(key),0);
+  if(!BCRYPT_SUCCESS(status)) goto done;
+  status=BCryptHashData(hash,(PUCHAR)message,(ULONG)strlen(message),0);
+  if(!BCRYPT_SUCCESS(status)) goto done;
+  status=BCryptFinishHash(hash,digest,32,0);
+  if(!BCRYPT_SUCCESS(status)) goto done;
+  for(i=0;i<32;i++){out[i*2]=hex[digest[i]>>4];out[i*2+1]=hex[digest[i]&15];}
+  out[64]=0;ok=1;
+done:
+  if(hash) BCryptDestroyHash(hash);
+  if(alg) BCryptCloseAlgorithmProvider(alg,0);
+  if(object) HeapFree(GetProcessHeap(),0,object);
+  if(digest) HeapFree(GetProcessHeap(),0,digest);
+  return ok;
+}
+static int constantTimeHexEqual(const char *a,const char *b){
+  unsigned int diff=0;
+  int i;
+  if(strlen(a)!=64 || strlen(b)!=64) return 0;
+  for(i=0;i<64;i++) diff|=(unsigned char)a[i]^(unsigned char)b[i];
+  return diff==0;
+}
+static void receiptCanonical(char *out,size_t cap,const char *issuer,const char *audience,
+    const char *operation,const char *effect,const char *digest,int generation,
+    const char *nonce,long long issued,long long expires){
+  snprintf(out,cap,"%s|%s|%s|%s|%s|%d|%s|%lld|%lld",
+    issuer,audience,operation,effect,digest,generation,nonce,issued,expires);
+}
+static int verifyAndConsumeReceipt(sqlite3 *db,const char *key,
+    const char *expectedIssuer,const char *expectedAudience,
+    const char *expectedOperation,const char *expectedEffect,const char *expectedDigest,
+    int expectedGeneration,const char *issuer,const char *audience,
+    const char *operation,const char *effect,const char *digest,int generation,
+    const char *nonce,long long issued,long long expires,long long now,const char *mac){
+  char canonical[1200],expectedMac[65],sql[1800];
+  int rc,changed=-1;
+  if(strcmp(issuer,expectedIssuer)!=0 || strcmp(audience,expectedAudience)!=0 ||
+     strcmp(operation,expectedOperation)!=0 || strcmp(effect,expectedEffect)!=0 ||
+     strcmp(digest,expectedDigest)!=0 || generation!=expectedGeneration ||
+     !nonce[0] || expires<now || issued>now || expires<issued) return 0;
+  receiptCanonical(canonical,sizeof(canonical),issuer,audience,operation,effect,digest,
+      generation,nonce,issued,expires);
+  if(!hmacSha256Hex(key,canonical,expectedMac) || !constantTimeHexEqual(expectedMac,mac)) return 0;
+  snprintf(sql,sizeof(sql),
+    "INSERT INTO receipt_seen(nonce,operation_id,receipt_mac) VALUES('%s','%s','%s');",
+    nonce,operation,mac);
+  rc=execSql(db,sql);
+  if(rc!=SQLITE_OK) return 0;
+  rc=scalarInt(db,"SELECT changes()",&changed);
+  return rc==SQLITE_OK && changed==1;
+}
+static void testReceiptOriginBindingAndReplay(const char *dbPath){
+  sqlite3 *db=0;
+  const char *key="RANACE-T19-TEST-ONLY-KEY-NOT-FOR-PRODUCTION";
+  char canonical[1200],mac[65],badMac[65],zWal[MAX_PATH],zShm[MAX_PATH];
+  int rc,ok,count=-1;
+  const char *issuer="sink://lihuo-test-sink";
+  const char *audience="dispatcher://rana-beta1";
+  const char *operation="op-t19-001";
+  const char *effect="effect-t19-001";
+  const char *digest="sha256:request-A";
+  const char *nonce="nonce-20261224-0001";
+  const long long issued=1000,expires=1100,now=1050;
+  snprintf(zWal,sizeof(zWal),"%s-wal",dbPath);
+  snprintf(zShm,sizeof(zShm),"%s-shm",dbPath);
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+  rc=openDb(dbPath,&db);
+  check(rc==SQLITE_OK,"T19.0 open receipt origin/replay ledger");
+  if(rc!=SQLITE_OK)return;
+  rc=execSql(db,"CREATE TABLE receipt_seen(nonce TEXT PRIMARY KEY,operation_id TEXT NOT NULL,receipt_mac TEXT NOT NULL);");
+  check(rc==SQLITE_OK,"T19.1 create unique nonce consumption ledger");
+  receiptCanonical(canonical,sizeof(canonical),issuer,audience,operation,effect,digest,2,nonce,issued,expires);
+  check(hmacSha256Hex(key,canonical,mac),"T19.2 create HMAC-SHA256 test receipt with canonical bound fields");
+  ok=verifyAndConsumeReceipt(db,key,issuer,audience,operation,effect,digest,2,
+    issuer,audience,operation,effect,digest,2,nonce,issued,expires,now,mac);
+  check(ok,"T19.3 accept valid origin, audience, operation, effect, digest, generation, nonce and HMAC");
+  ok=verifyAndConsumeReceipt(db,key,issuer,audience,operation,effect,digest,2,
+    issuer,audience,operation,effect,digest,2,nonce,issued,expires,now,mac);
+  check(!ok,"T19.4 reject replayed nonce even when receipt HMAC remains valid");
+  ok=verifyAndConsumeReceipt(db,key,issuer,audience,operation,effect,digest,2,
+    "sink://attacker",audience,operation,effect,digest,2,"nonce-origin",issued,expires,now,mac);
+  check(!ok,"T19.5 reject wrong receipt issuer/origin");
+  ok=verifyAndConsumeReceipt(db,key,issuer,audience,operation,effect,digest,2,
+    issuer,"dispatcher://other",operation,effect,digest,2,"nonce-audience",issued,expires,now,mac);
+  check(!ok,"T19.6 reject wrong receipt audience");
+  ok=verifyAndConsumeReceipt(db,key,issuer,audience,operation,effect,digest,2,
+    issuer,audience,operation,effect,"sha256:request-B",2,"nonce-digest",issued,expires,now,mac);
+  check(!ok,"T19.7 reject request digest mismatch");
+  ok=verifyAndConsumeReceipt(db,key,issuer,audience,operation,effect,digest,2,
+    issuer,audience,operation,effect,digest,1,"nonce-generation",issued,expires,now,mac);
+  check(!ok,"T19.8 reject stale or mismatched generation");
+  ok=verifyAndConsumeReceipt(db,key,issuer,audience,operation,effect,digest,2,
+    issuer,audience,operation,effect,digest,2,"nonce-expired",issued,expires,1200,mac);
+  check(!ok,"T19.9 reject expired receipt");
+  memcpy(badMac,mac,sizeof(badMac));badMac[0]=badMac[0]=='0'?'1':'0';
+  ok=verifyAndConsumeReceipt(db,key,issuer,audience,operation,effect,digest,2,
+    issuer,audience,operation,effect,digest,2,"nonce-tampered",issued,expires,now,badMac);
+  check(!ok,"T19.10 reject tampered HMAC");
+  ok=verifyAndConsumeReceipt(db,"DIFFERENT-TEST-KEY",issuer,audience,operation,effect,digest,2,
+    issuer,audience,operation,effect,digest,2,"nonce-wrong-key",issued,expires,now,mac);
+  check(!ok,"T19.11 reject receipt signed by unknown key");
+  count=-1;
+  check(scalarInt(db,"SELECT count(*) FROM receipt_seen",&count)==SQLITE_OK&&count==1,
+    "T19.12 only the single valid nonce is consumed; invalid receipts leave no replay-ledger rows");
+  check(integrityOk(db),"T19.13 receipt ledger integrity_check=ok");
+  sqlite3_close(db);db=0;
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+}
+
 static int childEffectDelivery(const char *sinkPath,int generation,
     const char *effectId,const char *digest,const char *payload,int crashAfterCommit){
   sqlite3 *db=0;
@@ -1691,6 +1818,8 @@ int main(int argc, char **argv){
   testExternalEffectSinkFencing(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-effect-receipt-recovery", dbPath);
   testEffectCommitReceiptRecovery(argv[0], dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-receipt-origin-replay", dbPath);
+  testReceiptOriginBindingAndReplay(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiprocess", dbPath);
   testWalMultiProcess(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiwriter", dbPath);
