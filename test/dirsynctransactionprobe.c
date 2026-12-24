@@ -407,6 +407,60 @@ static int verifyReceiptV2(sqlite3 *db,const char *expectedIssuer,const char *ex
       nonce,keyId,operation,mac);
   return execSql(db,sql)==SQLITE_OK;
 }
+static void testReceiptCrashAtomicRollback(const char *exe,const char *dbPath){
+  sqlite3 *db=0;
+  char zWal[MAX_PATH],zShm[MAX_PATH],readyName[160],goName[160];
+  HANDLE ready=0,go=0;
+  PROCESS_INFORMATION pi;
+  DWORD wait=WAIT_FAILED,exitCode=99;
+  int rc,count=-1,started;
+  snprintf(zWal,sizeof(zWal),"%s-wal",dbPath);snprintf(zShm,sizeof(zShm),"%s-shm",dbPath);
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+  rc=openDb(dbPath,&db);
+  check(rc==SQLITE_OK,"T22.0 open receipt crash-atomicity fixture");
+  if(rc!=SQLITE_OK)return;
+  rc=execSql(db,
+    "CREATE TABLE receipt_keys(key_id TEXT PRIMARY KEY,algorithm TEXT NOT NULL,secret TEXT NOT NULL,state TEXT NOT NULL);"
+    "CREATE TABLE receipt_seen_v2(nonce TEXT PRIMARY KEY,key_id TEXT NOT NULL,operation_id TEXT NOT NULL,receipt_mac TEXT NOT NULL);"
+    "CREATE TABLE dispatch_task(operation_id TEXT PRIMARY KEY,state TEXT NOT NULL);"
+    "INSERT INTO receipt_keys VALUES('key-B','HMAC-SHA256','FIXTURE-KEY-B-DO-NOT-USE','ACTIVE');"
+    "INSERT INTO dispatch_task VALUES('op-t21-race','PENDING');");
+  check(rc==SQLITE_OK,"T22.1 initialize valid key, replay ledger and pending operation");
+  sqlite3_close(db);db=0;
+  snprintf(readyName,sizeof(readyName),"Local\\RANACE_T22_READY_%lu",GetCurrentProcessId());
+  snprintf(goName,sizeof(goName),"Local\\RANACE_T22_GO_%lu",GetCurrentProcessId());
+  ready=CreateEventA(0,TRUE,FALSE,readyName);go=CreateEventA(0,TRUE,FALSE,goName);
+  check(ready!=0&&go!=0,"T22.2 create process termination barrier");
+  started=(ready&&go)?startAtomicReceiptWorker(exe,dbPath,readyName,goName,
+      "nonce-t22-crash-before-state",1,&pi):0;
+  check(started==1,"T22.3 launch worker configured to terminate after nonce insert before task update");
+  if(started){
+    wait=WaitForSingleObject(ready,10000);
+    check(wait==WAIT_OBJECT_0,"T22.4 crash-window worker signals ready");
+    if(wait==WAIT_OBJECT_0)SetEvent(go);
+    WaitForSingleObject(pi.hProcess,INFINITE);
+    GetExitCodeProcess(pi.hProcess,&exitCode);
+    CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
+  }else{
+    check(0,"T22.4 crash-window worker readiness");
+  }
+  check(exitCode==88,"T22.5 worker terminates after nonce insert but before transaction COMMIT and task update");
+  rc=openDb(dbPath,&db);
+  check(rc==SQLITE_OK,"T22.6 reopen after process termination inside receipt transaction");
+  if(rc==SQLITE_OK){
+    count=-1;
+    check(scalarInt(db,"SELECT count(*) FROM receipt_seen_v2 WHERE nonce='nonce-t22-crash-before-state'",&count)==SQLITE_OK&&count==0,
+      "T22.7 uncommitted nonce consumption is rolled back after process termination");
+    count=-1;
+    check(scalarInt(db,"SELECT count(*) FROM dispatch_task WHERE operation_id='op-t21-race' AND state='PENDING'",&count)==SQLITE_OK&&count==1,
+      "T22.8 Dispatcher operation remains PENDING after crash before atomic commit");
+    check(integrityOk(db),"T22.9 receipt and Dispatcher database integrity_check=ok");
+    sqlite3_close(db);db=0;
+  }
+  if(ready)CloseHandle(ready);if(go)CloseHandle(go);
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+}
+
 static void testAtomicReceiptConsumption(const char *exe,const char *dbPath){
   sqlite3 *db=0;
   char zWal[MAX_PATH],zShm[MAX_PATH],readyName[2][160],goName[160];
@@ -2068,6 +2122,8 @@ int main(int argc, char **argv){
   testReceiptOriginBindingAndReplay(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-receipt-key-rotation-csprng", dbPath);
   testReceiptKeyRotationAndCsprng(dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-receipt-crash-atomic-rollback", dbPath);
+  testReceiptCrashAtomicRollback(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-atomic-receipt-consumption", dbPath);
   testAtomicReceiptConsumption(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiprocess", dbPath);
