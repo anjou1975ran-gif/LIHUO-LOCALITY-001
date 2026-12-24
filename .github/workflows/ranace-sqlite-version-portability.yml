@@ -76,10 +76,16 @@ jobs:
           hm = re.search(r"static int winSyncDirectory\(const char \*zPath\)\{.*?\n\}", patch, re.S)
           if not hm: raise SystemExit("reviewed winSyncDirectory helper not found")
           helper = "static LPWSTR winConvertFromUtf8Filename(const char *zFilename);\n" + hm.group(0) + "\n\n"
+          if "static int winSyncDirectory(" in s:
+              s, n = re.subn(r"static int winSyncDirectory\(const char \*zPath\)\{.*?\n\}", lambda m: hm.group(0), s, count=1, flags=re.S)
+              if n != 1: raise SystemExit("existing directory helper replacement failed")
+              if "static LPWSTR winConvertFromUtf8Filename(const char *zFilename);" not in s:
+                  s = s.replace(hm.group(0), helper, 1)
+          else:
+              sync_marker = "static int winSync(sqlite3_file *id, int flags){"
+              if sync_marker not in s: raise SystemExit("winSync definition missing")
+              s = s.replace(sync_marker, helper + sync_marker, 1)
           sync_marker = "static int winSync(sqlite3_file *id, int flags){"
-          if sync_marker not in s: raise SystemExit("winSync definition missing")
-          if "static int winSyncDirectory(" in s: raise SystemExit("directory helper already exists")
-          s = s.replace(sync_marker, helper + sync_marker, 1)
           # Flush parent directory only after the file flush succeeded; retain
           # pending flag on failure and clear only after successful directory flush.
           sync_start = s.index(sync_marker)
