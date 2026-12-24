@@ -126,8 +126,7 @@ jobs:
           $exe = Join-Path $probeDir "dirsyncprobe.exe"
           $out = Join-Path $probeDir "vfs-probe.stdout.log"
           $err = Join-Path $probeDir "vfs-probe.stderr.log"
-          $cmdArgs = '/c cd /d "' + $env:USERPROFILE + '" && "' + $exe + '"'
-          $p = Start-Process -FilePath $env:ComSpec -ArgumentList $cmdArgs -Credential $cred -WorkingDirectory $probeDir -Wait -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+          $p = Start-Process -FilePath $exe -Credential $cred -WorkingDirectory $probeDir -Wait -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
           Get-Content $out | Tee-Object -FilePath ..\thirdparty-probe-nonadmin.log
           if (Test-Path $err) { Get-Content $err | Add-Content ..\thirdparty-probe-nonadmin.log }
           if ($p.ExitCode -ne 0) { exit $p.ExitCode }
