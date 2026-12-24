@@ -143,7 +143,7 @@ static int prepareDb(const char *path, int baseline){
   }
   return rc;
 }
-static int childCrashBeforeJournalSync(const char *path){
+static int childCrashBeforeJournalSync(const char *path, int failFlush){
   sqlite3 *db = 0;
   int rc;
   if( !setupVfs() ) ExitProcess(70);
@@ -152,7 +152,8 @@ static int childCrashBeforeJournalSync(const char *path){
   if( execSql(db, "BEGIN IMMEDIATE; INSERT INTO t VALUES(2);")!=SQLITE_OK )
     ExitProcess(72);
   resetProbe();
-  gFailNextDirOpen = 1;
+  if( failFlush ) gFailNextDirFlush = 1;
+  else gFailNextDirOpen = 1;
   rc = execSql(db, "COMMIT;");
   printf("CHILD_COMMIT_RC=%d; EXTENDED=%d; DIR_OPEN=%d; DIR_FLUSH=%d\n",
       rc, sqlite3_extended_errcode(db), gNDirOpen, gNDirFlush);
@@ -160,7 +161,7 @@ static int childCrashBeforeJournalSync(const char *path){
   ExitProcess(rc==SQLITE_IOERR_DIR_FSYNC ? 77 : 78);
   return 79;
 }
-static int launchCrashChild(const char *exe, const char *dbPath){
+static int launchCrashChild(const char *exe, const char *dbPath, int failFlush){
   char cmd[2048];
   STARTUPINFOA si;
   PROCESS_INFORMATION pi;
@@ -168,8 +169,8 @@ static int launchCrashChild(const char *exe, const char *dbPath){
   memset(&si, 0, sizeof(si));
   memset(&pi, 0, sizeof(pi));
   si.cb = sizeof(si);
-  if( snprintf(cmd, sizeof(cmd), "\"%s\" --crash-before-sync \"%s\"",
-      exe, dbPath)>=(int)sizeof(cmd) ) return -1;
+  if( snprintf(cmd, sizeof(cmd), "\"%s\" %s \"%s\"",
+      exe, failFlush ? "--crash-before-flush" : "--crash-before-sync", dbPath)>=(int)sizeof(cmd) ) return -1;
   if( !CreateProcessA(exe, cmd, 0, 0, TRUE, 0, 0, 0, &si, &pi) ) return -2;
   WaitForSingleObject(pi.hProcess, INFINITE);
   GetExitCodeProcess(pi.hProcess, &exitCode);
@@ -177,54 +178,56 @@ static int launchCrashChild(const char *exe, const char *dbPath){
   CloseHandle(pi.hProcess);
   return (int)exitCode;
 }
-static int testCrashRecovery(const char *exe, const char *dbPath){
+static int testCrashRecovery(const char *exe, const char *dbPath, int failFlush){
   sqlite3 *db = 0;
   int childRc, count = -1, rc;
   DeleteFileA(dbPath);
   DeleteFileA("txn-crash.db-journal");
   check(prepareDb(dbPath, 0)==SQLITE_OK, "T1.0 create baseline database");
-  childRc = launchCrashChild(exe, dbPath);
-  check(childRc==77, "T1.1 child COMMIT receives SQLITE_IOERR_DIR_FSYNC then exits without SQLite close");
+  childRc = launchCrashChild(exe, dbPath, failFlush);
+  check(childRc==77, failFlush ? "T1F.1 child COMMIT receives directory-flush SQLITE_IOERR_DIR_FSYNC then exits without SQLite close" : "T1O.1 child COMMIT receives directory-open SQLITE_IOERR_DIR_FSYNC then exits without SQLite close");
   rc = openDb(dbPath, &db);
-  check(rc==SQLITE_OK, "T1.2 reopen database after process termination");
+  check(rc==SQLITE_OK, failFlush ? "T1F.2 reopen database after process termination" : "T1O.2 reopen database after process termination");
   if( rc==SQLITE_OK ){
-    check(integrityOk(db), "T1.3 hot-journal recovery leaves integrity_check=ok");
+    check(integrityOk(db), failFlush ? "T1F.3 hot-journal recovery leaves integrity_check=ok" : "T1O.3 hot-journal recovery leaves integrity_check=ok");
     check(scalarInt(db, "SELECT count(*) FROM t", &count)==SQLITE_OK && count==0,
-      "T1.4 transaction whose journal parent sync failed is absent after recovery");
+      failFlush ? "T1F.4 transaction whose journal FlushFileBuffers failed is absent after recovery" : "T1O.4 transaction whose journal parent open failed is absent after recovery");
     sqlite3_close(db);
   }
   DeleteFileA(dbPath);
   return childRc;
 }
-static void testDeleteSyncFailure(const char *dbPath, int failFlush){
+static void testPagerCommitUsesCreationSync(const char *dbPath, int armOpenFailure){
   sqlite3 *db = 0;
   int rc, count = -1, openCount, flushCount;
   DeleteFileA(dbPath);
   check(prepareDb(dbPath, 1)==SQLITE_OK, "T2.0 prepare database with baseline row");
   rc = openDb(dbPath, &db);
-  check(rc==SQLITE_OK, "T2.1 open database for commit/delete fault test");
+  check(rc==SQLITE_OK, "T2.1 open database for pager commit test");
   if( rc!=SQLITE_OK ) return;
   rc = execSql(db, "BEGIN IMMEDIATE; INSERT INTO t VALUES(2);");
   check(rc==SQLITE_OK, "T2.2 begin transaction and insert second row");
   resetProbe();
-  if( failFlush ) gArmFlushFailureAfterFlush = 1;
-  else gArmOpenFailureAfterFlush = 1;
+  if( armOpenFailure ) gArmOpenFailureAfterFlush = 1;
+  else gArmFlushFailureAfterFlush = 1;
   rc = execSql(db, "COMMIT;");
   openCount = gNDirOpen;
   flushCount = gNDirFlush;
-  check(rc==SQLITE_IOERR_DIR_FSYNC,
-      failFlush ? "T2.3 journal-delete parent FlushFileBuffers failure reaches COMMIT"
-                : "T2.3 journal-delete parent directory-open failure reaches COMMIT");
-  check(openCount==2 && (failFlush ? flushCount==2 : flushCount==1),
-      "T2.4 fault was injected after successful journal parent sync, on xDelete");
+  check(rc==SQLITE_OK,
+      armOpenFailure ? "T2.3 pager COMMIT succeeds after journal creation directory sync" : "T2.3 pager COMMIT succeeds after journal creation directory flush");
+  check(openCount==1 && flushCount==1,
+      "T2.4 pager performs one parent-directory sync for journal creation and no second sync for journal deletion");
+  /* The injected second-sync failure must remain unused: SQLite's pager
+  ** passes syncDir=0 when deleting the already-synced rollback journal. */
+  resetProbe();
   sqlite3_close(db);
   db = 0;
   rc = openDb(dbPath, &db);
-  check(rc==SQLITE_OK, "T2.5 reopen database after xDelete directory-sync failure");
+  check(rc==SQLITE_OK, "T2.5 reopen database after pager commit");
   if( rc==SQLITE_OK ){
-    check(integrityOk(db), "T2.6 database integrity remains valid after xDelete sync error");
+    check(integrityOk(db), "T2.6 database integrity remains valid after commit");
     check(scalarInt(db, "SELECT count(*) FROM t", &count)==SQLITE_OK && count==2,
-      "T2.7 committed data remains present after journal deletion and directory-sync error");
+      "T2.7 committed row remains present after reopen");
     sqlite3_close(db);
   }
   DeleteFileA(dbPath);
@@ -232,8 +235,8 @@ static void testDeleteSyncFailure(const char *dbPath, int failFlush){
 int main(int argc, char **argv){
   char temp[MAX_PATH], dbPath[MAX_PATH];
   DWORD n;
-  if( argc==3 && strcmp(argv[1], "--crash-before-sync")==0 ){
-    return childCrashBeforeJournalSync(argv[2]);
+  if( argc==3 && (strcmp(argv[1], "--crash-before-sync")==0 || strcmp(argv[1], "--crash-before-flush")==0) ){
+    return childCrashBeforeJournalSync(argv[2], strcmp(argv[1], "--crash-before-flush")==0);
   }
   if( !setupVfs() ){
     printf("FAIL initialize win32 VFS syscall hooks\n");
@@ -245,9 +248,11 @@ int main(int argc, char **argv){
     return 2;
   }
   snprintf(dbPath, sizeof(dbPath), "%s\\ranace-txn-%lu.db", temp, GetCurrentProcessId());
-  testCrashRecovery(argv[0], dbPath);
-  testDeleteSyncFailure(dbPath, 0);
-  testDeleteSyncFailure(dbPath, 1);
+  testCrashRecovery(argv[0], dbPath, 0);
+  snprintf(dbPath, sizeof(dbPath), "%s-flush", dbPath);
+  testCrashRecovery(argv[0], dbPath, 1);
+  testPagerCommitUsesCreationSync(dbPath, 1);
+  testPagerCommitUsesCreationSync(dbPath, 0);
   printf("%s: %d transaction check(s) failed\n",
       gFailures ? "FAILED" : "PASSED", gFailures);
   fflush(stdout);
