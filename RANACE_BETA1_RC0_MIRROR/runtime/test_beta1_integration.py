@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ranace_runtime import TaskEnvelope, build_fixture_runtime, fixture_request, REGISTRY, digest as runtime_digest
 from beta1_contracts import (
     create_checkpoint, create_receipt, consume_receipt, create_work_index_entry,
-    resolve_work_index_entry, classify_copy, decide_recovery, ContractError,
+    resolve_work_index_entry, classify_copy, classify_operational_copy, decide_recovery, ContractError,
 )
 
 class Beta1Alpha12Integration(unittest.TestCase):
@@ -104,6 +104,37 @@ class Beta1Alpha12Integration(unittest.TestCase):
         result = self.rt.run_next_step(task_id)
         self.assertEqual(result["state"], "STOPPED")
         self.assertFalse((self.root/"workspace"/(task_id+".txt")).exists())
+
+
+    def test_eq26_same_operational_answer_is_copy_without_causal_chain(self):
+        # EQ-26 R0/R1: only advisory task.next prose differs. Operational
+        # state (schema/owner/host/constraints/sources/task id/state/effect)
+        # is identical. COPY does not require a causal parent/event chain.
+        save_payload = {
+            "schema": 1, "owner": "NODE-512", "host": "EPHEMERAL",
+            "constraints": ["NO-WORK", "TEST_FIXTURE_ONLY", "NO_LIVE_HOST", "NO_NEW_COST"],
+            "sources": ["#189", "#202", "#212"],
+            "tasks": [
+                {"id":"PAR-A1-001","state":"OPEN","effect":"NONE","next":"Collect independent reviews"},
+                {"id":"ALPHA11-GATE-A","state":"ACTIVE","effect":"NONE","next":"Read pinned checkpoint and verify before continuing"},
+                {"id":"BASE-ROLLOUT","state":"HOLD","effect":"NONE","next":"Gate B acceptance and new order"},
+            ],
+        }
+        index_payload = copy.deepcopy(save_payload)
+        index_payload["tasks"][1]["next"] = "Freeze source and logs; verify clean replay; then new ordinary conversation"
+        save_cp = create_checkpoint(checkpoint_id="eq26-save", owner_id="NODE-512",
+            namespace="LH-N-140/EQ26", schema_version="1", captured_at="r0",
+            payload=save_payload)
+        index_cp = create_checkpoint(checkpoint_id="eq26-index", owner_id="NODE-512",
+            namespace="LH-N-140/EQ26", schema_version="1", captured_at="r0",
+            payload=index_payload)
+        result = classify_operational_copy(save_cp, index_cp)
+        self.assertEqual(result["relation"], "COPY_OPERATIONAL")
+        self.assertEqual(result["standing"], "SAME_OPERATIONAL_WORK_ANSWER")
+        self.assertFalse(result["full_checkpoint_hashes_equal"])
+        self.assertFalse(result["causal_succession"])
+        self.assertFalse(result["fork_proven"])
+        self.assertEqual(result["metadata_differences"], ["NON_OPERATIONAL_OR_ADVISORY_METADATA_DIFFERS"])
 
 if __name__ == "__main__":
     unittest.main()
