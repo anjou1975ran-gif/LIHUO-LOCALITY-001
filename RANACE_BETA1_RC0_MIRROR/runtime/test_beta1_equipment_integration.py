@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT.parent))
 sys.path.insert(0, str(ROOT.parent / "equipment_fixture"))
 
 from ranace_runtime import TaskEnvelope, build_fixture_runtime
