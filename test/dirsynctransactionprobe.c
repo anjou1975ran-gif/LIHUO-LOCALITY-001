@@ -233,7 +233,7 @@ static void testPagerCommitUsesCreationSync(const char *dbPath, int armOpenFailu
   DeleteFileA(dbPath);
 }
 int main(int argc, char **argv){
-  char temp[MAX_PATH], dbPath[MAX_PATH];
+  char temp[MAX_PATH], dbPath[MAX_PATH], dbPathFlush[MAX_PATH];
   DWORD n;
   if( argc==3 && (strcmp(argv[1], "--crash-before-sync")==0 || strcmp(argv[1], "--crash-before-flush")==0) ){
     return childCrashBeforeJournalSync(argv[2], strcmp(argv[1], "--crash-before-flush")==0);
@@ -244,13 +244,13 @@ int main(int argc, char **argv){
   }
   n = GetCurrentDirectoryA(sizeof(temp), temp);
   if( n==0 || n>=sizeof(temp) ){
-    printf("FAIL GetTempPathA\n");
+    printf("FAIL GetCurrentDirectoryA\n");
     return 2;
   }
   snprintf(dbPath, sizeof(dbPath), "%s\\ranace-txn-%lu.db", temp, GetCurrentProcessId());
   testCrashRecovery(argv[0], dbPath, 0);
-  snprintf(dbPath, sizeof(dbPath), "%s-flush", dbPath);
-  testCrashRecovery(argv[0], dbPath, 1);
+  snprintf(dbPathFlush, sizeof(dbPathFlush), "%s-flush", dbPath);
+  testCrashRecovery(argv[0], dbPathFlush, 1);
   testPagerCommitUsesCreationSync(dbPath, 1);
   testPagerCommitUsesCreationSync(dbPath, 0);
   printf("%s: %d transaction check(s) failed\n",
