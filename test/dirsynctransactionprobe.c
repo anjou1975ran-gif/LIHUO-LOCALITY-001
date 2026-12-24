@@ -407,6 +407,90 @@ static int verifyReceiptV2(sqlite3 *db,const char *expectedIssuer,const char *ex
       nonce,keyId,operation,mac);
   return execSql(db,sql)==SQLITE_OK;
 }
+static void testAtomicReceiptConsumption(const char *exe,const char *dbPath){
+  sqlite3 *db=0;
+  char zWal[MAX_PATH],zShm[MAX_PATH],readyName[2][160],goName[160];
+  HANDLE ready[2]={0,0},go=0;
+  PROCESS_INFORMATION pi[2];
+  DWORD waits[2],exits[2];
+  int rc,i,started[2],count=-1,accepted;
+  char canonical[1400],mac[65];
+  const char *key="FIXTURE-KEY-B-DO-NOT-USE";
+  const char *nonce="nonce-t21-crash-atomic-001";
+  snprintf(zWal,sizeof(zWal),"%s-wal",dbPath);snprintf(zShm,sizeof(zShm),"%s-shm",dbPath);
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+  rc=openDb(dbPath,&db);
+  check(rc==SQLITE_OK,"T21.0 open atomic receipt consumption fixture");
+  if(rc!=SQLITE_OK)return;
+  rc=execSql(db,
+    "CREATE TABLE receipt_keys(key_id TEXT PRIMARY KEY,algorithm TEXT NOT NULL,secret TEXT NOT NULL,state TEXT NOT NULL);"
+    "CREATE TABLE receipt_seen_v2(nonce TEXT PRIMARY KEY,key_id TEXT NOT NULL,operation_id TEXT NOT NULL,receipt_mac TEXT NOT NULL);"
+    "CREATE TABLE dispatch_task(operation_id TEXT PRIMARY KEY,state TEXT NOT NULL);"
+    "INSERT INTO receipt_keys VALUES('key-B','HMAC-SHA256','FIXTURE-KEY-B-DO-NOT-USE','ACTIVE');"
+    "INSERT INTO dispatch_task VALUES('op-t21-race','PENDING');");
+  check(rc==SQLITE_OK,"T21.1 initialize key registry, replay ledger and PENDING Dispatcher operation");
+  sqlite3_close(db);db=0;
+  snprintf(goName,sizeof(goName),"Local\\RANACE_T21_GO_%lu",GetCurrentProcessId());
+  go=CreateEventA(0,TRUE,FALSE,goName);
+  check(go!=0,"T21.2 create same-nonce race release barrier");
+  for(i=0;i<2;i++){
+    snprintf(readyName[i],sizeof(readyName[i]),"Local\\RANACE_T21_READY_%lu_%d",GetCurrentProcessId(),i);
+    ready[i]=CreateEventA(0,TRUE,FALSE,readyName[i]);
+    started[i]=(go && ready[i])?startAtomicReceiptWorker(exe,dbPath,readyName[i],goName,
+        "nonce-t21-race-shared-001",0,&pi[i]):0;
+    check(ready[i]!=0 && started[i]==1,"T21.3 launch independent receipt-verifier process");
+  }
+  for(i=0;i<2;i++){
+    waits[i]=started[i]?WaitForSingleObject(ready[i],10000):WAIT_FAILED;
+    check(waits[i]==WAIT_OBJECT_0,"T21.4 both receipt workers ready before simultaneous release");
+  }
+  if(go)SetEvent(go);
+  for(i=0;i<2;i++){
+    exits[i]=99;
+    if(started[i]){
+      WaitForSingleObject(pi[i].hProcess,INFINITE);
+      GetExitCodeProcess(pi[i].hProcess,&exits[i]);
+      CloseHandle(pi[i].hThread);CloseHandle(pi[i].hProcess);
+    }
+    check(exits[i]==0||exits[i]==10,"T21.5 receipt worker returns accepted or duplicate-replay rejection");
+  }
+  check((exits[0]==0&&exits[1]==10)||(exits[0]==10&&exits[1]==0),
+      "T21.6 concurrent same-nonce receipts produce exactly one winner");
+  rc=openDb(dbPath,&db);
+  check(rc==SQLITE_OK,"T21.7 reopen after concurrent nonce race");
+  if(rc==SQLITE_OK){
+    count=-1;
+    check(scalarInt(db,"SELECT count(*) FROM receipt_seen_v2 WHERE nonce='nonce-t21-race-shared-001'",&count)==SQLITE_OK&&count==1,
+      "T21.8 replay ledger contains exactly one consumed nonce");
+    count=-1;
+    check(scalarInt(db,"SELECT count(*) FROM dispatch_task WHERE operation_id='op-t21-race' AND state='DONE'",&count)==SQLITE_OK&&count==1,
+      "T21.9 accepted receipt and Dispatcher DONE transition commit atomically");
+    rc=execSql(db,"INSERT INTO dispatch_task VALUES('op-t21-crash','PENDING');");
+    check(rc==SQLITE_OK,"T21.10 create second pending operation for crash rollback");
+    receiptCanonicalV2(canonical,sizeof(canonical),"R1","HMAC-SHA256","key-B",
+      "sink://lihuo-test-sink","dispatcher://rana-beta1","op-t21-race","effect-t21-race",
+      "sha256:request-T21",4,nonce,3000,3100);
+    check(hmacSha256Hex(key,canonical,mac),"T21.11 prepare valid receipt for transaction crash test");
+    rc=execSql(db,"DROP TABLE receipt_seen_v2;");
+    check(rc==SQLITE_OK,"T21.12 simulate unavailable replay ledger");
+    rc=execSql(db,"BEGIN IMMEDIATE;");
+    accepted=verifyReceiptV2(db,"sink://lihuo-test-sink","dispatcher://rana-beta1",
+      "op-t21-race","effect-t21-race","sha256:request-T21",4,
+      "R1","HMAC-SHA256","key-B","sink://lihuo-test-sink","dispatcher://rana-beta1",
+      "op-t21-race","effect-t21-race","sha256:request-T21",4,"nonce-ledger-unavailable",3000,3100,3050,mac);
+    check(!accepted,"T21.13 replay-ledger unavailable causes receipt verification to fail closed");
+    execSql(db,"ROLLBACK;");
+    count=-1;
+    check(scalarInt(db,"SELECT count(*) FROM dispatch_task WHERE operation_id='op-t21-crash' AND state='PENDING'",&count)==SQLITE_OK&&count==1,
+      "T21.14 ledger failure leaves operation PENDING and never marks DONE");
+    check(integrityOk(db),"T21.15 Dispatcher and key registry integrity_check=ok");
+    sqlite3_close(db);db=0;
+  }
+  if(go)CloseHandle(go);
+  for(i=0;i<2;i++)if(ready[i])CloseHandle(ready[i]);
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+}
+
 static void testReceiptKeyRotationAndCsprng(const char *dbPath){
   sqlite3 *db=0;
   char nonceA[33],nonceB[33],canonical[1400],macA[65],macB[65],zWal[MAX_PATH],zShm[MAX_PATH];
@@ -558,6 +642,44 @@ static void testReceiptOriginBindingAndReplay(const char *dbPath){
   check(integrityOk(db),"T19.13 receipt ledger integrity_check=ok");
   sqlite3_close(db);db=0;
   DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+}
+
+static int childAtomicReceipt(const char *dbPath,const char *readyName,
+    const char *goName,const char *nonce,int crashBeforeCommit){
+  sqlite3 *db=0;
+  HANDLE ready=OpenEventA(EVENT_MODIFY_STATE,FALSE,readyName);
+  HANDLE go=OpenEventA(SYNCHRONIZE,FALSE,goName);
+  int rc,accepted;
+  const char *key="FIXTURE-KEY-B-DO-NOT-USE";
+  char canonical[1400],mac[65];
+  if(!ready || !go) ExitProcess(141);
+  if(!setupVfs()) ExitProcess(142);
+  rc=openDb(dbPath,&db);
+  if(rc!=SQLITE_OK) ExitProcess(143);
+  sqlite3_busy_timeout(db,10000);
+  receiptCanonicalV2(canonical,sizeof(canonical),"R1","HMAC-SHA256","key-B",
+      "sink://lihuo-test-sink","dispatcher://rana-beta1","op-t21-race","effect-t21-race",
+      "sha256:request-T21",4,nonce,3000,3100);
+  if(!hmacSha256Hex(key,canonical,mac)) ExitProcess(144);
+  SetEvent(ready);
+  if(WaitForSingleObject(go,10000)!=WAIT_OBJECT_0) ExitProcess(145);
+  rc=execSql(db,"BEGIN IMMEDIATE;");
+  if(rc!=SQLITE_OK) ExitProcess(146);
+  accepted=verifyReceiptV2(db,"sink://lihuo-test-sink","dispatcher://rana-beta1",
+      "op-t21-race","effect-t21-race","sha256:request-T21",4,
+      "R1","HMAC-SHA256","key-B","sink://lihuo-test-sink","dispatcher://rana-beta1",
+      "op-t21-race","effect-t21-race","sha256:request-T21",4,nonce,3000,3100,3050,mac);
+  if(!accepted){execSql(db,"ROLLBACK;");sqlite3_close(db);ExitProcess(10);}
+  if(crashBeforeCommit){
+    fflush(stdout);
+    ExitProcess(88);
+  }
+  rc=execSql(db,"UPDATE dispatch_task SET state='DONE' WHERE operation_id='op-t21-race' AND state='PENDING';");
+  if(rc==SQLITE_OK) rc=execSql(db,"COMMIT;");
+  else execSql(db,"ROLLBACK;");
+  sqlite3_close(db);
+  ExitProcess(rc==SQLITE_OK ? 0 : 147);
+  return 148;
 }
 
 static int childEffectDelivery(const char *sinkPath,int generation,
@@ -747,6 +869,18 @@ static int startDispatcherClaim(const char *exe, const char *dbPath,
       exe, dbPath, readyName, goName, owner)>=(int)sizeof(cmd) ) return 0;
   return CreateProcessA(exe, cmd, 0, 0, TRUE, 0, 0, 0, &si, pi) ? 1 : 0;
 }
+static int startAtomicReceiptWorker(const char *exe,const char *dbPath,
+    const char *readyName,const char *goName,const char *nonce,int crashBeforeCommit,
+    PROCESS_INFORMATION *pi){
+  char cmd[2400],crash[8];
+  STARTUPINFOA si;
+  memset(&si,0,sizeof(si));memset(pi,0,sizeof(*pi));si.cb=sizeof(si);
+  snprintf(crash,sizeof(crash),"%d",crashBeforeCommit);
+  if(snprintf(cmd,sizeof(cmd),"\"%s\" --receipt-atomic \"%s\" \"%s\" \"%s\" \"%s\" %s",
+      exe,dbPath,readyName,goName,nonce,crash)>=(int)sizeof(cmd))return 0;
+  return CreateProcessA(exe,cmd,0,0,TRUE,0,0,0,&si,pi)?1:0;
+}
+
 static int launchEffectDelivery(const char *exe,const char *sinkPath,
     int generation,const char *effectId,const char *digest,const char *payload,
     int crashAfterCommit){
@@ -1852,6 +1986,9 @@ int main(int argc, char **argv){
   if( argc==3 && (strcmp(argv[1], "--crash-before-sync")==0 || strcmp(argv[1], "--crash-before-flush")==0) ){
     return childCrashBeforeJournalSync(argv[2], strcmp(argv[1], "--crash-before-flush")==0);
   }
+  if( argc==7 && strcmp(argv[1], "--receipt-atomic")==0 ){
+    return childAtomicReceipt(argv[2],argv[3],argv[4],argv[5],atoi(argv[6]));
+  }
   if( argc==8 && strcmp(argv[1], "--effect-delivery")==0 ){
     return childEffectDelivery(argv[2],atoi(argv[3]),argv[4],argv[5],argv[6],atoi(argv[7]));
   }
@@ -1931,6 +2068,8 @@ int main(int argc, char **argv){
   testReceiptOriginBindingAndReplay(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-receipt-key-rotation-csprng", dbPath);
   testReceiptKeyRotationAndCsprng(dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-atomic-receipt-consumption", dbPath);
+  testAtomicReceiptConsumption(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiprocess", dbPath);
   testWalMultiProcess(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiwriter", dbPath);
