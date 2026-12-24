@@ -174,7 +174,7 @@ jobs:
           $probeRc = $LASTEXITCODE
           Pop-Location
           if ($probeRc -ne 0) { exit $probeRc }
-          Copy-Item ../test/dirsynctransactionprobe.c target-source/test/dirsynctransactionprobe.c
+          Copy-Item test/dirsynctransactionprobe.c target-source/test/dirsynctransactionprobe.c
           Push-Location target-source
           cl /nologo /O2 /I. test/dirsynctransactionprobe.c sqlite3.c /Fe:dirsynctransactionprobe.exe 2>&1 | Tee-Object -FilePath ../target-transaction-probe-build.log
           if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
