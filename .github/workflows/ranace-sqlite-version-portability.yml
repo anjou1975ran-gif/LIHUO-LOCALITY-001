@@ -131,7 +131,6 @@ jobs:
           from pathlib import Path
           p = Path("target-source/dirsyncprobe.c")
           s = p.read_text(encoding="utf-8")
-          s = s.replace('"C:dirsync-probe-drive-rel-journal"', '"C:..\\\\Public\\\\dirsync-probe-drive-rel-journal"')
           marker = "  /* Clean up. */"
           extra = r"""
             /* S9: DeleteFile succeeds but parent-directory open fails. */
