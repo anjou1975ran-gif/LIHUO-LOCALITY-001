@@ -553,7 +553,7 @@ static void testOutboxInboxIdempotency(const char *senderPath){
   rc = execSql(sender,
       "CREATE TABLE operation_log(operation_id TEXT PRIMARY KEY, request_digest TEXT NOT NULL, outcome TEXT NOT NULL);"
       "CREATE TABLE outbox(message_id TEXT PRIMARY KEY, request_digest TEXT NOT NULL, payload TEXT NOT NULL, delivery_state TEXT NOT NULL);"
-      "CREATE TABLE ack_receipt(message_id TEXT PRIMARY KEY, request_digest TEXT NOT NULL, ack_status TEXT NOT NULL);"
+      "CREATE TABLE ack_receipt(message_id TEXT NOT NULL, request_digest TEXT NOT NULL, ack_status TEXT NOT NULL, PRIMARY KEY(message_id,request_digest));"
       "INSERT INTO operation_log VALUES('op-outbox-1','sha256:outbox-A','PENDING');"
       "INSERT INTO outbox VALUES('msg-outbox-1','sha256:outbox-A','remote-effect-A','PENDING');");
   check(rc==SQLITE_OK, "T12.1 sender operation and outbox message are persisted together");
@@ -626,18 +626,34 @@ static void testOutboxInboxIdempotency(const char *senderPath){
     rc = SQLITE_ABORT;
   }
   check(rc==SQLITE_OK, "T12.14 sender durably records only the validated receiver acknowledgement");
+  /* A stale/wrong-digest ACK must not release the outbox item. */
+  rc = execSql(sender,
+      "INSERT OR IGNORE INTO ack_receipt VALUES('msg-outbox-1','sha256:outbox-STALE','ACCEPTED');"
+      "UPDATE outbox SET delivery_state='DELIVERED' "
+      "WHERE message_id='msg-outbox-1' AND request_digest='sha256:outbox-A' "
+      "AND EXISTS(SELECT 1 FROM ack_receipt WHERE message_id='msg-outbox-1' AND request_digest='sha256:outbox-A' AND ack_status='ACCEPTED');");
+  check(rc==SQLITE_OK, "T12.15 stale ACK probe executes without database error");
+  count = -1;
+  check(scalarInt(sender, "SELECT count(*) FROM outbox WHERE message_id='msg-outbox-1' AND delivery_state='PENDING'", &count)==SQLITE_OK && count==1,
+      "T12.16 stale or wrong-digest ACK cannot release the pending outbox item");
+  rc = execSql(sender,
+      "INSERT OR IGNORE INTO ack_receipt VALUES('msg-outbox-1','sha256:outbox-A','ACCEPTED');");
+  check(rc==SQLITE_OK, "T12.17 exact ACK receipt is persisted");
+  sqlite3_close(sender); sender = 0;
+  rc = openDb(senderPath, &sender);
+  check(rc==SQLITE_OK, "T12.18 sender reopens after ACK receipt persistence before outbox state update");
   rc = execSql(sender,
       "UPDATE outbox SET delivery_state='DELIVERED' "
       "WHERE message_id='msg-outbox-1' AND request_digest='sha256:outbox-A' "
       "AND EXISTS(SELECT 1 FROM operation_log WHERE operation_id='op-outbox-1' AND request_digest='sha256:outbox-A') "
       "AND EXISTS(SELECT 1 FROM ack_receipt WHERE message_id='msg-outbox-1' AND request_digest='sha256:outbox-A' AND ack_status='ACCEPTED');");
-  check(rc==SQLITE_OK, "T12.15 sender marks delivery only when operation and exact durable ACK receipt match");
+  check(rc==SQLITE_OK, "T12.19 sender marks delivery only when operation and exact durable ACK receipt match");
   count = -1;
   check(scalarInt(sender,
       "SELECT count(*) FROM outbox WHERE message_id='msg-outbox-1' AND delivery_state='DELIVERED'",
       &count)==SQLITE_OK && count==1,
-      "T12.16 sender outbox records delivered state exactly once");
-  check(integrityOk(sender) && integrityOk(receiver), "T12.17 sender and receiver databases both pass integrity_check");
+      "T12.20 sender outbox records delivered state exactly once");
+  check(integrityOk(sender) && integrityOk(receiver), "T12.21 sender and receiver databases both pass integrity_check");
 cleanup:
   if( sender ) sqlite3_close(sender);
   if( receiver ) sqlite3_close(receiver);
