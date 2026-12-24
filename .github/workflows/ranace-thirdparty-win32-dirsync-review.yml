@@ -1,0 +1,58 @@
+name: RANACE Third-Party Win32 Directory Sync Probe
+
+on:
+  push:
+    branches:
+      - rana/win-dirflush-probe-20261224
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-run-pinned-third-party-probe:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout 001 evidence harness
+        uses: actions/checkout@v4
+      - name: Checkout exact third-party SQLite patch commit
+        uses: actions/checkout@v4
+        with:
+          repository: takomitkm/sqlite
+          ref: f6d1c1f788522c4c524da349ebbbce19e1c82e47
+          path: sqlite-source
+      - name: Configure MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Record exact source identity
+        shell: pwsh
+        run: |
+          git -C sqlite-source rev-parse HEAD | Tee-Object -FilePath thirdparty-source-commit.txt
+          git -C sqlite-source status --short | Tee-Object -FilePath thirdparty-source-status.txt
+          Get-Content sqlite-source/VERSION | Tee-Object -FilePath sqlite-version.txt
+      - name: Generate SQLite amalgamation from pinned patched source
+        shell: pwsh
+        working-directory: sqlite-source
+        run: |
+          nmake /f Makefile.msc sqlite3.c
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile and run upstream branch standalone VFS probe
+        shell: pwsh
+        working-directory: sqlite-source
+        run: |
+          cl /nologo /O2 /I. test/dirsyncprobe.c sqlite3.c /Fe:dirsyncprobe.exe 2>&1 | Tee-Object -FilePath ../thirdparty-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\dirsyncprobe.exe 2>&1 | Tee-Object -FilePath ../thirdparty-probe.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload exact source, build and probe evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ranace-thirdparty-win32-dirsync-review
+          path: |
+            thirdparty-source-commit.txt
+            thirdparty-source-status.txt
+            sqlite-version.txt
+            thirdparty-build.log
+            thirdparty-probe.log
+          if-no-files-found: warn
+          retention-days: 14
