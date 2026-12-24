@@ -56,6 +56,8 @@ jobs:
             ["RANACE_BETA1_RC0_MIRROR/equipment_fixture/equipment_cycle.py"]="a031c4a05bf7e5550cdb4c3c4e2d7f34fb395e70"
             ["RANACE_BETA1_RC0_MIRROR/equipment_fixture/README.md"]="ede8b14262553761a48c11b69c9ff3281c3c9da1"
             ["RANACE_BETA1_RC0_MIRROR/runtime/test_beta1_equipment_integration.py"]="e0067bf5566c986814c04f87b4f32e86539e7150"
+            ["RANACE_BETA1_RC0_MIRROR/README_BETA1.md"]="4f1f9a5f7b05853db255a2bcd85d33a134590fc0"
+            ["RANACE_BETA1_RC0_MIRROR/build_beta1_rc0.py"]="a84aa74b66de2c439982e3791389d17a555026a0"
           )
           for path in "${!expected[@]}"; do
             actual="$(git rev-parse "HEAD:$path")"
@@ -87,6 +89,59 @@ jobs:
           set -euo pipefail
           python -m unittest discover -v 2>&1 | tee beta1-runtime-integration-test-output.log
 
+      - name: Build deterministic BETA-1 RC0 fixture package
+        working-directory: RANACE_BETA1_RC0_MIRROR
+        shell: bash
+        run: |
+          set -euo pipefail
+          first="$(python build_beta1_rc0.py | tail -n 1)"
+          first_sha="$(sha256sum "$first" | cut -d' ' -f1)"
+          second="$(python build_beta1_rc0.py | tail -n 1)"
+          second_sha="$(sha256sum "$second" | cut -d' ' -f1)"
+          echo "package=$first"
+          echo "first_sha=$first_sha"
+          echo "second_sha=$second_sha"
+          test "$first_sha" = "$second_sha"
+          echo "DETERMINISTIC_PACKAGE_BUILD=PASS"
+
+      - name: Clean-extract manifest, compile, tests, doctor and demo
+        working-directory: RANACE_BETA1_RC0_MIRROR
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, pathlib, subprocess, sys, tempfile, zipfile
+          from pathlib import Path
+          package = next(Path("dist").glob("RANACE_BETA1_RC0_*_TEST_FIXTURE_ONLY.zip"))
+          with zipfile.ZipFile(package) as z:
+              assert z.testzip() is None
+              manifest = json.loads(z.read("PACKAGE_MANIFEST.json"))
+              with tempfile.TemporaryDirectory() as td:
+                  root = Path(td)
+                  z.extractall(root)
+                  for rel, pin in manifest["files"].items():
+                      data = (root / rel).read_bytes()
+                      assert len(data) == pin["bytes"], rel
+                      assert hashlib.sha256(data).hexdigest() == pin["sha256"], rel
+                  commands = [
+                      ([sys.executable, "-m", "compileall", "-q", "."], "dist/clean-extract-compile.log"),
+                      ([sys.executable, "-m", "unittest", "-v", "test_beta1_contracts.py"], "dist/clean-extract-contract.log"),
+                      ([sys.executable, "-m", "unittest", "discover", "-s", "runtime", "-v"], "dist/clean-extract-runtime.log"),
+                      ([sys.executable, "runtime/ranace_cli.py", "--root", str(root / "doctor-root"), "doctor"], "dist/clean-extract-doctor.json"),
+                      ([sys.executable, "runtime/ranace_cli.py", "--root", str(root / "demo-root"), "demo"], "dist/clean-extract-demo.json"),
+                  ]
+                  for command, log in commands:
+                      result = subprocess.run(command, cwd=root, capture_output=True, text=True)
+                      Path(log).write_text(result.stdout + result.stderr, encoding="utf-8")
+                      if result.returncode:
+                          raise SystemExit(f"COMMAND_FAILED: {command}: {result.stdout[-2000:]} {result.stderr[-2000:]}")
+                  doctor = json.loads(Path("dist/clean-extract-doctor.json").read_text())
+                  assert doctor["ready_for_fixture_tests"] is True
+                  demo = json.loads(Path("dist/clean-extract-demo.json").read_text())
+                  assert "COMPLETE" in json.dumps(demo)
+          print("CLEAN_EXTRACT_MANIFEST_COMPILE_TESTS_DOCTOR_DEMO=PASS")
+          PY
+
       - name: Upload raw execution evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -95,5 +150,8 @@ jobs:
           path: |
             RANACE_BETA1_RC0_MIRROR/beta1-contract-test-output.log
             RANACE_BETA1_RC0_MIRROR/runtime/beta1-runtime-integration-test-output.log
+            RANACE_BETA1_RC0_MIRROR/dist/*.zip
+            RANACE_BETA1_RC0_MIRROR/dist/clean-extract-*.log
+            RANACE_BETA1_RC0_MIRROR/dist/clean-extract-*.json
           if-no-files-found: warn
           retention-days: 90
