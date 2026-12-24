@@ -471,6 +471,76 @@ static void testExtraDeleteSyncFailure(const char *dbPath, int failFlush){
   }
   DeleteFileA(dbPath); DeleteFileA(zJournal);
 }
+enum {
+  OP_NOT_FOUND = 0,
+  OP_APPLIED_MATCH = 1,
+  OP_CONFLICT = 2,
+  OP_INCOMPLETE = 3
+};
+static int classifyOperation(sqlite3 *db, const char *opId,
+    const char *digest, const char *effectPayload){
+  sqlite3_stmt *st = 0;
+  int rc, nOp, nMatchingOp, nEffect, nMatchingEffect, result;
+  const char *sql =
+      "SELECT"
+      " (SELECT count(*) FROM operation_log WHERE operation_id=?1),"
+      " (SELECT count(*) FROM operation_log WHERE operation_id=?1 AND request_digest=?2 AND outcome='APPLIED'),"
+      " (SELECT count(*) FROM effect_log WHERE operation_id=?1),"
+      " (SELECT count(*) FROM effect_log WHERE operation_id=?1 AND effect_payload=?3)";
+  rc = sqlite3_prepare_v2(db, sql, -1, &st, 0);
+  if( rc!=SQLITE_OK ) return OP_INCOMPLETE;
+  sqlite3_bind_text(st, 1, opId, -1, SQLITE_TRANSIENT);
+  sqlite3_bind_text(st, 2, digest, -1, SQLITE_TRANSIENT);
+  sqlite3_bind_text(st, 3, effectPayload, -1, SQLITE_TRANSIENT);
+  rc = sqlite3_step(st);
+  if( rc!=SQLITE_ROW ){
+    sqlite3_finalize(st);
+    return OP_INCOMPLETE;
+  }
+  nOp = sqlite3_column_int(st, 0);
+  nMatchingOp = sqlite3_column_int(st, 1);
+  nEffect = sqlite3_column_int(st, 2);
+  nMatchingEffect = sqlite3_column_int(st, 3);
+  sqlite3_finalize(st);
+  if( nOp==0 && nEffect==0 ) result = OP_NOT_FOUND;
+  else if( nOp>0 && nMatchingOp==0 ) result = OP_CONFLICT;
+  else if( nOp==1 && nMatchingOp==1 && nEffect==1 && nMatchingEffect==1 )
+    result = OP_APPLIED_MATCH;
+  else result = OP_INCOMPLETE;
+  return result;
+}
+static void testReconciliationNegativeStates(const char *dbPath){
+  sqlite3 *db = 0;
+  int rc;
+  DeleteFileA(dbPath);
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T11.0 open database for reconciliation negative-state fixtures");
+  if( rc!=SQLITE_OK ) return;
+  rc = execSql(db,
+      "CREATE TABLE operation_log(operation_id TEXT PRIMARY KEY, request_digest TEXT NOT NULL, outcome TEXT NOT NULL);"
+      "CREATE TABLE effect_log(operation_id TEXT PRIMARY KEY, effect_payload TEXT NOT NULL);"
+      "INSERT INTO operation_log VALUES('op-incomplete','sha256:A','APPLIED');"
+      "INSERT INTO effect_log VALUES('op-orphan','effect-A');"
+      "INSERT INTO operation_log VALUES('op-conflict','sha256:A','APPLIED');"
+      "INSERT INTO operation_log VALUES('op-applied','sha256:A','APPLIED');"
+      "INSERT INTO effect_log VALUES('op-applied','effect-A');");
+  check(rc==SQLITE_OK, "T11.1 seed absent, incomplete, orphan, conflict and applied-state fixtures");
+  check(classifyOperation(db, "op-absent", "sha256:A", "effect-A")==OP_NOT_FOUND,
+      "T11.2 no operation and no effect classifies NOT_FOUND");
+  check(classifyOperation(db, "op-incomplete", "sha256:A", "effect-A")==OP_INCOMPLETE,
+      "T11.3 operation without its effect classifies INCOMPLETE, not APPLIED");
+  check(classifyOperation(db, "op-orphan", "sha256:A", "effect-A")==OP_INCOMPLETE,
+      "T11.4 effect without its operation identity classifies INCOMPLETE, not APPLIED");
+  check(classifyOperation(db, "op-conflict", "sha256:B", "effect-A")==OP_CONFLICT,
+      "T11.5 same operation identity with different request digest classifies CONFLICT");
+  check(classifyOperation(db, "op-applied", "sha256:A", "effect-A")==OP_APPLIED_MATCH,
+      "T11.6 matching operation identity, digest and effect classifies APPLIED_MATCH");
+  check(classifyOperation(db, "op-applied", "sha256:A", "effect-B")==OP_INCOMPLETE,
+      "T11.7 matching operation but mismatched effect payload classifies INCOMPLETE");
+  sqlite3_close(db);
+  DeleteFileA(dbPath);
+}
+
 static void testIdempotentReconciliation(const char *dbPath){
   sqlite3 *db = 0;
   char zJournal[MAX_PATH];
@@ -832,6 +902,8 @@ int main(int argc, char **argv){
   testExtraDeleteSyncFailure(dbPathMode, 1);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-idempotent-reconcile", dbPath);
   testIdempotentReconciliation(dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-reconcile-negative", dbPath);
+  testReconciliationNegativeStates(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiprocess", dbPath);
   testWalMultiProcess(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiwriter", dbPath);
