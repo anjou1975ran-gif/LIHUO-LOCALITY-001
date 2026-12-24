@@ -104,6 +104,35 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\dirsyncprobe.exe 2>&1 | Tee-Object -FilePath ../thirdparty-probe.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Re-run native VFS probe under a standard local Windows user
+        shell: pwsh
+        working-directory: sqlite-source
+        run: |
+          $user = "RanaProbeUser"
+          $password = ConvertTo-SecureString "Ephemeral-Only-2026-12-24!" -AsPlainText -Force
+          if (-not (Get-LocalUser -Name $user -ErrorAction SilentlyContinue)) {
+            New-LocalUser -Name $user -Password $password -PasswordNeverExpires | Out-Null
+          }
+          $probeDir = Join-Path $env:RUNNER_TEMP "ranace-nonadmin-vfs-probe"
+          New-Item -ItemType Directory -Force -Path $probeDir | Out-Null
+          Copy-Item "dirsyncprobe.exe" $probeDir
+          Copy-Item "..\1111\windows_directory_flush_probe.py" $probeDir
+          icacls $probeDir /grant "$($env:COMPUTERNAME)\$($user):(OI)(CI)M" | Out-Null
+          $cred = [System.Management.Automation.PSCredential]::new(".\$user", $password)
+          $exe = Join-Path $probeDir "dirsyncprobe.exe"
+          $out = Join-Path $probeDir "vfs-probe.stdout.log"
+          $err = Join-Path $probeDir "vfs-probe.stderr.log"
+          $p = Start-Process -FilePath $exe -Credential $cred -WorkingDirectory $probeDir -Wait -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+          Get-Content $out | Tee-Object -FilePath ..\thirdparty-probe-nonadmin.log
+          if (Test-Path $err) { Get-Content $err | Add-Content ..\thirdparty-probe-nonadmin.log }
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+          $python = (Get-Command python).Source
+          $jsonOut = Join-Path $probeDir "windows-directory-flush-nonadmin.json"
+          $p2 = Start-Process -FilePath $python -ArgumentList "windows_directory_flush_probe.py" -Credential $cred -WorkingDirectory $probeDir -Wait -PassThru -RedirectStandardOutput $jsonOut -RedirectStandardError (Join-Path $probeDir "python.stderr.log")
+          if ($p2.ExitCode -ne 0) { Get-Content (Join-Path $probeDir "python.stderr.log"); exit $p2.ExitCode }
+          Copy-Item $jsonOut ..\windows-directory-flush-nonadmin.json
+          whoami /groups | Out-File ..\nonadmin-whoami-groups.txt
+          Get-Content ..\windows-directory-flush-nonadmin.json
       - name: Upload exact source, build and probe evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -115,5 +144,8 @@ jobs:
             sqlite-version.txt
             thirdparty-build.log
             thirdparty-probe.log
+            thirdparty-probe-nonadmin.log
+            windows-directory-flush-nonadmin.json
+            nonadmin-whoami-groups.txt
           if-no-files-found: warn
           retention-days: 14
