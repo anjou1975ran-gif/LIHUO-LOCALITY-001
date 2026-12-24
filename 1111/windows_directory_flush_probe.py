@@ -33,6 +33,8 @@ def run_probe() -> dict:
     from ctypes import wintypes
 
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    shell32 = ctypes.WinDLL("shell32", use_last_error=True)
+    shell32.IsUserAnAdmin.restype = wintypes.BOOL
     GENERIC_WRITE = 0x40000000
     FILE_SHARE_READ = 0x00000001
     FILE_SHARE_WRITE = 0x00000002
@@ -103,6 +105,12 @@ def run_probe() -> dict:
         "windows_version": platform.version(),
         "python_version": platform.python_version(),
         "sqlite_runtime_version": sqlite3.sqlite_version,
+        "sqlite_source_id": sqlite3.connect(":memory:").execute("SELECT sqlite_source_id()").fetchone()[0],
+        "sqlite_compile_options": [row[0] for row in sqlite3.connect(":memory:").execute("PRAGMA compile_options")],
+        "security_context": {
+            "is_user_an_admin": bool(shell32.IsUserAnAdmin()),
+            "interpretation": "IsUserAnAdmin reports whether the current token has enabled Administrators-group membership; false does not independently prove the process is non-elevated in every policy configuration."
+        },
         "observation_only": True,
         "power_loss_guarantee": "NOT_ESTABLISHED",
         "admin_volume_flush_used": False,
