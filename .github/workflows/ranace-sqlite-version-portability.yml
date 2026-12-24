@@ -35,35 +35,97 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git -C patch-source rev-parse ${{ matrix.sqlite_version }} | Tee-Object -FilePath target-commit.txt
           git -C patch-source show ${{ matrix.sqlite_version }}:VERSION | Tee-Object -FilePath target-version.txt
-      - name: Check and apply ordered VFS patch commits
+      - name: Configure MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Apply semantic backport and compile target amalgamation
         shell: pwsh
         run: |
-          $commits = @(
-            "1a5be12ecb7b87e8000bc3ee6e4eef5bd6b06c06",
-            "83d696a128b4882601d7d91b7bda235f7b1184d8",
-            "42b41d7da9944eae7838a72f7ec1e94b43a73322",
-            "50591639c3fd3e5ffc33a661eb9da7debc56c540"
-          )
-          $results = @()
-          foreach ($sha in $commits) {
-            git -C patch-source fetch origin $sha
-            if ($LASTEXITCODE -ne 0) { throw "fetch failed for $sha" }
-            $patch = Join-Path $env:RUNNER_TEMP "$sha.patch"
-            git -C patch-source format-patch -1 --stdout $sha -- src/os_win.c | Out-File -Encoding utf8 $patch
-            if ($LASTEXITCODE -ne 0) { throw "format-patch failed for $sha" }
-            git -C target-source apply --check $patch 2>&1 | Tee-Object -FilePath "check-$sha.log"
-            $check = $LASTEXITCODE
-            $results += [pscustomobject]@{commit=$sha;check=if($check -eq 0){"APPLIES"}else{"CONFLICT"}}
-            if ($check -eq 0) {
-              git -C target-source apply $patch
-              if ($LASTEXITCODE -ne 0) { throw "apply failed after successful check for $sha" }
-            } else {
-              break
-            }
-          }
-          $results | ConvertTo-Json -Depth 4 | Tee-Object -FilePath patch-applicability.json
-          $env:PATCH_CHECKS = ($results | ConvertTo-Json -Compress)
-          "PATCH_CHECKS=$env:PATCH_CHECKS" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          $sha = "1a5be12ecb7b87e8000bc3ee6e4eef5bd6b06c06"
+          git -C patch-source fetch origin $sha
+          if ($LASTEXITCODE -ne 0) { throw "fetch xDelete patch commit failed" }
+          $patch = Join-Path $env:RUNNER_TEMP "xdelete.patch"
+          git -C patch-source format-patch -1 --stdout $sha -- src/os_win.c | Out-File -Encoding utf8 $patch
+          git -C target-source apply --check $patch
+          if ($LASTEXITCODE -ne 0) { throw "xDelete parent-sync patch does not apply" }
+          git -C target-source apply $patch
+          if ($LASTEXITCODE -ne 0) { throw "xDelete parent-sync patch apply failed" }
+          @'
+          import re
+          from pathlib import Path
+          target = Path("target-source/src/os_win.c")
+          patch = Path("patch-source/src/os_win.c").read_text(encoding="utf-8")
+          s = target.read_text(encoding="utf-8")
+          # Version-specific eType mask is preserved, but declaration is made
+          # available to release builds just as the 3.55 patch requires.
+          pat = re.compile(r"#if !defined\(NDEBUG\) \|\| SQLITE_OS_WINCE\n(\s*int eType = flags&0x[0-9A-Fa-f]+;[^\n]*\n)#endif")
+          m = pat.search(s)
+          if not m: raise SystemExit("eType declaration pattern not found")
+          etype = m.group(1)
+          s = s[:m.start()] + etype + s[m.end():]
+          # The journal classifier must be available in release builds.
+          pat = re.compile(r"#ifndef NDEBUG\n(\s*int isOpenJournal = \(isCreate && \(.*?\n\s*\)\);\n)#endif", re.S)
+          m = pat.search(s)
+          if not m: raise SystemExit("isOpenJournal debug-only block not found")
+          classifier = m.group(1)
+          s = s[:m.start()] + classifier + s[m.end():]
+          # Add the one-shot flag, respecting SQLITE_DISABLE_DIRSYNC.
+          marker = "#define WINFILE_PSOW            0x10   /* SQLITE_IOCAP_POWERSAFE_OVERWRITE */"
+          if marker not in s: raise SystemExit("WINFILE_PSOW marker missing")
+          s = s.replace(marker, marker + "\n#if !defined(SQLITE_DISABLE_DIRSYNC)\n# define WINFILE_DIRSYNC        0x20   /* Sync parent dir on first xSync */\n#else\n# define WINFILE_DIRSYNC        0x00\n#endif", 1)
+          # Reuse the reviewed directory helper from the pinned patch source.
+          hm = re.search(r"static int winSyncDirectory\(const char \*zPath\)\{.*?\n\}", patch, re.S)
+          if not hm: raise SystemExit("reviewed winSyncDirectory helper not found")
+          helper = "static LPWSTR winConvertFromUtf8Filename(const char *zFilename);\n" + hm.group(0) + "\n\n"
+          sync_marker = "static int winSync(sqlite3_file *id, int flags){"
+          if sync_marker not in s: raise SystemExit("winSync definition missing")
+          if "static int winSyncDirectory(" in s: raise SystemExit("directory helper already exists")
+          s = s.replace(sync_marker, helper + sync_marker, 1)
+          # Flush parent directory only after the file flush succeeded; retain
+          # pending flag on failure and clear only after successful directory flush.
+          sync_start = s.index(sync_marker)
+          sync_end = s.index("\nstatic ", sync_start + len(sync_marker))
+          sync = s[sync_start:sync_end]
+          needle = "  if( rc ){"
+          if needle not in sync: raise SystemExit("winSync success branch missing")
+          injected = """  if( rc ){
+            if( pFile->ctrlFlags & WINFILE_DIRSYNC ){
+              int rcDir = winSyncDirectory(pFile->zPath);
+              if( rcDir!=SQLITE_OK ) return rcDir;
+              pFile->ctrlFlags &= ~WINFILE_DIRSYNC;
+            }"""
+          sync = sync.replace(needle, injected, 1)
+          s = s[:sync_start] + sync + s[sync_end:]
+          # Mark newly-created journals/WAL/super-journals for one-time sync.
+          open_start = s.index("static int winOpen(", s.index("static int winSync("))
+          open_end = s.index("\nstatic int winDelete(", open_start)
+          op = s[open_start:open_end]
+          pso = "    pFile->ctrlFlags |= WINFILE_PSOW;\n  }"
+          if pso not in op: raise SystemExit("winOpen PSOW assignment not found")
+          op = op.replace(pso, pso + "\n  if( isOpenJournal ) pFile->ctrlFlags |= WINFILE_DIRSYNC;", 1)
+          s = s[:open_start] + op + s[open_end:]
+          # Ensure the delete path is disabled under no-sync / disabled-dirsync.
+          del_start = s.index("static int winDelete(", open_start)
+          del_end = s.index("\n/*", del_start + 20)
+          d = s[del_start:del_end]
+          call = "  if( rc==SQLITE_OK && (syncDir & 1)!=0 ){"
+          if call not in d: raise SystemExit("xDelete directory-sync insertion missing")
+          d = d.replace(call, "#if !defined(SQLITE_DISABLE_DIRSYNC) && !defined(SQLITE_NO_SYNC)\n" + call, 1)
+          close = "    rc = winSyncDirectory(zFilename);\n  }"
+          if close not in d: raise SystemExit("xDelete directory-sync body missing")
+          d = d.replace(close, close + "\n#endif", 1)
+          s = s[:del_start] + d + s[del_end:]
+          target.write_text(s, encoding="utf-8")
+          '@ | Set-Content -Encoding utf8 port_semantic_backport.py
+          python port_semantic_backport.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          nmake /f target-source/Makefile.msc /C target-source sqlite3.c
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location target-source
+          cl /nologo /O2 /c sqlite3.c 2>&1 | Tee-Object -FilePath ../target-amalgamation-build.log
+          $rc = $LASTEXITCODE
+          Pop-Location
+          if ($rc -ne 0) { exit $rc }
+          git -C target-source diff -- src/os_win.c | Out-File -Encoding utf8 target-os-win-backport.diff
       - name: Record resulting source anchors
         if: always()
         shell: pwsh
