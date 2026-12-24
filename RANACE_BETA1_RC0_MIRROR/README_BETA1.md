@@ -1,6 +1,6 @@
 # RANACE BETA-1 RC0 Candidate
 
-**Version:** 0.1.2-beta1-rc0-candidate  
+**Version:** 0.1.3-beta1-rc0-candidate  
 **Mode:** TEST_FIXTURE_ONLY  
 **Standing:** ENGINEERING PACKAGE CANDIDATE / NOT RATIFIED / NOT RELEASED
 
@@ -49,3 +49,8 @@ The package includes `beta1_cli.py`:
 - `save-inspect --input portable-save.json --expected-owner NODE-512 --expected-namespace LH-N-140/BETA1`
 
 All imports remain quarantine-only; the CLI never authenticates a seat, creates a grant, verifies a live Host or dispatches work.
+
+## NODE-512 pilot bootstrap
+
+The package contains `profiles/NODE-512/seat_manifest.json` and `profiles/NODE-512/bootstrap_save.json`.
+The bootstrap SAVE is a new BETA checkpoint envelope derived from the exact EQ15 state payload; the original EQ15 payload and task states are preserved. Its original timestamp is explicitly UNKNOWN. It carries no grant and is quarantine-only. It is a preparation artifact for the ordinary second-conversation Gate A exercise, not proof that Gate A has passed.
