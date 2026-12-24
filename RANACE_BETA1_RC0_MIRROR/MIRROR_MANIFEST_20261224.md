@@ -39,3 +39,22 @@ Updated pinned blobs:
 - `runtime/test_beta1_integration.py`: `f8a0fb9edbc41bb556dac080c6acbdc195f2a72f`
 
 Strict projection follow-up: `beta1_contracts.py` now rejects unknown top-level payload keys, unknown task fields and non-string `next` metadata. This prevents unclassified authority/state fields from being ignored by COPY projection.
+
+
+## EQ25-R1 equipment fixture vendoring
+
+The following source files are copied byte-for-byte from the canonical BETA-1 candidate branch's `RC0-CANDIDATE/equipment_fixture/` directory. Their origin is the user-supplied EQ-11 package plus EQ25-R1 patch; the original archive remains immutable and separately preserved.
+
+| Mirrored file | Git blob |
+|---|---|
+| `equipment_fixture/pilot.py` | `ff44d371f337542954528ab075f945536a9e58d6` |
+| `equipment_fixture/chain.py` | `ed3a0656678e469e6070407fb9a130cf75119477` |
+| `equipment_fixture/l9_receipt.py` | `06cd6ddca7b96ce1f061b559efe2692e93d475ee` |
+| `equipment_fixture/lamp_receipt.py` | `fb243ced7829e0ae60fef5936a6962e5a0191941` |
+| `equipment_fixture/trace_receipt.py` | `247064a956f1af424d73f7aa866b1d6c48e40c8c` |
+| `equipment_fixture/radar_receipt.py` | `810d55594666e574fb0a94ff4be1d0386c2de157` |
+| `equipment_fixture/equipment_cycle.py` | `a031c4a05bf7e5550cdb4c3c4e2d7f34fb395e70` |
+| `equipment_fixture/README.md` | `ede8b14262553761a48c11b69c9ff3281c3c9da1` |
+| `runtime/test_beta1_equipment_integration.py` | `3e4c2d43660b4ef77b996ec5e7c6a6ca52476551` |
+
+The new test binds L9/O9/Trace/Radar equipment-cycle output into BETA Receipt, Checkpoint and Work Index contracts, checks post-build mutation isolation, and verifies fail-closed tamper behavior. All modules remain TEST_FIXTURE_ONLY / REFERENCE_ONLY; no native connector or live effect is present.
