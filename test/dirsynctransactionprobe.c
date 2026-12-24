@@ -304,6 +304,29 @@ static int childWalWriter(const char *path){
   ExitProcess(rc==SQLITE_OK ? 0 : 83);
   return 84;
 }
+static int childWalWriterLock(const char *path, const char *eventName){
+  sqlite3 *db = 0;
+  HANDLE ready = OpenEventA(EVENT_MODIFY_STATE, FALSE, eventName);
+  ULONGLONG start, waited;
+  int rc;
+  if( !ready ) ExitProcess(90);
+  if( !setupVfs() ) ExitProcess(91);
+  rc = openDb(path, &db);
+  if( rc!=SQLITE_OK ) ExitProcess(92);
+  sqlite3_busy_timeout(db, 5000);
+  SetEvent(ready);
+  CloseHandle(ready);
+  start = GetTickCount64();
+  rc = execSql(db, "BEGIN IMMEDIATE;");
+  waited = GetTickCount64() - start;
+  if( rc==SQLITE_OK ) rc = execSql(db, "INSERT INTO t VALUES(3); COMMIT;");
+  printf("WAL_BUSY_WAIT_MS=%llu; CHILD_COMMIT_RC=%d; EXTENDED=%d\n",
+      (unsigned long long)waited, rc, sqlite3_extended_errcode(db));
+  fflush(stdout);
+  sqlite3_close(db);
+  ExitProcess(rc==SQLITE_OK && waited>=200 ? 0 : 93);
+  return 94;
+}
 static int launchWalWriter(const char *exe, const char *dbPath){
   char cmd[2048];
   STARTUPINFOA si;
@@ -319,6 +342,17 @@ static int launchWalWriter(const char *exe, const char *dbPath){
   CloseHandle(pi.hThread);
   CloseHandle(pi.hProcess);
   return (int)exitCode;
+}
+static int startWalWriterLock(const char *exe, const char *dbPath,
+    const char *eventName, PROCESS_INFORMATION *pi){
+  char cmd[2048];
+  STARTUPINFOA si;
+  memset(&si, 0, sizeof(si));
+  memset(pi, 0, sizeof(*pi));
+  si.cb = sizeof(si);
+  if( snprintf(cmd, sizeof(cmd), "\"%s\" --wal-writer-lock \"%s\" \"%s\"",
+      exe, dbPath, eventName)>=(int)sizeof(cmd) ) return 0;
+  return CreateProcessA(exe, cmd, 0, 0, TRUE, 0, 0, 0, &si, pi) ? 1 : 0;
 }
 static void testSynchronousMode(const char *dbPath, const char *mode, int expected, int expectedSyncCount){
   sqlite3 *db = 0;
@@ -441,6 +475,63 @@ static void testWalMultiProcess(const char *exe, const char *dbPath){
   DeleteFileA(dbPath); DeleteFileA(zWal); DeleteFileA(zShm);
 }
 
+
+static void testWalMultiWriterContention(const char *exe, const char *dbPath){
+  sqlite3 *db = 0;
+  char zWal[MAX_PATH], zShm[MAX_PATH], eventName[160];
+  HANDLE ready;
+  PROCESS_INFORMATION pi;
+  DWORD waitRc, childExit = 99;
+  int rc, count = -1, started;
+  DeleteFileA(dbPath);
+  snprintf(zWal, sizeof(zWal), "%s-wal", dbPath);
+  snprintf(zShm, sizeof(zShm), "%s-shm", dbPath);
+  DeleteFileA(zWal); DeleteFileA(zShm);
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T7.0 open database for multi-process WAL writer contention");
+  if( rc!=SQLITE_OK ) return;
+  rc = execSql(db, "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE t(x INTEGER); INSERT INTO t VALUES(1);");
+  check(rc==SQLITE_OK && journalModeIs(db, "WAL"),
+      "T7.1 WAL mode active with baseline row");
+  sqlite3_busy_timeout(db, 5000);
+  rc = execSql(db, "BEGIN IMMEDIATE; INSERT INTO t VALUES(2);");
+  check(rc==SQLITE_OK, "T7.2 parent acquires WAL writer lock and stages row");
+  snprintf(eventName, sizeof(eventName), "Local\\RANACE_WAL_READY_%lu", GetCurrentProcessId());
+  ready = CreateEventA(0, TRUE, FALSE, eventName);
+  check(ready!=0, "T7.3 create child-ready synchronization event");
+  if( !ready ){ sqlite3_close(db); return; }
+  started = startWalWriterLock(exe, dbPath, eventName, &pi);
+  check(started==1, "T7.4 launch independent child writer process");
+  if( !started ){ CloseHandle(ready); sqlite3_close(db); return; }
+  waitRc = WaitForSingleObject(ready, 10000);
+  check(waitRc==WAIT_OBJECT_0, "T7.5 child is ready and about to request writer lock");
+  Sleep(500);
+  rc = execSql(db, "COMMIT;");
+  check(rc==SQLITE_OK, "T7.6 parent releases writer lock by committing");
+  WaitForSingleObject(pi.hProcess, INFINITE);
+  GetExitCodeProcess(pi.hProcess, &childExit);
+  CloseHandle(pi.hThread);
+  CloseHandle(pi.hProcess);
+  CloseHandle(ready);
+  check(childExit==0, "T7.7 child waits on busy handler, then commits after parent releases lock");
+  count = -1;
+  check(scalarInt(db, "SELECT count(*) FROM t", &count)==SQLITE_OK && count==3,
+      "T7.8 parent sees both committed writer rows");
+  rc = sqlite3_wal_checkpoint_v2(db, 0, SQLITE_CHECKPOINT_TRUNCATE, 0, 0);
+  check(rc==SQLITE_OK, "T7.9 WAL checkpoint TRUNCATE succeeds after both writers finish");
+  sqlite3_close(db);
+  db = 0;
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T7.10 reopen database after multi-writer WAL test");
+  if( rc==SQLITE_OK ){
+    check(integrityOk(db), "T7.11 multi-writer WAL integrity_check remains ok");
+    check(scalarInt(db, "SELECT count(*) FROM t", &count)==SQLITE_OK && count==3,
+      "T7.12 both writers' committed rows survive checkpoint and reopen");
+    sqlite3_close(db);
+  }
+  DeleteFileA(dbPath); DeleteFileA(zWal); DeleteFileA(zShm);
+}
+
 int main(int argc, char **argv){
   char temp[MAX_PATH], dbPath[MAX_PATH], dbPathFlush[MAX_PATH], dbPathMode[MAX_PATH];
   DWORD n;
@@ -449,6 +540,9 @@ int main(int argc, char **argv){
   }
   if( argc==3 && strcmp(argv[1], "--wal-writer")==0 ){
     return childWalWriter(argv[2]);
+  }
+  if( argc==4 && strcmp(argv[1], "--wal-writer-lock")==0 ){
+    return childWalWriterLock(argv[2], argv[3]);
   }
   if( !setupVfs() ){
     printf("FAIL initialize win32 VFS syscall hooks\n");
@@ -485,6 +579,8 @@ int main(int argc, char **argv){
   testExtraDeleteSyncFailure(dbPathMode, 1);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiprocess", dbPath);
   testWalMultiProcess(argv[0], dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiwriter", dbPath);
+  testWalMultiWriterContention(argv[0], dbPathMode);
   printf("%s: %d transaction check(s) failed\n",
       gFailures ? "FAILED" : "PASSED", gFailures);
   fflush(stdout);
