@@ -232,8 +232,53 @@ static void testPagerCommitUsesCreationSync(const char *dbPath, int armOpenFailu
   }
   DeleteFileA(dbPath);
 }
+
+static void testJournalModeReuse(const char *dbPath, const char *mode){
+  sqlite3 *db = 0;
+  char sql[256], zJournal[MAX_PATH], zWal[MAX_PATH], zShm[MAX_PATH];
+  int rc, count = -1, firstOpen, firstFlush, secondOpen, secondFlush;
+  DeleteFileA(dbPath);
+  snprintf(zJournal, sizeof(zJournal), "%s-journal", dbPath);
+  snprintf(zWal, sizeof(zWal), "%s-wal", dbPath);
+  snprintf(zShm, sizeof(zShm), "%s-shm", dbPath);
+  DeleteFileA(zJournal); DeleteFileA(zWal); DeleteFileA(zShm);
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T3.0 open database for alternate journal-mode test");
+  if( rc!=SQLITE_OK ) return;
+  snprintf(sql, sizeof(sql),
+      "PRAGMA journal_mode=%s; PRAGMA synchronous=FULL;", mode);
+  rc = execSql(db, sql);
+  check(rc==SQLITE_OK, "T3.1 configure alternate journal mode and FULL synchronous");
+  resetProbe();
+  rc = execSql(db, "CREATE TABLE t(x INTEGER); INSERT INTO t VALUES(1);");
+  check(rc==SQLITE_OK, "T3.2 create table and commit initial row");
+  firstOpen = gNDirOpen;
+  firstFlush = gNDirFlush;
+  check(firstOpen==1 && firstFlush==1,
+      "T3.3 first journal/WAL file creation syncs its parent directory once");
+  resetProbe();
+  rc = execSql(db, "BEGIN IMMEDIATE; INSERT INTO t VALUES(2); COMMIT;");
+  check(rc==SQLITE_OK, "T3.4 subsequent transaction commits in the same journal mode");
+  secondOpen = gNDirOpen;
+  secondFlush = gNDirFlush;
+  check(secondOpen==0 && secondFlush==0,
+      "T3.5 reuse of the existing journal/WAL file does not repeat parent-directory creation sync");
+  sqlite3_close(db);
+  db = 0;
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T3.6 reopen alternate journal-mode database");
+  if( rc==SQLITE_OK ){
+    check(integrityOk(db), "T3.7 alternate journal-mode integrity_check remains ok");
+    check(scalarInt(db, "SELECT count(*) FROM t", &count)==SQLITE_OK && count==2,
+      "T3.8 both committed rows remain present after reopen");
+    sqlite3_close(db);
+  }
+  DeleteFileA(dbPath);
+  DeleteFileA(zJournal); DeleteFileA(zWal); DeleteFileA(zShm);
+}
+
 int main(int argc, char **argv){
-  char temp[MAX_PATH], dbPath[MAX_PATH], dbPathFlush[MAX_PATH];
+  char temp[MAX_PATH], dbPath[MAX_PATH], dbPathFlush[MAX_PATH], dbPathMode[MAX_PATH];
   DWORD n;
   if( argc==3 && (strcmp(argv[1], "--crash-before-sync")==0 || strcmp(argv[1], "--crash-before-flush")==0) ){
     return childCrashBeforeJournalSync(argv[2], strcmp(argv[1], "--crash-before-flush")==0);
@@ -253,6 +298,12 @@ int main(int argc, char **argv){
   testCrashRecovery(argv[0], dbPathFlush, 1);
   testPagerCommitUsesCreationSync(dbPath, 1);
   testPagerCommitUsesCreationSync(dbPath, 0);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-persist", dbPath);
+  testJournalModeReuse(dbPathMode, "PERSIST");
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-truncate", dbPath);
+  testJournalModeReuse(dbPathMode, "TRUNCATE");
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal", dbPath);
+  testJournalModeReuse(dbPathMode, "WAL");
   printf("%s: %d transaction check(s) failed\n",
       gFailures ? "FAILED" : "PASSED", gFailures);
   fflush(stdout);
