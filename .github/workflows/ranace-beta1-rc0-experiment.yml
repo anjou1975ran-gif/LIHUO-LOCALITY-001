@@ -46,6 +46,16 @@ jobs:
             ["RANACE_BETA1_RC0_MIRROR/runtime/test_cli.py"]="44884fcbecd862c5a7361923d634bf161bccd8fd"
             ["RANACE_BETA1_RC0_MIRROR/runtime/build_package.py"]="900c6b51114d9ca0c53ec1e324850391b4806c3f"
             ["RANACE_BETA1_RC0_MIRROR/runtime/README.md"]="3769241ce587e2e0c2e172bbd1f60599bb35913d"
+
+            ["RANACE_BETA1_RC0_MIRROR/equipment_fixture/pilot.py"]="ff44d371f337542954528ab075f945536a9e58d6"
+            ["RANACE_BETA1_RC0_MIRROR/equipment_fixture/chain.py"]="ed3a0656678e469e6070407fb9a130cf75119477"
+            ["RANACE_BETA1_RC0_MIRROR/equipment_fixture/l9_receipt.py"]="06cd6ddca7b96ce1f061b559efe2692e93d475ee"
+            ["RANACE_BETA1_RC0_MIRROR/equipment_fixture/lamp_receipt.py"]="fb243ced7829e0ae60fef5936a6962e5a0191941"
+            ["RANACE_BETA1_RC0_MIRROR/equipment_fixture/trace_receipt.py"]="247064a956f1af424d73f7aa866b1d6c48e40c8c"
+            ["RANACE_BETA1_RC0_MIRROR/equipment_fixture/radar_receipt.py"]="810d55594666e574fb0a94ff4be1d0386c2de157"
+            ["RANACE_BETA1_RC0_MIRROR/equipment_fixture/equipment_cycle.py"]="a031c4a05bf7e5550cdb4c3c4e2d7f34fb395e70"
+            ["RANACE_BETA1_RC0_MIRROR/equipment_fixture/README.md"]="ede8b14262553761a48c11b69c9ff3281c3c9da1"
+            ["RANACE_BETA1_RC0_MIRROR/runtime/test_beta1_equipment_integration.py"]="3e4c2d43660b4ef77b996ec5e7c6a6ca52476551"
           )
           for path in "${!expected[@]}"; do
             actual="$(git rev-parse "HEAD:$path")"
