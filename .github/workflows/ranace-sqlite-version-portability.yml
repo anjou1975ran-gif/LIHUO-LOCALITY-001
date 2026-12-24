@@ -189,14 +189,12 @@ jobs:
           if (-not (Get-LocalUser -Name $user -ErrorAction SilentlyContinue)) {
             New-LocalUser -Name $user -Password $password -PasswordNeverExpires -AccountNeverExpires | Out-Null
           }
-          $probeDir = Join-Path $env:SystemDrive "Users\\$user"
+          $probeDir = Join-Path $env:SystemDrive "Users\$user"
           New-Item -ItemType Directory -Force -Path $probeDir | Out-Null
-          icacls $probeDir /grant "$($env:COMPUTERNAME)\\$($user):(OI)(CI)M" | Out-Null
+          icacls $probeDir /grant "$($env:COMPUTERNAME)\$($user):(OI)(CI)M" | Out-Null
           if ($LASTEXITCODE -ne 0) { throw "failed to grant standard-user profile directory access" }
           Copy-Item target-source/dirsyncprobe.exe $probeDir
           Copy-Item target-source/dirsynctransactionprobe.exe $probeDir
-          icacls $probeDir /grant "$($env:COMPUTERNAME)\$($user):(OI)(CI)M" | Out-Null
-          if ($LASTEXITCODE -ne 0) { throw "failed to grant probe directory access to standard user" }
           $cred = [System.Management.Automation.PSCredential]::new(".\$user", $password)
           $exe = Join-Path $probeDir "dirsyncprobe.exe"
           $out = Join-Path $probeDir "nonadmin.stdout.log"
