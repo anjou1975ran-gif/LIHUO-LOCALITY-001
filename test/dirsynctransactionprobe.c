@@ -612,30 +612,32 @@ static void testOutboxInboxIdempotency(const char *senderPath){
       "SELECT count(*) FROM ack_log WHERE message_id='msg-outbox-1' AND request_digest='sha256:outbox-A' AND ack_status='ACCEPTED'",
       &count)==SQLITE_OK && count==1,
       "T12.12 receiver has a durable acknowledgement bound to the exact message ID and digest");
-  /* Persist only the acknowledgement actually observed from receiver. */
-  rc = execSql(sender,
-      "INSERT OR IGNORE INTO ack_receipt "
-      "SELECT message_id,request_digest,ack_status FROM "
-      "(SELECT 'msg-outbox-1' AS message_id,request_digest,ack_status FROM receiver_ack_source)");
-  /* Cross-database transport is represented by an explicit, validated receipt
-  ** insertion below; the sender never queries the receiver database directly. */
-  if( rc!=SQLITE_OK ){
+  /* Simulate transport delivery: first validate the exact receiver ACK, then
+  ** persist that observed tuple in the sender database. */
+  count = -1;
+  rc = scalarInt(receiver,
+      "SELECT count(*) FROM ack_log WHERE message_id='msg-outbox-1' AND request_digest='sha256:outbox-A' AND ack_status='ACCEPTED'",
+      &count);
+  check(rc==SQLITE_OK && count==1, "T12.13 exact receiver acknowledgement is available for transport");
+  if( rc==SQLITE_OK && count==1 ){
     rc = execSql(sender,
         "INSERT OR IGNORE INTO ack_receipt VALUES('msg-outbox-1','sha256:outbox-A','ACCEPTED');");
+  }else{
+    rc = SQLITE_ABORT;
   }
-  check(rc==SQLITE_OK, "T12.13 sender durably records the matching receiver acknowledgement");
+  check(rc==SQLITE_OK, "T12.14 sender durably records only the validated receiver acknowledgement");
   rc = execSql(sender,
       "UPDATE outbox SET delivery_state='DELIVERED' "
       "WHERE message_id='msg-outbox-1' AND request_digest='sha256:outbox-A' "
       "AND EXISTS(SELECT 1 FROM operation_log WHERE operation_id='op-outbox-1' AND request_digest='sha256:outbox-A') "
       "AND EXISTS(SELECT 1 FROM ack_receipt WHERE message_id='msg-outbox-1' AND request_digest='sha256:outbox-A' AND ack_status='ACCEPTED');");
-  check(rc==SQLITE_OK, "T12.14 sender marks delivery only when operation and exact durable ACK receipt match");
+  check(rc==SQLITE_OK, "T12.15 sender marks delivery only when operation and exact durable ACK receipt match");
   count = -1;
   check(scalarInt(sender,
       "SELECT count(*) FROM outbox WHERE message_id='msg-outbox-1' AND delivery_state='DELIVERED'",
       &count)==SQLITE_OK && count==1,
-      "T12.15 sender outbox records delivered state exactly once");
-  check(integrityOk(sender) && integrityOk(receiver), "T12.16 sender and receiver databases both pass integrity_check");
+      "T12.16 sender outbox records delivered state exactly once");
+  check(integrityOk(sender) && integrityOk(receiver), "T12.17 sender and receiver databases both pass integrity_check");
 cleanup:
   if( sender ) sqlite3_close(sender);
   if( receiver ) sqlite3_close(receiver);
