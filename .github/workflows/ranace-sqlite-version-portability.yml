@@ -101,9 +101,9 @@ jobs:
           sync = sync.replace(needle, injected, 1)
           s = s[:sync_start] + sync + s[sync_end:]
           # Mark newly-created journals/WAL/super-journals for one-time sync.
-          pso = "pFile->ctrlFlags |= WINFILE_PSOW;"
-          if pso not in s: raise SystemExit("winOpen PSOW assignment not found")
-          s = s.replace(pso, pso + "\n  if( isOpenJournal ) pFile->ctrlFlags |= WINFILE_DIRSYNC;", 1)
+          pso = "    pFile->ctrlFlags |= WINFILE_PSOW;\\n  }"
+          if pso not in s: raise SystemExit("winOpen PSOW block not found")
+          s = s.replace(pso, pso + "\\n  if( isOpenJournal ) pFile->ctrlFlags |= WINFILE_DIRSYNC;", 1)
           # Ensure the delete path is disabled under no-sync / disabled-dirsync.
           del_start = s.rindex("static int winDelete(")
           d = s[del_start:]
