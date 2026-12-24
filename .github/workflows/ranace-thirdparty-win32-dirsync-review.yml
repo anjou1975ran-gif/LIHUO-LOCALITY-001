@@ -119,13 +119,12 @@ jobs:
           if (-not (Get-LocalUser -Name $user -ErrorAction SilentlyContinue)) {
             New-LocalUser -Name $user -Password $password -PasswordNeverExpires | Out-Null
           }
-          $probeDir = Join-Path $env:SystemDrive "Users\\$user"
+          $probeDir = Join-Path $env:SystemDrive "Users\$user"
           New-Item -ItemType Directory -Force -Path $probeDir | Out-Null
-          icacls $probeDir /grant "$($env:COMPUTERNAME)\\$($user):(OI)(CI)M" | Out-Null
+          icacls $probeDir /grant "$($env:COMPUTERNAME)\$($user):(OI)(CI)M" | Out-Null
           if ($LASTEXITCODE -ne 0) { throw "failed to grant standard-user profile directory access" }
           Copy-Item "dirsyncprobe.exe" $probeDir
           Copy-Item "..\1111\windows_directory_flush_probe.py" $probeDir
-          icacls $probeDir /grant "$($env:COMPUTERNAME)\$($user):(OI)(CI)M" | Out-Null
           $cred = [System.Management.Automation.PSCredential]::new(".\$user", $password)
           $exe = Join-Path $probeDir "dirsyncprobe.exe"
           $out = Join-Path $probeDir "vfs-probe.stdout.log"
