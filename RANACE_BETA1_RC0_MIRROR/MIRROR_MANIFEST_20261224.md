@@ -58,3 +58,11 @@ The following source files are copied byte-for-byte from the canonical BETA-1 ca
 | `runtime/test_beta1_equipment_integration.py` | `e0067bf5566c986814c04f87b4f32e86539e7150` |
 
 The new test binds L9/O9/Trace/Radar equipment-cycle output into BETA Receipt, Checkpoint and Work Index contracts, checks post-build mutation isolation, and verifies fail-closed tamper behavior. All modules remain TEST_FIXTURE_ONLY / REFERENCE_ONLY; no native connector or live effect is present.
+
+
+## Deterministic RC0 package builder pins
+
+- `README_BETA1.md`: `4f1f9a5f7b05853db255a2bcd85d33a134590fc0`
+- `build_beta1_rc0.py`: `a84aa74b66de2c439982e3791389d17a555026a0`
+
+The experiment workflow now builds a deterministic TEST_FIXTURE_ONLY RC0 ZIP, verifies its embedded manifest, performs a clean extraction, recompiles, reruns both test suites, and executes doctor/demo in the extracted package. The resulting package ZIP and clean-extract logs are attached to the workflow artifact. Package build success is not product acceptance or release.
