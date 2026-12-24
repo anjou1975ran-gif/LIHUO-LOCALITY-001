@@ -24,12 +24,13 @@ jobs:
           repository: takomitkm/sqlite
           ref: f6d1c1f788522c4c524da349ebbbce19e1c82e47
           path: patch-source
+          fetch-depth: 0
       - name: Fetch exact target release
         shell: pwsh
         run: |
           git -C patch-source fetch --no-tags origin refs/tags/${{ matrix.sqlite_version }}:refs/tags/${{ matrix.sqlite_version }}
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          git -C patch-source worktree add --detach target-source ${{ matrix.sqlite_version }}
+          git -C patch-source worktree add --detach "$env:GITHUB_WORKSPACE/target-source" ${{ matrix.sqlite_version }}
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git -C patch-source rev-parse ${{ matrix.sqlite_version }} | Tee-Object -FilePath target-commit.txt
           git -C patch-source show ${{ matrix.sqlite_version }}:VERSION | Tee-Object -FilePath target-version.txt
