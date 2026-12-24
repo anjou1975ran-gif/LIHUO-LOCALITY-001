@@ -407,6 +407,77 @@ static int verifyReceiptV2(sqlite3 *db,const char *expectedIssuer,const char *ex
       nonce,keyId,operation,mac);
   return execSql(db,sql)==SQLITE_OK;
 }
+static void testReceiptLedgerBusyAndReadonly(const char *dbPath){
+  sqlite3 *db=0,*blocker=0,*ro=0;
+  char zWal[MAX_PATH],zShm[MAX_PATH],canonical[1400],mac[65];
+  int rc,accepted,count=-1;
+  const char *key="FIXTURE-KEY-B-DO-NOT-USE";
+  const char *issuer="sink://lihuo-test-sink",*audience="dispatcher://rana-beta1";
+  const char *operation="op-t23-pending",*effect="effect-t23",*digest="sha256:request-T23";
+  snprintf(zWal,sizeof(zWal),"%s-wal",dbPath);snprintf(zShm,sizeof(zShm),"%s-shm",dbPath);
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+  rc=openDb(dbPath,&db);
+  check(rc==SQLITE_OK,"T23.0 open replay-ledger failure-mode fixture");
+  if(rc!=SQLITE_OK)return;
+  rc=execSql(db,"PRAGMA journal_mode=WAL;"
+    "CREATE TABLE receipt_keys(key_id TEXT PRIMARY KEY,algorithm TEXT NOT NULL,secret TEXT NOT NULL,state TEXT NOT NULL);"
+    "CREATE TABLE receipt_seen_v2(nonce TEXT PRIMARY KEY,key_id TEXT NOT NULL,operation_id TEXT NOT NULL,receipt_mac TEXT NOT NULL);"
+    "CREATE TABLE dispatch_task(operation_id TEXT PRIMARY KEY,state TEXT NOT NULL);"
+    "INSERT INTO receipt_keys VALUES('key-B','HMAC-SHA256','FIXTURE-KEY-B-DO-NOT-USE','ACTIVE');"
+    "INSERT INTO dispatch_task VALUES('op-t23-pending','PENDING');");
+  check(rc==SQLITE_OK,"T23.1 initialize receipt key, nonce ledger and pending operation");
+  sqlite3_close(db);db=0;
+  receiptCanonicalV2(canonical,sizeof(canonical),"R1","HMAC-SHA256","key-B",issuer,audience,
+      operation,effect,digest,5,"nonce-t23-busy",4000,4100);
+  check(hmacSha256Hex(key,canonical,mac),"T23.2 prepare valid receipt for busy-ledger test");
+  rc=openDb(dbPath,&blocker);
+  check(rc==SQLITE_OK,"T23.3 open competing writer connection");
+  if(rc==SQLITE_OK){
+    sqlite3_busy_timeout(blocker,1000);
+    rc=execSql(blocker,"BEGIN IMMEDIATE;");
+    check(rc==SQLITE_OK,"T23.4 acquire replay-ledger write lock from competing connection");
+  }
+  rc=openDb(dbPath,&db);
+  check(rc==SQLITE_OK,"T23.5 open verifier connection while writer lock held");
+  if(rc==SQLITE_OK){
+    sqlite3_busy_timeout(db,50);
+    rc=execSql(db,"BEGIN;");
+    check(rc==SQLITE_OK,"T23.6 begin verifier transaction before ledger write");
+    accepted=verifyReceiptV2(db,issuer,audience,operation,effect,digest,5,
+      "R1","HMAC-SHA256","key-B",issuer,audience,operation,effect,digest,5,
+      "nonce-t23-busy",4000,4100,4050,mac);
+    check(!accepted,"T23.7 SQLITE_BUSY on nonce-ledger write causes receipt rejection");
+    execSql(db,"ROLLBACK;");
+    count=-1;
+    check(scalarInt(db,"SELECT count(*) FROM dispatch_task WHERE operation_id='op-t23-pending' AND state='PENDING'",&count)==SQLITE_OK&&count==1,
+      "T23.8 busy-ledger failure leaves operation PENDING");
+    sqlite3_close(db);db=0;
+  }
+  if(blocker){execSql(blocker,"ROLLBACK;");sqlite3_close(blocker);blocker=0;}
+  rc=sqlite3_open_v2(dbPath,&ro,SQLITE_OPEN_READONLY,0);
+  check(rc==SQLITE_OK,"T23.9 open replay ledger in read-only mode");
+  if(rc==SQLITE_OK){
+    receiptCanonicalV2(canonical,sizeof(canonical),"R1","HMAC-SHA256","key-B",issuer,audience,
+      operation,effect,digest,5,"nonce-t23-readonly",4000,4100);
+    check(hmacSha256Hex(key,canonical,mac),"T23.10 prepare valid receipt for read-only ledger test");
+    accepted=verifyReceiptV2(ro,issuer,audience,operation,effect,digest,5,
+      "R1","HMAC-SHA256","key-B",issuer,audience,operation,effect,digest,5,
+      "nonce-t23-readonly",4000,4100,4050,mac);
+    check(!accepted,"T23.11 SQLITE_READONLY nonce-ledger write causes receipt rejection");
+    sqlite3_close(ro);ro=0;
+  }
+  rc=openDb(dbPath,&db);
+  check(rc==SQLITE_OK,"T23.12 reopen writable Dispatcher state after ledger failures");
+  if(rc==SQLITE_OK){
+    count=-1;
+    check(scalarInt(db,"SELECT count(*) FROM dispatch_task WHERE operation_id='op-t23-pending' AND state='PENDING'",&count)==SQLITE_OK&&count==1,
+      "T23.13 neither busy nor read-only ledger failure permits DONE");
+    check(integrityOk(db),"T23.14 failure-mode database integrity_check=ok");
+    sqlite3_close(db);db=0;
+  }
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+}
+
 static void testReceiptCrashAtomicRollback(const char *exe,const char *dbPath){
   sqlite3 *db=0;
   char zWal[MAX_PATH],zShm[MAX_PATH],readyName[160],goName[160];
@@ -2122,6 +2193,8 @@ int main(int argc, char **argv){
   testReceiptOriginBindingAndReplay(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-receipt-key-rotation-csprng", dbPath);
   testReceiptKeyRotationAndCsprng(dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-receipt-ledger-busy-readonly", dbPath);
+  testReceiptLedgerBusyAndReadonly(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-receipt-crash-atomic-rollback", dbPath);
   testReceiptCrashAtomicRollback(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-atomic-receipt-consumption", dbPath);
