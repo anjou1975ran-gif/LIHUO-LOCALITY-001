@@ -1,0 +1,89 @@
+name: RANACE BETA-1 RC0 Isolated Experiment
+
+on:
+  push:
+    branches:
+      - ranace/beta1-rc0-experiment-mirror-20261224
+    paths:
+      - "RANACE_BETA1_RC0_MIRROR/**"
+      - ".github/workflows/ranace-beta1-rc0-experiment.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ranace-beta1-rc0-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  beta1-rc0:
+    name: Pinned source / compile / contract / runtime integration
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout isolated mirror branch
+        uses: actions/checkout@v4
+        with:
+          ref: ranace/beta1-rc0-experiment-mirror-20261224
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify exact source Git blob identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          declare -A expected=(
+            ["RANACE_BETA1_RC0_MIRROR/beta1_contracts.py"]="d993fe4ebe26a9710afa49d296b4a6b41b6356d3"
+            ["RANACE_BETA1_RC0_MIRROR/test_beta1_contracts.py"]="07d9fba6fef64b99eddfbc26d00b459010111580"
+            ["RANACE_BETA1_RC0_MIRROR/runtime/ranace_runtime.py"]="02dc6b0f2697f40dea10a49ce976d62c51f2ed08"
+            ["RANACE_BETA1_RC0_MIRROR/runtime/test_ranace_runtime.py"]="b2d199494ffe0f7234226ca12d5798300eb7e440"
+            ["RANACE_BETA1_RC0_MIRROR/runtime/test_beta1_integration.py"]="978fc2ef11f8b25cf241329b1341660bdcf80191"
+            ["RANACE_BETA1_RC0_MIRROR/runtime/ranace_cli.py"]="836c9dde4c115ff7a26cc86072aaaad5c4de39d0"
+            ["RANACE_BETA1_RC0_MIRROR/runtime/test_cli.py"]="44884fcbecd862c5a7361923d634bf161bccd8fd"
+            ["RANACE_BETA1_RC0_MIRROR/runtime/build_package.py"]="900c6b51114d9ca0c53ec1e324850391b4806c3f"
+            ["RANACE_BETA1_RC0_MIRROR/runtime/README.md"]="3769241ce587e2e0c2e172bbd1f60599bb35913d"
+          )
+          for path in "${!expected[@]}"; do
+            actual="$(git rev-parse "HEAD:$path")"
+            echo "$path expected=${expected[$path]} actual=$actual"
+            test "$actual" = "${expected[$path]}"
+          done
+          echo "SOURCE_BLOB_PIN_CHECK=PASS"
+
+      - name: Record runtime environment
+        run: |
+          python --version
+          uname -a
+          sqlite3 --version || true
+
+      - name: Compile all mirrored candidate sources
+        run: python -m compileall -q RANACE_BETA1_RC0_MIRROR
+
+      - name: Run Beta contract regression
+        working-directory: RANACE_BETA1_RC0_MIRROR
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest -v test_beta1_contracts.py 2>&1 | tee beta1-contract-test-output.log
+
+      - name: Run Alpha runtime and Beta cross-layer integration regression
+        working-directory: RANACE_BETA1_RC0_MIRROR/runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest discover -v 2>&1 | tee beta1-runtime-integration-test-output.log
+
+      - name: Upload raw execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ranace-beta1-rc0-experiment-evidence
+          path: |
+            RANACE_BETA1_RC0_MIRROR/beta1-contract-test-output.log
+            RANACE_BETA1_RC0_MIRROR/runtime/beta1-runtime-integration-test-output.log
+          if-no-files-found: warn
+          retention-days: 90
