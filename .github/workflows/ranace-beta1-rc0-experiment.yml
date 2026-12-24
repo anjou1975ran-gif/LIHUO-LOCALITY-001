@@ -37,11 +37,11 @@ jobs:
         run: |
           set -euo pipefail
           declare -A expected=(
-            ["RANACE_BETA1_RC0_MIRROR/beta1_contracts.py"]="d993fe4ebe26a9710afa49d296b4a6b41b6356d3"
-            ["RANACE_BETA1_RC0_MIRROR/test_beta1_contracts.py"]="9f0e4cd3b1a0b844e9de1008949443401d0fed9e"
+            ["RANACE_BETA1_RC0_MIRROR/beta1_contracts.py"]="bc6fc2993b74ae206f7bf54831294c5a6b36de2b"
+            ["RANACE_BETA1_RC0_MIRROR/test_beta1_contracts.py"]="892d73b6f84ea07cc66ac211c04ce7780b5f21c1"
             ["RANACE_BETA1_RC0_MIRROR/runtime/ranace_runtime.py"]="02dc6b0f2697f40dea10a49ce976d62c51f2ed08"
             ["RANACE_BETA1_RC0_MIRROR/runtime/test_ranace_runtime.py"]="b2d199494ffe0f7234226ca12d5798300eb7e440"
-            ["RANACE_BETA1_RC0_MIRROR/runtime/test_beta1_integration.py"]="978fc2ef11f8b25cf241329b1341660bdcf80191"
+            ["RANACE_BETA1_RC0_MIRROR/runtime/test_beta1_integration.py"]="f8a0fb9edbc41bb556dac080c6acbdc195f2a72f"
             ["RANACE_BETA1_RC0_MIRROR/runtime/ranace_cli.py"]="836c9dde4c115ff7a26cc86072aaaad5c4de39d0"
             ["RANACE_BETA1_RC0_MIRROR/runtime/test_cli.py"]="44884fcbecd862c5a7361923d634bf161bccd8fd"
             ["RANACE_BETA1_RC0_MIRROR/runtime/build_package.py"]="900c6b51114d9ca0c53ec1e324850391b4806c3f"
