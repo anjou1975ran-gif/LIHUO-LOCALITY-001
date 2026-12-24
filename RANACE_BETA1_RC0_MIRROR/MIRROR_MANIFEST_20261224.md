@@ -24,3 +24,6 @@ All nine source files below were fetched from the private source branch and inde
 | runtime/README.md | runtime/README.md | 3769241ce587e2e0c2e172bbd1f60599bb35913d |
 
 The experiment workflow verifies these exact blob IDs before compile and test. The mirror copy is not a new source of truth; LIHUOAISYS remains canonical. Record run IDs, artifacts and findings in the private project task chain when complete.
+
+
+Correction: beta contract test source was fixed to import `copy`; its canonical and mirrored blob is now `9f0e4cd3b1a0b844e9de1008949443401d0fed9e`. Workflow pin updated accordingly. Earlier CI failures are retained as evidence.
