@@ -30,6 +30,11 @@ def inspect_portable_save(bundle, *, expected_owner=None, expected_namespace=Non
     core = {k: v for k, v in bundle.items() if k != "bundle_digest"}
     if digest(core) != bundle["bundle_digest"]:
         raise ContractError("PORTABLE_BUNDLE_DIGEST_MISMATCH")
+    if not isinstance(bundle["exported_at"], str) or not bundle["exported_at"].strip():
+        raise ContractError("PORTABLE_EXPORTED_AT_INVALID")
+    source_pin = bundle["source_manifest_digest"]
+    if source_pin is not None and (not isinstance(source_pin, str) or not source_pin.strip()):
+        raise ContractError("PORTABLE_SOURCE_MANIFEST_DIGEST")
     if bundle["authority"] != "NOT_CARRIED" or bundle["grant"] is not None or bundle["host_verified"] is not False or bundle["dispatch"] is not False:
         raise ContractError("PORTABLE_AUTHORITY_ESCALATION")
     cp = validate_checkpoint(bundle["checkpoint"], expected_owner=expected_owner, expected_namespace=expected_namespace)
