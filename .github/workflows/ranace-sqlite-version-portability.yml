@@ -161,8 +161,8 @@ jobs:
                 check( nDirOpen==1 && nDirFlush==1, "S10.2 delete-path directory flush failure is observed exactly once" );
                 check( GetFileAttributesA(zDel)==INVALID_FILE_ATTRIBUTES, "S10.3 file deletion occurred before directory-flush failure was returned" );
               }
-            #endif
             }
+            #endif
           """
           if marker not in s: raise SystemExit("probe cleanup marker not found")
           p.write_text(s.replace(marker, extra + marker, 1), encoding="utf-8")
