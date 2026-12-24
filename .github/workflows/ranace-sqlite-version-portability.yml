@@ -1,5 +1,5 @@
 name: RANACE SQLite Win32 Directory-Sync Version Portability Matrix
-# Rerun semantic backport compile matrix using unique PSOW and final xDelete anchors.
+# Rerun semantic backport compile matrix after final xDelete locator correction.
 
 on:
   push:
