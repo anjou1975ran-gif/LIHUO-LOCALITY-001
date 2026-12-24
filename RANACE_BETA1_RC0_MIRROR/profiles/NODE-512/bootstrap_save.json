@@ -1,0 +1,48 @@
+{
+  "format": "ranace.beta1.portable-save/0.1",
+  "checkpoint": {
+    "format": "ranace.beta1.checkpoint/0.1",
+    "checkpoint_id": "NODE-512-EQ15-BOOTSTRAP-DERIVED",
+    "owner_id": "NODE-512",
+    "namespace": "LH-N-140/BETA1",
+    "schema_version": "1",
+    "captured_at": "UNKNOWN_EQ15_ORIGINAL_TIMESTAMP",
+    "payload": {
+      "constraints": ["NO-WORK", "TEST_FIXTURE_ONLY", "NO_LIVE_HOST", "NO_NEW_COST"],
+      "host": "EPHEMERAL",
+      "owner": "NODE-512",
+      "schema": 1,
+      "sources": [
+        "#189#8007714028",
+        "#191#8007716464",
+        "#212#8001054298",
+        "#202",
+        "L9:4dc7dec3ac8656a2d8d695c2afe9beb722dd9c96d5cbb291aa6fc09406699865",
+        "O9:ff7b91e84875e3075b4d52b4eaef60c5b0be61ba73e5f6e2eea42c58260ca9e1",
+        "EQ:99b2628d8cdba1db78f7afa8b1ba7371f2fb3ca83e8e95fb89a76bbe0a6f6395",
+        "L9:783e9e4bc21468da9689a864fa2dedd11572f12f28db73bd7e5e6aa624f34dc1",
+        "#189#8007714028",
+        "#202#8008003537",
+        "#190#8007946543",
+        "L9:2f878bf098e5742cfc07be8ea3865d15cc1295919bc80978e45b4dff108a291c",
+        "O9:98b913ccc5200ed2070ecf4c7db6c7b3e8f0579d8662810af17e0eaf58176f67",
+        "EQ:d8cae7af4d59e64e9cc9ef8a7177945f6321c9d0bdfaa8b4bbe0fbfc4e11c4d2"
+      ],
+      "tasks": [
+        {"effect":"NONE","id":"PAR-A1-001","next":"Collect independent reviews before baseline approval","state":"OPEN"},
+        {"effect":"NONE","id":"ALPHA11-GATE-A","next":"Submit cross-session evidence for Gate B; native binding HOLD","state":"ACTIVE"},
+        {"effect":"NONE","id":"BASE-ROLLOUT","next":"Gate B acceptance and new order","state":"HOLD"}
+      ]
+    },
+    "payload_digest": "44d246ef508e7d936e8caf4c483ab79f231b1bc966a609abbe5edc2caf6f29d2",
+    "parent_ref": null,
+    "record_digest": "dd6ce9fdf3470ffcb2b6794bd07b8ec0328d83196cc33a6ec2d0978adcc19e58"
+  },
+  "exported_at": "2026-12-24",
+  "source_manifest_digest": "40c0b6b9db7bb0420f2f7d6304960c609a2c7e9e86cfc22f96ed598873dd7318",
+  "authority": "NOT_CARRIED",
+  "grant": null,
+  "host_verified": false,
+  "dispatch": false,
+  "bundle_digest": "6f84dbf2eaa206768119c43e2c07681f2859803cf94c5d25c40b7af359c82824"
+}
