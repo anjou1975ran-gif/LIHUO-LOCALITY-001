@@ -561,7 +561,8 @@ static void testOutboxInboxIdempotency(const char *senderPath){
   if( rc!=SQLITE_OK ) goto cleanup;
   rc = execSql(receiver,
       "CREATE TABLE inbox(message_id TEXT PRIMARY KEY, request_digest TEXT NOT NULL, received_payload TEXT NOT NULL);"
-      "CREATE TABLE receiver_effect(message_id TEXT PRIMARY KEY, effect_payload TEXT NOT NULL);");
+      "CREATE TABLE receiver_effect(message_id TEXT PRIMARY KEY, effect_payload TEXT NOT NULL);"
+      "CREATE TABLE ack_log(message_id TEXT PRIMARY KEY, request_digest TEXT NOT NULL, ack_status TEXT NOT NULL);");
   check(rc==SQLITE_OK, "T12.3 receiver inbox and effect tables created");
   /* First delivery is accepted and committed by receiver. Simulate lost ACK:
   ** sender is not updated and the process boundary is crossed. */
@@ -569,6 +570,7 @@ static void testOutboxInboxIdempotency(const char *senderPath){
       "BEGIN IMMEDIATE;"
       "INSERT OR IGNORE INTO inbox VALUES('msg-outbox-1','sha256:outbox-A','remote-effect-A');"
       "INSERT OR IGNORE INTO receiver_effect VALUES('msg-outbox-1','remote-effect-A');"
+      "INSERT OR IGNORE INTO ack_log VALUES('msg-outbox-1','sha256:outbox-A','ACCEPTED');"
       "COMMIT;");
   check(rc==SQLITE_OK, "T12.4 receiver atomically records inbox message and effect");
   sqlite3_close(sender); sender = 0;
@@ -602,19 +604,24 @@ static void testOutboxInboxIdempotency(const char *senderPath){
       "SELECT count(*) FROM inbox WHERE message_id='msg-outbox-1' AND request_digest='sha256:outbox-B'",
       &count)==SQLITE_OK && count==0,
       "T12.11 same message ID with different digest is detected as conflict");
-  /* Only after receiver confirms the matching durable inbox/effect record
-  ** may the sender mark its outbox entry delivered. */
+  /* Only a durable receiver acknowledgement bound to this exact message
+  ** ID and digest permits the sender to mark the outbox row delivered. */
+  count = -1;
+  check(scalarInt(receiver,
+      "SELECT count(*) FROM ack_log WHERE message_id='msg-outbox-1' AND request_digest='sha256:outbox-A' AND ack_status='ACCEPTED'",
+      &count)==SQLITE_OK && count==1,
+      "T12.12 receiver has a durable acknowledgement bound to the exact message ID and digest");
   rc = execSql(sender,
       "UPDATE outbox SET delivery_state='DELIVERED' "
       "WHERE message_id='msg-outbox-1' AND request_digest='sha256:outbox-A' "
       "AND EXISTS(SELECT 1 FROM operation_log WHERE operation_id='op-outbox-1' AND request_digest='sha256:outbox-A');");
-  check(rc==SQLITE_OK, "T12.12 sender marks delivery only after matching receiver acknowledgement");
+  check(rc==SQLITE_OK, "T12.13 sender marks delivery only after matching receiver acknowledgement is observed");
   count = -1;
   check(scalarInt(sender,
       "SELECT count(*) FROM outbox WHERE message_id='msg-outbox-1' AND delivery_state='DELIVERED'",
       &count)==SQLITE_OK && count==1,
-      "T12.13 sender outbox records delivered state exactly once");
-  check(integrityOk(sender) && integrityOk(receiver), "T12.14 sender and receiver databases both pass integrity_check");
+      "T12.14 sender outbox records delivered state exactly once");
+  check(integrityOk(sender) && integrityOk(receiver), "T12.15 sender and receiver databases both pass integrity_check");
 cleanup:
   if( sender ) sqlite3_close(sender);
   if( receiver ) sqlite3_close(receiver);
