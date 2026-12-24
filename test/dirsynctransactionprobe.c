@@ -233,6 +233,17 @@ static void testPagerCommitUsesCreationSync(const char *dbPath, int armOpenFailu
   DeleteFileA(dbPath);
 }
 
+static int journalModeIs(sqlite3 *db, const char *mode){
+  sqlite3_stmt *st = 0;
+  int ok = 0;
+  if( sqlite3_prepare_v2(db, "PRAGMA journal_mode", -1, &st, 0)==SQLITE_OK
+      && sqlite3_step(st)==SQLITE_ROW ){
+    const unsigned char *z = sqlite3_column_text(st, 0);
+    ok = z && _stricmp((const char*)z, mode)==0;
+  }
+  sqlite3_finalize(st);
+  return ok;
+}
 static void testJournalModeReuse(const char *dbPath, const char *mode){
   sqlite3 *db = 0;
   char sql[256], zJournal[MAX_PATH], zWal[MAX_PATH], zShm[MAX_PATH];
@@ -248,7 +259,8 @@ static void testJournalModeReuse(const char *dbPath, const char *mode){
   snprintf(sql, sizeof(sql),
       "PRAGMA journal_mode=%s; PRAGMA synchronous=FULL;", mode);
   rc = execSql(db, sql);
-  check(rc==SQLITE_OK, "T3.1 configure alternate journal mode and FULL synchronous");
+  check(rc==SQLITE_OK && journalModeIs(db, mode),
+      "T3.1 requested alternate journal mode is active with FULL synchronous");
   resetProbe();
   rc = execSql(db, "CREATE TABLE t(x INTEGER); INSERT INTO t VALUES(1);");
   check(rc==SQLITE_OK, "T3.2 create table and commit initial row");
