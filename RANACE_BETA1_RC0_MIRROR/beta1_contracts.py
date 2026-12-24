@@ -187,21 +187,27 @@ def _operational_work_projection(payload):
     not a state transition or causal event.
     """
     required = {"schema", "owner", "host", "constraints", "sources", "tasks"}
-    if not isinstance(payload, dict) or not required.issubset(payload):
+    if not isinstance(payload, dict) or set(payload) != required:
         raise ContractError("OPERATIONAL_PROJECTION_SCHEMA")
+    if type(payload["schema"]) is not int or not all(isinstance(payload[k], str) and payload[k] for k in ("owner", "host")):
+        raise ContractError("OPERATIONAL_PROJECTION_IDENTITY")
     if not isinstance(payload["tasks"], list):
         raise ContractError("OPERATIONAL_PROJECTION_TASKS")
     projected_tasks = []
     for task in payload["tasks"]:
-        if not isinstance(task, dict) or not all(k in task for k in ("id", "state", "effect")):
+        if not isinstance(task, dict) or not {"id", "state", "effect"}.issubset(task) or not set(task).issubset({"id", "state", "effect", "next"}):
             raise ContractError("OPERATIONAL_PROJECTION_TASK_SCHEMA")
         if not all(isinstance(task[k], str) and task[k] for k in ("id", "state", "effect")):
             raise ContractError("OPERATIONAL_PROJECTION_TASK_VALUE")
+        if "next" in task and not isinstance(task["next"], str):
+            raise ContractError("OPERATIONAL_PROJECTION_ADVISORY_METADATA")
         projected_tasks.append({"id": task["id"], "state": task["state"], "effect": task["effect"]})
     if len({t["id"] for t in projected_tasks}) != len(projected_tasks):
         raise ContractError("OPERATIONAL_PROJECTION_DUPLICATE_TASK")
-    if not isinstance(payload["constraints"], list) or not isinstance(payload["sources"], list):
-        raise ContractError("OPERATIONAL_PROJECTION_LISTS")
+    if not isinstance(payload["constraints"], list) or not all(isinstance(x, str) for x in payload["constraints"]):
+        raise ContractError("OPERATIONAL_PROJECTION_CONSTRAINTS")
+    if not isinstance(payload["sources"], list) or not all(isinstance(x, str) for x in payload["sources"]):
+        raise ContractError("OPERATIONAL_PROJECTION_SOURCES")
     return {
         "schema": payload["schema"],
         "owner": payload["owner"],
