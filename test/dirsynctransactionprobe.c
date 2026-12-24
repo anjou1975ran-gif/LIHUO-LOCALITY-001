@@ -407,6 +407,53 @@ static int verifyReceiptV2(sqlite3 *db,const char *expectedIssuer,const char *ex
       nonce,keyId,operation,mac);
   return execSql(db,sql)==SQLITE_OK;
 }
+static void testReceiptLedgerFullFailClosed(const char *dbPath){
+  sqlite3 *db=0;
+  char zWal[MAX_PATH],zShm[MAX_PATH],canonical[1400],mac[65],sql[512],nonce[64];
+  int rc,fullSeen=0,i,accepted,count=-1,maxPages=-1;
+  const char *key="FIXTURE-KEY-B-DO-NOT-USE";
+  const char *issuer="sink://lihuo-test-sink",*audience="dispatcher://rana-beta1";
+  const char *operation="op-t24-pending",*effect="effect-t24",*digest="sha256:request-T24";
+  snprintf(zWal,sizeof(zWal),"%s-wal",dbPath);snprintf(zShm,sizeof(zShm),"%s-shm",dbPath);
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+  rc=openDb(dbPath,&db);
+  check(rc==SQLITE_OK,"T24.0 open bounded-page replay-ledger fixture");
+  if(rc!=SQLITE_OK)return;
+  rc=execSql(db,"PRAGMA page_size=512; PRAGMA journal_mode=DELETE; PRAGMA max_page_count=12;"
+    "CREATE TABLE receipt_keys(key_id TEXT PRIMARY KEY,algorithm TEXT NOT NULL,secret TEXT NOT NULL,state TEXT NOT NULL);"
+    "CREATE TABLE receipt_seen_v2(nonce TEXT PRIMARY KEY,key_id TEXT NOT NULL,operation_id TEXT NOT NULL,receipt_mac TEXT NOT NULL);"
+    "CREATE TABLE dispatch_task(operation_id TEXT PRIMARY KEY,state TEXT NOT NULL);"
+    "INSERT INTO receipt_keys VALUES('key-B','HMAC-SHA256','FIXTURE-KEY-B-DO-NOT-USE','ACTIVE');"
+    "INSERT INTO dispatch_task VALUES('op-t24-pending','PENDING');");
+  check(rc==SQLITE_OK,"T24.1 initialize compact database and valid receipt metadata");
+  check(scalarInt(db,"PRAGMA max_page_count",&maxPages)==SQLITE_OK&&maxPages==12,
+    "T24.2 enforce deterministic maximum database page count");
+  for(i=0;i<500;i++){
+    snprintf(nonce,sizeof(nonce),"pad-%06d",i);
+    snprintf(sql,sizeof(sql),"INSERT INTO receipt_seen_v2 VALUES('%s','key-B','pad-operation','0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef');",nonce);
+    rc=execSql(db,sql);
+    if(rc==SQLITE_FULL){fullSeen=1;break;}
+    if(rc!=SQLITE_OK)break;
+  }
+  check(fullSeen,"T24.3 fill replay ledger until SQLite returns SQLITE_FULL");
+  receiptCanonicalV2(canonical,sizeof(canonical),"R1","HMAC-SHA256","key-B",issuer,audience,
+      operation,effect,digest,6,"nonce-t24-full",5000,5100);
+  check(hmacSha256Hex(key,canonical,mac),"T24.4 prepare cryptographically valid receipt while ledger is full");
+  rc=execSql(db,"BEGIN;");
+  check(rc==SQLITE_OK,"T24.5 begin receipt verification transaction");
+  accepted=verifyReceiptV2(db,issuer,audience,operation,effect,digest,6,
+      "R1","HMAC-SHA256","key-B",issuer,audience,operation,effect,digest,6,
+      "nonce-t24-full",5000,5100,5050,mac);
+  check(!accepted,"T24.6 SQLITE_FULL on nonce consumption causes receipt rejection");
+  execSql(db,"ROLLBACK;");
+  count=-1;
+  check(scalarInt(db,"SELECT count(*) FROM dispatch_task WHERE operation_id='op-t24-pending' AND state='PENDING'",&count)==SQLITE_OK&&count==1,
+      "T24.7 full replay ledger leaves operation PENDING");
+  check(integrityOk(db),"T24.8 full replay ledger database integrity_check=ok");
+  sqlite3_close(db);db=0;
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+}
+
 static void testReceiptLedgerBusyAndReadonly(const char *dbPath){
   sqlite3 *db=0,*blocker=0,*ro=0;
   char zWal[MAX_PATH],zShm[MAX_PATH],canonical[1400],mac[65];
@@ -2193,6 +2240,8 @@ int main(int argc, char **argv){
   testReceiptOriginBindingAndReplay(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-receipt-key-rotation-csprng", dbPath);
   testReceiptKeyRotationAndCsprng(dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-receipt-ledger-full", dbPath);
+  testReceiptLedgerFullFailClosed(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-receipt-ledger-busy-readonly", dbPath);
   testReceiptLedgerBusyAndReadonly(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-receipt-crash-atomic-rollback", dbPath);
