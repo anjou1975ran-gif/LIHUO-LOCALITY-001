@@ -46,6 +46,8 @@ jobs:
           )
           $results = @()
           foreach ($sha in $commits) {
+            git -C patch-source fetch origin $sha
+            if ($LASTEXITCODE -ne 0) { throw "fetch failed for $sha" }
             $patch = Join-Path $env:RUNNER_TEMP "$sha.patch"
             git -C patch-source format-patch -1 --stdout $sha -- src/os_win.c | Out-File -Encoding utf8 $patch
             if ($LASTEXITCODE -ne 0) { throw "format-patch failed for $sha" }
