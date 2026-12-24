@@ -324,6 +324,44 @@ static int childDispatcherClaim(const char *path, const char *readyName,
   ExitProcess(changed==1 ? 0 : (changed==0 ? 10 : 115));
   return 116;
 }
+static int childExternalFenceEffect(const char *path, int generation,
+    const char *effectId, const char *owner){
+  sqlite3 *db=0;
+  char sql[1024];
+  int rc,changed=-1,current=-1;
+  if(!setupVfs()) ExitProcess(126);
+  rc=openDb(path,&db);
+  if(rc!=SQLITE_OK) ExitProcess(127);
+  sqlite3_busy_timeout(db,10000);
+  rc=execSql(db,"BEGIN IMMEDIATE;");
+  if(rc==SQLITE_OK){
+    snprintf(sql,sizeof(sql),
+      "UPDATE resource_fence SET max_generation=CASE WHEN max_generation<%d THEN %d ELSE max_generation END WHERE resource_id='resource-1';",
+      generation,generation);
+    rc=execSql(db,sql);
+  }
+  if(rc==SQLITE_OK) rc=scalarInt(db,
+    "SELECT max_generation FROM resource_fence WHERE resource_id='resource-1'",&current);
+  if(rc==SQLITE_OK && current==generation){
+    snprintf(sql,sizeof(sql),
+      "INSERT OR IGNORE INTO external_effect(effect_id,generation,owner,payload) VALUES('%s',%d,'%s','effect-payload');",
+      effectId,generation,owner);
+    rc=execSql(db,sql);
+    if(rc==SQLITE_OK) rc=scalarInt(db,"SELECT changes()",&changed);
+  }else if(rc==SQLITE_OK){
+    changed=0;
+  }
+  if(rc==SQLITE_OK) rc=execSql(db,"COMMIT;");
+  else execSql(db,"ROLLBACK;");
+  printf("EXTERNAL_FENCE_OWNER=%s; REQUESTED=%d; CURRENT=%d; RC=%d; INSERTED=%d\n",
+      owner,generation,current,rc,changed);
+  fflush(stdout);
+  sqlite3_close(db);
+  if(rc!=SQLITE_OK) ExitProcess(128);
+  ExitProcess(current<generation ? 129 : (current>generation ? 10 : 0));
+  return 130;
+}
+
 static int childDispatcherCrashClaim(const char *path, int crashAfterCommit){
   sqlite3 *db=0;
   int rc;
@@ -437,6 +475,21 @@ static int startDispatcherClaim(const char *exe, const char *dbPath,
       exe, dbPath, readyName, goName, owner)>=(int)sizeof(cmd) ) return 0;
   return CreateProcessA(exe, cmd, 0, 0, TRUE, 0, 0, 0, &si, pi) ? 1 : 0;
 }
+static int launchExternalFenceEffect(const char *exe,const char *dbPath,
+    int generation,const char *effectId,const char *owner){
+  char cmd[2048],gen[32];
+  STARTUPINFOA si; PROCESS_INFORMATION pi; DWORD exitCode=99;
+  memset(&si,0,sizeof(si));memset(&pi,0,sizeof(pi));si.cb=sizeof(si);
+  snprintf(gen,sizeof(gen),"%d",generation);
+  if(snprintf(cmd,sizeof(cmd),"\"%s\" --external-fence-effect \"%s\" %s \"%s\" \"%s\"",
+      exe,dbPath,gen,effectId,owner)>=(int)sizeof(cmd)) return -1;
+  if(!CreateProcessA(exe,cmd,0,0,TRUE,0,0,0,&si,&pi)) return -2;
+  WaitForSingleObject(pi.hProcess,INFINITE);
+  GetExitCodeProcess(pi.hProcess,&exitCode);
+  CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
+  return (int)exitCode;
+}
+
 static int launchDispatcherCrashClaim(const char *exe,const char *dbPath,int afterCommit){
   char cmd[2048],phase[8];
   STARTUPINFOA si; PROCESS_INFORMATION pi; DWORD exitCode=99;
@@ -1078,6 +1131,47 @@ static void testDispatcherCrashWindows(const char *exe,const char *dbPath){
   DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
 }
 
+static void testExternalEffectSinkFencing(const char *exe,const char *dbPath){
+  sqlite3 *db=0;
+  int rc,count=-1;
+  char zWal[MAX_PATH],zShm[MAX_PATH];
+  snprintf(zWal,sizeof(zWal),"%s-wal",dbPath);
+  snprintf(zShm,sizeof(zShm),"%s-shm",dbPath);
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+  rc=openDb(dbPath,&db);
+  check(rc==SQLITE_OK,"T17.0 open independent external effect-sink database");
+  if(rc!=SQLITE_OK)return;
+  rc=execSql(db,
+    "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;"
+    "CREATE TABLE resource_fence(resource_id TEXT PRIMARY KEY,max_generation INTEGER NOT NULL);"
+    "CREATE TABLE external_effect(effect_id TEXT PRIMARY KEY,generation INTEGER NOT NULL,owner TEXT NOT NULL,payload TEXT NOT NULL);"
+    "INSERT INTO resource_fence VALUES('resource-1',0);");
+  check(rc==SQLITE_OK,"T17.1 initialize independent sink-side monotonic fencing watermark");
+  sqlite3_close(db);db=0;
+  check(launchExternalFenceEffect(exe,dbPath,2,"operation-1","successor")==0,
+    "T17.2 successor generation two registers fence and commits effect at independent sink");
+  check(launchExternalFenceEffect(exe,dbPath,1,"operation-1","stale-worker")==10,
+    "T17.3 external sink rejects stale generation one after generation two is registered");
+  check(launchExternalFenceEffect(exe,dbPath,2,"operation-1","successor-retry")==0,
+    "T17.4 same-generation duplicate operation is accepted idempotently");
+  rc=openDb(dbPath,&db);
+  check(rc==SQLITE_OK,"T17.5 reopen independent effect sink after separate worker processes");
+  if(rc==SQLITE_OK){
+    count=-1;
+    check(scalarInt(db,"SELECT max_generation FROM resource_fence WHERE resource_id='resource-1'",&count)==SQLITE_OK&&count==2,
+      "T17.6 sink watermark remains monotonic at generation two");
+    count=-1;
+    check(scalarInt(db,"SELECT count(*) FROM external_effect WHERE effect_id='operation-1' AND generation=2 AND owner='successor'",&count)==SQLITE_OK&&count==1,
+      "T17.7 only successor's generation-two effect is persisted");
+    count=-1;
+    check(scalarInt(db,"SELECT count(*) FROM external_effect WHERE effect_id='operation-1'",&count)==SQLITE_OK&&count==1,
+      "T17.8 duplicate operation key does not create a second external effect");
+    check(integrityOk(db),"T17.9 independent external effect-sink integrity_check=ok");
+    sqlite3_close(db);db=0;
+  }
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+}
+
 static void testIdempotentReconciliation(const char *dbPath){
   sqlite3 *db = 0;
   char zJournal[MAX_PATH];
@@ -1395,6 +1489,9 @@ int main(int argc, char **argv){
   if( argc==3 && (strcmp(argv[1], "--crash-before-sync")==0 || strcmp(argv[1], "--crash-before-flush")==0) ){
     return childCrashBeforeJournalSync(argv[2], strcmp(argv[1], "--crash-before-flush")==0);
   }
+  if( argc==6 && strcmp(argv[1], "--external-fence-effect")==0 ){
+    return childExternalFenceEffect(argv[2],atoi(argv[3]),argv[4],argv[5]);
+  }
   if( argc==4 && strcmp(argv[1], "--dispatcher-crash-claim")==0 ){
     return childDispatcherCrashClaim(argv[2],atoi(argv[3]));
   }
@@ -1460,6 +1557,8 @@ int main(int argc, char **argv){
   testDispatcherMultiProcessRace(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-dispatcher-crash-windows", dbPath);
   testDispatcherCrashWindows(argv[0], dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-external-effect-fence", dbPath);
+  testExternalEffectSinkFencing(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiprocess", dbPath);
   testWalMultiProcess(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiwriter", dbPath);
