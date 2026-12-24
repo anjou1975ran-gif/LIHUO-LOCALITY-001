@@ -572,7 +572,7 @@ static void testWalMultiWriterContention(const char *exe, const char *dbPath){
 
 
 static void testWalManyWriters(const char *exe, const char *dbPath){
-  enum { NWRITER = 4 };
+  enum { NWRITER = 8 };
   sqlite3 *db = 0;
   char zWal[MAX_PATH], zShm[MAX_PATH], eventName[NWRITER][160];
   HANDLE ready[NWRITER];
@@ -737,7 +737,11 @@ int main(int argc, char **argv){
   testWalMultiProcess(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiwriter", dbPath);
   testWalMultiWriterContention(argv[0], dbPathMode);
-  snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-many-writers", dbPath);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-many-writers-r1", dbPath);
+  testWalManyWriters(argv[0], dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-many-writers-r2", dbPath);
+  testWalManyWriters(argv[0], dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-many-writers-r3", dbPath);
   testWalManyWriters(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-busy-timeout", dbPath);
   testWalBusyTimeout(argv[0], dbPathMode);
