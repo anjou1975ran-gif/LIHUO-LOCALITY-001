@@ -290,6 +290,61 @@ static void testJournalModeReuse(const char *dbPath, const char *mode){
 }
 
 
+static int childDispatcherClaim(const char *path, const char *readyName,
+    const char *goName, const char *owner){
+  sqlite3 *db = 0;
+  HANDLE ready = OpenEventA(EVENT_MODIFY_STATE, FALSE, readyName);
+  HANDLE go = OpenEventA(SYNCHRONIZE, FALSE, goName);
+  int rc, changed = -1;
+  if( !ready || !go ) ExitProcess(110);
+  if( !setupVfs() ) ExitProcess(111);
+  rc = openDb(path, &db);
+  if( rc!=SQLITE_OK ) ExitProcess(112);
+  sqlite3_busy_timeout(db, 10000);
+  SetEvent(ready);
+  if( WaitForSingleObject(go, 10000)!=WAIT_OBJECT_0 ) ExitProcess(113);
+  rc = execSql(db, "BEGIN IMMEDIATE;");
+  if( rc==SQLITE_OK ){
+    char sql[512];
+    snprintf(sql, sizeof(sql),
+        "UPDATE task_claim SET state='CLAIMED',owner='%s',"
+        "generation=generation+1,lease_until=1000 "
+        "WHERE task_id='race-task' AND state='PENDING';", owner);
+    rc = execSql(db, sql);
+  }
+  if( rc==SQLITE_OK ) rc = scalarInt(db, "SELECT changes()", &changed);
+  if( rc==SQLITE_OK ) rc = execSql(db, "COMMIT;");
+  else execSql(db, "ROLLBACK;");
+  printf("CLAIM_WORKER=%s; RC=%d; CHANGED=%d; EXTENDED=%d\n",
+      owner, rc, changed, sqlite3_extended_errcode(db));
+  fflush(stdout);
+  sqlite3_close(db);
+  CloseHandle(ready); CloseHandle(go);
+  if( rc!=SQLITE_OK ) ExitProcess(114);
+  ExitProcess(changed==1 ? 0 : (changed==0 ? 10 : 115));
+  return 116;
+}
+static int childDispatcherEffect(const char *path, const char *owner, int generation){
+  sqlite3 *db = 0;
+  char sql[512];
+  int rc, changed = -1;
+  if( !setupVfs() ) ExitProcess(117);
+  rc = openDb(path, &db);
+  if( rc!=SQLITE_OK ) ExitProcess(118);
+  snprintf(sql, sizeof(sql),
+      "UPDATE task_claim SET effect_count=effect_count+1,state='DONE' "
+      "WHERE task_id='race-task' AND owner='%s' AND generation=%d AND state='CLAIMED';",
+      owner, generation);
+  rc = execSql(db, sql);
+  if( rc==SQLITE_OK ) rc = scalarInt(db, "SELECT changes()", &changed);
+  printf("CLAIM_EFFECT=%s; GENERATION=%d; RC=%d; CHANGED=%d\n",
+      owner, generation, rc, changed);
+  fflush(stdout);
+  sqlite3_close(db);
+  ExitProcess(rc==SQLITE_OK && changed==1 ? 0 : (rc==SQLITE_OK && changed==0 ? 10 : 119));
+  return 120;
+}
+
 static int childWalWriter(const char *path){
   sqlite3 *db = 0;
   int rc;
@@ -353,6 +408,31 @@ static int childWalWriterTimeout(const char *path, const char *eventName){
   ExitProcess(rc==SQLITE_BUSY && waited>=200 && waited<2000 ? 0 : 98);
   return 99;
 }
+static int startDispatcherClaim(const char *exe, const char *dbPath,
+    const char *readyName, const char *goName, const char *owner,
+    PROCESS_INFORMATION *pi){
+  char cmd[2048];
+  STARTUPINFOA si;
+  memset(&si, 0, sizeof(si)); memset(pi, 0, sizeof(*pi)); si.cb = sizeof(si);
+  if( snprintf(cmd, sizeof(cmd), "\"%s\" --dispatcher-claim \"%s\" \"%s\" \"%s\" \"%s\"",
+      exe, dbPath, readyName, goName, owner)>=(int)sizeof(cmd) ) return 0;
+  return CreateProcessA(exe, cmd, 0, 0, TRUE, 0, 0, 0, &si, pi) ? 1 : 0;
+}
+static int launchDispatcherEffect(const char *exe, const char *dbPath,
+    const char *owner, int generation){
+  char cmd[2048], gen[32];
+  STARTUPINFOA si; PROCESS_INFORMATION pi; DWORD exitCode=99;
+  memset(&si, 0, sizeof(si)); memset(&pi, 0, sizeof(pi)); si.cb=sizeof(si);
+  snprintf(gen, sizeof(gen), "%d", generation);
+  if( snprintf(cmd, sizeof(cmd), "\"%s\" --dispatcher-effect \"%s\" \"%s\" %s",
+      exe, dbPath, owner, gen)>=(int)sizeof(cmd) ) return -1;
+  if( !CreateProcessA(exe, cmd, 0, 0, TRUE, 0, 0, 0, &si, &pi) ) return -2;
+  WaitForSingleObject(pi.hProcess, INFINITE);
+  GetExitCodeProcess(pi.hProcess, &exitCode);
+  CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+  return (int)exitCode;
+}
+
 static int launchWalWriter(const char *exe, const char *dbPath){
   char cmd[2048];
   STARTUPINFOA si;
@@ -809,6 +889,92 @@ cleanup:
   }
 }
 
+static void testDispatcherMultiProcessRace(const char *exe, const char *dbPath){
+  enum { NRACE=12 };
+  sqlite3 *db=0;
+  char readyName[2][160], goName[160], zWal[MAX_PATH], zShm[MAX_PATH];
+  HANDLE ready[2]; HANDLE go=0;
+  PROCESS_INFORMATION pi[2];
+  DWORD waits[2], exits[2];
+  int round, i, rc, changed, count, started[2];
+  snprintf(zWal,sizeof(zWal),"%s-wal",dbPath);
+  snprintf(zShm,sizeof(zShm),"%s-shm",dbPath);
+  for(round=0; round<NRACE; round++){
+    DeleteFileA(dbPath); DeleteFileA(zWal); DeleteFileA(zShm);
+    rc=openDb(dbPath,&db);
+    check(rc==SQLITE_OK,"T15.0 open database for process-level claim race");
+    if(rc!=SQLITE_OK) return;
+    rc=execSql(db,
+      "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;"
+      "CREATE TABLE task_claim(task_id TEXT PRIMARY KEY,state TEXT NOT NULL,"
+      "owner TEXT,generation INTEGER NOT NULL,lease_until INTEGER NOT NULL,"
+      "effect_count INTEGER NOT NULL DEFAULT 0);"
+      "INSERT INTO task_claim VALUES('race-task','PENDING',NULL,0,0,0);");
+    check(rc==SQLITE_OK,"T15.1 initialize one pending task for two independent worker processes");
+    if(rc!=SQLITE_OK){sqlite3_close(db);return;}
+    snprintf(goName,sizeof(goName),"Local\\RANACE_CLAIM_GO_%lu_%d",GetCurrentProcessId(),round);
+    go=CreateEventA(0,TRUE,FALSE,goName);
+    check(go!=0,"T15.2 create shared process race release barrier");
+    for(i=0;i<2;i++){
+      snprintf(readyName[i],sizeof(readyName[i]),"Local\\RANACE_CLAIM_READY_%lu_%d_%d",GetCurrentProcessId(),round,i);
+      ready[i]=CreateEventA(0,TRUE,FALSE,readyName[i]);
+      started[i]=(ready[i] && go) ? startDispatcherClaim(exe,dbPath,readyName[i],goName,i==0?"worker-A":"worker-B",&pi[i]) : 0;
+      check(ready[i]!=0 && started[i]==1,"T15.3 launch independent dispatcher worker process");
+    }
+    for(i=0;i<2;i++){
+      waits[i]=started[i] ? WaitForSingleObject(ready[i],10000) : WAIT_FAILED;
+      check(waits[i]==WAIT_OBJECT_0,"T15.4 both worker processes are ready before simultaneous release");
+    }
+    if(go) SetEvent(go);
+    for(i=0;i<2;i++){
+      exits[i]=99;
+      if(started[i]){
+        WaitForSingleObject(pi[i].hProcess,INFINITE);
+        GetExitCodeProcess(pi[i].hProcess,&exits[i]);
+        CloseHandle(pi[i].hThread); CloseHandle(pi[i].hProcess);
+      }
+      check(exits[i]==0 || exits[i]==10,"T15.5 worker process returns exactly one success or one conditional no-claim");
+    }
+    check((exits[0]==0 && exits[1]==10)||(exits[0]==10 && exits[1]==0),
+      "T15.6 exactly one of two simultaneous dispatcher processes wins the claim");
+    count=-1;
+    check(scalarInt(db,"SELECT count(*) FROM task_claim WHERE task_id='race-task' AND state='CLAIMED' AND generation=1 AND owner IN ('worker-A','worker-B')",&count)==SQLITE_OK && count==1,
+      "T15.7 persisted claim has one owner and exactly generation one");
+    count=-1;
+    check(scalarInt(db,"SELECT effect_count FROM task_claim WHERE task_id='race-task'",&count)==SQLITE_OK && count==0,
+      "T15.8 claim acquisition itself produces no task effect");
+    sqlite3_close(db); db=0;
+    db=openDb(dbPath,&db);
+    check(db!=0,"T15.9 reopen claim database after both worker processes exit");
+    if(db){
+      char owner[32]="";
+      sqlite3_stmt *st=0;
+      rc=sqlite3_prepare_v2(db,"SELECT owner FROM task_claim WHERE task_id='race-task'",-1,&st,0);
+      if(rc==SQLITE_OK && sqlite3_step(st)==SQLITE_ROW) snprintf(owner,sizeof(owner),"%s",sqlite3_column_text(st,0));
+      if(st) sqlite3_finalize(st);
+      if(owner[0]){
+        const char *stale=!strcmp(owner,"worker-A")?"worker-B":"worker-A";
+        check(launchDispatcherEffect(exe,dbPath,stale,1)==10,
+          "T15.10 independent stale/losing worker process is fenced from applying an effect");
+        check(launchDispatcherEffect(exe,dbPath,owner,1)==0,
+          "T15.11 winning worker process applies one effect under exact generation and owner");
+      }else{
+        check(0,"T15.10 persisted claim owner is readable for process-level fencing");
+        check(0,"T15.11 winner process effect is not attempted without owner evidence");
+      }
+      count=-1;
+      check(scalarInt(db,"SELECT effect_count FROM task_claim WHERE task_id='race-task' AND state='DONE' AND generation=1",&count)==SQLITE_OK && count==1,
+        "T15.12 exactly one effect remains after loser rejection and winner commit");
+      check(integrityOk(db),"T15.13 process-race database integrity_check=ok");
+      sqlite3_close(db); db=0;
+    }
+    if(go) CloseHandle(go);
+    for(i=0;i<2;i++) if(ready[i]) CloseHandle(ready[i]);
+    DeleteFileA(dbPath); DeleteFileA(zWal); DeleteFileA(zShm);
+  }
+  printf("T15_PROCESS_RACE_ROUNDS=%d\n",NRACE); fflush(stdout);
+}
+
 static void testIdempotentReconciliation(const char *dbPath){
   sqlite3 *db = 0;
   char zJournal[MAX_PATH];
@@ -1126,6 +1292,12 @@ int main(int argc, char **argv){
   if( argc==3 && (strcmp(argv[1], "--crash-before-sync")==0 || strcmp(argv[1], "--crash-before-flush")==0) ){
     return childCrashBeforeJournalSync(argv[2], strcmp(argv[1], "--crash-before-flush")==0);
   }
+  if( argc==6 && strcmp(argv[1], "--dispatcher-claim")==0 ){
+    return childDispatcherClaim(argv[2],argv[3],argv[4],argv[5]);
+  }
+  if( argc==5 && strcmp(argv[1], "--dispatcher-effect")==0 ){
+    return childDispatcherEffect(argv[2],argv[3],atoi(argv[4]));
+  }
   if( argc==3 && strcmp(argv[1], "--wal-writer")==0 ){
     return childWalWriter(argv[2]);
   }
@@ -1178,6 +1350,8 @@ int main(int argc, char **argv){
   testReceiverAckAmbiguousCommit(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-dispatcher-claim", dbPath);
   testDispatcherClaimFencing(dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-dispatcher-multiprocess", dbPath);
+  testDispatcherMultiProcessRace(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiprocess", dbPath);
   testWalMultiProcess(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiwriter", dbPath);
