@@ -1,5 +1,5 @@
 name: RANACE Third-Party Win32 Directory Sync Probe
-# Trigger pinned source-level VFS validation, including delete-path failure injection.
+# Trigger pinned source-level VFS validation under both elevated runner and standard local account.
 
 on:
   push:
