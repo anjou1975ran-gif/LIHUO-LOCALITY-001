@@ -131,7 +131,7 @@ jobs:
           from pathlib import Path
           p = Path("target-source/dirsyncprobe.c")
           s = p.read_text(encoding="utf-8")
-          s = s.replace('"C:dirsync-probe-drive-rel-journal"', '"C:Users\\\\Public\\\\dirsync-probe-drive-rel-journal"')
+          s = s.replace('"C:dirsync-probe-drive-rel-journal"', '"C:..\\\\Public\\\\dirsync-probe-drive-rel-journal"')
           marker = "  /* Clean up. */"
           extra = r"""
             /* S9: DeleteFile succeeds but parent-directory open fails. */
@@ -189,8 +189,10 @@ jobs:
           if (-not (Get-LocalUser -Name $user -ErrorAction SilentlyContinue)) {
             New-LocalUser -Name $user -Password $password -PasswordNeverExpires -AccountNeverExpires | Out-Null
           }
-          $probeDir = Join-Path $env:RUNNER_TEMP "ranace-nonadmin-$($env:GITHUB_RUN_ID)-${{ matrix.sqlite_version }}"
+          $probeDir = Join-Path $env:SystemDrive "Users\\$user"
           New-Item -ItemType Directory -Force -Path $probeDir | Out-Null
+          icacls $probeDir /grant "$($env:COMPUTERNAME)\\$($user):(OI)(CI)M" | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "failed to grant standard-user profile directory access" }
           Copy-Item target-source/dirsyncprobe.exe $probeDir
           Copy-Item target-source/dirsynctransactionprobe.exe $probeDir
           icacls $probeDir /grant "$($env:COMPUTERNAME)\$($user):(OI)(CI)M" | Out-Null
