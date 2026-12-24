@@ -38,7 +38,7 @@ jobs:
           set -euo pipefail
           declare -A expected=(
             ["RANACE_BETA1_RC0_MIRROR/beta1_contracts.py"]="d993fe4ebe26a9710afa49d296b4a6b41b6356d3"
-            ["RANACE_BETA1_RC0_MIRROR/test_beta1_contracts.py"]="07d9fba6fef64b99eddfbc26d00b459010111580"
+            ["RANACE_BETA1_RC0_MIRROR/test_beta1_contracts.py"]="9f0e4cd3b1a0b844e9de1008949443401d0fed9e"
             ["RANACE_BETA1_RC0_MIRROR/runtime/ranace_runtime.py"]="02dc6b0f2697f40dea10a49ce976d62c51f2ed08"
             ["RANACE_BETA1_RC0_MIRROR/runtime/test_ranace_runtime.py"]="b2d199494ffe0f7234226ca12d5798300eb7e440"
             ["RANACE_BETA1_RC0_MIRROR/runtime/test_beta1_integration.py"]="978fc2ef11f8b25cf241329b1341660bdcf80191"
