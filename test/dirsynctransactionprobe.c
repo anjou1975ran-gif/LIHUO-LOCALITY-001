@@ -324,6 +324,25 @@ static int childDispatcherClaim(const char *path, const char *readyName,
   ExitProcess(changed==1 ? 0 : (changed==0 ? 10 : 115));
   return 116;
 }
+static int childDispatcherCrashClaim(const char *path, int crashAfterCommit){
+  sqlite3 *db=0;
+  int rc;
+  if(!setupVfs()) ExitProcess(121);
+  rc=openDb(path,&db);
+  if(rc!=SQLITE_OK) ExitProcess(122);
+  rc=execSql(db,"BEGIN IMMEDIATE; UPDATE task_claim SET state='CLAIMED',owner='crash-worker',generation=generation+1,lease_until=100 WHERE task_id='crash-task' AND state='PENDING';");
+  if(rc!=SQLITE_OK) ExitProcess(123);
+  if(crashAfterCommit){
+    rc=execSql(db,"COMMIT;");
+    if(rc!=SQLITE_OK) ExitProcess(124);
+    fflush(stdout);
+    ExitProcess(78);
+  }
+  fflush(stdout);
+  ExitProcess(77);
+  return 125;
+}
+
 static int childDispatcherEffect(const char *path, const char *owner, int generation){
   sqlite3 *db = 0;
   char sql[512];
@@ -418,6 +437,19 @@ static int startDispatcherClaim(const char *exe, const char *dbPath,
       exe, dbPath, readyName, goName, owner)>=(int)sizeof(cmd) ) return 0;
   return CreateProcessA(exe, cmd, 0, 0, TRUE, 0, 0, 0, &si, pi) ? 1 : 0;
 }
+static int launchDispatcherCrashClaim(const char *exe,const char *dbPath,int afterCommit){
+  char cmd[2048],phase[8];
+  STARTUPINFOA si; PROCESS_INFORMATION pi; DWORD exitCode=99;
+  memset(&si,0,sizeof(si)); memset(&pi,0,sizeof(pi)); si.cb=sizeof(si);
+  snprintf(phase,sizeof(phase),"%d",afterCommit);
+  if(snprintf(cmd,sizeof(cmd),"\"%s\" --dispatcher-crash-claim \"%s\" %s",exe,dbPath,phase)>=(int)sizeof(cmd)) return -1;
+  if(!CreateProcessA(exe,cmd,0,0,TRUE,0,0,0,&si,&pi)) return -2;
+  WaitForSingleObject(pi.hProcess,INFINITE);
+  GetExitCodeProcess(pi.hProcess,&exitCode);
+  CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+  return (int)exitCode;
+}
+
 static int launchDispatcherEffect(const char *exe, const char *dbPath,
     const char *owner, int generation){
   char cmd[2048], gen[32];
@@ -975,6 +1007,77 @@ static void testDispatcherMultiProcessRace(const char *exe, const char *dbPath){
   printf("T15_PROCESS_RACE_ROUNDS=%d\n",NRACE); fflush(stdout);
 }
 
+static void testDispatcherCrashWindows(const char *exe,const char *dbPath){
+  sqlite3 *db=0;
+  int rc,count=-1,childExit;
+  char zWal[MAX_PATH],zShm[MAX_PATH];
+  snprintf(zWal,sizeof(zWal),"%s-wal",dbPath);
+  snprintf(zShm,sizeof(zShm),"%s-shm",dbPath);
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+  rc=openDb(dbPath,&db);
+  check(rc==SQLITE_OK,"T16.0 open database for pre-COMMIT worker crash");
+  if(rc!=SQLITE_OK)return;
+  rc=execSql(db,"PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;"
+    "CREATE TABLE task_claim(task_id TEXT PRIMARY KEY,state TEXT NOT NULL,owner TEXT,"
+    "generation INTEGER NOT NULL,lease_until INTEGER NOT NULL,effect_count INTEGER NOT NULL DEFAULT 0);"
+    "INSERT INTO task_claim VALUES('crash-task','PENDING',NULL,0,0,0);");
+  check(rc==SQLITE_OK,"T16.1 initialize pending task before crash-window tests");
+  sqlite3_close(db);db=0;
+  childExit=launchDispatcherCrashClaim(exe,dbPath,0);
+  check(childExit==77,"T16.2 worker process exits without SQLite close before claim COMMIT");
+  rc=openDb(dbPath,&db);
+  check(rc==SQLITE_OK,"T16.3 reopen database after pre-COMMIT process termination");
+  if(rc==SQLITE_OK){
+    count=-1;
+    check(scalarInt(db,"SELECT count(*) FROM task_claim WHERE task_id='crash-task' AND state='PENDING' AND owner IS NULL AND generation=0",&count)==SQLITE_OK&&count==1,
+      "T16.4 uncommitted claim is absent after crash recovery");
+    check(integrityOk(db),"T16.5 pre-COMMIT crash database integrity_check=ok");
+    sqlite3_close(db);db=0;
+  }
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+  rc=openDb(dbPath,&db);
+  check(rc==SQLITE_OK,"T16.6 open fresh database for post-COMMIT/pre-report crash");
+  if(rc!=SQLITE_OK)return;
+  rc=execSql(db,"PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;"
+    "CREATE TABLE task_claim(task_id TEXT PRIMARY KEY,state TEXT NOT NULL,owner TEXT,"
+    "generation INTEGER NOT NULL,lease_until INTEGER NOT NULL,effect_count INTEGER NOT NULL DEFAULT 0);"
+    "INSERT INTO task_claim VALUES('crash-task','PENDING',NULL,0,0,0);");
+  check(rc==SQLITE_OK,"T16.7 initialize second pending task");
+  sqlite3_close(db);db=0;
+  childExit=launchDispatcherCrashClaim(exe,dbPath,1);
+  check(childExit==78,"T16.8 worker commits claim then terminates before success reporting");
+  rc=openDb(dbPath,&db);
+  check(rc==SQLITE_OK,"T16.9 reopen database after post-COMMIT worker termination");
+  if(rc==SQLITE_OK){
+    count=-1;
+    check(scalarInt(db,"SELECT count(*) FROM task_claim WHERE task_id='crash-task' AND state='CLAIMED' AND owner='crash-worker' AND generation=1",&count)==SQLITE_OK&&count==1,
+      "T16.10 recovery derives committed claim from persisted owner and generation, not missing ACK");
+    rc=execSql(db,"UPDATE task_claim SET lease_until=0 WHERE task_id='crash-task' AND owner='crash-worker' AND generation=1;");
+    check(rc==SQLITE_OK,"T16.11 simulate lease expiry after crash and recovery");
+    rc=execSql(db,"BEGIN IMMEDIATE; UPDATE task_claim SET state='CLAIMED',owner='successor',generation=generation+1,lease_until=200 WHERE task_id='crash-task' AND lease_until<=0; COMMIT;");
+    check(rc==SQLITE_OK,"T16.12 successor atomically claims expired task at generation two");
+    count=-1;
+    check(scalarInt(db,"SELECT count(*) FROM task_claim WHERE task_id='crash-task' AND owner='successor' AND generation=2",&count)==SQLITE_OK&&count==1,
+      "T16.13 successor generation is persisted after recovery");
+    sqlite3_close(db);db=0;
+    check(launchDispatcherEffect(exe,dbPath,"crash-worker",1)==10,
+      "T16.14 crashed original worker is fenced after successor claim");
+    check(launchDispatcherEffect(exe,dbPath,"successor",2)==0,
+      "T16.15 successor process commits effect under generation two");
+    rc=openDb(dbPath,&db);
+    check(rc==SQLITE_OK,"T16.16 reopen database after crash-recovery fencing");
+    if(rc==SQLITE_OK){
+      count=-1;
+      check(scalarInt(db,"SELECT effect_count FROM task_claim WHERE task_id='crash-task' AND state='DONE' AND owner='successor' AND generation=2",&count)==SQLITE_OK&&count==1,
+        "T16.17 exactly one successor effect exists after recovered claim");
+      check(integrityOk(db),"T16.18 post-recovery claim database integrity_check=ok");
+      sqlite3_close(db);db=0;
+    }
+  }
+  if(db)sqlite3_close(db);
+  DeleteFileA(dbPath);DeleteFileA(zWal);DeleteFileA(zShm);
+}
+
 static void testIdempotentReconciliation(const char *dbPath){
   sqlite3 *db = 0;
   char zJournal[MAX_PATH];
@@ -1292,6 +1395,9 @@ int main(int argc, char **argv){
   if( argc==3 && (strcmp(argv[1], "--crash-before-sync")==0 || strcmp(argv[1], "--crash-before-flush")==0) ){
     return childCrashBeforeJournalSync(argv[2], strcmp(argv[1], "--crash-before-flush")==0);
   }
+  if( argc==4 && strcmp(argv[1], "--dispatcher-crash-claim")==0 ){
+    return childDispatcherCrashClaim(argv[2],atoi(argv[3]));
+  }
   if( argc==6 && strcmp(argv[1], "--dispatcher-claim")==0 ){
     return childDispatcherClaim(argv[2],argv[3],argv[4],argv[5]);
   }
@@ -1352,6 +1458,8 @@ int main(int argc, char **argv){
   testDispatcherClaimFencing(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-dispatcher-multiprocess", dbPath);
   testDispatcherMultiProcessRace(argv[0], dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-dispatcher-crash-windows", dbPath);
+  testDispatcherCrashWindows(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiprocess", dbPath);
   testWalMultiProcess(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiwriter", dbPath);
