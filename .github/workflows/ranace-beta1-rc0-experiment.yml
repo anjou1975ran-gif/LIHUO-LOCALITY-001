@@ -63,9 +63,9 @@ jobs:
             ["RANACE_BETA1_RC0_MIRROR/test_beta1_portable.py"]="66bf80b6350da64c87a8b0b7bc6e2a1fecf737f2"
             ["RANACE_BETA1_RC0_MIRROR/beta1_cli.py"]="78de8b3102c06fbb7bc4448b5d723bd147c5b50c"
             ["RANACE_BETA1_RC0_MIRROR/test_beta1_cli.py"]="56ead4474fe33915b9a6113407f6b1326866da2c"
-            ["RANACE_BETA1_RC0_MIRROR/profiles/NODE-512/seat_manifest.json"]="32bfb7a01ce63c19d58bb0833351e825fa2d4371"
+            ["RANACE_BETA1_RC0_MIRROR/profiles/NODE-512/seat_manifest.json"]="73c356039d99dad22900c2aa22e7df39484c154e"
             ["RANACE_BETA1_RC0_MIRROR/profiles/NODE-512/bootstrap_save.json"]="91edbab195918fa614b1dbd42ece54533ccf5ed6"
-            ["RANACE_BETA1_RC0_MIRROR/profiles/NODE-512/README.md"]="057608cc74ae25c684cf61e791bbb99cd83a13fb"
+            ["RANACE_BETA1_RC0_MIRROR/profiles/NODE-512/README.md"]="505c7af9c09b592b8fcbe9a4fc7907ca8bedabea"
           )
           for path in "${!expected[@]}"; do
             actual="$(git rev-parse "HEAD:$path")"
