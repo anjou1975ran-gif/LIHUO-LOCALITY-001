@@ -126,6 +126,53 @@ jobs:
           $rc = $LASTEXITCODE
           Pop-Location
           if ($rc -ne 0) { exit $rc }
+          Copy-Item patch-source/test/dirsyncprobe.c target-source/dirsyncprobe.c
+          @'
+          from pathlib import Path
+          p = Path("target-source/dirsyncprobe.c")
+          s = p.read_text(encoding="utf-8")
+          marker = "  /* Clean up. */"
+          extra = r"""
+            /* S9: DeleteFile succeeds but parent-directory open fails. */
+            {
+              char zDel[600];
+              if( vfsFullPath("dirsync-probe-delete-open-fail-journal", zDel, sizeof(zDel)) ){
+                pFile = openJournal(zDel);
+                if( pFile ){ pFile->pMethods->xClose(pFile); free(pFile); pFile = 0; }
+                resetCounters();
+                failNextDirOpen = 1;
+                rc = winVfs->xDelete(winVfs, zDel, 1);
+                check( rc==SQLITE_IOERR_DIR_FSYNC, "S9.1 xDelete reports SQLITE_IOERR_DIR_FSYNC when parent open fails after file deletion" );
+                check( nDirOpen==1 && nDirFlush==0, "S9.2 delete-path directory-open failure is observed exactly once" );
+                check( GetFileAttributesA(zDel)==INVALID_FILE_ATTRIBUTES, "S9.3 file deletion occurred before directory-sync failure was returned" );
+              }
+            }
+            /* S10: DeleteFile succeeds but FlushFileBuffers fails. */
+            {
+              char zDel[600];
+              if( vfsFullPath("dirsync-probe-delete-flush-fail-journal", zDel, sizeof(zDel)) ){
+                pFile = openJournal(zDel);
+                if( pFile ){ pFile->pMethods->xClose(pFile); free(pFile); pFile = 0; }
+                resetCounters();
+                failNextDirFlush = 1;
+                rc = winVfs->xDelete(winVfs, zDel, 1);
+                check( rc==SQLITE_IOERR_DIR_FSYNC, "S10.1 xDelete reports SQLITE_IOERR_DIR_FSYNC when parent flush fails after file deletion" );
+                check( nDirOpen==1 && nDirFlush==1, "S10.2 delete-path directory flush failure is observed exactly once" );
+                check( GetFileAttributesA(zDel)==INVALID_FILE_ATTRIBUTES, "S10.3 file deletion occurred before directory-flush failure was returned" );
+              }
+            }
+          """
+          if marker not in s: raise SystemExit("probe cleanup marker not found")
+          p.write_text(s.replace(marker, extra + marker, 1), encoding="utf-8")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location target-source
+          cl /nologo /O2 dirsyncprobe.c sqlite3.c /Fe:dirsyncprobe.exe 2>&1 | Tee-Object -FilePath ../target-probe-build.log
+          if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
+          .\dirsyncprobe.exe 2>&1 | Tee-Object -FilePath ../target-vfs-probe.log
+          $probeRc = $LASTEXITCODE
+          Pop-Location
+          if ($probeRc -ne 0) { exit $probeRc }
           git -C target-source diff -- src/os_win.c | Out-File -Encoding utf8 target-os-win-backport.diff
       - name: Record resulting source anchors
         if: always()
@@ -146,5 +193,9 @@ jobs:
             patch-applicability.json
             check-*.log
             target-source-anchors.txt
+            target-amalgamation-build.log
+            target-probe-build.log
+            target-vfs-probe.log
+            target-os-win-backport.diff
           if-no-files-found: warn
           retention-days: 14
