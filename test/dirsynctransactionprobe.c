@@ -465,23 +465,23 @@ static void testAtomicReceiptConsumption(const char *exe,const char *dbPath){
     count=-1;
     check(scalarInt(db,"SELECT count(*) FROM dispatch_task WHERE operation_id='op-t21-race' AND state='DONE'",&count)==SQLITE_OK&&count==1,
       "T21.9 accepted receipt and Dispatcher DONE transition commit atomically");
-    rc=execSql(db,"INSERT INTO dispatch_task VALUES('op-t21-crash','PENDING');");
+    rc=execSql(db,"INSERT INTO dispatch_task VALUES('op-t21-ledger-down','PENDING');");
     check(rc==SQLITE_OK,"T21.10 create second pending operation for crash rollback");
     receiptCanonicalV2(canonical,sizeof(canonical),"R1","HMAC-SHA256","key-B",
-      "sink://lihuo-test-sink","dispatcher://rana-beta1","op-t21-race","effect-t21-race",
-      "sha256:request-T21",4,nonce,3000,3100);
+      "sink://lihuo-test-sink","dispatcher://rana-beta1","op-t21-ledger-down","effect-t21-ledger-down",
+      "sha256:request-T21-ledger-down",4,"nonce-ledger-unavailable",3000,3100);
     check(hmacSha256Hex(key,canonical,mac),"T21.11 prepare valid receipt for transaction crash test");
     rc=execSql(db,"DROP TABLE receipt_seen_v2;");
     check(rc==SQLITE_OK,"T21.12 simulate unavailable replay ledger");
     rc=execSql(db,"BEGIN IMMEDIATE;");
     accepted=verifyReceiptV2(db,"sink://lihuo-test-sink","dispatcher://rana-beta1",
-      "op-t21-race","effect-t21-race","sha256:request-T21",4,
+      "op-t21-ledger-down","effect-t21-ledger-down","sha256:request-T21-ledger-down",4,
       "R1","HMAC-SHA256","key-B","sink://lihuo-test-sink","dispatcher://rana-beta1",
-      "op-t21-race","effect-t21-race","sha256:request-T21",4,"nonce-ledger-unavailable",3000,3100,3050,mac);
+      "op-t21-ledger-down","effect-t21-ledger-down","sha256:request-T21-ledger-down",4,"nonce-ledger-unavailable",3000,3100,3050,mac);
     check(!accepted,"T21.13 replay-ledger unavailable causes receipt verification to fail closed");
     execSql(db,"ROLLBACK;");
     count=-1;
-    check(scalarInt(db,"SELECT count(*) FROM dispatch_task WHERE operation_id='op-t21-crash' AND state='PENDING'",&count)==SQLITE_OK&&count==1,
+    check(scalarInt(db,"SELECT count(*) FROM dispatch_task WHERE operation_id='op-t21-ledger-down' AND state='PENDING'",&count)==SQLITE_OK&&count==1,
       "T21.14 ledger failure leaves operation PENDING and never marks DONE");
     check(integrityOk(db),"T21.15 Dispatcher and key registry integrity_check=ok");
     sqlite3_close(db);db=0;
