@@ -320,7 +320,7 @@ static int launchWalWriter(const char *exe, const char *dbPath){
   CloseHandle(pi.hProcess);
   return (int)exitCode;
 }
-static void testSynchronousMode(const char *dbPath, const char *mode, int expected){
+static void testSynchronousMode(const char *dbPath, const char *mode, int expected, int expectedSyncCount){
   sqlite3 *db = 0;
   char sql[128];
   int rc, actual = -1, count = -1, openCount, flushCount;
@@ -338,8 +338,8 @@ static void testSynchronousMode(const char *dbPath, const char *mode, int expect
   openCount = gNDirOpen;
   flushCount = gNDirFlush;
   check(rc==SQLITE_OK, "T4.3 transaction commits under selected synchronous setting");
-  check(openCount==flushCount && openCount<=2,
-      "T4.4 parent-directory open/flush counts are paired and bounded for this commit");
+  check(openCount==expectedSyncCount && flushCount==expectedSyncCount,
+      "T4.4 parent-directory sync count matches the selected synchronous contract");
   printf("SYNC_MODE=%s; READBACK=%d; DIR_OPEN=%d; DIR_FLUSH=%d; COMMIT_RC=%d\n",
       mode, actual, openCount, flushCount, rc);
   fflush(stdout);
@@ -355,6 +355,49 @@ static void testSynchronousMode(const char *dbPath, const char *mode, int expect
     sqlite3_close(db);
   }
   DeleteFileA(dbPath);
+}
+
+static void testExtraDeleteSyncFailure(const char *dbPath, int failFlush){
+  sqlite3 *db = 0;
+  char zJournal[MAX_PATH];
+  int rc, count = -1, openCount, flushCount, syncMode = -1;
+  DeleteFileA(dbPath);
+  snprintf(zJournal, sizeof(zJournal), "%s-journal", dbPath);
+  DeleteFileA(zJournal);
+  check(prepareDb(dbPath, 1)==SQLITE_OK, "T6.0 prepare DELETE-mode database with baseline row");
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T6.1 open database for EXTRA journal-delete fault test");
+  if( rc!=SQLITE_OK ) return;
+  rc = execSql(db, "PRAGMA synchronous=EXTRA;");
+  check(rc==SQLITE_OK && scalarInt(db, "PRAGMA synchronous", &syncMode)==SQLITE_OK && syncMode==3,
+      "T6.2 synchronous=EXTRA is active");
+  rc = execSql(db, "BEGIN IMMEDIATE; INSERT INTO t VALUES(2);");
+  check(rc==SQLITE_OK, "T6.3 begin transaction and insert second row");
+  resetProbe();
+  if( failFlush ) gArmFlushFailureAfterFlush = 1;
+  else gArmOpenFailureAfterFlush = 1;
+  rc = execSql(db, "COMMIT;");
+  openCount = gNDirOpen;
+  flushCount = gNDirFlush;
+  check(rc==SQLITE_IOERR_DIR_FSYNC,
+      failFlush ? "T6.4 EXTRA commit reports directory FlushFileBuffers failure on journal deletion"
+                : "T6.4 EXTRA commit reports parent-directory open failure on journal deletion");
+  check(openCount==2 && flushCount==(failFlush ? 2 : 1),
+      "T6.5 first parent sync succeeds and second parent sync is the EXTRA journal-delete sync");
+  check(GetFileAttributesA(zJournal)==INVALID_FILE_ATTRIBUTES,
+      "T6.6 journal file has been deleted before the EXTRA directory-sync error is returned");
+  resetProbe();
+  sqlite3_close(db);
+  db = 0;
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T6.7 reopen database after EXTRA journal-delete sync failure");
+  if( rc==SQLITE_OK ){
+    check(integrityOk(db), "T6.8 database integrity remains valid after EXTRA delete-sync failure");
+    check(scalarInt(db, "SELECT count(*) FROM t", &count)==SQLITE_OK && count==2,
+      "T6.9 committed data remains present after EXTRA journal-delete sync failure");
+    sqlite3_close(db);
+  }
+  DeleteFileA(dbPath); DeleteFileA(zJournal);
 }
 static void testWalMultiProcess(const char *exe, const char *dbPath){
   sqlite3 *db = 0;
@@ -429,13 +472,17 @@ int main(int argc, char **argv){
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal", dbPath);
   testJournalModeReuse(dbPathMode, "WAL");
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-sync-full", dbPath);
-  testSynchronousMode(dbPathMode, "FULL", 2);
+  testSynchronousMode(dbPathMode, "FULL", 2, 1);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-sync-normal", dbPath);
-  testSynchronousMode(dbPathMode, "NORMAL", 1);
+  testSynchronousMode(dbPathMode, "NORMAL", 1, 1);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-sync-extra", dbPath);
-  testSynchronousMode(dbPathMode, "EXTRA", 3);
+  testSynchronousMode(dbPathMode, "EXTRA", 3, 2);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-sync-off", dbPath);
-  testSynchronousMode(dbPathMode, "OFF", 0);
+  testSynchronousMode(dbPathMode, "OFF", 0, 0);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-extra-open-fail", dbPath);
+  testExtraDeleteSyncFailure(dbPathMode, 0);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-extra-flush-fail", dbPath);
+  testExtraDeleteSyncFailure(dbPathMode, 1);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiprocess", dbPath);
   testWalMultiProcess(argv[0], dbPathMode);
   printf("%s: %d transaction check(s) failed\n",
