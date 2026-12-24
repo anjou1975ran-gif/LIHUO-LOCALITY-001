@@ -1,5 +1,5 @@
 name: RANACE SQLite Win32 Directory-Sync Version Portability Matrix
-# Execute target-release VFS and pager transaction-recovery probes in both user contexts.
+# Run drive-relative path probe under a writable Public directory for standard users.
 
 on:
   push:
