@@ -87,7 +87,7 @@ Portable SAVE follow-up: import now validates `exported_at` and optional source-
 
 | File | Git blob |
 |---|---|
-| `beta1_cli.py` | `92e5fa9f96a523ee564c3ac3ac9ed3f02553a6d6` |
+| `beta1_cli.py` | `f54ef7bc0ad4ad4d865dc67320412d8bad83a90d` |
 | `test_beta1_cli.py` | `124e0e26436c5f1331a9c04bc8b8c422002c9845` |
 | `build_beta1_rc0.py` | `623cd0c6546d8872da35cde11fb2faf341dee999` |
 | `README_BETA1.md` | `162497785ad80f45deec4635c22389950c4ebfbd` |
