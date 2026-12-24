@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
-VERSION = "0.1.2-beta1-rc0-candidate"
+VERSION = "0.1.3-beta1-rc0-candidate"
 MODE = "TEST_FIXTURE_ONLY"
 FIXED_TIME = (2026, 12, 24, 0, 0, 0)
 FILES = [
@@ -20,6 +20,9 @@ FILES = [
     "test_beta1_portable.py",
     "beta1_cli.py",
     "test_beta1_cli.py",
+    "profiles/NODE-512/seat_manifest.json",
+    "profiles/NODE-512/bootstrap_save.json",
+    "profiles/NODE-512/README.md",
     "runtime/README.md",
     "runtime/ranace_runtime.py",
     "runtime/ranace_cli.py",
