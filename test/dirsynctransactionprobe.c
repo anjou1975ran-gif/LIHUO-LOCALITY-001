@@ -371,7 +371,7 @@ static void receiptCanonicalV2(char *out,size_t cap,const char *version,
     const char *algorithm,const char *keyId,const char *issuer,const char *audience,
     const char *operation,const char *effect,const char *digest,int generation,
     const char *nonce,long long issued,long long expires){
-  snprintf(out,cap,"%s|%s|%s|%s|%s|%s|%s|%s|%s|%d|%s|%lld|%lld",
+  snprintf(out,cap,"%s|%s|%s|%s|%s|%s|%s|%s|%d|%s|%lld|%lld",
     version,algorithm,keyId,issuer,audience,operation,effect,digest,generation,
     nonce,issued,expires);
 }
