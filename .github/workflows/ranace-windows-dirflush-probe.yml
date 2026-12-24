@@ -1,4 +1,5 @@
 name: RANACE Windows Native Directory Flush Probe
+# Re-run after adding SQLite source identity, compile options, and token elevation observations.
 
 on:
   push:
