@@ -81,3 +81,15 @@ The experiment workflow now builds a deterministic TEST_FIXTURE_ONLY RC0 ZIP, ve
 The RC0 package version is advanced to `0.1.1-beta1-rc0-candidate`. Contract tests now include seat-manifest scope/authority checks and Portable SAVE export/import quarantine. The clean-extract workflow runs both contract test modules.
 
 Portable SAVE follow-up: import now validates `exported_at` and optional source-manifest digest types even when the bundle digest is recomputed. Regression test covers rehashed invalid metadata.
+
+
+## BETA-1 CLI source pins
+
+| File | Git blob |
+|---|---|
+| `beta1_cli.py` | `92e5fa9f96a523ee564c3ac3ac9ed3f02553a6d6` |
+| `test_beta1_cli.py` | `124e0e26436c5f1331a9c04bc8b8c422002c9845` |
+| `build_beta1_rc0.py` | `623cd0c6546d8872da35cde11fb2faf341dee999` |
+| `README_BETA1.md` | `162497785ad80f45deec4635c22389950c4ebfbd` |
+
+The package is now versioned `0.1.2-beta1-rc0-candidate`. CLI regression covers version, per-seat manifest creation/readback, portable SAVE export/readback, and wrong-seat rejection. The clean-extract workflow reruns the CLI tests as part of the full package suite.
