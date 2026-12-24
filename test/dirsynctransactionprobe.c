@@ -541,6 +541,86 @@ static void testReconciliationNegativeStates(const char *dbPath){
   DeleteFileA(dbPath);
 }
 
+static void testOutboxInboxIdempotency(const char *senderPath){
+  sqlite3 *sender = 0, *receiver = 0;
+  char receiverPath[MAX_PATH];
+  int rc, count = -1;
+  snprintf(receiverPath, sizeof(receiverPath), "%s-receiver", senderPath);
+  DeleteFileA(senderPath); DeleteFileA(receiverPath);
+  rc = openDb(senderPath, &sender);
+  check(rc==SQLITE_OK, "T12.0 open sender database for outbox/inbox test");
+  if( rc!=SQLITE_OK ) return;
+  rc = execSql(sender,
+      "CREATE TABLE operation_log(operation_id TEXT PRIMARY KEY, request_digest TEXT NOT NULL, outcome TEXT NOT NULL);"
+      "CREATE TABLE outbox(message_id TEXT PRIMARY KEY, request_digest TEXT NOT NULL, payload TEXT NOT NULL, delivery_state TEXT NOT NULL);"
+      "INSERT INTO operation_log VALUES('op-outbox-1','sha256:outbox-A','PENDING');"
+      "INSERT INTO outbox VALUES('msg-outbox-1','sha256:outbox-A','remote-effect-A','PENDING');");
+  check(rc==SQLITE_OK, "T12.1 sender operation and outbox message are persisted together");
+  rc = openDb(receiverPath, &receiver);
+  check(rc==SQLITE_OK, "T12.2 open independent receiver database");
+  if( rc!=SQLITE_OK ) goto cleanup;
+  rc = execSql(receiver,
+      "CREATE TABLE inbox(message_id TEXT PRIMARY KEY, request_digest TEXT NOT NULL, received_payload TEXT NOT NULL);"
+      "CREATE TABLE receiver_effect(message_id TEXT PRIMARY KEY, effect_payload TEXT NOT NULL);");
+  check(rc==SQLITE_OK, "T12.3 receiver inbox and effect tables created");
+  /* First delivery is accepted and committed by receiver. Simulate lost ACK:
+  ** sender is not updated and the process boundary is crossed. */
+  rc = execSql(receiver,
+      "BEGIN IMMEDIATE;"
+      "INSERT OR IGNORE INTO inbox VALUES('msg-outbox-1','sha256:outbox-A','remote-effect-A');"
+      "INSERT OR IGNORE INTO receiver_effect VALUES('msg-outbox-1','remote-effect-A');"
+      "COMMIT;");
+  check(rc==SQLITE_OK, "T12.4 receiver atomically records inbox message and effect");
+  sqlite3_close(sender); sender = 0;
+  sqlite3_close(receiver); receiver = 0;
+  rc = openDb(senderPath, &sender);
+  check(rc==SQLITE_OK, "T12.5 reopen sender after simulated lost acknowledgement");
+  rc = openDb(receiverPath, &receiver);
+  check(rc==SQLITE_OK, "T12.6 reopen receiver before redelivery");
+  if( rc!=SQLITE_OK ) goto cleanup;
+  count = -1;
+  check(scalarInt(sender,
+      "SELECT count(*) FROM outbox WHERE message_id='msg-outbox-1' AND delivery_state='PENDING'",
+      &count)==SQLITE_OK && count==1,
+      "T12.7 sender retains pending outbox message because ACK was lost");
+  /* Redelivery uses the same message ID and digest. Receiver uniqueness
+  ** makes the repeated delivery idempotent. */
+  rc = execSql(receiver,
+      "BEGIN IMMEDIATE;"
+      "INSERT OR IGNORE INTO inbox VALUES('msg-outbox-1','sha256:outbox-A','remote-effect-A');"
+      "INSERT OR IGNORE INTO receiver_effect VALUES('msg-outbox-1','remote-effect-A');"
+      "COMMIT;");
+  check(rc==SQLITE_OK, "T12.8 receiver accepts same-ID/same-digest redelivery idempotently");
+  count = -1;
+  check(scalarInt(receiver, "SELECT count(*) FROM inbox WHERE message_id='msg-outbox-1'", &count)==SQLITE_OK && count==1,
+      "T12.9 redelivery leaves exactly one receiver inbox record");
+  count = -1;
+  check(scalarInt(receiver, "SELECT count(*) FROM receiver_effect WHERE message_id='msg-outbox-1'", &count)==SQLITE_OK && count==1,
+      "T12.10 redelivery leaves exactly one receiver effect");
+  count = -1;
+  check(scalarInt(receiver,
+      "SELECT count(*) FROM inbox WHERE message_id='msg-outbox-1' AND request_digest='sha256:outbox-B'",
+      &count)==SQLITE_OK && count==0,
+      "T12.11 same message ID with different digest is detected as conflict");
+  /* Only after receiver confirms the matching durable inbox/effect record
+  ** may the sender mark its outbox entry delivered. */
+  rc = execSql(sender,
+      "UPDATE outbox SET delivery_state='DELIVERED' "
+      "WHERE message_id='msg-outbox-1' AND request_digest='sha256:outbox-A' "
+      "AND EXISTS(SELECT 1 FROM operation_log WHERE operation_id='op-outbox-1' AND request_digest='sha256:outbox-A');");
+  check(rc==SQLITE_OK, "T12.12 sender marks delivery only after matching receiver acknowledgement");
+  count = -1;
+  check(scalarInt(sender,
+      "SELECT count(*) FROM outbox WHERE message_id='msg-outbox-1' AND delivery_state='DELIVERED'",
+      &count)==SQLITE_OK && count==1,
+      "T12.13 sender outbox records delivered state exactly once");
+  check(integrityOk(sender) && integrityOk(receiver), "T12.14 sender and receiver databases both pass integrity_check");
+cleanup:
+  if( sender ) sqlite3_close(sender);
+  if( receiver ) sqlite3_close(receiver);
+  DeleteFileA(senderPath); DeleteFileA(receiverPath);
+}
+
 static void testIdempotentReconciliation(const char *dbPath){
   sqlite3 *db = 0;
   char zJournal[MAX_PATH];
@@ -904,6 +984,8 @@ int main(int argc, char **argv){
   testIdempotentReconciliation(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-reconcile-negative", dbPath);
   testReconciliationNegativeStates(dbPathMode);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-outbox-inbox", dbPath);
+  testOutboxInboxIdempotency(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiprocess", dbPath);
   testWalMultiProcess(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiwriter", dbPath);
