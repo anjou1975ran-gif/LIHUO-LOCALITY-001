@@ -944,8 +944,8 @@ static void testDispatcherMultiProcessRace(const char *exe, const char *dbPath){
     check(scalarInt(db,"SELECT effect_count FROM task_claim WHERE task_id='race-task'",&count)==SQLITE_OK && count==0,
       "T15.8 claim acquisition itself produces no task effect");
     sqlite3_close(db); db=0;
-    db=openDb(dbPath,&db);
-    check(db!=0,"T15.9 reopen claim database after both worker processes exit");
+    rc=openDb(dbPath,&db);
+    check(rc==SQLITE_OK && db!=0,"T15.9 reopen claim database after both worker processes exit");
     if(db){
       char owner[32]="";
       sqlite3_stmt *st=0;
