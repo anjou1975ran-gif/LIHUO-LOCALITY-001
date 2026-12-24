@@ -13,8 +13,8 @@ All nine source files below were fetched from the private source branch and inde
 
 | Source file | Mirrored file | Git blob SHA |
 |---|---|---|
-| RC0-CANDIDATE/beta1_contracts.py | RANACE_BETA1_RC0_MIRROR/beta1_contracts.py | bc6fc2993b74ae206f7bf54831294c5a6b36de2b |
-| RC0-CANDIDATE/test_beta1_contracts.py | RANACE_BETA1_RC0_MIRROR/test_beta1_contracts.py | 892d73b6f84ea07cc66ac211c04ce7780b5f21c1 |
+| RC0-CANDIDATE/beta1_contracts.py | RANACE_BETA1_RC0_MIRROR/beta1_contracts.py | febe88072e01ec3cbfd0efb094c8875acd5f6439 |
+| RC0-CANDIDATE/test_beta1_contracts.py | RANACE_BETA1_RC0_MIRROR/test_beta1_contracts.py | b47195bc9d8d03afecaccb072251e5f7c2ba8848 |
 | runtime/ranace_runtime.py | runtime/ranace_runtime.py | 02dc6b0f2697f40dea10a49ce976d62c51f2ed08 |
 | runtime/test_ranace_runtime.py | runtime/test_ranace_runtime.py | b2d199494ffe0f7234226ca12d5798300eb7e440 |
 | runtime/test_beta1_integration.py | runtime/test_beta1_integration.py | f8a0fb9edbc41bb556dac080c6acbdc195f2a72f |
@@ -37,3 +37,5 @@ Updated pinned blobs:
 - `beta1_contracts.py`: `bc6fc2993b74ae206f7bf54831294c5a6b36de2b`
 - `test_beta1_contracts.py`: `892d73b6f84ea07cc66ac211c04ce7780b5f21c1`
 - `runtime/test_beta1_integration.py`: `f8a0fb9edbc41bb556dac080c6acbdc195f2a72f`
+
+Strict projection follow-up: `beta1_contracts.py` now rejects unknown top-level payload keys, unknown task fields and non-string `next` metadata. This prevents unclassified authority/state fields from being ignored by COPY projection.
