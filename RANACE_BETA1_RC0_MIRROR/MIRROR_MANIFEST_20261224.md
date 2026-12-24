@@ -103,8 +103,8 @@ The package is now versioned `0.1.2-beta1-rc0-candidate`. CLI regression covers 
 | `beta1_cli.py` | `78de8b3102c06fbb7bc4448b5d723bd147c5b50c` |
 | `README_BETA1.md` | `ee47947718f1badaf7c29552fd7772e7b2204a9f` |
 | `test_beta1_cli.py` | `56ead4474fe33915b9a6113407f6b1326866da2c` |
-| `profiles/NODE-512/seat_manifest.json` | `32bfb7a01ce63c19d58bb0833351e825fa2d4371` |
+| `profiles/NODE-512/seat_manifest.json` | `73c356039d99dad22900c2aa22e7df39484c154e` |
 | `profiles/NODE-512/bootstrap_save.json` | `91edbab195918fa614b1dbd42ece54533ccf5ed6` |
-| `profiles/NODE-512/README.md` | `057608cc74ae25c684cf61e791bbb99cd83a13fb` |
+| `profiles/NODE-512/README.md` | `505c7af9c09b592b8fcbe9a4fc7907ca8bedabea` |
 
 The pilot profile is derived from the exact EQ15 SAVE state. Its task statuses are preserved verbatim (PAR-A1-001 OPEN; ALPHA11-GATE-A ACTIVE; BASE-ROLLOUT HOLD). The new Beta checkpoint envelope records the source timestamp as UNKNOWN. The profile carries no grant, no authenticated identity and no Host binding. The new test validates the bundled manifest and SAVE in the package.
