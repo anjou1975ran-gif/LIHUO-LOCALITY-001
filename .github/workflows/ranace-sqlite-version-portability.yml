@@ -114,7 +114,7 @@ jobs:
           close = "    rc = winSyncDirectory(zFilename);\n  }"
           if close not in d: raise SystemExit("xDelete directory-sync body missing")
           d = d.replace(close, close + "\n#endif", 1)
-          s = s[:del_start] + d + s[del_end:]
+          s = s[:del_start] + d
           target.write_text(s, encoding="utf-8")
           '@ | Set-Content -Encoding utf8 port_semantic_backport.py
           python port_semantic_backport.py
