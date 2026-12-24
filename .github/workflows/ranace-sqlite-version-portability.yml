@@ -107,7 +107,7 @@ jobs:
           # Ensure the delete path is disabled under no-sync / disabled-dirsync.
           del_start = s.rindex("static int winDelete(")
           d = s[del_start:]
-          d = s[del_start:del_end]
+          d = s[del_start:]
           call = "  if( rc==SQLITE_OK && (syncDir & 1)!=0 ){"
           if call not in d: raise SystemExit("xDelete directory-sync insertion missing")
           d = d.replace(call, "#if !defined(SQLITE_DISABLE_DIRSYNC) && !defined(SQLITE_NO_SYNC)\n" + call, 1)
