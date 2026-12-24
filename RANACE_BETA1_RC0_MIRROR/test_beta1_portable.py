@@ -85,5 +85,14 @@ class SeatAndPortableContracts(unittest.TestCase):
         with self.assertRaises(ContractError):
             validate_seat_manifest(bad)
 
+    def test_portable_save_rejects_rehashed_invalid_metadata(self):
+        bundle = export_portable_save(self.checkpoint, exported_at="now")
+        bad = copy.deepcopy(bundle)
+        bad["source_manifest_digest"] = {"not": "a digest"}
+        core = {k:v for k,v in bad.items() if k != "bundle_digest"}
+        bad["bundle_digest"] = digest(core)
+        with self.assertRaises(ContractError):
+            inspect_portable_save(bad)
+
 if __name__ == "__main__":
     unittest.main()
