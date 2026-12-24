@@ -101,16 +101,16 @@ jobs:
           sync = sync.replace(needle, injected, 1)
           s = s[:sync_start] + sync + s[sync_end:]
           # Mark newly-created journals/WAL/super-journals for one-time sync.
-          open_start = s.index("static int winOpen(", s.index("static int winSync("))
-          open_end = s.index("\nstatic int winDelete(", open_start)
+          open_start = s.index("static int winOpen(\\n  sqlite3_vfs *pVfs")
+          open_end = s.index("\\nstatic int winDelete(\\n  sqlite3_vfs *pVfs", open_start)
           op = s[open_start:open_end]
-          pso = "    pFile->ctrlFlags |= WINFILE_PSOW;\n  }"
+          pso = "pFile->ctrlFlags |= WINFILE_PSOW;"
           if pso not in op: raise SystemExit("winOpen PSOW assignment not found")
-          op = op.replace(pso, pso + "\n  if( isOpenJournal ) pFile->ctrlFlags |= WINFILE_DIRSYNC;", 1)
+          op = op.replace(pso, pso + "\\n  if( isOpenJournal ) pFile->ctrlFlags |= WINFILE_DIRSYNC;", 1)
           s = s[:open_start] + op + s[open_end:]
           # Ensure the delete path is disabled under no-sync / disabled-dirsync.
-          del_start = s.index("static int winDelete(", open_start)
-          del_end = s.index("\n/*", del_start + 20)
+          del_start = s.index("static int winDelete(\\n  sqlite3_vfs *pVfs", open_start)
+          del_end = s.index("\\n/*", del_start + 20)
           d = s[del_start:del_end]
           call = "  if( rc==SQLITE_OK && (syncDir & 1)!=0 ){"
           if call not in d: raise SystemExit("xDelete directory-sync insertion missing")
