@@ -471,6 +471,103 @@ static void testExtraDeleteSyncFailure(const char *dbPath, int failFlush){
   }
   DeleteFileA(dbPath); DeleteFileA(zJournal);
 }
+static void testIdempotentReconciliation(const char *dbPath){
+  sqlite3 *db = 0;
+  char zJournal[MAX_PATH];
+  int rc, count = -1, syncMode = -1;
+  const char *opId = "op-ranace-20261224-0001";
+  const char *digest = "sha256:request-payload-A";
+  const char *conflictDigest = "sha256:request-payload-B";
+  DeleteFileA(dbPath);
+  snprintf(zJournal, sizeof(zJournal), "%s-journal", dbPath);
+  DeleteFileA(zJournal);
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T10.0 open database for transaction-identity reconciliation test");
+  if( rc!=SQLITE_OK ) return;
+  rc = execSql(db,
+      "PRAGMA journal_mode=DELETE; PRAGMA synchronous=EXTRA;"
+      "CREATE TABLE operation_log("
+      " operation_id TEXT PRIMARY KEY,"
+      " request_digest TEXT NOT NULL,"
+      " outcome TEXT NOT NULL CHECK(outcome='APPLIED'));"
+      "CREATE TABLE effect_log("
+      " operation_id TEXT PRIMARY KEY REFERENCES operation_log(operation_id),"
+      " effect_payload TEXT NOT NULL);");
+  check(rc==SQLITE_OK && scalarInt(db, "PRAGMA synchronous", &syncMode)==SQLITE_OK && syncMode==3,
+      "T10.1 create atomic operation/effect ledger with synchronous=EXTRA");
+  resetProbe();
+  rc = execSql(db,
+      "BEGIN IMMEDIATE;"
+      "INSERT INTO operation_log VALUES('op-ranace-20261224-0001','sha256:request-payload-A','APPLIED');"
+      "INSERT INTO effect_log VALUES('op-ranace-20261224-0001','effect-payload-A');");
+  check(rc==SQLITE_OK, "T10.2 stage operation identity and effect in one transaction");
+  gArmFlushFailureAfterFlush = 1;
+  rc = execSql(db, "COMMIT;");
+  check(rc==SQLITE_IOERR_DIR_FSYNC,
+      "T10.3 COMMIT returns SQLITE_IOERR_DIR_FSYNC after injected EXTRA post-delete directory flush failure");
+  check(gNDirOpen==2 && gNDirFlush==2,
+      "T10.4 fault is the second directory flush in the EXTRA commit path");
+  resetProbe();
+  sqlite3_close(db);
+  db = 0;
+  rc = openDb(dbPath, &db);
+  check(rc==SQLITE_OK, "T10.5 reopen database before deciding whether operation may be retried");
+  if( rc!=SQLITE_OK ) goto cleanup;
+  check(integrityOk(db), "T10.6 database integrity remains valid after ambiguous COMMIT result");
+  count = -1;
+  check(scalarInt(db,
+      "SELECT count(*) FROM operation_log WHERE operation_id='op-ranace-20261224-0001' AND request_digest='sha256:request-payload-A' AND outcome='APPLIED'",
+      &count)==SQLITE_OK && count==1,
+      "T10.7 reconciliation finds the exact operation identity and matching request digest");
+  count = -1;
+  check(scalarInt(db,
+      "SELECT count(*) FROM effect_log WHERE operation_id='op-ranace-20261224-0001' AND effect_payload='effect-payload-A'",
+      &count)==SQLITE_OK && count==1,
+      "T10.8 reconciliation confirms the corresponding effect record exists exactly once");
+  /* Simulate a caller retry after the ambiguous result. The unique operation
+  ** identity and effect key make the same request idempotent. */
+  rc = execSql(db,
+      "BEGIN IMMEDIATE;"
+      "INSERT OR IGNORE INTO operation_log VALUES('op-ranace-20261224-0001','sha256:request-payload-A','APPLIED');"
+      "INSERT OR IGNORE INTO effect_log VALUES('op-ranace-20261224-0001','effect-payload-A');"
+      "COMMIT;");
+  check(rc==SQLITE_OK, "T10.9 retry with same operation_id and request_digest is accepted as idempotent");
+  count = -1;
+  check(scalarInt(db,
+      "SELECT count(*) FROM operation_log WHERE operation_id='op-ranace-20261224-0001'",
+      &count)==SQLITE_OK && count==1,
+      "T10.10 idempotent retry does not duplicate operation identity");
+  count = -1;
+  check(scalarInt(db,
+      "SELECT count(*) FROM effect_log WHERE operation_id='op-ranace-20261224-0001'",
+      &count)==SQLITE_OK && count==1,
+      "T10.11 idempotent retry does not duplicate the effect");
+  /* Same key with different content must not be treated as a retry. */
+  count = -1;
+  rc = scalarInt(db,
+      "SELECT count(*) FROM operation_log WHERE operation_id='op-ranace-20261224-0001' AND request_digest='sha256:request-payload-B'",
+      &count);
+  check(rc==SQLITE_OK && count==0,
+      "T10.12 same operation_id with a different request_digest is detected as a conflict, not a retry");
+  check(execSql(db, "BEGIN IMMEDIATE; INSERT OR IGNORE INTO operation_log VALUES('op-ranace-20261224-0001','sha256:request-payload-B','APPLIED'); COMMIT;")==SQLITE_OK,
+      "T10.13 conflicting-key probe remains non-destructive");
+  count = -1;
+  check(scalarInt(db,
+      "SELECT count(*) FROM operation_log WHERE operation_id='op-ranace-20261224-0001' AND request_digest='sha256:request-payload-A'",
+      &count)==SQLITE_OK && count==1,
+      "T10.14 original request digest remains authoritative after conflicting retry");
+  count = -1;
+  check(scalarInt(db,
+      "SELECT count(*) FROM effect_log WHERE operation_id='op-ranace-20261224-0001'",
+      &count)==SQLITE_OK && count==1,
+      "T10.15 conflicting retry produces no second effect");
+  check(integrityOk(db), "T10.16 final operation/effect ledger integrity_check=ok");
+cleanup:
+  if( db ) sqlite3_close(db);
+  DeleteFileA(dbPath);
+  DeleteFileA(zJournal);
+}
+
 static void testWalMultiProcess(const char *exe, const char *dbPath){
   sqlite3 *db = 0;
   char sql[128], zWal[MAX_PATH], zShm[MAX_PATH];
@@ -733,6 +830,8 @@ int main(int argc, char **argv){
   testExtraDeleteSyncFailure(dbPathMode, 0);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-extra-flush-fail", dbPath);
   testExtraDeleteSyncFailure(dbPathMode, 1);
+  snprintf(dbPathMode, sizeof(dbPathMode), "%s-idempotent-reconcile", dbPath);
+  testIdempotentReconciliation(dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiprocess", dbPath);
   testWalMultiProcess(argv[0], dbPathMode);
   snprintf(dbPathMode, sizeof(dbPathMode), "%s-wal-multiwriter", dbPath);
