@@ -1,5 +1,5 @@
 name: RANACE SQLite Win32 Directory-Sync Version Portability Matrix
-# Trigger semantic backport compile matrix for both pinned SQLite release lines.
+# Rerun semantic backport compile matrix with helper replacement, not duplicate insertion.
 
 on:
   push:
