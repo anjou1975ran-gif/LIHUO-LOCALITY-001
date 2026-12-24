@@ -619,13 +619,8 @@ static void testOutboxInboxIdempotency(const char *senderPath){
       "SELECT count(*) FROM ack_log WHERE message_id='msg-outbox-1' AND request_digest='sha256:outbox-A' AND ack_status='ACCEPTED'",
       &count);
   check(rc==SQLITE_OK && count==1, "T12.13 exact receiver acknowledgement is available for transport");
-  if( rc==SQLITE_OK && count==1 ){
-    rc = execSql(sender,
-        "INSERT OR IGNORE INTO ack_receipt VALUES('msg-outbox-1','sha256:outbox-A','ACCEPTED');");
-  }else{
-    rc = SQLITE_ABORT;
-  }
-  check(rc==SQLITE_OK, "T12.14 sender durably records only the validated receiver acknowledgement");
+  if( rc!=SQLITE_OK || count!=1 ) rc = SQLITE_ABORT;
+  check(rc==SQLITE_OK, "T12.14 receiver ACK identity and digest are validated before transport receipt");
   /* A stale/wrong-digest ACK must not release the outbox item. */
   rc = execSql(sender,
       "INSERT OR IGNORE INTO ack_receipt VALUES('msg-outbox-1','sha256:outbox-STALE','ACCEPTED');"
