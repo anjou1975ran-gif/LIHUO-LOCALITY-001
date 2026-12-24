@@ -71,7 +71,7 @@ jobs:
           # Add the one-shot flag, respecting SQLITE_DISABLE_DIRSYNC.
           marker = "#define WINFILE_PSOW            0x10   /* SQLITE_IOCAP_POWERSAFE_OVERWRITE */"
           if marker not in s: raise SystemExit("WINFILE_PSOW marker missing")
-          s = s.replace(marker, marker + "\n#if !defined(SQLITE_DISABLE_DIRSYNC)\n# define WINFILE_DIRSYNC        0x20   /* Sync parent dir on first xSync */\n#else\n# define WINFILE_DIRSYNC        0x00\n#endif", 1)
+          s = s.replace(marker, marker + "\n#if !defined(SQLITE_DISABLE_DIRSYNC) && !defined(SQLITE_NO_SYNC)\n# define WINFILE_DIRSYNC        0x20   /* Sync parent dir on first xSync */\n#else\n# define WINFILE_DIRSYNC        0x00\n#endif", 1)
           # Reuse the reviewed directory helper from the pinned patch source.
           hm = re.search(r"static int winSyncDirectory\(const char \*zPath\)\{.*?\n\}", patch, re.S)
           if not hm: raise SystemExit("reviewed winSyncDirectory helper not found")
@@ -133,6 +133,7 @@ jobs:
           s = p.read_text(encoding="utf-8")
           marker = "  /* Clean up. */"
           extra = r"""
+            #if !defined(SQLITE_DISABLE_DIRSYNC) && !defined(SQLITE_NO_SYNC)
             /* S9: DeleteFile succeeds but parent-directory open fails. */
             {
               char zDel[600];
@@ -160,6 +161,7 @@ jobs:
                 check( nDirOpen==1 && nDirFlush==1, "S10.2 delete-path directory flush failure is observed exactly once" );
                 check( GetFileAttributesA(zDel)==INVALID_FILE_ATTRIBUTES, "S10.3 file deletion occurred before directory-flush failure was returned" );
               }
+            #endif
             }
           """
           if marker not in s: raise SystemExit("probe cleanup marker not found")
@@ -173,6 +175,18 @@ jobs:
           $probeRc = $LASTEXITCODE
           Pop-Location
           if ($probeRc -ne 0) { exit $probeRc }
+          # Verify compile-time opt-outs preserve the no-directory-sync contract.
+          Push-Location target-source
+          cl /nologo /O2 /DSQLITE_DISABLE_DIRSYNC dirsyncprobe.c sqlite3.c /Fe:dirsyncprobe-disabled.exe 2>&1 | Tee-Object -FilePath ../target-vfs-disabled-dirsync-build.log
+          if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
+          .\dirsyncprobe-disabled.exe 2>&1 | Tee-Object -FilePath ../target-vfs-disabled-dirsync.log
+          if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
+          cl /nologo /O2 /DSQLITE_NO_SYNC dirsyncprobe.c sqlite3.c /Fe:dirsyncprobe-nosync.exe 2>&1 | Tee-Object -FilePath ../target-vfs-no-sync-build.log
+          if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
+          .\dirsyncprobe-nosync.exe 2>&1 | Tee-Object -FilePath ../target-vfs-no-sync.log
+          $optRc = $LASTEXITCODE
+          Pop-Location
+          if ($optRc -ne 0) { exit $optRc }
           Copy-Item test/dirsynctransactionprobe.c target-source/test/dirsynctransactionprobe.c
           Push-Location target-source
           cl /nologo /O2 /I. test/dirsynctransactionprobe.c sqlite3.c /Fe:dirsynctransactionprobe.exe 2>&1 | Tee-Object -FilePath ../target-transaction-probe-build.log
@@ -194,6 +208,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "failed to grant standard-user profile directory access" }
           Copy-Item target-source/dirsyncprobe.exe $probeDir
           Copy-Item target-source/dirsynctransactionprobe.exe $probeDir
+          Copy-Item target-source/dirsyncprobe-disabled.exe $probeDir
+          Copy-Item target-source/dirsyncprobe-nosync.exe $probeDir
           $cred = [System.Management.Automation.PSCredential]::new(".\$user", $password)
           $exe = Join-Path $probeDir "dirsyncprobe.exe"
           $out = Join-Path $probeDir "nonadmin.stdout.log"
@@ -203,6 +219,16 @@ jobs:
           if (Test-Path $err) { Get-Content $err | Add-Content target-vfs-probe-nonadmin.log }
           "STANDARD_USER=$user; EXIT_CODE=$($p.ExitCode)" | Add-Content target-vfs-probe-nonadmin.log
           if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+          foreach ($optName in @("dirsyncprobe-disabled.exe", "dirsyncprobe-nosync.exe")) {
+            $optExe = Join-Path $probeDir $optName
+            $optOut = Join-Path $probeDir ($optName + ".stdout.log")
+            $optErr = Join-Path $probeDir ($optName + ".stderr.log")
+            $opt = Start-Process -FilePath $optExe -Credential $cred -WorkingDirectory $probeDir -Wait -PassThru -RedirectStandardOutput $optOut -RedirectStandardError $optErr
+            if (Test-Path $optOut) { Get-Content $optOut | Add-Content target-vfs-optout-nonadmin.log }
+            if (Test-Path $optErr) { Get-Content $optErr | Add-Content target-vfs-optout-nonadmin.log }
+            "$optName STANDARD_USER=$user; EXIT_CODE=$($opt.ExitCode)" | Add-Content target-vfs-optout-nonadmin.log
+            if ($opt.ExitCode -ne 0) { exit $opt.ExitCode }
+          }
           $txnExe = Join-Path $probeDir "dirsynctransactionprobe.exe"
           $txnOut = Join-Path $probeDir "transaction.stdout.log"
           $txnErr = Join-Path $probeDir "transaction.stderr.log"
@@ -238,6 +264,11 @@ jobs:
             target-transaction-probe-build.log
             target-transaction-probe.log
             target-transaction-probe-nonadmin.log
+            target-vfs-disabled-dirsync-build.log
+            target-vfs-disabled-dirsync.log
+            target-vfs-no-sync-build.log
+            target-vfs-no-sync.log
+            target-vfs-optout-nonadmin.log
             target-os-win-backport.diff
           if-no-files-found: warn
           retention-days: 14
