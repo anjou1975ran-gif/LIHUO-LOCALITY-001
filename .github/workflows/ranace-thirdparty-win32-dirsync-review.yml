@@ -36,6 +36,66 @@ jobs:
         run: |
           nmake /f Makefile.msc sqlite3.c
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Extend isolated probe with delete-path failure injection
+        shell: pwsh
+        working-directory: sqlite-source
+        run: |
+          @'
+          from pathlib import Path
+          p = Path("test/dirsyncprobe.c")
+          s = p.read_text(encoding="utf-8")
+          marker = "  /* Clean up. */"
+          extra = r"""
+            /* S9: DeleteFile succeeds but parent-directory open fails. */
+            {
+              char zDel[600];
+              if( vfsFullPath("dirsync-probe-delete-open-fail-journal", zDel, sizeof(zDel)) ){
+                pFile = openJournal(zDel);
+                if( pFile ){
+                  pFile->pMethods->xClose(pFile);
+                  free(pFile);
+                  pFile = 0;
+                }
+                resetCounters();
+                failNextDirOpen = 1;
+                rc = winVfs->xDelete(winVfs, zDel, 1);
+                check( rc==SQLITE_IOERR_DIR_FSYNC,
+                       "S9.1 xDelete reports SQLITE_IOERR_DIR_FSYNC when parent open fails after file deletion" );
+                check( nDirOpen==1 && nDirFlush==0,
+                       "S9.2 delete-path directory-open failure is observed exactly once" );
+                check( GetFileAttributesA(zDel)==INVALID_FILE_ATTRIBUTES,
+                       "S9.3 file deletion occurred before directory-sync failure was returned" );
+              }
+            }
+
+            /* S10: DeleteFile succeeds but FlushFileBuffers fails. */
+            {
+              char zDel[600];
+              if( vfsFullPath("dirsync-probe-delete-flush-fail-journal", zDel, sizeof(zDel)) ){
+                pFile = openJournal(zDel);
+                if( pFile ){
+                  pFile->pMethods->xClose(pFile);
+                  free(pFile);
+                  pFile = 0;
+                }
+                resetCounters();
+                failNextDirFlush = 1;
+                rc = winVfs->xDelete(winVfs, zDel, 1);
+                check( rc==SQLITE_IOERR_DIR_FSYNC,
+                       "S10.1 xDelete reports SQLITE_IOERR_DIR_FSYNC when parent flush fails after file deletion" );
+                check( nDirOpen==1 && nDirFlush==1,
+                       "S10.2 delete-path directory flush failure is observed exactly once" );
+                check( GetFileAttributesA(zDel)==INVALID_FILE_ATTRIBUTES,
+                       "S10.3 file deletion occurred before directory-flush failure was returned" );
+              }
+            }
+
+          """
+          if marker not in s:
+              raise SystemExit("probe insertion marker not found")
+          p.write_text(s.replace(marker, extra + marker, 1), encoding="utf-8")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compile and run upstream branch standalone VFS probe
         shell: pwsh
         working-directory: sqlite-source
