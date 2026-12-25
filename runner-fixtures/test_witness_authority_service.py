@@ -45,25 +45,25 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
         c,r=self.challenge_and_attest()
         body=verify_attestation(r,public_key=self.public,expected_fingerprint=self.fp,
             expected_challenge_id=c["challenge_id"],expected_nonce=c["nonce"],
-            expected_subject=self.subject,expected_scope=self.scope)
+            expected_subject=self.subject,expected_scope=self.scope,expected_key_id="fixture-key-1")
         self.assertEqual(body["epoch"],0);self.assertEqual(body["authority_sequence"],0)
     def test_client_snapshot_rollback_does_not_rollback_separate_authority_process(self):
         c0,r0=self.challenge_and_attest()
         verify_attestation(r0,public_key=self.public,expected_fingerprint=self.fp,
             expected_challenge_id=c0["challenge_id"],expected_nonce=c0["nonce"],
-            expected_subject=self.subject,expected_scope=self.scope)
+            expected_subject=self.subject,expected_scope=self.scope,expected_key_id="fixture-key-1")
         self.authority.advance(subject=self.subject,expected_epoch=0,expected_digest="0"*64,
             expected_root="a"*64,next_digest="1"*64,transition_id="transition-1")
         # Simulate restored client state: old response and old nonce are available locally.
         c1,r1=self.challenge_and_attest()
         current=verify_attestation(r1,public_key=self.public,expected_fingerprint=self.fp,
             expected_challenge_id=c1["challenge_id"],expected_nonce=c1["nonce"],
-            expected_subject=self.subject,expected_scope=self.scope)
+            expected_subject=self.subject,expected_scope=self.scope,expected_key_id="fixture-key-1")
         self.assertEqual(current["epoch"],1);self.assertEqual(current["recovery_digest"],"1"*64)
         with self.assertRaisesRegex(AuthorityError,"ATTESTATION_INVALID"):
             verify_attestation(r0,public_key=self.public,expected_fingerprint=self.fp,
                 expected_challenge_id=c1["challenge_id"],expected_nonce=c1["nonce"],
-                expected_subject=self.subject,expected_scope=self.scope)
+                expected_subject=self.subject,expected_scope=self.scope,expected_key_id="fixture-key-1")
     def test_consumed_challenge_redelivery_is_identical_and_bound(self):
         c=self.post("/v1/challenge",{"subject":self.subject,"scope":self.scope})
         a=self.post("/v1/attest",{"challenge_id":c["challenge_id"],"nonce":c["nonce"]})
@@ -73,19 +73,19 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
         with self.assertRaisesRegex(AuthorityError,"ATTESTATION_INVALID"):
             verify_attestation(a,public_key=self.public,expected_fingerprint=self.fp,
                 expected_challenge_id=c2["challenge_id"],expected_nonce=c2["nonce"],
-                expected_subject=self.subject,expected_scope=self.scope)
+                expected_subject=self.subject,expected_scope=self.scope,expected_key_id="fixture-key-1")
     def test_wrong_scope_rejected_by_client_binding(self):
         c,r=self.challenge_and_attest()
         with self.assertRaisesRegex(AuthorityError,"ATTESTATION_INVALID"):
             verify_attestation(r,public_key=self.public,expected_fingerprint=self.fp,
                 expected_challenge_id=c["challenge_id"],expected_nonce=c["nonce"],
-                expected_subject=self.subject,expected_scope="other-scope")
+                expected_subject=self.subject,expected_scope="other-scope",expected_key_id="fixture-key-1")
     def test_wrong_key_pin_rejected(self):
         c,r=self.challenge_and_attest()
         with self.assertRaisesRegex(AuthorityError,"ATTESTATION_INVALID"):
             verify_attestation(r,public_key=self.public,expected_fingerprint="f"*64,
                 expected_challenge_id=c["challenge_id"],expected_nonce=c["nonce"],
-                expected_subject=self.subject,expected_scope=self.scope)
+                expected_subject=self.subject,expected_scope=self.scope,expected_key_id="fixture-key-1")
     def test_same_epoch_fork_cas_rejected(self):
         with self.assertRaisesRegex(AuthorityError,"AUTHORITY_CAS_CONFLICT"):
             self.authority.advance(subject=self.subject,expected_epoch=0,expected_digest="f"*64,
