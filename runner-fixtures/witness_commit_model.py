@@ -62,7 +62,7 @@ class WitnessCommitModel:
         immutable_request={
             "protocol":"RANACE-EWA-INGEST-REQUEST-V0.1",
             "submitter":submitter,"subject":subject,"scope":scope,
-            "envelope_id":envelope_id,"event_type":event_type,
+            "envelope_id":envelope_id,"challenge_id":cid,\n            "challenge_nonce_digest":hashlib.sha256(nonce.encode()).hexdigest(),\n            "event_type":event_type,
             "schema_id":schema_id,"schema_version":schema_version,
             "digest_algorithm":"sha-256","payload_digest":payload_digest,
             "payload_length":len(payload),
