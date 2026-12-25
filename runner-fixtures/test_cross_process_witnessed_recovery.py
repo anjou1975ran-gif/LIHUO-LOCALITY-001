@@ -1,7 +1,8 @@
 import json, subprocess, sys, base64, tempfile
 from pathlib import Path
 import test_witnessed_recovery as base
-from current_recovery import eligibility_digest, recovery_scope
+from current_recovery import eligibility_digest
+from witnessed_recovery import recovery_scope
 from signed_witness import signing_bytes
 from trust_anchor_store import TrustAnchorStore
 
