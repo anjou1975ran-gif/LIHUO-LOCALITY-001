@@ -54,8 +54,22 @@ class WitnessCommitModel:
             raise ProtocolConflict("SUBMITTER_SCOPE_NOT_REGISTERED")
         with self.db() as c:
             c.execute("INSERT INTO challenge VALUES(?,?,?,?,?,?,0)",(cid,nonce,submitter,subject,scope,time.time_ns()+ttl*10**9))
-    def submit(self,*,cid,nonce,submitter,subject,scope,envelope_id,payload,failpoint=None):
-        payload=bytes(payload); request_digest=hashlib.sha256(payload).hexdigest()
+    def submit(self,*,cid,nonce,submitter,subject,scope,envelope_id,payload,
+               event_type="EVIDENCE",schema_id="ranace.evidence",schema_version="1",
+               failpoint=None):
+        payload=bytes(payload)
+        payload_digest=hashlib.sha256(payload).hexdigest()
+        immutable_request={
+            "protocol":"RANACE-EWA-INGEST-REQUEST-V0.1",
+            "submitter":submitter,"subject":subject,"scope":scope,
+            "envelope_id":envelope_id,"event_type":event_type,
+            "schema_id":schema_id,"schema_version":schema_version,
+            "digest_algorithm":"sha-256","payload_digest":payload_digest,
+            "payload_length":len(payload),
+        }
+        request_digest=hashlib.sha256(
+            b"RANACE-EWA-REQUEST-DIGEST-V0.1\\x00"+canon(immutable_request)
+        ).hexdigest()
         idem_key=(submitter,subject,envelope_id)
         with self.lock, self.db() as c:
             c.execute("BEGIN IMMEDIATE")
@@ -75,7 +89,7 @@ class WitnessCommitModel:
                 raise ProtocolConflict("SUBMITTER_SCOPE_NOT_REGISTERED")
             seq=c.execute("SELECT next_seq FROM subject_state WHERE subject=?",(subject,)).fetchone()[0]
             leaf=hashlib.sha256(canon({"subject":subject,"sequence":seq,"submitter":submitter,
-                "scope":scope,"envelope_id":envelope_id,"payload_digest":request_digest})).hexdigest()
+                "scope":scope,"envelope_id":envelope_id,"request_digest":request_digest})).hexdigest()
             c.execute("INSERT INTO idem VALUES(?,?,?,?,?,?)",(submitter,subject,envelope_id,request_digest,subject,seq))
             c.execute("INSERT INTO event VALUES(?,?,?,?,?,?,?,?,NULL,'PENDING_ANCHOR')",
                 (subject,seq,submitter,scope,envelope_id,request_digest,leaf,payload))
