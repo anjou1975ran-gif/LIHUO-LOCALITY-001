@@ -202,3 +202,39 @@ def verify_attestation(response, *, public_key, expected_fingerprint, expected_c
         return body
     except Exception as exc:
         raise AuthorityError("ATTESTATION_INVALID") from exc
+
+
+def verify_attestation_with_floor(response, *, trusted_floor, public_key,
+                                  expected_fingerprint, expected_challenge_id,
+                                  expected_nonce, expected_subject, expected_scope,
+                                  expected_key_id, now_ns=None):
+    """Verify signature and enforce a caller-retained monotonic authority floor.
+
+    trusted_floor must be retained outside the issuer's administrative domain.
+    This helper does not itself make that storage independent or durable.
+    """
+    required={"epoch","authority_sequence","recovery_digest","root_fingerprint"}
+    if not isinstance(trusted_floor,dict) or set(trusted_floor)!=required:
+        raise AuthorityError("TRUSTED_FLOOR_INVALID")
+    if (type(trusted_floor["epoch"]) is not int or trusted_floor["epoch"] < 0 or
+        type(trusted_floor["authority_sequence"]) is not int or trusted_floor["authority_sequence"] < 0 or
+        not all(isinstance(trusted_floor[k],str) and __import__("re").fullmatch("[0-9a-f]{64}",trusted_floor[k])
+                for k in ("recovery_digest","root_fingerprint"))):
+        raise AuthorityError("TRUSTED_FLOOR_INVALID")
+    body=verify_attestation(response,public_key=public_key,
+        expected_fingerprint=expected_fingerprint,
+        expected_challenge_id=expected_challenge_id,expected_nonce=expected_nonce,
+        expected_subject=expected_subject,expected_scope=expected_scope,
+        expected_key_id=expected_key_id,now_ns=now_ns)
+    if body["epoch"] < trusted_floor["epoch"]:
+        raise AuthorityError("AUTHORITY_EPOCH_ROLLBACK")
+    if body["authority_sequence"] < trusted_floor["authority_sequence"]:
+        raise AuthorityError("AUTHORITY_SEQUENCE_ROLLBACK")
+    if body["root_fingerprint"] != trusted_floor["root_fingerprint"]:
+        raise AuthorityError("AUTHORITY_ROOT_SUBSTITUTION")
+    if body["epoch"] == trusted_floor["epoch"]:
+        if body["recovery_digest"] != trusted_floor["recovery_digest"]:
+            raise AuthorityError("SAME_EPOCH_POLICY_REWRITE")
+        if body["authority_sequence"] != trusted_floor["authority_sequence"]:
+            raise AuthorityError("SAME_EPOCH_SEQUENCE_REWRITE")
+    return body
