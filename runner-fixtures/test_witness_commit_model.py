@@ -7,7 +7,7 @@ class WitnessCommitProtocolModelTests(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
         self.path=Path(self.tmp.name)/"witness.db"; self.anchor=MemoryIndependentAnchor()
         self.model=WitnessCommitModel(self.path,self.anchor)
-        self.model.register_subject("S1","workload-A",{"scope:save"})
+        self.model.register_subject("S1","workload-A",{"scope:save","scope:admin"})
         self.model.register_subject("S2","workload-A",{"scope:save"})
     def challenge(self,cid="c1",subject="S1",scope="scope:save",submitter="workload-A"):
         self.model.issue_challenge(cid,"nonce-"+cid,submitter,subject,scope)
