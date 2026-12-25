@@ -9,6 +9,8 @@ import base64
 import hashlib
 import json
 from typing import Any
+from datetime import datetime
+from provider_key_registry import ProviderKeyRegistry
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -99,3 +101,34 @@ class ProviderEvidenceVerifier:
             "dispatch":False,"auto_resume":False,"grant":None,
             "authority_status":"NOT_ESTABLISHED_BY_PROVIDER_EVIDENCE",
         }
+
+    @classmethod
+    def verify_with_registry(cls, record: dict[str, Any], *,
+               registry: dict[str, Any],
+               expected_registry_digest: str,
+               trusted_public_key_pem: str,
+               now: datetime,
+               expected_record_digest: str,
+               expected_provider: str,
+               expected_provider_key_id: str,
+               expected_operation_id: str,
+               expected_idempotency_key: str,
+               expected_provider_operation_ref: str,
+               expected_query_nonce: str) -> dict[str, Any]:
+        key=ProviderKeyRegistry.resolve(
+            registry,expected_registry_digest=expected_registry_digest,
+            provider=expected_provider,key_id=expected_provider_key_id,now=now)
+        result=cls.verify(
+            record,expected_record_digest=expected_record_digest,
+            expected_provider=expected_provider,
+            expected_provider_key_id=expected_provider_key_id,
+            expected_public_key_fingerprint=key["fingerprint_sha256"],
+            trusted_public_key_pem=trusted_public_key_pem,
+            expected_operation_id=expected_operation_id,
+            expected_idempotency_key=expected_idempotency_key,
+            expected_provider_operation_ref=expected_provider_operation_ref,
+            expected_query_nonce=expected_query_nonce)
+        result["provider_key_lifecycle_checked"]=True
+        result["provider_key_registry_version"]=key["registry_version"]
+        result["provider_key_registry_digest"]=key["registry_digest"]
+        return result
