@@ -1,0 +1,169 @@
+"""External Witness Authority HTTP prototype. TEST_FIXTURE_ONLY.
+Separate-process prototype, not an independently operated trust domain.
+"""
+from __future__ import annotations
+import argparse, base64, hashlib, json, secrets, sqlite3, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+
+DOMAIN = b"RANACE-EXTERNAL-WITNESS-V0.1\x00"
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+
+def public_fingerprint(public_key):
+    raw = public_key.public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+    return hashlib.sha256(raw).hexdigest()
+
+class AuthorityError(ValueError):
+    pass
+
+class WitnessAuthority:
+    def __init__(self, db_path, private_key, *, key_id="fixture-key-1", ttl_max=300):
+        self.db_path = Path(db_path)
+        self.private_key = private_key
+        self.key_id = key_id
+        self.ttl_max = ttl_max
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        with self.connect() as db:
+            db.execute("PRAGMA journal_mode=DELETE")
+            db.execute("PRAGMA synchronous=FULL")
+            db.execute("""CREATE TABLE IF NOT EXISTS authority_state(
+                subject TEXT PRIMARY KEY, epoch INTEGER NOT NULL,
+                recovery_digest TEXT NOT NULL, root_fingerprint TEXT NOT NULL,
+                sequence INTEGER NOT NULL, status TEXT NOT NULL)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS challenges(
+                challenge_id TEXT PRIMARY KEY, nonce TEXT NOT NULL UNIQUE,
+                subject TEXT NOT NULL, scope TEXT NOT NULL,
+                issued_ns INTEGER NOT NULL, expires_ns INTEGER NOT NULL,
+                response_json TEXT)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS authority_audit(
+                sequence INTEGER PRIMARY KEY, event TEXT NOT NULL, payload TEXT NOT NULL)""")
+
+    def connect(self):
+        return sqlite3.connect(self.db_path, timeout=10, isolation_level=None)
+
+    @classmethod
+    def bootstrap(cls, db_path, private_key, *, subject, epoch, recovery_digest,
+                  root_fingerprint, key_id="fixture-key-1"):
+        authority = cls(db_path, private_key, key_id=key_id)
+        with authority.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            exists = db.execute("SELECT 1 FROM authority_state WHERE subject=?", (subject,)).fetchone()
+            if exists:
+                raise AuthorityError("SUBJECT_ALREADY_BOOTSTRAPPED")
+            db.execute("INSERT INTO authority_state VALUES(?,?,?,?,?,?)",
+                       (subject, epoch, recovery_digest, root_fingerprint, 0, "ACTIVE"))
+            db.execute("INSERT INTO authority_audit VALUES(?,?,?)",
+                       (0, "BOOTSTRAP", canonical({"subject":subject,"epoch":epoch,"digest":recovery_digest}).decode()))
+        return authority
+
+    def current(self, subject):
+        with self.connect() as db:
+            row = db.execute("SELECT epoch,recovery_digest,root_fingerprint,sequence,status FROM authority_state WHERE subject=?", (subject,)).fetchone()
+        if not row or row[4] != "ACTIVE":
+            raise AuthorityError("SUBJECT_UNAVAILABLE_OR_INACTIVE")
+        return {"epoch":row[0],"recovery_digest":row[1],"root_fingerprint":row[2],
+                "authority_sequence":row[3],"status":row[4]}
+
+    def advance(self, *, subject, expected_epoch, expected_digest, expected_root,
+                next_digest, transition_id):
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT epoch,recovery_digest,root_fingerprint,sequence,status FROM authority_state WHERE subject=?", (subject,)).fetchone()
+            if not row or row[4] != "ACTIVE":
+                raise AuthorityError("SUBJECT_UNAVAILABLE_OR_INACTIVE")
+            if (row[0],row[1],row[2]) != (expected_epoch,expected_digest,expected_root):
+                raise AuthorityError("AUTHORITY_CAS_CONFLICT")
+            seq = row[3] + 1
+            payload = {"subject":subject,"epoch":expected_epoch+1,"digest":next_digest,
+                       "root_fingerprint":expected_root,"transition_id":transition_id}
+            db.execute("UPDATE authority_state SET epoch=?,recovery_digest=?,sequence=? WHERE subject=?",
+                       (expected_epoch+1,next_digest,seq,subject))
+            db.execute("INSERT INTO authority_audit VALUES(?,?,?)",
+                       (seq,"ADVANCE",canonical(payload).decode()))
+        return self.current(subject)
+
+    def issue_challenge(self, *, subject, scope, ttl=60):
+        if not isinstance(scope,str) or not scope or type(ttl) is not int or not 1 <= ttl <= self.ttl_max:
+            raise AuthorityError("CHALLENGE_INPUT_INVALID")
+        self.current(subject)
+        now = time.time_ns()
+        challenge = {"challenge_id":secrets.token_hex(16),"nonce":secrets.token_hex(32),
+                     "subject":subject,"scope":scope,"issued_ns":now,"expires_ns":now+ttl*10**9}
+        with self.connect() as db:
+            db.execute("INSERT INTO challenges VALUES(?,?,?,?,?,?,NULL)",
+                       (challenge["challenge_id"],challenge["nonce"],subject,scope,now,now+ttl*10**9))
+        return challenge
+
+    def attest(self, *, challenge_id, nonce):
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("""SELECT nonce,subject,scope,issued_ns,expires_ns,response_json
+                FROM challenges WHERE challenge_id=?""", (challenge_id,)).fetchone()
+            if not row or row[0] != nonce:
+                raise AuthorityError("CHALLENGE_UNKNOWN_OR_MISMATCH")
+            if row[5]:
+                return json.loads(row[5])
+            if time.time_ns() >= row[4]:
+                raise AuthorityError("CHALLENGE_EXPIRED")
+            state = db.execute("SELECT epoch,recovery_digest,root_fingerprint,sequence,status FROM authority_state WHERE subject=?", (row[1],)).fetchone()
+            if not state or state[4] != "ACTIVE":
+                raise AuthorityError("SUBJECT_UNAVAILABLE_OR_INACTIVE")
+            body = {"challenge_id":challenge_id,"nonce":nonce,"subject":row[1],"scope":row[2],
+                    "epoch":state[0],"recovery_digest":state[1],"root_fingerprint":state[2],
+                    "issued_ns":time.time_ns(),"expires_ns":min(row[4],time.time_ns()+60*10**9),
+                    "authority_sequence":state[3],"key_id":self.key_id}
+            signature = base64.b64encode(self.private_key.sign(DOMAIN+canonical(body))).decode()
+            response = {"body":body,"signature":signature}
+            db.execute("UPDATE challenges SET response_json=? WHERE challenge_id=? AND response_json IS NULL",
+                       (canonical(response).decode(),challenge_id))
+            db.execute("INSERT INTO authority_audit VALUES(?,?,?)",
+                       (state[3]+1,"ATTEST",canonical({"challenge_id":challenge_id,"subject":row[1],"sequence":state[3]}).decode()))
+            db.execute("COMMIT")
+            return response
+
+class Handler(BaseHTTPRequestHandler):
+    authority = None
+    def log_message(self, *_args):
+        return
+    def send_json(self, status, obj):
+        raw = canonical(obj)
+        self.send_response(status); self.send_header("Content-Type","application/json")
+        self.send_header("Content-Length",str(len(raw))); self.end_headers(); self.wfile.write(raw)
+    def do_POST(self):
+        try:
+            length = int(self.headers.get("Content-Length","0"))
+            if length <= 0 or length > 16384:
+                raise AuthorityError("REQUEST_SIZE_INVALID")
+            data = json.loads(self.rfile.read(length))
+            if self.path == "/v1/challenge":
+                result = self.authority.issue_challenge(subject=data["subject"],scope=data["scope"],ttl=data.get("ttl",60))
+            elif self.path == "/v1/attest":
+                result = self.authority.attest(challenge_id=data["challenge_id"],nonce=data["nonce"])
+            else:
+                self.send_json(404,{"error":"NOT_FOUND"}); return
+            self.send_json(200,result)
+        except (AuthorityError, KeyError, ValueError, TypeError) as exc:
+            self.send_json(409,{"error":str(exc)})
+        except Exception:
+            self.send_json(503,{"error":"AUTHORITY_UNAVAILABLE"})
+
+def load_key(path):
+    raw = Path(path).read_bytes()
+    return serialization.load_pem_private_key(raw,password=None)
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--db",required=True); parser.add_argument("--key",required=True)
+    parser.add_argument("--host",default="127.0.0.1"); parser.add_argument("--port",type=int,required=True)
+    parser.add_argument("--key-id",default="fixture-key-1")
+    args = parser.parse_args()
+    Handler.authority = WitnessAuthority(args.db,load_key(args.key),key_id=args.key_id)
+    ThreadingHTTPServer((args.host,args.port),Handler).serve_forever()
+
+if __name__ == "__main__":
+    main()
