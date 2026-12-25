@@ -38,7 +38,10 @@ class MonotonicFloorAnchor:
             db.execute("""CREATE TABLE IF NOT EXISTS anchor_state(
                 subject TEXT PRIMARY KEY, anchor_sequence INTEGER NOT NULL,
                 floor_json TEXT NOT NULL, previous_hash TEXT NOT NULL, event_hash TEXT NOT NULL,
-                receipt_json TEXT NOT NULL)""")
+                receipt_json TEXT NOT NULL, previous_floor_json TEXT)""")
+            cols={row[1] for row in db.execute("PRAGMA table_info(anchor_state)").fetchall()}
+            if "previous_floor_json" not in cols:
+                db.execute("ALTER TABLE anchor_state ADD COLUMN previous_floor_json TEXT")
 
     def connect(self):
         return sqlite3.connect(self.db_path,timeout=10,isolation_level=None)
@@ -47,12 +50,12 @@ class MonotonicFloorAnchor:
     def floor_hash(floor):
         return hashlib.sha256(b"RANACE-ANCHOR-FLOOR-V1\\x00"+canonical(TrustedFloorStore.validate_floor(floor))).hexdigest()
 
-    def _receipt(self,subject,sequence,floor,previous,event_hash,challenge_nonce):
+    def _receipt(self,subject,sequence,floor,previous,previous_floor,event_hash,challenge_nonce):
         if not isinstance(challenge_nonce,str) or not __import__("re").fullmatch("[0-9a-f]{64}",challenge_nonce):
             raise AuthorityError("ANCHOR_CHALLENGE_INVALID")
         now=time.time_ns()
         body={"subject":subject,"anchor_sequence":sequence,"floor":floor,
-              "previous_hash":previous,"event_hash":event_hash,
+              "previous_floor":previous_floor,"previous_hash":previous,"event_hash":event_hash,
               "challenge_nonce":challenge_nonce,"issued_ns":now,
               "expires_ns":now+self.ttl_seconds*10**9,"key_id":self.key_id}
         return {"body":body,"signature":base64.b64encode(
@@ -63,7 +66,8 @@ class MonotonicFloorAnchor:
         challenge_nonce=secrets.token_hex(32) if challenge_nonce is None else challenge_nonce
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            row=db.execute("SELECT anchor_sequence,floor_json,previous_hash,event_hash FROM anchor_state WHERE subject=?",(subject,)).fetchone()
+            row=db.execute("""SELECT anchor_sequence,floor_json,previous_hash,event_hash,previous_floor_json
+                FROM anchor_state WHERE subject=?""",(subject,)).fetchone()
             if row:
                 current=TrustedFloorStore.validate_floor(json.loads(row[1]))
                 if expected_previous!=current:
@@ -75,33 +79,37 @@ class MonotonicFloorAnchor:
                 if floor["epoch"]==current["epoch"] and floor!=current:
                     raise AuthorityError("ANCHOR_SAME_EPOCH_REWRITE")
                 if floor==current:
-                    sequence=row[0]; previous=row[2]
-                    event_hash=row[3]
+                    sequence=row[0]; previous=row[2]; event_hash=row[3]
+                    previous_floor=json.loads(row[4]) if row[4] else None
                     db.execute("COMMIT")
-                    return self._receipt(subject,sequence,floor,previous,event_hash,challenge_nonce)
-                sequence=row[0]+1; previous=row[2]
+                    return self._receipt(subject,sequence,floor,previous,previous_floor,event_hash,challenge_nonce)
+                sequence=row[0]+1; previous=row[3]; previous_floor=current
             else:
                 if expected_previous is not None:
                     raise AuthorityError("ANCHOR_CAS_CONFLICT")
-                sequence=0; previous="0"*64
+                sequence=0; previous="0"*64; previous_floor=None
             floor_json=canonical(floor).decode()
+            previous_floor_json=canonical(previous_floor).decode() if previous_floor is not None else None
             event_hash=hashlib.sha256(b"RANACE-ANCHOR-EVENT-V1\\x00"+canonical({
                 "subject":subject,"sequence":sequence,"floor":floor,"previous_hash":previous})).hexdigest()
-            receipt=self._receipt(subject,sequence,floor,previous,event_hash,challenge_nonce)
-            db.execute("""INSERT INTO anchor_state(subject,anchor_sequence,floor_json,previous_hash,event_hash,receipt_json)
-                VALUES(?,?,?,?,?,?) ON CONFLICT(subject) DO UPDATE SET
+            receipt=self._receipt(subject,sequence,floor,previous,previous_floor,event_hash,challenge_nonce)
+            db.execute("""INSERT INTO anchor_state(subject,anchor_sequence,floor_json,previous_hash,event_hash,receipt_json,previous_floor_json)
+                VALUES(?,?,?,?,?,?,?) ON CONFLICT(subject) DO UPDATE SET
                 anchor_sequence=excluded.anchor_sequence,floor_json=excluded.floor_json,
-                previous_hash=excluded.previous_hash,event_hash=excluded.event_hash,receipt_json=excluded.receipt_json""",
-                (subject,sequence,floor_json,previous,event_hash,canonical(receipt).decode()))
+                previous_hash=excluded.previous_hash,event_hash=excluded.event_hash,
+                receipt_json=excluded.receipt_json,previous_floor_json=excluded.previous_floor_json""",
+                (subject,sequence,floor_json,previous,event_hash,canonical(receipt).decode(),previous_floor_json))
             db.execute("COMMIT")
             return receipt
 
     def read_receipt(self,subject,*,challenge_nonce):
         with self.connect() as db:
-            row=db.execute("SELECT anchor_sequence,floor_json,previous_hash,event_hash FROM anchor_state WHERE subject=?",(subject,)).fetchone()
+            row=db.execute("""SELECT anchor_sequence,floor_json,previous_hash,event_hash,previous_floor_json
+                FROM anchor_state WHERE subject=?""",(subject,)).fetchone()
         if not row: raise AuthorityError("ANCHOR_SUBJECT_UNKNOWN")
+        previous_floor=TrustedFloorStore.validate_floor(json.loads(row[4])) if row[4] else None
         return self._receipt(subject,row[0],TrustedFloorStore.validate_floor(json.loads(row[1])),
-                             row[2],row[3],challenge_nonce)
+                             row[2],previous_floor,row[3],challenge_nonce)
 
 
 def verify_floor_anchor_receipt(receipt,*,public_key,expected_fingerprint,
@@ -109,7 +117,7 @@ def verify_floor_anchor_receipt(receipt,*,public_key,expected_fingerprint,
                                 expected_challenge_nonce,now_ns=None):
     try:
         body=receipt["body"]
-        required={"subject","anchor_sequence","floor","previous_hash","event_hash",
+        required={"subject","anchor_sequence","floor","previous_floor","previous_hash","event_hash",
                   "challenge_nonce","issued_ns","expires_ns","key_id"}
         if not isinstance(body,dict) or set(body)!=required: raise ValueError("ANCHOR_SCHEMA_INVALID")
         if public_fingerprint(public_key)!=expected_fingerprint: raise ValueError("ANCHOR_KEY_PIN_MISMATCH")
@@ -122,7 +130,9 @@ def verify_floor_anchor_receipt(receipt,*,public_key,expected_fingerprint,
             raise ValueError("ANCHOR_RECEIPT_STALE")
         if type(body["anchor_sequence"]) is not int or body["anchor_sequence"]<0: raise ValueError("ANCHOR_SEQUENCE_INVALID")
         floor=TrustedFloorStore.validate_floor(body["floor"])
-        if floor!=expected_local_floor: raise ValueError("ANCHOR_LOCAL_FLOOR_MISMATCH")
+        previous_floor=body["previous_floor"]
+        if previous_floor is not None: TrustedFloorStore.validate_floor(previous_floor)
+        if expected_local_floor is not None and floor!=expected_local_floor: raise ValueError("ANCHOR_LOCAL_FLOOR_MISMATCH")
         sig=base64.b64decode(receipt["signature"],validate=True)
         public_key.verify(sig,ANCHOR_DOMAIN+canonical(body))
         expected_event=hashlib.sha256(b"RANACE-ANCHOR-EVENT-V1\\x00"+canonical({
