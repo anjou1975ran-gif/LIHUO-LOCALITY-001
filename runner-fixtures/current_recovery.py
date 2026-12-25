@@ -13,7 +13,7 @@ def restore_current(root, *, pins, anchor_store, body, **kwargs):
     anchor=anchor_store.read()
     if anchor["digest"] != eligibility_digest(pins):
         raise TrustAnchorStoreError("RECOVERY_NOT_CURRENTLY_ELIGIBLE")
-    if body.get("anchor") != anchor:
+    if not isinstance(body,dict) or body.get("anchor") != {k:anchor[k] for k in ("epoch","digest","root_fingerprint")}:
         raise TrustAnchorStoreError("RECOVERY_ANCHOR_MISMATCH")
     result=restore_with_witness(root,pins=pins,anchor_store=anchor_store,body=body,**kwargs)
     if anchor_store.read()!=anchor:
