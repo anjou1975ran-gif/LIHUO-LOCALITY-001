@@ -1,0 +1,103 @@
+"""Abstract commit protocol model for RANACE External Witness.
+TEST_FIXTURE_ONLY: models proposed transaction semantics; not production code.
+"""
+from __future__ import annotations
+import hashlib, json, sqlite3, threading, time
+from pathlib import Path
+
+class ProtocolConflict(RuntimeError): pass
+class ProtocolHold(RuntimeError): pass
+
+def canon(obj):
+    return json.dumps(obj,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
+
+class MemoryIndependentAnchor:
+    """Deterministic test double. Not an independently operated trust domain."""
+    def __init__(self):
+        self.lock=threading.Lock(); self.records={}; self.available=True
+    def append_once(self, subject, sequence, leaf_digest):
+        with self.lock:
+            if not self.available: raise ProtocolHold("ANCHOR_UNAVAILABLE")
+            key=(subject,sequence)
+            old=self.records.get(key)
+            if old is not None and old != leaf_digest:
+                raise ProtocolConflict("ANCHOR_FORK_CONFLICT")
+            self.records[key]=leaf_digest
+            return hashlib.sha256(canon({"subject":subject,"sequence":sequence,"leaf":leaf_digest})).hexdigest()
+
+class WitnessCommitModel:
+    def __init__(self,path,anchor,registrations=None):
+        self.path=Path(path); self.anchor=anchor; self.registrations=registrations or {}
+        self.lock=threading.RLock()
+        with self.db() as c:
+            c.executescript("""
+            CREATE TABLE IF NOT EXISTS subject_state(subject TEXT PRIMARY KEY, next_seq INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS challenge(id TEXT PRIMARY KEY, nonce TEXT NOT NULL, submitter TEXT NOT NULL,
+              subject TEXT NOT NULL, scope TEXT NOT NULL, expires INTEGER NOT NULL, consumed INTEGER NOT NULL DEFAULT 0);
+            CREATE TABLE IF NOT EXISTS event(subject TEXT NOT NULL, seq INTEGER NOT NULL, submitter TEXT NOT NULL,
+              scope TEXT NOT NULL, envelope_id TEXT NOT NULL, request_digest TEXT NOT NULL, leaf_digest TEXT NOT NULL,
+              payload BLOB NOT NULL, anchor_receipt TEXT, status TEXT NOT NULL,
+              PRIMARY KEY(subject,seq));
+            CREATE TABLE IF NOT EXISTS idem(submitter TEXT NOT NULL, subject TEXT NOT NULL, envelope_id TEXT NOT NULL,
+              request_digest TEXT NOT NULL, event_subject TEXT, event_seq INTEGER, PRIMARY KEY(submitter,subject,envelope_id));
+            """)
+    def db(self):
+        c=sqlite3.connect(self.path,timeout=10,isolation_level=None,check_same_thread=False)
+        c.execute("PRAGMA journal_mode=DELETE"); c.execute("PRAGMA synchronous=FULL")
+        return c
+    def register_subject(self,subject,submitter,scopes):
+        self.registrations[(submitter,subject)]=set(scopes)
+        with self.db() as c:
+            c.execute("INSERT OR IGNORE INTO subject_state VALUES(?,1)",(subject,))
+    def issue_challenge(self,cid,nonce,submitter,subject,scope,ttl=60):
+        if scope not in self.registrations.get((submitter,subject),set()):
+            raise ProtocolConflict("SUBMITTER_SCOPE_NOT_REGISTERED")
+        with self.db() as c:
+            c.execute("INSERT INTO challenge VALUES(?,?,?,?,?,?,0)",(cid,nonce,submitter,subject,scope,time.time_ns()+ttl*10**9))
+    def submit(self,*,cid,nonce,submitter,subject,scope,envelope_id,payload,failpoint=None):
+        payload=bytes(payload); request_digest=hashlib.sha256(payload).hexdigest()
+        idem_key=(submitter,subject,envelope_id)
+        with self.lock, self.db() as c:
+            c.execute("BEGIN IMMEDIATE")
+            old=c.execute("SELECT request_digest,event_subject,event_seq FROM idem WHERE submitter=? AND subject=? AND envelope_id=?",idem_key).fetchone()
+            if old:
+                if old[0] != request_digest: raise ProtocolConflict("IDEMPOTENCY_KEY_REBOUND")
+                row=c.execute("SELECT leaf_digest,anchor_receipt,status FROM event WHERE subject=? AND seq=?",(old[1],old[2])).fetchone()
+                leaf,anchor_receipt,status=row
+                c.execute("COMMIT")
+                if status != "ANCHORED":
+                    anchor_receipt=self._anchor_and_mark(subject,old[2],leaf)
+                return self._receipt(subject,old[2],leaf,anchor_receipt)
+            ch=c.execute("SELECT nonce,submitter,subject,scope,expires,consumed FROM challenge WHERE id=?",(cid,)).fetchone()
+            if not ch or ch[0]!=nonce or ch[1:4]!=(submitter,subject,scope) or ch[4] < time.time_ns() or ch[5]:
+                raise ProtocolConflict("CHALLENGE_INVALID_OR_CONSUMED")
+            if scope not in self.registrations.get((submitter,subject),set()):
+                raise ProtocolConflict("SUBMITTER_SCOPE_NOT_REGISTERED")
+            seq=c.execute("SELECT next_seq FROM subject_state WHERE subject=?",(subject,)).fetchone()[0]
+            leaf=hashlib.sha256(canon({"subject":subject,"sequence":seq,"submitter":submitter,
+                "scope":scope,"envelope_id":envelope_id,"payload_digest":request_digest})).hexdigest()
+            c.execute("INSERT INTO idem VALUES(?,?,?,?,?,?)",(submitter,subject,envelope_id,request_digest,subject,seq))
+            c.execute("INSERT INTO event VALUES(?,?,?,?,?,?,?,?,NULL,'PENDING_ANCHOR')",
+                (subject,seq,submitter,scope,envelope_id,request_digest,leaf,payload))
+            c.execute("UPDATE subject_state SET next_seq=? WHERE subject=?",(seq+1,subject))
+            c.execute("UPDATE challenge SET consumed=1 WHERE id=? AND consumed=0",(cid,))
+            if failpoint=="before_commit": raise RuntimeError("INJECTED_PRECOMMIT_CRASH")
+            c.execute("COMMIT")
+        # Anchor is deliberately outside the local DB transaction; until it succeeds no success receipt is returned.
+        if failpoint=="after_local_commit": raise RuntimeError("INJECTED_RESPONSE_LOSS_AFTER_LOCAL_COMMIT")
+        anchor_receipt=self._anchor_and_mark(subject,seq,leaf)
+        return self._receipt(subject,seq,leaf,anchor_receipt)
+    def _anchor_and_mark(self,subject,seq,leaf):
+        anchor_receipt=self.anchor.append_once(subject,seq,leaf)
+        with self.db() as c:
+            c.execute("BEGIN IMMEDIATE")
+            row=c.execute("SELECT leaf_digest,anchor_receipt FROM event WHERE subject=? AND seq=?",(subject,seq)).fetchone()
+            if not row or row[0]!=leaf: raise ProtocolHold("LOCAL_EVENT_MISMATCH")
+            if row[1] is not None and row[1]!=anchor_receipt: raise ProtocolConflict("ANCHOR_RECEIPT_CONFLICT")
+            c.execute("UPDATE event SET anchor_receipt=?,status='ANCHORED' WHERE subject=? AND seq=?",
+                      (anchor_receipt,subject,seq))
+            c.execute("COMMIT")
+        return anchor_receipt
+    def _receipt(self,subject,seq,leaf,anchor_receipt):
+        return {"subject":subject,"sequence":seq,"leaf_digest":leaf,
+                "anchor_receipt":anchor_receipt,"status":"EXTERNALLY_ANCHORED"}
