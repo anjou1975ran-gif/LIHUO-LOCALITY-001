@@ -311,6 +311,43 @@ def main():
     Handler.authority = WitnessAuthority(args.db,load_key(args.key),key_id=args.key_id)
     ThreadingHTTPServer((args.host,args.port),Handler).serve_forever()
 
+def verify_and_persist_attestation(response, *, store, subject, public_key,
+                                   expected_fingerprint, expected_challenge_id,
+                                   expected_nonce, expected_subject, expected_scope,
+                                   expected_key_id, trusted_genesis=None,
+                                   authorized_successor=None, now_ns=None):
+    """Mandatory client path: verify against durable floor, then atomically persist.
+
+    First use requires an independently provisioned genesis floor; no trust-on-first-use.
+    """
+    if subject != expected_subject:
+        raise AuthorityError("TRUSTED_FLOOR_SUBJECT_MISMATCH")
+    current=store.get(subject)
+    if current is None:
+        if trusted_genesis is None:
+            raise AuthorityError("TRUSTED_FLOOR_UNINITIALIZED")
+        genesis=TrustedFloorStore.validate_floor(trusted_genesis)
+        body=verify_attestation(response,public_key=public_key,
+            expected_fingerprint=expected_fingerprint,
+            expected_challenge_id=expected_challenge_id,expected_nonce=expected_nonce,
+            expected_subject=expected_subject,expected_scope=expected_scope,
+            expected_key_id=expected_key_id,now_ns=now_ns)
+        observed={k:body[k] for k in TrustedFloorStore.FIELDS}
+        if observed != genesis:
+            raise AuthorityError("TRUSTED_FLOOR_GENESIS_MISMATCH")
+        store.commit_verified(subject,observed)
+        return body
+    body=verify_attestation_with_floor(response,trusted_floor=current,
+        public_key=public_key,expected_fingerprint=expected_fingerprint,
+        expected_challenge_id=expected_challenge_id,expected_nonce=expected_nonce,
+        expected_subject=expected_subject,expected_scope=expected_scope,
+        expected_key_id=expected_key_id,authorized_successor=authorized_successor,
+        now_ns=now_ns)
+    next_floor={k:body[k] for k in TrustedFloorStore.FIELDS}
+    store.commit_verified(subject,next_floor,expected_previous=current)
+    return body
+
+
 if __name__ == "__main__":
     main()
 
