@@ -42,7 +42,8 @@ class ProviderEvidenceVerifier:
                trusted_public_key_pem: str,
                expected_operation_id: str,
                expected_idempotency_key: str,
-               expected_provider_operation_ref: str,\n               expected_query_nonce: str) -> dict[str, Any]:
+               expected_provider_operation_ref: str,
+               expected_query_nonce: str) -> dict[str, Any]:
         pins=(expected_record_digest,expected_provider,expected_provider_key_id,
               expected_public_key_fingerprint,trusted_public_key_pem,
               expected_operation_id,expected_idempotency_key,
