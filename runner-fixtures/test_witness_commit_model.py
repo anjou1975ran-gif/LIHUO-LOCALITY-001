@@ -13,8 +13,9 @@ class WitnessCommitProtocolModelTests(unittest.TestCase):
         self.model.issue_challenge(cid,"nonce-"+cid,submitter,subject,scope)
         return {"cid":cid,"nonce":"nonce-"+cid,"submitter":submitter,"subject":subject,"scope":scope}
     def submit(self,ch,envelope="e1",payload=b"exact original bytes",**kw):
+        scope=kw.pop("scope",ch["scope"])
         return self.model.submit(cid=ch["cid"],nonce=ch["nonce"],submitter=ch["submitter"],
-            subject=ch["subject"],scope=ch["scope"],envelope_id=envelope,payload=payload,**kw)
+            subject=ch["subject"],scope=scope,envelope_id=envelope,payload=payload,**kw)
 
     def test_same_idempotency_key_and_digest_returns_identical_receipt(self):
         ch=self.challenge(); first=self.submit(ch); second=self.submit(ch)
@@ -93,5 +94,24 @@ class WitnessCommitProtocolModelTests(unittest.TestCase):
         self.anchor.append_once("S1",1,"a"*64)
         with self.assertRaisesRegex(ProtocolConflict,"ANCHOR_FORK_CONFLICT"):
             self.anchor.append_once("S1",1,"b"*64)
+
+    def test_A05_same_payload_same_key_different_scope_is_hard_conflict(self):
+        first_ch=self.challenge("c1",scope="scope:save")
+        self.submit(first_ch,envelope="same-key",payload=b"same-bytes")
+        second_ch=self.challenge("c2",scope="scope:admin")
+        with self.assertRaisesRegex(ProtocolConflict,"IDEMPOTENCY_KEY_REBOUND"):
+            self.submit(second_ch,envelope="same-key",payload=b"same-bytes")
+
+    def test_A05_same_payload_same_key_different_schema_is_hard_conflict(self):
+        ch=self.challenge()
+        self.submit(ch,envelope="same-key",payload=b"same-bytes",schema_id="ranace.checkpoint")
+        with self.assertRaisesRegex(ProtocolConflict,"IDEMPOTENCY_KEY_REBOUND"):
+            self.submit(ch,envelope="same-key",payload=b"same-bytes",schema_id="ranace.receipt")
+
+    def test_A05_same_payload_same_key_different_event_type_is_hard_conflict(self):
+        ch=self.challenge()
+        self.submit(ch,envelope="same-key",payload=b"same-bytes",event_type="CHECKPOINT")
+        with self.assertRaisesRegex(ProtocolConflict,"IDEMPOTENCY_KEY_REBOUND"):
+            self.submit(ch,envelope="same-key",payload=b"same-bytes",event_type="RECEIPT")
 
 if __name__=="__main__":unittest.main()
