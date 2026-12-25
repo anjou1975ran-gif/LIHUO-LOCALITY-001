@@ -50,7 +50,7 @@ class ProviderEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ProviderEvidenceError,"TRUST_ANCHOR_REQUIRED"):self.verify(trusted_public_key_pem="")
     def test_malformed_signature_rejected(self):
         self.record["signature_b64"]="not-base64!"
-        with self.assertRaisesRegex(ProviderEvidenceError,"DIGEST_MISMATCH"):self.verify()
+        with self.assertRaisesRegex(ProviderEvidenceError,"SIGNATURE_INVALID"):self.verify()
     def test_invalid_outcome_rejected(self):
         self.record["outcome"]="MAYBE"
         self.sign()
