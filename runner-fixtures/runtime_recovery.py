@@ -139,6 +139,24 @@ class RuntimeRecovery:
             ledger = EvidenceLedger(ledger_path)
             if ledger.verify_chain() is not True:
                 raise RuntimeRecoveryError("LEDGER_HASH_CHAIN_INVALID")
+            # An admitted operation without a durable FINISHED event is
+            # ambiguous: it may have crossed an external-effect boundary.
+            # Never infer retry safety from a valid hash chain.
+            with sqlite3.connect(ledger_path) as db:
+                operation_rows = db.execute(
+                    "SELECT request_id, event_type FROM events ORDER BY seq"
+                ).fetchall()
+            operation_states: dict[str, set[str]] = {}
+            for request_id, event_type in operation_rows:
+                operation_states.setdefault(request_id, set()).add(event_type)
+            incomplete = sorted(
+                request_id for request_id, states in operation_states.items()
+                if "ADMITTED" in states and "FINISHED" not in states
+            )
+            if incomplete:
+                raise RuntimeRecoveryError(
+                    "LEDGER_INCOMPLETE_OPERATION:" + incomplete[0]
+                )
             if body.get("ledger_event_count") != event_count:
                 raise RuntimeRecoveryError("RECEIPT_LEDGER_COUNT_MISMATCH")
             if body.get("ledger_tail_event_hash") != tail_hash:
