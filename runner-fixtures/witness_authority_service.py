@@ -84,7 +84,7 @@ class WitnessAuthority:
                        "root_fingerprint":expected_root,"transition_id":transition_id}
             db.execute("UPDATE authority_state SET epoch=?,recovery_digest=?,sequence=? WHERE subject=?",
                        (expected_epoch+1,next_digest,seq,subject))
-            db.execute("INSERT INTO authority_audit VALUES(?,?,?)",
+            db.execute("INSERT INTO authority_audit(sequence,event,payload) VALUES(?,?,?)",
                        (seq,"ADVANCE",canonical(payload).decode()))
         return self.current(subject)
 
