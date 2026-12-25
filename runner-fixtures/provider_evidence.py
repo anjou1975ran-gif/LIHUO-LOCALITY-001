@@ -46,12 +46,12 @@ class ProviderEvidenceVerifier:
         pins=(expected_record_digest,expected_provider,expected_provider_key_id,
               expected_public_key_fingerprint,trusted_public_key_pem,
               expected_operation_id,expected_idempotency_key,
-              expected_provider_operation_ref)
+              expected_provider_operation_ref,expected_query_nonce)
         if not all(isinstance(v,str) and v.strip() for v in pins):
             raise ProviderEvidenceError("PROVIDER_TRUST_ANCHOR_REQUIRED")
         if not isinstance(record,dict) or set(record)!=cls.REQUIRED_FIELDS:
             raise ProviderEvidenceError("PROVIDER_EVIDENCE_SCHEMA_INVALID")
-        if hashlib.sha256(cls.signing_bytes(record)+b"\\x00"+record["signature_b64"].encode("ascii")).hexdigest()!=expected_record_digest:
+        if hashlib.sha256(cls.signing_bytes(record)+b"\x00"+record["signature_b64"].encode("ascii")).hexdigest()!=expected_record_digest:
             raise ProviderEvidenceError("PROVIDER_EVIDENCE_DIGEST_MISMATCH")
         if record.get("schema_version")!="0.1":
             raise ProviderEvidenceError("PROVIDER_EVIDENCE_VERSION_UNSUPPORTED")
