@@ -170,7 +170,7 @@ if __name__ == "__main__":
     main()
 
 def verify_attestation(response, *, public_key, expected_fingerprint, expected_challenge_id,
-                       expected_nonce, expected_subject, expected_scope, now_ns=None):
+                       expected_nonce, expected_subject, expected_scope, expected_key_id, now_ns=None):
     try:
         body=response["body"]
         if set(body)!={"challenge_id","nonce","subject","scope","epoch","recovery_digest",
@@ -178,7 +178,7 @@ def verify_attestation(response, *, public_key, expected_fingerprint, expected_c
             raise ValueError("BODY_SCHEMA_INVALID")
         if public_fingerprint(public_key)!=expected_fingerprint:
             raise ValueError("KEY_PIN_MISMATCH")
-        if (body["challenge_id"],body["nonce"],body["subject"],body["scope"]) != (
+        if body["key_id"] != expected_key_id:\n            raise ValueError("KEY_ID_MISMATCH")\n        if (body["challenge_id"],body["nonce"],body["subject"],body["scope"]) != (
             expected_challenge_id,expected_nonce,expected_subject,expected_scope):
             raise ValueError("CHALLENGE_BINDING_MISMATCH")
         now_ns=time.time_ns() if now_ns is None else now_ns
@@ -186,7 +186,7 @@ def verify_attestation(response, *, public_key, expected_fingerprint, expected_c
             raise ValueError("ATTESTATION_STALE")
         if type(body["epoch"]) is not int or body["epoch"] < 0 or type(body["authority_sequence"]) is not int or body["authority_sequence"] < 0:
             raise ValueError("AUTHORITY_STATE_INVALID")
-        if not all(isinstance(body[k],str) and len(body[k])==64 for k in ("recovery_digest","root_fingerprint")):
+        if not all(isinstance(body[k],str) and __import__("re").fullmatch("[0-9a-f]{64}",body[k]) for k in ("recovery_digest","root_fingerprint")):
             raise ValueError("AUTHORITY_DIGEST_INVALID")
         sig=base64.b64decode(response["signature"],validate=True)
         public_key.verify(sig,DOMAIN+canonical(body))
