@@ -111,4 +111,13 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
                 expected_challenge_id=c["challenge_id"],expected_nonce=c["nonce"],
                 expected_subject=self.subject,expected_scope=self.scope,expected_key_id="retired-key")
 
+    def test_audit_sequence_is_unique_and_monotonic_across_attestations(self):
+        self.challenge_and_attest()
+        self.challenge_and_attest()
+        with self.authority.connect() as db:
+            rows=db.execute("SELECT sequence,event FROM authority_audit ORDER BY id").fetchall()
+        sequences=[row[0] for row in rows]
+        self.assertEqual(sequences,list(range(len(sequences))))
+        self.assertEqual(len(sequences),len(set(sequences)))
+
 if __name__=="__main__":unittest.main()
