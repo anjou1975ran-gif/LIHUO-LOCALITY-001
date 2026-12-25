@@ -104,4 +104,11 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
             except Exception:time.sleep(.03)
         self.assertEqual(again,r)
 
+    def test_wrong_key_id_rejected(self):
+        c,r=self.challenge_and_attest()
+        with self.assertRaisesRegex(AuthorityError,"ATTESTATION_INVALID"):
+            verify_attestation(r,public_key=self.public,expected_fingerprint=self.fp,
+                expected_challenge_id=c["challenge_id"],expected_nonce=c["nonce"],
+                expected_subject=self.subject,expected_scope=self.scope,expected_key_id="retired-key")
+
 if __name__=="__main__":unittest.main()
