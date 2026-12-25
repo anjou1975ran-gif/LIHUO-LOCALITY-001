@@ -12,7 +12,7 @@ class ProviderEvidenceTests(unittest.TestCase):
         self.public=self.private.public_key()
         self.pem=self.public.public_bytes(serialization.Encoding.PEM,serialization.PublicFormat.SubjectPublicKeyInfo).decode("ascii")
         self.fp=hashlib.sha256(self.public.public_bytes(serialization.Encoding.Raw,serialization.PublicFormat.Raw)).hexdigest()
-        self.record={"schema_version":"0.1","provider":"fixture-provider","provider_key_id":"fixture-key-01","operation_id":"OP-001","idempotency_key":"IDEMPOTENCY-001","provider_operation_ref":"provider-op-001","outcome":"OUTCOME_UNKNOWN","observed_at":"2026-12-25T16:40:00+08:00","evidence_ref":"fixture://provider/query/001"}
+        self.record={"schema_version":"0.1","provider":"fixture-provider","provider_key_id":"fixture-key-01","operation_id":"OP-001","idempotency_key":"IDEMPOTENCY-001","provider_operation_ref":"provider-op-001","outcome":"OUTCOME_UNKNOWN","observed_at":"2026-12-25T16:40:00+08:00","evidence_ref":"fixture://provider/query/001","query_nonce":"challenge-nonce-001"}
         self.sign()
     def sign(self):
         sig=self.private.sign(ProviderEvidenceVerifier.signing_bytes(self.record))
@@ -21,7 +21,7 @@ class ProviderEvidenceTests(unittest.TestCase):
         raw=ProviderEvidenceVerifier.signing_bytes(self.record)+b"\\x00"+self.record["signature_b64"].encode("ascii")
         return hashlib.sha256(raw).hexdigest()
     def verify(self,**overrides):
-        pins={"expected_record_digest":self.pin(),"expected_provider":"fixture-provider","expected_provider_key_id":"fixture-key-01","expected_public_key_fingerprint":self.fp,"trusted_public_key_pem":self.pem,"expected_operation_id":"OP-001","expected_idempotency_key":"IDEMPOTENCY-001","expected_provider_operation_ref":"provider-op-001"}
+        pins={"expected_record_digest":self.pin(),"expected_provider":"fixture-provider","expected_provider_key_id":"fixture-key-01","expected_public_key_fingerprint":self.fp,"trusted_public_key_pem":self.pem,"expected_operation_id":"OP-001","expected_idempotency_key":"IDEMPOTENCY-001","expected_provider_operation_ref":"provider-op-001","expected_query_nonce":"challenge-nonce-001"}
         pins.update(overrides)
         return ProviderEvidenceVerifier.verify(self.record,**pins)
     def test_valid_provider_signature_authenticates_evidence(self):
@@ -55,6 +55,20 @@ class ProviderEvidenceTests(unittest.TestCase):
         self.record["outcome"]="MAYBE"
         self.sign()
         with self.assertRaisesRegex(ProviderEvidenceError,"OUTCOME_INVALID"):self.verify()
+    def test_confirmed_not_applied_is_retry_eligible_only_after_fresh_authorization(self):
+        self.record["outcome"]="CONFIRMED_NOT_APPLIED";self.sign()
+        r=self.verify()
+        self.assertTrue(r["retry_permitted_after_fresh_authorization"])
+        self.assertFalse(r["dispatch"]);self.assertIsNone(r["grant"])
+    def test_confirmed_applied_is_never_retry_eligible(self):
+        self.record["outcome"]="CONFIRMED_APPLIED";self.sign()
+        r=self.verify()
+        self.assertTrue(r["effect_already_applied"])
+        self.assertFalse(r["retry_permitted_after_fresh_authorization"])
+        self.assertFalse(r["dispatch"])
+    def test_query_nonce_mismatch_rejected_as_replay_or_wrong_query(self):
+        with self.assertRaisesRegex(ProviderEvidenceError,"BINDING_MISMATCH:query_nonce"):
+            self.verify(expected_query_nonce="different-challenge")
     def test_unknown_provider_unavailable_remains_unknown(self):
         self.record["outcome"]="OUTCOME_UNKNOWN";self.sign()
         r=self.verify()
