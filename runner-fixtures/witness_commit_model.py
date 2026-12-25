@@ -62,13 +62,15 @@ class WitnessCommitModel:
         immutable_request={
             "protocol":"RANACE-EWA-INGEST-REQUEST-V0.1",
             "submitter":submitter,"subject":subject,"scope":scope,
-            "envelope_id":envelope_id,"challenge_id":cid,\n            "challenge_nonce_digest":hashlib.sha256(nonce.encode()).hexdigest(),\n            "event_type":event_type,
+            "envelope_id":envelope_id,"challenge_id":cid,
+            "challenge_nonce_digest":hashlib.sha256(nonce.encode()).hexdigest(),
+            "event_type":event_type,
             "schema_id":schema_id,"schema_version":schema_version,
             "digest_algorithm":"sha-256","payload_digest":payload_digest,
             "payload_length":len(payload),
         }
         request_digest=hashlib.sha256(
-            b"RANACE-EWA-REQUEST-DIGEST-V0.1\\x00"+canon(immutable_request)
+            b"RANACE-EWA-REQUEST-DIGEST-V0.1\x00"+canon(immutable_request)
         ).hexdigest()
         idem_key=(submitter,subject,envelope_id)
         with self.lock, self.db() as c:
