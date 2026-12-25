@@ -438,6 +438,54 @@ def verify_successor_authorization(response, *, public_key, expected_fingerprint
     except Exception as exc:
         raise AuthorityError("SUCCESSOR_AUTH_INVALID") from exc
 
+
+def verify_and_persist_with_anchor(response, *, store, anchor, anchor_public_key,
+                                   anchor_fingerprint, anchor_key_id, subject,
+                                   public_key, expected_fingerprint, expected_challenge_id,
+                                   expected_nonce, expected_subject, expected_scope,
+                                   expected_key_id, trusted_genesis=None,
+                                   successor_authorization=None, successor_public_key=None,
+                                   successor_fingerprint=None, successor_key_id=None,
+                                   now_ns=None):
+    """Fail closed unless local floor matches the separately signed anchor."""
+    if subject!=expected_subject:
+        raise AuthorityError("TRUSTED_FLOOR_SUBJECT_MISMATCH")
+    current=store.get(subject)
+    if current is None:
+        if trusted_genesis is None:
+            raise AuthorityError("TRUSTED_FLOOR_UNINITIALIZED")
+        verify_floor_anchor_receipt(anchor.read_receipt(subject),
+            public_key=anchor_public_key,expected_fingerprint=anchor_fingerprint,
+            expected_key_id=anchor_key_id,expected_subject=subject,
+            expected_local_floor=trusted_genesis)
+    else:
+        verify_floor_anchor_receipt(anchor.read_receipt(subject),
+            public_key=anchor_public_key,expected_fingerprint=anchor_fingerprint,
+            expected_key_id=anchor_key_id,expected_subject=subject,
+            expected_local_floor=current)
+    body=verify_and_persist_attestation(response,store=store,subject=subject,
+        public_key=public_key,expected_fingerprint=expected_fingerprint,
+        expected_challenge_id=expected_challenge_id,expected_nonce=expected_nonce,
+        expected_subject=expected_subject,expected_scope=expected_scope,
+        expected_key_id=expected_key_id,trusted_genesis=trusted_genesis,
+        successor_authorization=successor_authorization,
+        successor_public_key=successor_public_key,
+        successor_fingerprint=successor_fingerprint,
+        successor_key_id=successor_key_id,now_ns=now_ns)
+    updated={k:body[k] for k in TrustedFloorStore.FIELDS}
+    if current is None:
+        # Genesis anchor must already exist and exactly match the independently pinned genesis.
+        verify_floor_anchor_receipt(anchor.read_receipt(subject),
+            public_key=anchor_public_key,expected_fingerprint=anchor_fingerprint,
+            expected_key_id=anchor_key_id,expected_subject=subject,
+            expected_local_floor=updated)
+    elif updated!=current:
+        receipt=anchor.commit(subject,updated,expected_previous=current)
+        verify_floor_anchor_receipt(receipt,public_key=anchor_public_key,
+            expected_fingerprint=anchor_fingerprint,expected_key_id=anchor_key_id,
+            expected_subject=subject,expected_local_floor=updated)
+    return body
+
 def verify_and_persist_attestation(response, *, store, subject, public_key,
                                    expected_fingerprint, expected_challenge_id,
                                    expected_nonce, expected_subject, expected_scope,
