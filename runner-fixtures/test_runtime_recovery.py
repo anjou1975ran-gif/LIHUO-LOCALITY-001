@@ -23,7 +23,7 @@ NAMESPACE = "LH-N-140/BETA1/WIP-001"
 WORK_ID = "RECOVERY-API-TASK-001"
 
 
-def make_bundle(root, *, stopped=False, incomplete=False):
+def make_bundle(root, *, stopped=False, incomplete=False, effect_applied=False):
     profile = ActorProfile("writer-profile", ACTOR, "0.1.0", "writer-host")
     grants = FixtureGrantProvider([])
     ledger = EvidenceLedger(root / "ledger.sqlite3")
@@ -44,6 +44,10 @@ def make_bundle(root, *, stopped=False, incomplete=False):
     if incomplete:
         ledger.admit("ambiguous-external-op", digest({"request": "ambiguous"}),
                      digest({"contract": "ambiguous"}))
+        if effect_applied:
+            # Fault injection: the adapter-side effect happened after ADMITTED,
+            # but the process died before appending FINISHED.
+            (root / "effect-marker.txt").write_text("effect-applied-before-crash", encoding="utf-8")
     with sqlite3.connect(root / "ledger.sqlite3") as db:
         db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         rows = db.execute("SELECT event_hash FROM events ORDER BY seq").fetchall()
@@ -197,6 +201,20 @@ class RuntimeRecoveryTests(unittest.TestCase):
         self.assertEqual(caught.exception.state, "UNKNOWN")
         self.assertFalse(caught.exception.dispatch)
         self.assertFalse(caught.exception.auto_resume)
+
+    def test_effect_applied_before_crash_remains_unknown_and_not_redispatched(self):
+        self.temp.cleanup()
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.pins = make_bundle(self.root, incomplete=True, effect_applied=True)
+        marker = self.root / "effect-marker.txt"
+        self.assertTrue(marker.is_file())
+        with self.assertRaisesRegex(RuntimeRecoveryError, "LEDGER_INCOMPLETE_OPERATION") as caught:
+            self.restore()
+        self.assertEqual(caught.exception.state, "UNKNOWN")
+        self.assertFalse(caught.exception.dispatch)
+        self.assertFalse(caught.exception.auto_resume)
+        self.assertEqual(marker.read_text(encoding="utf-8"), "effect-applied-before-crash")
 
     def test_missing_trust_anchor_is_unknown_fail_closed(self):
         self.pins["expected_manifest_digest"] = ""
