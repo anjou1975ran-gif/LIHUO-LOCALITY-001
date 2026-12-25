@@ -24,7 +24,7 @@ class ProviderEvidenceVerifier:
     REQUIRED_FIELDS={
         "schema_version","provider","provider_key_id","operation_id",
         "idempotency_key","provider_operation_ref","outcome",
-        "observed_at","evidence_ref","signature_b64",
+        "observed_at","evidence_ref","query_nonce","signature_b64",
     }
     OUTCOMES={"CONFIRMED_NOT_APPLIED","CONFIRMED_APPLIED","OUTCOME_UNKNOWN"}
 
@@ -42,7 +42,7 @@ class ProviderEvidenceVerifier:
                trusted_public_key_pem: str,
                expected_operation_id: str,
                expected_idempotency_key: str,
-               expected_provider_operation_ref: str) -> dict[str, Any]:
+               expected_provider_operation_ref: str,\n               expected_query_nonce: str) -> dict[str, Any]:
         pins=(expected_record_digest,expected_provider,expected_provider_key_id,
               expected_public_key_fingerprint,trusted_public_key_pem,
               expected_operation_id,expected_idempotency_key,
@@ -57,13 +57,13 @@ class ProviderEvidenceVerifier:
             raise ProviderEvidenceError("PROVIDER_EVIDENCE_VERSION_UNSUPPORTED")
         bindings=(("provider",expected_provider),("provider_key_id",expected_provider_key_id),
                   ("operation_id",expected_operation_id),("idempotency_key",expected_idempotency_key),
-                  ("provider_operation_ref",expected_provider_operation_ref))
+                  ("provider_operation_ref",expected_provider_operation_ref),("query_nonce",expected_query_nonce))
         for field,expected in bindings:
             if record.get(field)!=expected:
                 raise ProviderEvidenceError("PROVIDER_EVIDENCE_BINDING_MISMATCH:"+field)
         if record.get("outcome") not in cls.OUTCOMES:
             raise ProviderEvidenceError("PROVIDER_EVIDENCE_OUTCOME_INVALID")
-        for field in ("observed_at","evidence_ref"):
+        for field in ("observed_at","evidence_ref","query_nonce"):
             if not isinstance(record.get(field),str) or not record[field].strip():
                 raise ProviderEvidenceError("PROVIDER_EVIDENCE_FIELD_MISSING:"+field)
         try:
@@ -90,7 +90,7 @@ class ProviderEvidenceVerifier:
             "public_key_fingerprint":fingerprint,
             "operation_id":expected_operation_id,
             "idempotency_key":expected_idempotency_key,
-            "provider_operation_ref":expected_provider_operation_ref,
+            "provider_operation_ref":expected_provider_operation_ref,\n            "query_nonce":expected_query_nonce,
             "retry_permitted_after_fresh_authorization":outcome=="CONFIRMED_NOT_APPLIED",
             "effect_already_applied":outcome=="CONFIRMED_APPLIED",
             "hold_for_reconciliation":outcome=="OUTCOME_UNKNOWN",
