@@ -207,7 +207,7 @@ def verify_attestation(response, *, public_key, expected_fingerprint, expected_c
 def verify_attestation_with_floor(response, *, trusted_floor, public_key,
                                   expected_fingerprint, expected_challenge_id,
                                   expected_nonce, expected_subject, expected_scope,
-                                  expected_key_id, now_ns=None):
+                                  expected_key_id, authorized_successor=None, now_ns=None):
     """Verify signature and enforce a caller-retained monotonic authority floor.
 
     trusted_floor must be retained outside the issuer's administrative domain.
@@ -237,4 +237,13 @@ def verify_attestation_with_floor(response, *, trusted_floor, public_key,
             raise AuthorityError("SAME_EPOCH_POLICY_REWRITE")
         if body["authority_sequence"] != trusted_floor["authority_sequence"]:
             raise AuthorityError("SAME_EPOCH_SEQUENCE_REWRITE")
+    elif body["epoch"] > trusted_floor["epoch"]:
+        # A monotonic forward move is not self-authorizing. Its exact target state
+        # must be independently authorized and supplied by a separate trust domain.
+        required_successor={"epoch","authority_sequence","recovery_digest","root_fingerprint"}
+        if not isinstance(authorized_successor,dict) or set(authorized_successor)!=required_successor:
+            raise AuthorityError("AUTHORITY_TRANSITION_UNAUTHORIZED")
+        actual={k:body[k] for k in required_successor}
+        if actual != authorized_successor:
+            raise AuthorityError("AUTHORITY_TRANSITION_MISMATCH")
     return body
