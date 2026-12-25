@@ -144,40 +144,40 @@ class WitnessCommitProtocolModelTests(unittest.TestCase):
         self.assertEqual(self.model.recovery_status("S1")["status"],"ACTIVE")
 
     def test_A07_unregistered_replacement_instance_is_rejected(self):
-        self.anchor.register_instance("S1","witness-instance-A",0)
+        self.anchor.register_instance("S3","witness-instance-A",0)
         with self.assertRaisesRegex(ProtocolHold,"INSTANCE_MIGRATION_UNAUTHORIZED"):
-            self.anchor.register_instance("S1","witness-instance-B",1,
+            self.anchor.register_instance("S3","witness-instance-B",1,
                 predecessor="witness-instance-A",checkpoint={"sequence":0,"leaf_digest":None},
                 authorization_id="missing-grant")
         with self.assertRaisesRegex(ProtocolHold,"WITNESS_INSTANCE_IDENTITY_MISMATCH"):
-            self.anchor.validate_instance("S1","witness-instance-B",1)
+            self.anchor.validate_instance("S3","witness-instance-B",1)
 
     def test_A07_authorized_migration_requires_exact_predecessor_checkpoint(self):
-        self.anchor.register_instance("S1","witness-instance-A",0)
-        ch=self.challenge("identity-checkpoint")
-        receipt=self.submit(ch,envelope="migration-head",payload=b"prior-history")
+        self.model.register_subject("S3","workload-A",{"scope:save"},instance_id="witness-instance-A")
+        ch=self.challenge("identity-checkpoint","S3")
+        receipt=self.model.submit(cid=ch["cid"],nonce=ch["nonce"],submitter=ch["submitter"],
+            subject="S3",scope=ch["scope"],envelope_id="migration-head",payload=b"prior-history")
         checkpoint={"sequence":receipt["sequence"],"leaf_digest":receipt["leaf_digest"]}
-        self.anchor.authorize_instance_migration("S1","witness-instance-A","witness-instance-B",1,
+        self.anchor.authorize_instance_migration("S3","witness-instance-A","witness-instance-B",1,
             checkpoint,"migration-grant-1")
         with self.assertRaisesRegex(ProtocolHold,"INSTANCE_MIGRATION_UNAUTHORIZED"):
-            self.anchor.register_instance("S1","witness-instance-B",1,
+            self.anchor.register_instance("S3","witness-instance-B",1,
                 predecessor="witness-instance-A",checkpoint={"sequence":0,"leaf_digest":None},
                 authorization_id="migration-grant-1")
-        migrated=self.anchor.register_instance("S1","witness-instance-B",1,
+        migrated=self.anchor.register_instance("S3","witness-instance-B",1,
             predecessor="witness-instance-A",checkpoint=checkpoint,authorization_id="migration-grant-1")
         self.assertEqual(migrated["instance_id"],"witness-instance-B")
         self.assertEqual(migrated["epoch"],1)
         with self.assertRaisesRegex(ProtocolHold,"WITNESS_INSTANCE_IDENTITY_MISMATCH"):
-            self.anchor.validate_instance("S1","witness-instance-A",0)
-        self.assertTrue(self.anchor.validate_instance("S1","witness-instance-B",1))
+            self.anchor.validate_instance("S3","witness-instance-A",0)
+        self.assertTrue(self.anchor.validate_instance("S3","witness-instance-B",1))
 
     def test_A07_epoch_cannot_skip_or_reuse_predecessor(self):
-        self.anchor.register_instance("S1","witness-instance-A",0)
+        self.anchor.register_instance("S3","witness-instance-A",0)
         with self.assertRaisesRegex(ProtocolHold,"INSTANCE_MIGRATION_UNAUTHORIZED"):
-            self.anchor.register_instance("S1","witness-instance-C",2,
+            self.anchor.register_instance("S3","witness-instance-C",2,
                 predecessor="witness-instance-A",checkpoint={"sequence":0,"leaf_digest":None},
                 authorization_id="missing-grant")
-
 
     def test_A07_every_event_and_receipt_bind_registered_instance_epoch(self):
         ch=self.challenge("event-identity")
@@ -195,7 +195,6 @@ class WitnessCommitProtocolModelTests(unittest.TestCase):
         self.assertEqual(row[1],expected)
 
     def test_A07_submit_rejects_stale_local_identity_after_anchor_migration(self):
-        self.anchor.register_instance("S1","witness-instance-default",0)
         self.anchor.authorize_instance_migration("S1","witness-instance-default","replacement",1,
             {"sequence":0,"leaf_digest":None},"external-migration")
         self.anchor.register_instance("S1","replacement",1,
@@ -209,8 +208,6 @@ class WitnessCommitProtocolModelTests(unittest.TestCase):
 
     def test_A07_startup_detects_identity_rollback_even_when_event_head_is_empty(self):
         snapshot=Path(self.tmp.name)/"old-identity.db"
-        with self.model.db() as c:
-            c.execute("PRAGMA wal_checkpoint(FULL)")
         shutil.copy2(self.path,snapshot)
         self.model.migrate_instance("S1","replacement-instance","migration-1")
         shutil.copy2(snapshot,self.path)
@@ -230,5 +227,6 @@ class WitnessCommitProtocolModelTests(unittest.TestCase):
         self.assertEqual(self.model.startup_reconcile("S1")["status"],"ACTIVE")
         with self.assertRaisesRegex(ProtocolHold,"WITNESS_INSTANCE_IDENTITY_MISMATCH"):
             self.anchor.validate_instance("S1","witness-instance-default",0)
+
 
 if __name__=="__main__":unittest.main()
