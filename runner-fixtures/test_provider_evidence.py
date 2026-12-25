@@ -77,6 +77,11 @@ class ProviderEvidenceTests(unittest.TestCase):
         self.assertTrue(r["hold_for_reconciliation"]);self.assertFalse(r["retry_permitted_after_fresh_authorization"]);self.assertFalse(r["dispatch"])
 
     def registry(self,status="ACTIVE"):
+        if status=="REVOKED":
+            item={"provider":"fixture-provider","key_id":"fixture-key-01","fingerprint_sha256":self.fp,
+                  "status":"REVOKED","not_before":"2026-12-25T00:00:00Z","not_after":"2027-12-25T00:00:00Z",
+                  "revoked_at":"2026-12-25T16:00:00Z","revocation_reason":"fixture compromise"}
+            return {"schema_version":"0.1","registry_version":"fixture-v1","generated_at":"2026-12-25T16:30:00Z","keys":[item]}
         return {"schema_version":"0.1","registry_version":"fixture-v1","generated_at":"2026-12-25T16:30:00Z",
                 "keys":[{"provider":"fixture-provider","key_id":"fixture-key-01",
                 "fingerprint_sha256":self.fp,"status":status,
