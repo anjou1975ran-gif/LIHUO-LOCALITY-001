@@ -54,7 +54,7 @@ class TrustAnchorStoreTests(unittest.TestCase):
             other.initialize(bootstrap_epoch=0,bootstrap_digest=BOOT,
                 expected_bootstrap_digest=NEXT1,root_fingerprint=ROOT,expected_root_fingerprint=ROOT)
     def test_wrong_root_fingerprint_rejected(self):
-        with self.assertRaisesRegex(TrustAnchorStoreError,"BOOTSTRAP_TRUST_PIN_MISMATCH"):
+        with self.assertRaisesRegex(TrustAnchorStoreError,"ROOT_FINGERPRINT_MISMATCH"):
             self.store.advance(expected_epoch=0,expected_digest=BOOT,expected_root_fingerprint="b"*64,
                 next_epoch=1,next_digest=NEXT1)
     def test_epoch_must_be_exact_successor(self):
