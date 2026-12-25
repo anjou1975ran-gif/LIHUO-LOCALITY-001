@@ -79,13 +79,16 @@ def write_phase(root, src):
     files = ["checkpoint.json", "portable_save.json", "work_index.json", "receipt.json", "ledger.sqlite3"]
     manifest = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in files}
     (root / "manifest.json").write_text(json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    manifest_digest = digest(manifest)
     print(json.dumps({"phase": "WRITER_DURABLE_COMMIT", "pid": os.getpid(),
         "checkpoint_id": cp["checkpoint_id"], "ledger_event_count": event_count,
         "ledger_tail": tail, "task_digest": created["task_digest"],
+        "manifest_digest": manifest_digest, "receipt_digest": receipt["receipt_digest"],
+        "request_digest": request_digest, "contract_digest": contract_digest,
         "files": manifest}, ensure_ascii=False), flush=True)
     os._exit(0)
 
-def restore_phase(root, src):
+def restore_phase(root, src, writer_pins):
     bootstrap(src)
     from beta1_contracts import validate_checkpoint, resolve_work_index_entry, consume_receipt
     from beta1_portable import inspect_portable_save
@@ -133,6 +136,17 @@ def restore_phase(root, src):
     assert resume["state"] == "HOLD" and resume["result"]["reason"] == "GRANT_UNKNOWN"
     assert not (root / "workspace" / "must-not-be-created.txt").exists()
     assert ledger.verify_chain()
+    from runtime_recovery import RuntimeRecovery
+    recovery = RuntimeRecovery.restore(root,
+        expected_owner="NODE-512", expected_actor_id="LH-N-512",
+        expected_namespace="LH-N-140/BETA1/WIP-001",
+        expected_manifest_digest=writer_pins["manifest_digest"],
+        expected_receipt_digest=writer_pins["receipt_digest"],
+        expected_request_digest=writer_pins["request_digest"],
+        expected_contract_digest=writer_pins["contract_digest"])
+    assert recovery["state"] == "RECOVERED_QUARANTINED"
+    assert recovery["ledger_chain_valid"] is True
+    assert recovery["grant"] is None and recovery["dispatch"] is False
     print(json.dumps({"phase": "FRESH_PROCESS_RESTORE", "pid": os.getpid(),
         "checkpoint_id": cp["checkpoint_id"], "work_state": cp["payload"]["tasks"][0]["state"],
         "ledger_chain_valid": True, "ledger_events": len(ledger.events_for("task-RANACE-WIP-001")) + 2,
@@ -142,7 +156,8 @@ def restore_phase(root, src):
         "fresh_host_binding_id": fresh_profile.host_binding_id,
         "old_grant_decision": "UNKNOWN", "resume_result": resume["state"],
         "resume_reason": resume["result"]["reason"], "external_effect_performed": False,
-        "dispatch": False, "grant": None}, ensure_ascii=False), flush=True)
+        "dispatch": False, "grant": None,
+        "runtime_recovery_api": recovery}, ensure_ascii=False), flush=True)
 
 def main():
     mode, root_text, src_text = sys.argv[1:4]
@@ -150,7 +165,7 @@ def main():
     if mode == "writer":
         write_phase(root, src)
     elif mode == "restore":
-        restore_phase(root, src)
+        restore_phase(root, src, json.loads(sys.argv[4]))
     elif mode == "parent":
         with tempfile.TemporaryDirectory(prefix="ranace-process-reentry-") as td:
             root = Path(td) / "durable"
@@ -159,7 +174,7 @@ def main():
             if writer.returncode != 0:
                 raise RuntimeError("WRITER_PROCESS_FAILED:" + writer.stderr)
             w = json.loads(writer.stdout.strip().splitlines()[-1])
-            restore = subprocess.run([sys.executable, __file__, "restore", str(root), str(src)],
+            restore = subprocess.run([sys.executable, __file__, "restore", str(root), str(src), json.dumps(w)],
                 capture_output=True, text=True, timeout=30)
             if restore.returncode != 0:
                 raise RuntimeError("RESTORE_PROCESS_FAILED:" + restore.stderr + restore.stdout)
