@@ -178,7 +178,9 @@ def verify_attestation(response, *, public_key, expected_fingerprint, expected_c
             raise ValueError("BODY_SCHEMA_INVALID")
         if public_fingerprint(public_key)!=expected_fingerprint:
             raise ValueError("KEY_PIN_MISMATCH")
-        if body["key_id"] != expected_key_id:\n            raise ValueError("KEY_ID_MISMATCH")\n        if (body["challenge_id"],body["nonce"],body["subject"],body["scope"]) != (
+        if body["key_id"] != expected_key_id:
+            raise ValueError("KEY_ID_MISMATCH")
+        if (body["challenge_id"],body["nonce"],body["subject"],body["scope"]) != (
             expected_challenge_id,expected_nonce,expected_subject,expected_scope):
             raise ValueError("CHALLENGE_BINDING_MISMATCH")
         now_ns=time.time_ns() if now_ns is None else now_ns
