@@ -562,9 +562,6 @@ def verify_and_persist_attestation(response, *, store, subject, public_key,
     return body
 
 
-if __name__ == "__main__":
-    main()
-
 def verify_attestation(response, *, public_key, expected_fingerprint, expected_challenge_id,
                        expected_nonce, expected_subject, expected_scope, expected_key_id, now_ns=None):
     try:
@@ -636,3 +633,6 @@ def verify_attestation_with_floor(response, *, trusted_floor, public_key,
         if actual != authorized_successor:
             raise AuthorityError("AUTHORITY_TRANSITION_MISMATCH")
     return body
+
+if __name__ == "__main__":
+    main()
