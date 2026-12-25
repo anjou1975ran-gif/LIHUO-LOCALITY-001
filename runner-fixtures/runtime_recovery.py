@@ -9,6 +9,9 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+import tempfile
+import os
+import stat
 from pathlib import Path
 from typing import Any
 
@@ -51,7 +54,36 @@ class RuntimeRecovery:
     )
 
     @classmethod
-    def restore(
+    def restore(cls, root, **pins):
+        # Validate and interpret the same private bytes. Never open source DB.
+        try:
+            root = Path(root)
+            with tempfile.TemporaryDirectory(prefix="ranace-recovery-") as tmp:
+                target = Path(tmp)
+                for suffix in ("-wal", "-shm", "-journal"):
+                    if os.path.lexists(root / ("ledger.sqlite3"+suffix)):
+                        raise RuntimeRecoveryError("LEDGER_SIDECAR_PRESENT")
+                for name in ("manifest.json", *cls.REQUIRED_FILES):
+                    try:
+                        fd = os.open(root / name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                        with os.fdopen(fd, "rb") as src:
+                            if not stat.S_ISREG(os.fstat(src.fileno()).st_mode):
+                                raise OSError("not regular")
+                            (target / name).write_bytes(src.read())
+                    except OSError as exc:
+                        code = "MANIFEST_UNREADABLE" if name == "manifest.json" else "PERSISTED_FILE_MISSING_OR_UNSAFE:"+name
+                        raise RuntimeRecoveryError(code) from exc
+                for suffix in ("-wal", "-shm", "-journal"):
+                    if os.path.lexists(root / ("ledger.sqlite3"+suffix)):
+                        raise RuntimeRecoveryError("LEDGER_SIDECAR_PRESENT")
+                return cls._restore_snapshot(target, **pins)
+        except RuntimeRecoveryError:
+            raise
+        except Exception as exc:
+            raise RuntimeRecoveryError("SNAPSHOT_CAPTURE_FAILED") from exc
+
+    @classmethod
+    def _restore_snapshot(
         cls,
         root: Path,
         *,
