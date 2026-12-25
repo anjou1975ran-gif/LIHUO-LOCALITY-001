@@ -21,6 +21,124 @@ def public_fingerprint(public_key):
 class AuthorityError(ValueError):
     pass
 
+
+class TrustedFloorStore:
+    """Client-side durable floor, stored separately from the Issuer database.
+
+    This SQLite fixture protects against Issuer-only rollback, not rollback by an
+    administrator who can restore or rewrite the client's floor database too.
+    A remote/WORM monotonic anchor is still required for that stronger threat.
+    """
+    FIELDS={"epoch","authority_sequence","recovery_digest","root_fingerprint"}
+
+    def __init__(self, db_path):
+        self.db_path=Path(db_path)
+        self.db_path.parent.mkdir(parents=True,exist_ok=True)
+        with self.connect() as db:
+            db.execute("PRAGMA journal_mode=DELETE")
+            db.execute("PRAGMA synchronous=FULL")
+            db.execute("""CREATE TABLE IF NOT EXISTS trusted_floor_state(
+                subject TEXT PRIMARY KEY, floor_json TEXT NOT NULL, event_hash TEXT NOT NULL)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS trusted_floor_events(
+                subject TEXT NOT NULL, event_index INTEGER NOT NULL, floor_json TEXT NOT NULL,
+                previous_hash TEXT NOT NULL, event_hash TEXT NOT NULL,
+                PRIMARY KEY(subject,event_index), UNIQUE(subject,event_hash))""")
+
+    def connect(self):
+        return sqlite3.connect(self.db_path,timeout=10,isolation_level=None)
+
+    @classmethod
+    def validate_floor(cls,floor):
+        if not isinstance(floor,dict) or set(floor)!=cls.FIELDS:
+            raise AuthorityError("TRUSTED_FLOOR_INVALID")
+        if (type(floor["epoch"]) is not int or floor["epoch"]<0 or
+            type(floor["authority_sequence"]) is not int or floor["authority_sequence"]<0 or
+            not all(isinstance(floor[k],str) and __import__("re").fullmatch("[0-9a-f]{64}",floor[k])
+                    for k in ("recovery_digest","root_fingerprint"))):
+            raise AuthorityError("TRUSTED_FLOOR_INVALID")
+        return dict(floor)
+
+    @staticmethod
+    def event_digest(subject,index,floor,previous_hash):
+        payload={"subject":subject,"event_index":index,"floor":floor,"previous_hash":previous_hash}
+        return hashlib.sha256(b"RANACE-TRUSTED-FLOOR-EVENT-V1\\x00"+canonical(payload)).hexdigest()
+
+    def get(self,subject):
+        with self.connect() as db:
+            rows=db.execute("""SELECT event_index,floor_json,previous_hash,event_hash
+                FROM trusted_floor_events WHERE subject=? ORDER BY event_index""",(subject,)).fetchall()
+            state=db.execute("SELECT floor_json,event_hash FROM trusted_floor_state WHERE subject=?",(subject,)).fetchone()
+        if not rows:
+            if state:
+                raise AuthorityError("TRUSTED_FLOOR_STATE_WITHOUT_EVENTS")
+            return None
+        previous="0"*64
+        for index,(event_index,floor_json,prev,event_hash) in enumerate(rows):
+            if event_index!=index or prev!=previous:
+                raise AuthorityError("TRUSTED_FLOOR_CHAIN_INVALID")
+            try: floor=self.validate_floor(json.loads(floor_json))
+            except Exception as exc: raise AuthorityError("TRUSTED_FLOOR_CHAIN_INVALID") from exc
+            expected=self.event_digest(subject,index,floor,previous)
+            if expected!=event_hash:
+                raise AuthorityError("TRUSTED_FLOOR_CHAIN_INVALID")
+            previous=event_hash
+        if not state or state!=(rows[-1][1],rows[-1][3]):
+            raise AuthorityError("TRUSTED_FLOOR_POINTER_MISMATCH")
+        return self.validate_floor(json.loads(state[0]))
+
+    def commit_verified(self,subject,floor,*,expected_previous=None):
+        """Persist a floor only after caller has verified the attestation/transition."""
+        floor=self.validate_floor(floor)
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            rows=db.execute("""SELECT event_index,floor_json,previous_hash,event_hash
+                FROM trusted_floor_events WHERE subject=? ORDER BY event_index""",(subject,)).fetchall()
+            state=db.execute("SELECT floor_json,event_hash FROM trusted_floor_state WHERE subject=?",(subject,)).fetchone()
+            if rows:
+                # Validate full chain before extending it.
+                previous="0"*64
+                for index,(event_index,floor_json,prev,event_hash) in enumerate(rows):
+                    try: existing=self.validate_floor(json.loads(floor_json))
+                    except Exception as exc: raise AuthorityError("TRUSTED_FLOOR_CHAIN_INVALID") from exc
+                    if event_index!=index or prev!=previous or self.event_digest(subject,index,existing,previous)!=event_hash:
+                        raise AuthorityError("TRUSTED_FLOOR_CHAIN_INVALID")
+                    previous=event_hash
+                current=self.validate_floor(json.loads(rows[-1][1]))
+                if not state or state!=(rows[-1][1],rows[-1][3]):
+                    raise AuthorityError("TRUSTED_FLOOR_POINTER_MISMATCH")
+                if expected_previous is not None and current!=expected_previous:
+                    raise AuthorityError("TRUSTED_FLOOR_CAS_CONFLICT")
+                if floor["epoch"]<current["epoch"]:
+                    raise AuthorityError("TRUSTED_FLOOR_ROLLBACK")
+                if floor["authority_sequence"]<current["authority_sequence"]:
+                    raise AuthorityError("TRUSTED_FLOOR_SEQUENCE_ROLLBACK")
+                if floor["root_fingerprint"]!=current["root_fingerprint"]:
+                    raise AuthorityError("TRUSTED_FLOOR_ROOT_SUBSTITUTION")
+                if floor["epoch"]==current["epoch"]:
+                    if floor["recovery_digest"]!=current["recovery_digest"]:
+                        raise AuthorityError("TRUSTED_FLOOR_POLICY_REWRITE")
+                    if floor["authority_sequence"]!=current["authority_sequence"]:
+                        raise AuthorityError("TRUSTED_FLOOR_SEQUENCE_REWRITE")
+                    db.execute("COMMIT")
+                    return current
+                index=len(rows)
+            else:
+                if state:
+                    raise AuthorityError("TRUSTED_FLOOR_STATE_WITHOUT_EVENTS")
+                if expected_previous is not None:
+                    raise AuthorityError("TRUSTED_FLOOR_CAS_CONFLICT")
+                index=0
+            previous=rows[-1][3] if rows else "0"*64
+            event_hash=self.event_digest(subject,index,floor,previous)
+            floor_json=canonical(floor).decode()
+            db.execute("INSERT INTO trusted_floor_events VALUES(?,?,?,?,?)",
+                       (subject,index,floor_json,previous,event_hash))
+            db.execute("""INSERT INTO trusted_floor_state(subject,floor_json,event_hash) VALUES(?,?,?)
+                ON CONFLICT(subject) DO UPDATE SET floor_json=excluded.floor_json,event_hash=excluded.event_hash""",
+                (subject,floor_json,event_hash))
+            db.execute("COMMIT")
+        return floor
+
 class WitnessAuthority:
     def __init__(self, db_path, private_key, *, key_id="fixture-key-1", ttl_max=300):
         self.db_path = Path(db_path)
