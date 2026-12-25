@@ -1,8 +1,8 @@
-import base64, json, os, socket, sqlite3, subprocess, sys, tempfile, time, urllib.request, urllib.error, unittest
+import base64, json, os, shutil, socket, sqlite3, subprocess, sys, tempfile, time, urllib.request, urllib.error, unittest
 from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from witness_authority_service import WitnessAuthority, TrustedFloorStore, AuthorityError, verify_attestation, verify_attestation_with_floor, verify_and_persist_attestation, sign_successor_authorization, public_fingerprint, DOMAIN, canonical
+from witness_authority_service import WitnessAuthority, TrustedFloorStore, MonotonicFloorAnchor, verify_floor_anchor_receipt, AuthorityError, verify_attestation, verify_attestation_with_floor, verify_and_persist_attestation, sign_successor_authorization, public_fingerprint, DOMAIN, canonical
 
 class WitnessAuthorityHttpTests(unittest.TestCase):
     def setUp(self):
@@ -391,5 +391,45 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
                 expected_fingerprint=public_fingerprint(gov.public_key()),
                 expected_key_id="governance-key-1",expected_subject=self.subject,
                 expected_from_floor=floor0,expected_to_floor=floor1,now_ns=now)
+
+
+    def test_A08_independent_anchor_detects_restored_old_client_floor_snapshot(self):
+        floor0={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        floor1={"epoch":1,"authority_sequence":1,"recovery_digest":"1"*64,"root_fingerprint":"a"*64}
+        client_path=self.root/"client-floor.db"
+        anchor_path=self.root/"anchor-floor.db"
+        client=TrustedFloorStore(client_path)
+        anchor_key=Ed25519PrivateKey.generate()
+        anchor=MonotonicFloorAnchor(anchor_path,anchor_key,key_id="anchor-key-1")
+        client.commit_verified(self.subject,floor0)
+        receipt0=anchor.commit(self.subject,floor0)
+        verify_floor_anchor_receipt(receipt0,public_key=anchor_key.public_key(),
+            expected_fingerprint=public_fingerprint(anchor_key.public_key()),
+            expected_key_id="anchor-key-1",expected_subject=self.subject,expected_local_floor=floor0)
+        snapshot=self.root/"old-client-floor.db"
+        shutil.copy2(client_path,snapshot)
+        client.commit_verified(self.subject,floor1,expected_previous=floor0)
+        receipt1=anchor.commit(self.subject,floor1,expected_previous=floor0)
+        verify_floor_anchor_receipt(receipt1,public_key=anchor_key.public_key(),
+            expected_fingerprint=public_fingerprint(anchor_key.public_key()),
+            expected_key_id="anchor-key-1",expected_subject=self.subject,expected_local_floor=floor1)
+        # Restore only the client DB; the separately stored anchor remains at floor1.
+        shutil.copy2(snapshot,client_path)
+        restored=TrustedFloorStore(client_path).get(self.subject)
+        self.assertEqual(restored,floor0)
+        with self.assertRaisesRegex(AuthorityError,"ANCHOR_RECEIPT_INVALID"):
+            verify_floor_anchor_receipt(anchor.read_receipt(self.subject),
+                public_key=anchor_key.public_key(),
+                expected_fingerprint=public_fingerprint(anchor_key.public_key()),
+                expected_key_id="anchor-key-1",expected_subject=self.subject,
+                expected_local_floor=restored)
+
+    def test_A08_anchor_rejects_same_epoch_policy_rewrite(self):
+        floor0={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        altered={**floor0,"recovery_digest":"b"*64}
+        anchor=MonotonicFloorAnchor(self.root/"anchor-floor.db",Ed25519PrivateKey.generate())
+        anchor.commit(self.subject,floor0)
+        with self.assertRaisesRegex(AuthorityError,"ANCHOR_SAME_EPOCH_REWRITE"):
+            anchor.commit(self.subject,altered,expected_previous=floor0)
 
 if __name__=="__main__":unittest.main()
