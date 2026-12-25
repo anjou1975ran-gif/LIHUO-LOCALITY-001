@@ -10,6 +10,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
 DOMAIN = b"RANACE-EXTERNAL-WITNESS-V0.1\x00"
+SUCCESSOR_DOMAIN = b"RANACE-INDEPENDENT-SUCCESSOR-AUTH-V1\x00"
 
 def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
@@ -311,11 +312,48 @@ def main():
     Handler.authority = WitnessAuthority(args.db,load_key(args.key),key_id=args.key_id)
     ThreadingHTTPServer((args.host,args.port),Handler).serve_forever()
 
+
+def sign_successor_authorization(private_key, body):
+    """Fixture signer for a governance key distinct from the Issuer key."""
+    signature=base64.b64encode(private_key.sign(SUCCESSOR_DOMAIN+canonical(body))).decode()
+    return {"body":body,"signature":signature}
+
+
+def verify_successor_authorization(response, *, public_key, expected_fingerprint,
+                                   expected_key_id, expected_subject,
+                                   expected_from_floor, expected_to_floor,
+                                   now_ns=None):
+    required={"subject","from_floor","to_floor","transition_id","issued_ns","expires_ns","key_id"}
+    try:
+        body=response["body"]
+        if not isinstance(body,dict) or set(body)!=required:
+            raise ValueError("SUCCESSOR_AUTH_SCHEMA_INVALID")
+        if public_fingerprint(public_key)!=expected_fingerprint:
+            raise ValueError("SUCCESSOR_AUTH_KEY_PIN_MISMATCH")
+        if body["key_id"]!=expected_key_id or body["subject"]!=expected_subject:
+            raise ValueError("SUCCESSOR_AUTH_IDENTITY_MISMATCH")
+        if body["from_floor"]!=expected_from_floor or body["to_floor"]!=expected_to_floor:
+            raise ValueError("SUCCESSOR_AUTH_TRANSITION_MISMATCH")
+        if not isinstance(body["transition_id"],str) or not body["transition_id"]:
+            raise ValueError("SUCCESSOR_AUTH_TRANSITION_ID_INVALID")
+        now_ns=time.time_ns() if now_ns is None else now_ns
+        if (type(body["issued_ns"]) is not int or type(body["expires_ns"]) is not int or
+            not body["issued_ns"] <= now_ns < body["expires_ns"]):
+            raise ValueError("SUCCESSOR_AUTH_STALE")
+        TrustedFloorStore.validate_floor(body["from_floor"])
+        TrustedFloorStore.validate_floor(body["to_floor"])
+        signature=base64.b64decode(response["signature"],validate=True)
+        public_key.verify(signature,SUCCESSOR_DOMAIN+canonical(body))
+        return body
+    except Exception as exc:
+        raise AuthorityError("SUCCESSOR_AUTH_INVALID") from exc
+
 def verify_and_persist_attestation(response, *, store, subject, public_key,
                                    expected_fingerprint, expected_challenge_id,
                                    expected_nonce, expected_subject, expected_scope,
                                    expected_key_id, trusted_genesis=None,
-                                   authorized_successor=None, now_ns=None):
+                                   successor_authorization=None, successor_public_key=None,
+                                   successor_fingerprint=None, successor_key_id=None, now_ns=None):
     """Mandatory client path: verify against durable floor, then atomically persist.
 
     First use requires an independently provisioned genesis floor; no trust-on-first-use.
@@ -337,13 +375,28 @@ def verify_and_persist_attestation(response, *, store, subject, public_key,
             raise AuthorityError("TRUSTED_FLOOR_GENESIS_MISMATCH")
         store.commit_verified(subject,observed)
         return body
-    body=verify_attestation_with_floor(response,trusted_floor=current,
+    # Verify the issuer signature and monotonic floor first. A forward move
+    # additionally requires a separately pinned governance signature over the exact transition.
+    body=verify_attestation(response,public_key=public_key,
+        expected_fingerprint=expected_fingerprint,
+        expected_challenge_id=expected_challenge_id,expected_nonce=expected_nonce,
+        expected_subject=expected_subject,expected_scope=expected_scope,
+        expected_key_id=expected_key_id,now_ns=now_ns)
+    next_floor={k:body[k] for k in TrustedFloorStore.FIELDS}
+    verify_attestation_with_floor(response,trusted_floor=current,
         public_key=public_key,expected_fingerprint=expected_fingerprint,
         expected_challenge_id=expected_challenge_id,expected_nonce=expected_nonce,
         expected_subject=expected_subject,expected_scope=expected_scope,
-        expected_key_id=expected_key_id,authorized_successor=authorized_successor,
+        expected_key_id=expected_key_id,
+        authorized_successor=(next_floor if body["epoch"]>current["epoch"] else None),
         now_ns=now_ns)
-    next_floor={k:body[k] for k in TrustedFloorStore.FIELDS}
+    if body["epoch"]>current["epoch"]:
+        if successor_authorization is None or successor_public_key is None or not successor_fingerprint or not successor_key_id:
+            raise AuthorityError("SUCCESSOR_AUTH_REQUIRED")
+        verify_successor_authorization(successor_authorization,public_key=successor_public_key,
+            expected_fingerprint=successor_fingerprint,expected_key_id=successor_key_id,
+            expected_subject=subject,expected_from_floor=current,expected_to_floor=next_floor,
+            now_ns=now_ns)
     store.commit_verified(subject,next_floor,expected_previous=current)
     return body
 
