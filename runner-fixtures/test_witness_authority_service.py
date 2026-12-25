@@ -405,24 +405,26 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
         receipt0=anchor.commit(self.subject,floor0)
         verify_floor_anchor_receipt(receipt0,public_key=anchor_key.public_key(),
             expected_fingerprint=public_fingerprint(anchor_key.public_key()),
-            expected_key_id="anchor-key-1",expected_subject=self.subject,expected_local_floor=floor0)
+            expected_key_id="anchor-key-1",expected_subject=self.subject,expected_local_floor=floor0,expected_challenge_nonce=receipt0["body"]["challenge_nonce"])
         snapshot=self.root/"old-client-floor.db"
         shutil.copy2(client_path,snapshot)
         client.commit_verified(self.subject,floor1,expected_previous=floor0)
         receipt1=anchor.commit(self.subject,floor1,expected_previous=floor0)
         verify_floor_anchor_receipt(receipt1,public_key=anchor_key.public_key(),
             expected_fingerprint=public_fingerprint(anchor_key.public_key()),
-            expected_key_id="anchor-key-1",expected_subject=self.subject,expected_local_floor=floor1)
+            expected_key_id="anchor-key-1",expected_subject=self.subject,expected_local_floor=floor1,expected_challenge_nonce=receipt1["body"]["challenge_nonce"])
         # Restore only the client DB; the separately stored anchor remains at floor1.
         shutil.copy2(snapshot,client_path)
         restored=TrustedFloorStore(client_path).get(self.subject)
         self.assertEqual(restored,floor0)
         with self.assertRaisesRegex(AuthorityError,"ANCHOR_RECEIPT_INVALID"):
-            verify_floor_anchor_receipt(anchor.read_receipt(self.subject),
+            anchor_nonce="c"*64
+            stale=anchor.read_receipt(self.subject,challenge_nonce=anchor_nonce)
+            verify_floor_anchor_receipt(stale,
                 public_key=anchor_key.public_key(),
                 expected_fingerprint=public_fingerprint(anchor_key.public_key()),
                 expected_key_id="anchor-key-1",expected_subject=self.subject,
-                expected_local_floor=restored)
+                expected_local_floor=restored,expected_challenge_nonce=anchor_nonce)
 
     def test_A08_anchor_rejects_same_epoch_policy_rewrite(self):
         floor0={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
@@ -485,5 +487,33 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
                 expected_subject=self.subject,expected_scope=self.scope,
                 expected_key_id="fixture-key-1")
         self.assertEqual(restored.get(self.subject),genesis)
+
+
+    def test_A08_anchor_receipt_replay_with_old_nonce_is_rejected(self):
+        floor={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        key=Ed25519PrivateKey.generate()
+        anchor=MonotonicFloorAnchor(self.root/"anchor-replay.db",key)
+        anchor.commit(self.subject,floor)
+        old_nonce="1"*64
+        old=anchor.read_receipt(self.subject,challenge_nonce=old_nonce)
+        with self.assertRaisesRegex(AuthorityError,"ANCHOR_RECEIPT_INVALID"):
+            verify_floor_anchor_receipt(old,public_key=key.public_key(),
+                expected_fingerprint=public_fingerprint(key.public_key()),
+                expected_key_id="anchor-key-1",expected_subject=self.subject,
+                expected_local_floor=floor,expected_challenge_nonce="2"*64)
+
+    def test_A08_anchor_receipt_expiry_is_rejected(self):
+        floor={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        key=Ed25519PrivateKey.generate()
+        anchor=MonotonicFloorAnchor(self.root/"anchor-expiry.db",key,ttl_seconds=1)
+        anchor.commit(self.subject,floor)
+        nonce="3"*64
+        receipt=anchor.read_receipt(self.subject,challenge_nonce=nonce)
+        with self.assertRaisesRegex(AuthorityError,"ANCHOR_RECEIPT_INVALID"):
+            verify_floor_anchor_receipt(receipt,public_key=key.public_key(),
+                expected_fingerprint=public_fingerprint(key.public_key()),
+                expected_key_id="anchor-key-1",expected_subject=self.subject,
+                expected_local_floor=floor,expected_challenge_nonce=nonce,
+                now_ns=receipt["body"]["expires_ns"])
 
 if __name__=="__main__":unittest.main()
