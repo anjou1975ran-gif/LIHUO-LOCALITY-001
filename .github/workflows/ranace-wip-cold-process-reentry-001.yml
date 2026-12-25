@@ -1,0 +1,48 @@
+name: RANACE WIP Cold Process Re-entry — 001 Runner
+on:
+  push:
+    branches:
+      - ranace-wip-runtime-recovery-001-20261225
+permissions:
+  contents: read
+jobs:
+  cold-process-reentry:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout isolated fixture
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore pinned adapter archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extracted evidence
+          base64 --decode runner-fixtures/RANACE_WIP_GITHUB_ADAPTER_V0.1.1_TEST_FIXTURE_ONLY.zip.b64 > evidence/adapter.zip
+          test "$(git hash-object evidence/adapter.zip)" = "ec86783ef1015cb93b4aa87552546288e58befee"
+          sha256sum evidence/adapter.zip | tee evidence/adapter-sha256.txt
+          unzip -t evidence/adapter.zip | tee evidence/adapter-zip-test.txt
+          unzip -q evidence/adapter.zip -d extracted
+      - name: Run actual two-process SAVE and Ledger re-entry
+        shell: bash
+        run: |
+          set -euo pipefail
+          python runner-fixtures/process_reentry_test.py parent "$RUNNER_TEMP" extracted/wip_github_adapter/beta1src | tee evidence/process-reentry-result.json
+      - name: Re-run package baseline tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check pytest
+          python -m compileall -q extracted
+          python -m pytest -q extracted 2>&1 | tee evidence/pytest-output.txt
+      - name: Upload cold re-entry evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ranace-wip-cold-process-reentry-001
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90
