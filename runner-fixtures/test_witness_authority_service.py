@@ -657,4 +657,52 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
             expected_key_id="fixture-key-1")
         self.assertEqual(recovered["epoch"],1)
 
+
+    def test_A08_local_store_failure_after_anchor_commit_recovers_from_signed_previous_floor(self):
+        floor0={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        floor1={"epoch":1,"authority_sequence":1,"recovery_digest":"1"*64,"root_fingerprint":"a"*64}
+        store=TrustedFloorStore(self.root/"local-write-failure.db")
+        store.commit_verified(self.subject,floor0)
+        anchor_key=Ed25519PrivateKey.generate()
+        anchor=MonotonicFloorAnchor(self.root/"anchor-local-write-failure.db",anchor_key)
+        anchor.commit(self.subject,floor0)
+        self.authority.advance(subject=self.subject,expected_epoch=0,expected_digest="0"*64,
+            expected_root="a"*64,next_digest="1"*64,transition_id="local-write-failure")
+        c,r=self.challenge_and_attest()
+        gov=Ed25519PrivateKey.generate()
+        auth=sign_successor_authorization(gov,{"subject":self.subject,"from_floor":floor0,
+            "to_floor":floor1,"transition_id":"local-write-failure-governance",
+            "issued_ns":time.time_ns(),"expires_ns":time.time_ns()+60*10**9,
+            "key_id":"governance-key-1"})
+        class LocalWriteFails:
+            def get(self,subject): return store.get(subject)
+            def get_event_index(self,subject): return store.get_event_index(subject)
+            def commit_verified(self,subject,floor,*,expected_previous=None):
+                if floor==floor1: raise AuthorityError("CLIENT_STORE_WRITE_FAILED")
+                return store.commit_verified(subject,floor,expected_previous=expected_previous)
+        with self.assertRaisesRegex(AuthorityError,"CLIENT_STORE_WRITE_FAILED"):
+            verify_and_persist_with_anchor(r,store=LocalWriteFails(),anchor=anchor,
+                anchor_public_key=anchor_key.public_key(),
+                anchor_fingerprint=public_fingerprint(anchor_key.public_key()),
+                anchor_key_id="anchor-key-1",subject=self.subject,
+                public_key=self.public,expected_fingerprint=self.fp,
+                expected_challenge_id=c["challenge_id"],expected_nonce=c["nonce"],
+                expected_subject=self.subject,expected_scope=self.scope,
+                expected_key_id="fixture-key-1",successor_authorization=auth,
+                successor_public_key=gov.public_key(),
+                successor_fingerprint=public_fingerprint(gov.public_key()),
+                successor_key_id="governance-key-1")
+        self.assertEqual(store.get(self.subject),floor0)
+        c2,r2=self.challenge_and_attest()
+        recovered=verify_and_persist_with_anchor(r2,store=store,anchor=anchor,
+            anchor_public_key=anchor_key.public_key(),
+            anchor_fingerprint=public_fingerprint(anchor_key.public_key()),
+            anchor_key_id="anchor-key-1",subject=self.subject,
+            public_key=self.public,expected_fingerprint=self.fp,
+            expected_challenge_id=c2["challenge_id"],expected_nonce=c2["nonce"],
+            expected_subject=self.subject,expected_scope=self.scope,
+            expected_key_id="fixture-key-1")
+        self.assertEqual(recovered["epoch"],1)
+        self.assertEqual(store.get(self.subject),floor1)
+
 if __name__=="__main__":unittest.main()
