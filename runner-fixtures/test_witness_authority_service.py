@@ -243,4 +243,16 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
                 expected_nonce=c["nonce"],expected_subject=self.subject,
                 expected_scope=self.scope,expected_key_id="fixture-key-1")
 
+    def test_A08_challenge_policy_snapshot_rejects_issuer_change_before_attestation(self):
+        c=self.post("/v1/challenge",{"subject":self.subject,"scope":self.scope})
+        self.authority.advance(subject=self.subject,expected_epoch=0,expected_digest="0"*64,
+            expected_root="a"*64,next_digest="1"*64,transition_id="policy-change-after-challenge")
+        req=urllib.request.Request(f"http://127.0.0.1:{self.port}/v1/attest",
+            data=json.dumps({"challenge_id":c["challenge_id"],"nonce":c["nonce"]}).encode(),
+            headers={"Content-Type":"application/json"},method="POST")
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            urllib.request.urlopen(req,timeout=5)
+        self.assertEqual(ctx.exception.code,409)
+        self.assertIn("CHALLENGE_POLICY_STATE_CHANGED",ctx.exception.read().decode())
+
 if __name__=="__main__":unittest.main()
