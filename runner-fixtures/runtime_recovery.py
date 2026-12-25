@@ -29,6 +29,9 @@ class RuntimeRecoveryError(RuntimeError):
     def __init__(self, code: str):
         super().__init__(code)
         self.code = code
+        self.state = "UNKNOWN"
+        self.dispatch = False
+        self.auto_resume = False
 
 
 class RuntimeRecovery:
