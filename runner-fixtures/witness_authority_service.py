@@ -43,6 +43,7 @@ class WitnessAuthority:
             db.execute("""CREATE TABLE IF NOT EXISTS authority_audit(
                 id INTEGER PRIMARY KEY AUTOINCREMENT, sequence INTEGER NOT NULL,
                 event TEXT NOT NULL, payload TEXT NOT NULL)""")
+            db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_authority_audit_sequence ON authority_audit(sequence)")
 
     def connect(self):
         return sqlite3.connect(self.db_path, timeout=10, isolation_level=None)
@@ -58,9 +59,16 @@ class WitnessAuthority:
                 raise AuthorityError("SUBJECT_ALREADY_BOOTSTRAPPED")
             db.execute("INSERT INTO authority_state VALUES(?,?,?,?,?,?)",
                        (subject, epoch, recovery_digest, root_fingerprint, 0, "ACTIVE"))
-            db.execute("INSERT INTO authority_audit(sequence,event,payload) VALUES(?,?,?)",
-                       (0, "BOOTSTRAP", canonical({"subject":subject,"epoch":epoch,"digest":recovery_digest}).decode()))
+            authority.append_audit(db, "BOOTSTRAP",
+                {"subject":subject,"epoch":epoch,"digest":recovery_digest})
         return authority
+
+    @staticmethod
+    def append_audit(db, event, payload):
+        sequence = db.execute("SELECT COALESCE(MAX(sequence),-1)+1 FROM authority_audit").fetchone()[0]
+        db.execute("INSERT INTO authority_audit(sequence,event,payload) VALUES(?,?,?)",
+                   (sequence, event, canonical(payload).decode()))
+        return sequence
 
     def current(self, subject):
         with self.connect() as db:
@@ -84,8 +92,7 @@ class WitnessAuthority:
                        "root_fingerprint":expected_root,"transition_id":transition_id}
             db.execute("UPDATE authority_state SET epoch=?,recovery_digest=?,sequence=? WHERE subject=?",
                        (expected_epoch+1,next_digest,seq,subject))
-            db.execute("INSERT INTO authority_audit(sequence,event,payload) VALUES(?,?,?)",
-                       (seq,"ADVANCE",canonical(payload).decode()))
+            self.append_audit(db, "ADVANCE", payload)
         return self.current(subject)
 
     def issue_challenge(self, *, subject, scope, ttl=60):
@@ -122,8 +129,8 @@ class WitnessAuthority:
             response = {"body":body,"signature":signature}
             db.execute("UPDATE challenges SET response_json=? WHERE challenge_id=? AND response_json IS NULL",
                        (canonical(response).decode(),challenge_id))
-            db.execute("INSERT INTO authority_audit(sequence,event,payload) VALUES(?,?,?)",
-                       (state[3]+1,"ATTEST",canonical({"challenge_id":challenge_id,"subject":row[1],"sequence":state[3]}).decode()))
+            self.append_audit(db, "ATTEST",
+                {"challenge_id":challenge_id,"subject":row[1],"authority_sequence":state[3]})
             db.execute("COMMIT")
             return response
 
