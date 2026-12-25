@@ -147,7 +147,8 @@ class WitnessCommitProtocolModelTests(unittest.TestCase):
         self.anchor.register_instance("S1","witness-instance-A",0)
         with self.assertRaisesRegex(ProtocolHold,"INSTANCE_MIGRATION_UNAUTHORIZED"):
             self.anchor.register_instance("S1","witness-instance-B",1,
-                predecessor="witness-instance-A",checkpoint={"sequence":0,"leaf_digest":None})
+                predecessor="witness-instance-A",checkpoint={"sequence":0,"leaf_digest":None},
+                authorization_id="missing-grant")
         with self.assertRaisesRegex(ProtocolHold,"WITNESS_INSTANCE_IDENTITY_MISMATCH"):
             self.anchor.validate_instance("S1","witness-instance-B",1)
 
@@ -156,11 +157,14 @@ class WitnessCommitProtocolModelTests(unittest.TestCase):
         ch=self.challenge("identity-checkpoint")
         receipt=self.submit(ch,envelope="migration-head",payload=b"prior-history")
         checkpoint={"sequence":receipt["sequence"],"leaf_digest":receipt["leaf_digest"]}
-        with self.assertRaisesRegex(ProtocolHold,"INSTANCE_MIGRATION_CHECKPOINT_MISMATCH"):
+        self.anchor.authorize_instance_migration("S1","witness-instance-A","witness-instance-B",1,
+            checkpoint,"migration-grant-1")
+        with self.assertRaisesRegex(ProtocolHold,"INSTANCE_MIGRATION_UNAUTHORIZED"):
             self.anchor.register_instance("S1","witness-instance-B",1,
-                predecessor="witness-instance-A",checkpoint={"sequence":0,"leaf_digest":None},authorized=True)
+                predecessor="witness-instance-A",checkpoint={"sequence":0,"leaf_digest":None},
+                authorization_id="migration-grant-1")
         migrated=self.anchor.register_instance("S1","witness-instance-B",1,
-            predecessor="witness-instance-A",checkpoint=checkpoint,authorized=True)
+            predecessor="witness-instance-A",checkpoint=checkpoint,authorization_id="migration-grant-1")
         self.assertEqual(migrated["instance_id"],"witness-instance-B")
         self.assertEqual(migrated["epoch"],1)
         with self.assertRaisesRegex(ProtocolHold,"WITNESS_INSTANCE_IDENTITY_MISMATCH"):
@@ -171,6 +175,7 @@ class WitnessCommitProtocolModelTests(unittest.TestCase):
         self.anchor.register_instance("S1","witness-instance-A",0)
         with self.assertRaisesRegex(ProtocolHold,"INSTANCE_MIGRATION_UNAUTHORIZED"):
             self.anchor.register_instance("S1","witness-instance-C",2,
-                predecessor="witness-instance-A",checkpoint={"sequence":0,"leaf_digest":None},authorized=True)
+                predecessor="witness-instance-A",checkpoint={"sequence":0,"leaf_digest":None},
+                authorization_id="missing-grant")
 
 if __name__=="__main__":unittest.main()
