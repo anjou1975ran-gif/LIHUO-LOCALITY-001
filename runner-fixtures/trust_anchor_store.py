@@ -39,6 +39,8 @@ class TrustAnchorStore:
             raise TrustAnchorStoreError("ANCHOR_STORE_INITIALIZATION_FAILED") from exc
 
     def _connect(self):
+        if self.path.exists() and self.path.is_symlink():
+            raise TrustAnchorStoreError("ANCHOR_STORE_SYMLINK_REJECTED")
         return sqlite3.connect(self.path,timeout=10,isolation_level=None)
 
     @staticmethod
@@ -105,6 +107,8 @@ class TrustAnchorStore:
                 if len(rows)!=1:
                     raise TrustAnchorStoreError("ANCHOR_STORE_ANCHOR_MISSING_OR_DUPLICATE")
                 current=tuple(rows[0])
+                if current[2]!=expected_root_fingerprint:
+                    raise TrustAnchorStoreError("ANCHOR_ROOT_FINGERPRINT_MISMATCH")
                 expected=(expected_epoch,expected_digest,expected_root_fingerprint)
                 if current!=expected:
                     raise TrustAnchorStoreError("ANCHOR_STALE_COMPARE_AND_SWAP")
