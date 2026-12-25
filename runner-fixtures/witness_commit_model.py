@@ -14,7 +14,7 @@ def canon(obj):
 class MemoryIndependentAnchor:
     """Deterministic test double. Not an independently operated trust domain."""
     def __init__(self):
-        self.lock=threading.RLock(); self.records={}; self.instances={}; self.available=True
+        self.lock=threading.RLock(); self.records={}; self.instances={}; self.migration_authorizations={}; self.available=True
     def append_once(self, subject, sequence, leaf_digest):
         with self.lock:
             if not self.available: raise ProtocolHold("ANCHOR_UNAVAILABLE")
@@ -28,7 +28,20 @@ class MemoryIndependentAnchor:
         with self.lock:
             rows=[(seq,digest) for (sub,seq),digest in self.records.items() if sub==subject]
             return max(rows,key=lambda item:item[0]) if rows else (0,None)
-    def register_instance(self,subject,instance_id,epoch=0,*,predecessor=None,checkpoint=None,authorized=False):
+    def authorize_instance_migration(self,subject,predecessor,successor,next_epoch,checkpoint,authorization_id):
+        """Fixture representation of a separately issued, one-use migration authorization."""
+        with self.lock:
+            current=self.instances.get(subject)
+            head=self.subject_head(subject)
+            expected={"sequence":head[0],"leaf_digest":head[1]}
+            if (not current or predecessor!=current["instance_id"] or
+                next_epoch!=current["epoch"]+1 or checkpoint!=expected or not authorization_id):
+                raise ProtocolHold("INSTANCE_MIGRATION_AUTHORIZATION_INVALID")
+            self.migration_authorizations[authorization_id]={
+                "subject":subject,"predecessor":predecessor,"successor":successor,
+                "epoch":next_epoch,"checkpoint":checkpoint}
+            return authorization_id
+    def register_instance(self,subject,instance_id,epoch=0,*,predecessor=None,checkpoint=None,authorization_id=None):
         with self.lock:
             current=self.instances.get(subject)
             if current is None:
@@ -36,12 +49,15 @@ class MemoryIndependentAnchor:
                     raise ProtocolConflict("INSTANCE_BOOTSTRAP_INVALID")
                 self.instances[subject]={"instance_id":instance_id,"epoch":0,"checkpoint":None}
                 return dict(self.instances[subject])
-            if not authorized or predecessor!=current["instance_id"] or epoch!=current["epoch"]+1:
+            grant=self.migration_authorizations.get(authorization_id)
+            expected={"subject":subject,"predecessor":predecessor,"successor":instance_id,
+                      "epoch":epoch,"checkpoint":checkpoint}
+            if not grant or grant!=expected or predecessor!=current["instance_id"] or epoch!=current["epoch"]+1:
                 raise ProtocolHold("INSTANCE_MIGRATION_UNAUTHORIZED")
             head=self.subject_head(subject)
-            expected_checkpoint={"sequence":head[0],"leaf_digest":head[1]}
-            if checkpoint!=expected_checkpoint:
+            if checkpoint!={"sequence":head[0],"leaf_digest":head[1]}:
                 raise ProtocolHold("INSTANCE_MIGRATION_CHECKPOINT_MISMATCH")
+            del self.migration_authorizations[authorization_id]
             self.instances[subject]={"instance_id":instance_id,"epoch":epoch,"checkpoint":checkpoint}
             return dict(self.instances[subject])
     def validate_instance(self,subject,instance_id,epoch):
