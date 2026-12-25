@@ -1,4 +1,4 @@
-import base64, json, os, shutil, socket, sqlite3, subprocess, sys, tempfile, time, urllib.request, urllib.error, unittest
+import base64, concurrent.futures, json, os, shutil, socket, sqlite3, subprocess, sys, tempfile, time, urllib.request, urllib.error, unittest
 from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -515,5 +515,142 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
                 expected_key_id="anchor-key-1",expected_subject=self.subject,
                 expected_local_floor=floor,expected_challenge_nonce=nonce,
                 now_ns=receipt["body"]["expires_ns"])
+
+
+    def test_A08_anchor_idempotent_same_floor_returns_valid_current_receipt(self):
+        floor={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        key=Ed25519PrivateKey.generate()
+        anchor=MonotonicFloorAnchor(self.root/"anchor-idempotent.db",key)
+        first=anchor.commit(self.subject,floor)
+        second=anchor.commit(self.subject,floor,expected_previous=floor)
+        verify_floor_anchor_receipt(second,public_key=key.public_key(),
+            expected_fingerprint=public_fingerprint(key.public_key()),
+            expected_key_id="anchor-key-1",expected_subject=self.subject,
+            expected_local_floor=floor,expected_challenge_nonce=second["body"]["challenge_nonce"])
+        self.assertEqual(first["body"]["event_hash"],second["body"]["event_hash"])
+
+    def test_A08_anchor_concurrent_successors_have_single_cas_winner(self):
+        floor0={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        floor1={"epoch":1,"authority_sequence":1,"recovery_digest":"1"*64,"root_fingerprint":"a"*64}
+        floor2={"epoch":1,"authority_sequence":1,"recovery_digest":"2"*64,"root_fingerprint":"a"*64}
+        anchor=MonotonicFloorAnchor(self.root/"anchor-concurrent.db",Ed25519PrivateKey.generate())
+        anchor.commit(self.subject,floor0)
+        def advance(candidate):
+            try:
+                anchor.commit(self.subject,candidate,expected_previous=floor0)
+                return "PASS"
+            except AuthorityError as exc:
+                return str(exc)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            results=list(pool.map(advance,[floor1,floor2]))
+        self.assertEqual(results.count("PASS"),1)
+        self.assertEqual(results.count("ANCHOR_CAS_CONFLICT"),1)
+        self.assertIn(anchor.read_receipt(self.subject,challenge_nonce="4"*64)["body"]["floor"],[floor1,floor2])
+
+    def test_A08_anchor_unavailable_before_verification_leaves_local_floor_unchanged(self):
+        floor0={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        store=TrustedFloorStore(self.root/"offline-client.db")
+        store.commit_verified(self.subject,floor0)
+        class OfflineAnchor:
+            def read_receipt(self,*_args,**_kwargs):
+                raise AuthorityError("ANCHOR_UNAVAILABLE")
+        c,r=self.challenge_and_attest()
+        with self.assertRaisesRegex(AuthorityError,"ANCHOR_UNAVAILABLE"):
+            verify_and_persist_with_anchor(r,store=store,anchor=OfflineAnchor(),
+                anchor_public_key=self.public,anchor_fingerprint=self.fp,
+                anchor_key_id="anchor-key-1",subject=self.subject,
+                public_key=self.public,expected_fingerprint=self.fp,
+                expected_challenge_id=c["challenge_id"],expected_nonce=c["nonce"],
+                expected_subject=self.subject,expected_scope=self.scope,
+                expected_key_id="fixture-key-1")
+        self.assertEqual(store.get(self.subject),floor0)
+
+    def test_A08_anchor_commit_failure_after_local_commit_causes_fail_closed_divergence(self):
+        floor0={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        floor1={"epoch":1,"authority_sequence":1,"recovery_digest":"1"*64,"root_fingerprint":"a"*64}
+        store=TrustedFloorStore(self.root/"commit-failure-client.db")
+        store.commit_verified(self.subject,floor0)
+        anchor_key=Ed25519PrivateKey.generate()
+        real=MonotonicFloorAnchor(self.root/"commit-failure-anchor.db",anchor_key)
+        real.commit(self.subject,floor0)
+        self.authority.advance(subject=self.subject,expected_epoch=0,expected_digest="0"*64,
+            expected_root="a"*64,next_digest="1"*64,transition_id="commit-failure")
+        c,r=self.challenge_and_attest()
+        gov=Ed25519PrivateKey.generate()
+        auth=sign_successor_authorization(gov,{"subject":self.subject,"from_floor":floor0,
+            "to_floor":floor1,"transition_id":"commit-failure-governance",
+            "issued_ns":time.time_ns(),"expires_ns":time.time_ns()+60*10**9,
+            "key_id":"governance-key-1"})
+        class CommitUnavailable:
+            def read_receipt(self,*args,**kwargs): return real.read_receipt(*args,**kwargs)
+            def commit(self,*args,**kwargs): raise AuthorityError("ANCHOR_UNAVAILABLE")
+        with self.assertRaisesRegex(AuthorityError,"ANCHOR_UNAVAILABLE"):
+            verify_and_persist_with_anchor(r,store=store,anchor=CommitUnavailable(),
+                anchor_public_key=anchor_key.public_key(),
+                anchor_fingerprint=public_fingerprint(anchor_key.public_key()),
+                anchor_key_id="anchor-key-1",subject=self.subject,
+                public_key=self.public,expected_fingerprint=self.fp,
+                expected_challenge_id=c["challenge_id"],expected_nonce=c["nonce"],
+                expected_subject=self.subject,expected_scope=self.scope,
+                expected_key_id="fixture-key-1",successor_authorization=auth,
+                successor_public_key=gov.public_key(),
+                successor_fingerprint=public_fingerprint(gov.public_key()),
+                successor_key_id="governance-key-1")
+        self.assertEqual(store.get(self.subject),floor1)
+        c2,r2=self.challenge_and_attest()
+        with self.assertRaisesRegex(AuthorityError,"ANCHOR_RECEIPT_INVALID"):
+            verify_and_persist_with_anchor(r2,store=store,anchor=real,
+                anchor_public_key=anchor_key.public_key(),
+                anchor_fingerprint=public_fingerprint(anchor_key.public_key()),
+                anchor_key_id="anchor-key-1",subject=self.subject,
+                public_key=self.public,expected_fingerprint=self.fp,
+                expected_challenge_id=c2["challenge_id"],expected_nonce=c2["nonce"],
+                expected_subject=self.subject,expected_scope=self.scope,
+                expected_key_id="fixture-key-1")
+
+    def test_A08_lost_anchor_commit_response_is_idempotently_recoverable(self):
+        floor0={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        floor1={"epoch":1,"authority_sequence":1,"recovery_digest":"1"*64,"root_fingerprint":"a"*64}
+        store=TrustedFloorStore(self.root/"lost-response-client.db")
+        store.commit_verified(self.subject,floor0)
+        anchor_key=Ed25519PrivateKey.generate()
+        real=MonotonicFloorAnchor(self.root/"lost-response-anchor.db",anchor_key)
+        real.commit(self.subject,floor0)
+        self.authority.advance(subject=self.subject,expected_epoch=0,expected_digest="0"*64,
+            expected_root="a"*64,next_digest="1"*64,transition_id="lost-response")
+        c,r=self.challenge_and_attest()
+        gov=Ed25519PrivateKey.generate()
+        auth=sign_successor_authorization(gov,{"subject":self.subject,"from_floor":floor0,
+            "to_floor":floor1,"transition_id":"lost-response-governance",
+            "issued_ns":time.time_ns(),"expires_ns":time.time_ns()+60*10**9,
+            "key_id":"governance-key-1"})
+        class LoseCommitResponse:
+            def read_receipt(self,*args,**kwargs): return real.read_receipt(*args,**kwargs)
+            def commit(self,*args,**kwargs):
+                real.commit(*args,**kwargs)
+                raise AuthorityError("ANCHOR_RESPONSE_LOST")
+        with self.assertRaisesRegex(AuthorityError,"ANCHOR_RESPONSE_LOST"):
+            verify_and_persist_with_anchor(r,store=store,anchor=LoseCommitResponse(),
+                anchor_public_key=anchor_key.public_key(),
+                anchor_fingerprint=public_fingerprint(anchor_key.public_key()),
+                anchor_key_id="anchor-key-1",subject=self.subject,
+                public_key=self.public,expected_fingerprint=self.fp,
+                expected_challenge_id=c["challenge_id"],expected_nonce=c["nonce"],
+                expected_subject=self.subject,expected_scope=self.scope,
+                expected_key_id="fixture-key-1",successor_authorization=auth,
+                successor_public_key=gov.public_key(),
+                successor_fingerprint=public_fingerprint(gov.public_key()),
+                successor_key_id="governance-key-1")
+        self.assertEqual(store.get(self.subject),floor1)
+        c2,r2=self.challenge_and_attest()
+        recovered=verify_and_persist_with_anchor(r2,store=store,anchor=real,
+            anchor_public_key=anchor_key.public_key(),
+            anchor_fingerprint=public_fingerprint(anchor_key.public_key()),
+            anchor_key_id="anchor-key-1",subject=self.subject,
+            public_key=self.public,expected_fingerprint=self.fp,
+            expected_challenge_id=c2["challenge_id"],expected_nonce=c2["nonce"],
+            expected_subject=self.subject,expected_scope=self.scope,
+            expected_key_id="fixture-key-1")
+        self.assertEqual(recovered["epoch"],1)
 
 if __name__=="__main__":unittest.main()
