@@ -69,7 +69,7 @@ class WitnessCommitProtocolModelTests(unittest.TestCase):
 
     def test_unregistered_scope_cannot_be_self_declared_by_client(self):
         with self.assertRaisesRegex(ProtocolConflict,"SUBMITTER_SCOPE_NOT_REGISTERED"):
-            self.challenge(scope="scope:admin")
+            self.challenge(scope="scope:root")
 
     def test_idempotency_namespace_separates_subjects(self):
         a=self.challenge("ca","S1"); b=self.challenge("cb","S2")
