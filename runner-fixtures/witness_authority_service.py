@@ -122,7 +122,7 @@ class WitnessAuthority:
             response = {"body":body,"signature":signature}
             db.execute("UPDATE challenges SET response_json=? WHERE challenge_id=? AND response_json IS NULL",
                        (canonical(response).decode(),challenge_id))
-            db.execute("INSERT INTO authority_audit VALUES(?,?,?)",
+            db.execute("INSERT INTO authority_audit(sequence,event,payload) VALUES(?,?,?)",
                        (state[3]+1,"ATTEST",canonical({"challenge_id":challenge_id,"subject":row[1],"sequence":state[3]}).decode()))
             db.execute("COMMIT")
             return response
