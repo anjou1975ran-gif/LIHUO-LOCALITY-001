@@ -477,16 +477,16 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
         shutil.copy2(snapshot,client_path)
         restored=TrustedFloorStore(client_path)
         c2,r2=self.challenge_and_attest()
-        with self.assertRaisesRegex(AuthorityError,"ANCHOR_RECEIPT_INVALID"):
-            verify_and_persist_with_anchor(r2,store=restored,anchor=anchor,
-                anchor_public_key=anchor_key.public_key(),
-                anchor_fingerprint=public_fingerprint(anchor_key.public_key()),
-                anchor_key_id="anchor-key-1",subject=self.subject,
-                public_key=self.public,expected_fingerprint=self.fp,
-                expected_challenge_id=c2["challenge_id"],expected_nonce=c2["nonce"],
-                expected_subject=self.subject,expected_scope=self.scope,
-                expected_key_id="fixture-key-1")
-        self.assertEqual(restored.get(self.subject),genesis)
+        reconciled=verify_and_persist_with_anchor(r2,store=restored,anchor=anchor,
+            anchor_public_key=anchor_key.public_key(),
+            anchor_fingerprint=public_fingerprint(anchor_key.public_key()),
+            anchor_key_id="anchor-key-1",subject=self.subject,
+            public_key=self.public,expected_fingerprint=self.fp,
+            expected_challenge_id=c2["challenge_id"],expected_nonce=c2["nonce"],
+            expected_subject=self.subject,expected_scope=self.scope,
+            expected_key_id="fixture-key-1")
+        self.assertEqual(reconciled["epoch"],1)
+        self.assertEqual(restored.get(self.subject),successor)
 
 
     def test_A08_anchor_receipt_replay_with_old_nonce_is_rejected(self):
@@ -565,7 +565,7 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
                 expected_key_id="fixture-key-1")
         self.assertEqual(store.get(self.subject),floor0)
 
-    def test_A08_anchor_commit_failure_after_local_commit_causes_fail_closed_divergence(self):
+    def test_A08_anchor_commit_failure_before_local_commit_leaves_local_unchanged_and_retryable(self):
         floor0={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
         floor1={"epoch":1,"authority_sequence":1,"recovery_digest":"1"*64,"root_fingerprint":"a"*64}
         store=TrustedFloorStore(self.root/"commit-failure-client.db")
@@ -596,17 +596,21 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
                 successor_public_key=gov.public_key(),
                 successor_fingerprint=public_fingerprint(gov.public_key()),
                 successor_key_id="governance-key-1")
-        self.assertEqual(store.get(self.subject),floor1)
+        self.assertEqual(store.get(self.subject),floor0)
         c2,r2=self.challenge_and_attest()
-        with self.assertRaisesRegex(AuthorityError,"ANCHOR_RECEIPT_INVALID"):
-            verify_and_persist_with_anchor(r2,store=store,anchor=real,
-                anchor_public_key=anchor_key.public_key(),
-                anchor_fingerprint=public_fingerprint(anchor_key.public_key()),
-                anchor_key_id="anchor-key-1",subject=self.subject,
-                public_key=self.public,expected_fingerprint=self.fp,
-                expected_challenge_id=c2["challenge_id"],expected_nonce=c2["nonce"],
-                expected_subject=self.subject,expected_scope=self.scope,
-                expected_key_id="fixture-key-1")
+        retried=verify_and_persist_with_anchor(r2,store=store,anchor=real,
+            anchor_public_key=anchor_key.public_key(),
+            anchor_fingerprint=public_fingerprint(anchor_key.public_key()),
+            anchor_key_id="anchor-key-1",subject=self.subject,
+            public_key=self.public,expected_fingerprint=self.fp,
+            expected_challenge_id=c2["challenge_id"],expected_nonce=c2["nonce"],
+            expected_subject=self.subject,expected_scope=self.scope,
+            expected_key_id="fixture-key-1",successor_authorization=auth,
+            successor_public_key=gov.public_key(),
+            successor_fingerprint=public_fingerprint(gov.public_key()),
+            successor_key_id="governance-key-1")
+        self.assertEqual(retried["epoch"],1)
+        self.assertEqual(store.get(self.subject),floor1)
 
     def test_A08_lost_anchor_commit_response_is_idempotently_recoverable(self):
         floor0={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
@@ -641,7 +645,7 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
                 successor_public_key=gov.public_key(),
                 successor_fingerprint=public_fingerprint(gov.public_key()),
                 successor_key_id="governance-key-1")
-        self.assertEqual(store.get(self.subject),floor1)
+        self.assertEqual(store.get(self.subject),floor0)
         c2,r2=self.challenge_and_attest()
         recovered=verify_and_persist_with_anchor(r2,store=store,anchor=real,
             anchor_public_key=anchor_key.public_key(),
