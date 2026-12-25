@@ -5,6 +5,7 @@ from signed_witness import signing_bytes
 from trust_anchor_store import TrustAnchorStoreError
 
 class CurrentRecoveryTests(unittest.TestCase):
+    prepare = fixture.WitnessedRecoveryTests.prepare
     def setUp(self):
         fixture.WitnessedRecoveryTests.setUp(self)
         d=eligibility_digest(self.pins)
