@@ -2,7 +2,7 @@ import base64, json, os, socket, sqlite3, subprocess, sys, tempfile, time, urlli
 from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from witness_authority_service import WitnessAuthority, TrustedFloorStore, AuthorityError, verify_attestation, verify_attestation_with_floor, verify_and_persist_attestation, public_fingerprint, DOMAIN, canonical
+from witness_authority_service import WitnessAuthority, TrustedFloorStore, AuthorityError, verify_attestation, verify_attestation_with_floor, verify_and_persist_attestation, sign_successor_authorization, public_fingerprint, DOMAIN, canonical
 
 class WitnessAuthorityHttpTests(unittest.TestCase):
     def setUp(self):
@@ -312,12 +312,84 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
             expected_root="a"*64,next_digest="1"*64,transition_id="durable-floor-successor")
         c1,r1=self.challenge_and_attest()
         successor={"epoch":1,"authority_sequence":1,"recovery_digest":"1"*64,"root_fingerprint":"a"*64}
+        governance_private=Ed25519PrivateKey.generate()
+        governance_public=governance_private.public_key()
+        governance_fp=public_fingerprint(governance_public)
+        auth_body={"subject":self.subject,"from_floor":genesis,"to_floor":successor,
+            "transition_id":"gov-approved-transition-1","issued_ns":time.time_ns(),
+            "expires_ns":time.time_ns()+60*10**9,"key_id":"governance-key-1"}
+        auth=sign_successor_authorization(governance_private,auth_body)
         second=verify_and_persist_attestation(r1,store=store,subject=self.subject,
             public_key=self.public,expected_fingerprint=self.fp,
             expected_challenge_id=c1["challenge_id"],expected_nonce=c1["nonce"],
             expected_subject=self.subject,expected_scope=self.scope,
-            expected_key_id="fixture-key-1",authorized_successor=successor)
+            expected_key_id="fixture-key-1",successor_authorization=auth,
+            successor_public_key=governance_public,successor_fingerprint=governance_fp,
+            successor_key_id="governance-key-1")
         self.assertEqual(second["epoch"],1)
         self.assertEqual(TrustedFloorStore(self.root/"client-floor.db").get(self.subject),successor)
+
+
+    def test_A08_forward_transition_without_independent_governance_signature_is_rejected(self):
+        store=TrustedFloorStore(self.root/"client-floor.db")
+        genesis={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        c0,r0=self.challenge_and_attest()
+        verify_and_persist_attestation(r0,store=store,subject=self.subject,
+            public_key=self.public,expected_fingerprint=self.fp,
+            expected_challenge_id=c0["challenge_id"],expected_nonce=c0["nonce"],
+            expected_subject=self.subject,expected_scope=self.scope,
+            expected_key_id="fixture-key-1",trusted_genesis=genesis)
+        self.authority.advance(subject=self.subject,expected_epoch=0,expected_digest="0"*64,
+            expected_root="a"*64,next_digest="1"*64,transition_id="unsigned-transition")
+        c1,r1=self.challenge_and_attest()
+        with self.assertRaisesRegex(AuthorityError,"SUCCESSOR_AUTH_REQUIRED"):
+            verify_and_persist_attestation(r1,store=store,subject=self.subject,
+                public_key=self.public,expected_fingerprint=self.fp,
+                expected_challenge_id=c1["challenge_id"],expected_nonce=c1["nonce"],
+                expected_subject=self.subject,expected_scope=self.scope,
+                expected_key_id="fixture-key-1")
+        self.assertEqual(store.get(self.subject),genesis)
+
+    def test_A08_successor_authorization_rejects_wrong_governance_key_pin(self):
+        store=TrustedFloorStore(self.root/"client-floor.db")
+        genesis={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        c0,r0=self.challenge_and_attest()
+        verify_and_persist_attestation(r0,store=store,subject=self.subject,
+            public_key=self.public,expected_fingerprint=self.fp,
+            expected_challenge_id=c0["challenge_id"],expected_nonce=c0["nonce"],
+            expected_subject=self.subject,expected_scope=self.scope,
+            expected_key_id="fixture-key-1",trusted_genesis=genesis)
+        self.authority.advance(subject=self.subject,expected_epoch=0,expected_digest="0"*64,
+            expected_root="a"*64,next_digest="1"*64,transition_id="pinned-key-transition")
+        c1,r1=self.challenge_and_attest()
+        successor={"epoch":1,"authority_sequence":1,"recovery_digest":"1"*64,"root_fingerprint":"a"*64}
+        gov=Ed25519PrivateKey.generate()
+        auth=sign_successor_authorization(gov,{"subject":self.subject,"from_floor":genesis,
+            "to_floor":successor,"transition_id":"gov-transition","issued_ns":time.time_ns(),
+            "expires_ns":time.time_ns()+60*10**9,"key_id":"governance-key-1"})
+        with self.assertRaisesRegex(AuthorityError,"SUCCESSOR_AUTH_INVALID"):
+            verify_and_persist_attestation(r1,store=store,subject=self.subject,
+                public_key=self.public,expected_fingerprint=self.fp,
+                expected_challenge_id=c1["challenge_id"],expected_nonce=c1["nonce"],
+                expected_subject=self.subject,expected_scope=self.scope,
+                expected_key_id="fixture-key-1",successor_authorization=auth,
+                successor_public_key=gov.public_key(),successor_fingerprint="f"*64,
+                successor_key_id="governance-key-1")
+        self.assertEqual(store.get(self.subject),genesis)
+
+    def test_A08_successor_authorization_rejects_expired_signed_transition(self):
+        from witness_authority_service import verify_successor_authorization
+        gov=Ed25519PrivateKey.generate()
+        floor0={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        floor1={"epoch":1,"authority_sequence":1,"recovery_digest":"1"*64,"root_fingerprint":"a"*64}
+        now=time.time_ns()
+        auth=sign_successor_authorization(gov,{"subject":self.subject,"from_floor":floor0,
+            "to_floor":floor1,"transition_id":"expired","issued_ns":now-10**9,
+            "expires_ns":now-1,"key_id":"governance-key-1"})
+        with self.assertRaisesRegex(AuthorityError,"SUCCESSOR_AUTH_INVALID"):
+            verify_successor_authorization(auth,public_key=gov.public_key(),
+                expected_fingerprint=public_fingerprint(gov.public_key()),
+                expected_key_id="governance-key-1",expected_subject=self.subject,
+                expected_from_floor=floor0,expected_to_floor=floor1,now_ns=now)
 
 if __name__=="__main__":unittest.main()
