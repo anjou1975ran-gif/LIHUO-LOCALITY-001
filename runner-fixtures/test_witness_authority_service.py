@@ -123,25 +123,32 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
 
     def test_A08_issuer_database_rollback_is_accepted_by_legacy_verifier_but_rejected_by_floor(self):
         c0,r0=self.challenge_and_attest()
-        trusted=verify_attestation(r0,public_key=self.public,expected_fingerprint=self.fp,
+        verify_attestation(r0,public_key=self.public,expected_fingerprint=self.fp,
             expected_challenge_id=c0["challenge_id"],expected_nonce=c0["nonce"],
             expected_subject=self.subject,expected_scope=self.scope,expected_key_id="fixture-key-1")
-        floor={k:trusted[k] for k in ("epoch","authority_sequence","recovery_digest","root_fingerprint")}
         self.authority.advance(subject=self.subject,expected_epoch=0,expected_digest="0"*64,
-            expected_root="a"*64,next_digest="1"*64,transition_id="legitimate-advance")
-        # Issuer administrator rewrites its own SQLite authority state and signs a fresh challenge.
+            expected_root="a"*64,next_digest="1"*64,transition_id="legitimate-advance-1")
+        c1,r1=self.challenge_and_attest()
+        trusted=verify_attestation(r1,public_key=self.public,expected_fingerprint=self.fp,
+            expected_challenge_id=c1["challenge_id"],expected_nonce=c1["nonce"],
+            expected_subject=self.subject,expected_scope=self.scope,expected_key_id="fixture-key-1")
+        floor={k:trusted[k] for k in ("epoch","authority_sequence","recovery_digest","root_fingerprint")}
+        self.assertEqual(floor["epoch"],1)
+        self.authority.advance(subject=self.subject,expected_epoch=1,expected_digest="1"*64,
+            expected_root="a"*64,next_digest="2"*64,transition_id="legitimate-advance-2")
+        # Issuer administrator restores an older state and signs a fresh challenge.
         with self.authority.connect() as db:
             db.execute("UPDATE authority_state SET epoch=0,recovery_digest=?,sequence=0 WHERE subject=?",
                        ("0"*64,self.subject))
-        c1,r1=self.challenge_and_attest()
-        legacy=verify_attestation(r1,public_key=self.public,expected_fingerprint=self.fp,
-            expected_challenge_id=c1["challenge_id"],expected_nonce=c1["nonce"],
+        c2,r2=self.challenge_and_attest()
+        legacy=verify_attestation(r2,public_key=self.public,expected_fingerprint=self.fp,
+            expected_challenge_id=c2["challenge_id"],expected_nonce=c2["nonce"],
             expected_subject=self.subject,expected_scope=self.scope,expected_key_id="fixture-key-1")
         self.assertEqual(legacy["epoch"],0)
         with self.assertRaisesRegex(AuthorityError,"AUTHORITY_EPOCH_ROLLBACK"):
-            verify_attestation_with_floor(r1,trusted_floor=floor,public_key=self.public,
-                expected_fingerprint=self.fp,expected_challenge_id=c1["challenge_id"],
-                expected_nonce=c1["nonce"],expected_subject=self.subject,
+            verify_attestation_with_floor(r2,trusted_floor=floor,public_key=self.public,
+                expected_fingerprint=self.fp,expected_challenge_id=c2["challenge_id"],
+                expected_nonce=c2["nonce"],expected_subject=self.subject,
                 expected_scope=self.scope,expected_key_id="fixture-key-1")
 
     def test_A08_same_epoch_policy_digest_rewrite_is_rejected_by_floor(self):
