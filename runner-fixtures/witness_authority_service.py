@@ -41,7 +41,8 @@ class WitnessAuthority:
                 issued_ns INTEGER NOT NULL, expires_ns INTEGER NOT NULL,
                 response_json TEXT)""")
             db.execute("""CREATE TABLE IF NOT EXISTS authority_audit(
-                sequence INTEGER PRIMARY KEY, event TEXT NOT NULL, payload TEXT NOT NULL)""")
+                id INTEGER PRIMARY KEY AUTOINCREMENT, sequence INTEGER NOT NULL,
+                event TEXT NOT NULL, payload TEXT NOT NULL)""")
 
     def connect(self):
         return sqlite3.connect(self.db_path, timeout=10, isolation_level=None)
@@ -57,7 +58,7 @@ class WitnessAuthority:
                 raise AuthorityError("SUBJECT_ALREADY_BOOTSTRAPPED")
             db.execute("INSERT INTO authority_state VALUES(?,?,?,?,?,?)",
                        (subject, epoch, recovery_digest, root_fingerprint, 0, "ACTIVE"))
-            db.execute("INSERT INTO authority_audit VALUES(?,?,?)",
+            db.execute("INSERT INTO authority_audit(sequence,event,payload) VALUES(?,?,?)",
                        (0, "BOOTSTRAP", canonical({"subject":subject,"epoch":epoch,"digest":recovery_digest}).decode()))
         return authority
 
@@ -167,3 +168,28 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+def verify_attestation(response, *, public_key, expected_fingerprint, expected_challenge_id,
+                       expected_nonce, expected_subject, expected_scope, now_ns=None):
+    try:
+        body=response["body"]
+        if set(body)!={"challenge_id","nonce","subject","scope","epoch","recovery_digest",
+            "root_fingerprint","issued_ns","expires_ns","authority_sequence","key_id"}:
+            raise ValueError("BODY_SCHEMA_INVALID")
+        if public_fingerprint(public_key)!=expected_fingerprint:
+            raise ValueError("KEY_PIN_MISMATCH")
+        if (body["challenge_id"],body["nonce"],body["subject"],body["scope"]) != (
+            expected_challenge_id,expected_nonce,expected_subject,expected_scope):
+            raise ValueError("CHALLENGE_BINDING_MISMATCH")
+        now_ns=time.time_ns() if now_ns is None else now_ns
+        if type(body["issued_ns"]) is not int or type(body["expires_ns"]) is not int or not body["issued_ns"] <= now_ns < body["expires_ns"]:
+            raise ValueError("ATTESTATION_STALE")
+        if type(body["epoch"]) is not int or body["epoch"] < 0 or type(body["authority_sequence"]) is not int or body["authority_sequence"] < 0:
+            raise ValueError("AUTHORITY_STATE_INVALID")
+        if not all(isinstance(body[k],str) and len(body[k])==64 for k in ("recovery_digest","root_fingerprint")):
+            raise ValueError("AUTHORITY_DIGEST_INVALID")
+        sig=base64.b64decode(response["signature"],validate=True)
+        public_key.verify(sig,DOMAIN+canonical(body))
+        return body
+    except Exception as exc:
+        raise AuthorityError("ATTESTATION_INVALID") from exc
