@@ -1,4 +1,5 @@
 """Tests for RuntimeRecovery. All fixtures are synthetic and TEST_FIXTURE_ONLY."""
+from contextlib import closing
 import hashlib
 import json
 import sqlite3
@@ -48,7 +49,7 @@ def make_bundle(root, *, stopped=False, incomplete=False, effect_applied=False):
             # Fault injection: the adapter-side effect happened after ADMITTED,
             # but the process died before appending FINISHED.
             (root / "effect-marker.txt").write_text("effect-applied-before-crash", encoding="utf-8")
-    with sqlite3.connect(root / "ledger.sqlite3") as db:
+    with closing(sqlite3.connect(root / "ledger.sqlite3")) as db:
         db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         rows = db.execute("SELECT event_hash FROM events ORDER BY seq").fetchall()
     tail, count = rows[-1][0], len(rows)
@@ -162,7 +163,7 @@ class RuntimeRecoveryTests(unittest.TestCase):
     def test_receipt_ledger_tail_mismatch_fails_closed(self):
         old = json.loads((self.root / "receipt.json").read_text())
         checkpoint = json.loads((self.root / "checkpoint.json").read_text())
-        with sqlite3.connect(self.root / "ledger.sqlite3") as db:
+        with closing(sqlite3.connect(self.root / "ledger.sqlite3")) as db:
             count = db.execute("SELECT COUNT(*) FROM events").fetchone()[0]
         receipt = create_receipt(
             receipt_id=old["receipt_id"],
@@ -222,8 +223,9 @@ class RuntimeRecoveryTests(unittest.TestCase):
             self.restore()
 
     def test_ledger_tamper_fails_hash_chain(self):
-        with sqlite3.connect(self.root / "ledger.sqlite3") as db:
+        with closing(sqlite3.connect(self.root / "ledger.sqlite3")) as db:
             db.execute("UPDATE events SET payload='{}' WHERE request_id='seed-event'")
+            db.commit()
         # Update file manifest and external manifest pin to model an attacker
         # who can rewrite the manifest too; hash-chain integrity must still fail.
         manifest = json.loads((self.root / "manifest.json").read_text())
