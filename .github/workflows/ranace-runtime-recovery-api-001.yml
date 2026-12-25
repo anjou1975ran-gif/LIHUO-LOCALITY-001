@@ -1,0 +1,40 @@
+name: RANACE Runtime Recovery API Tests — 001 Runner
+on:
+  push:
+    branches:
+      - ranace-wip-runtime-recovery-001-20261225
+permissions:
+  contents: read
+jobs:
+  runtime-recovery-api:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore pinned source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extracted evidence
+          base64 --decode runner-fixtures/RANACE_WIP_GITHUB_ADAPTER_V0.1.1_TEST_FIXTURE_ONLY.zip.b64 > evidence/adapter.zip
+          test "$(git hash-object evidence/adapter.zip)" = "ec86783ef1015cb93b4aa87552546288e58befee"
+          unzip -t evidence/adapter.zip > evidence/zip-integrity.txt
+          unzip -q evidence/adapter.zip -d extracted
+      - name: Run RuntimeRecovery API unit and adversarial tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$PWD/runner-fixtures:$PWD/extracted/wip_github_adapter/beta1src:$PWD/extracted/wip_github_adapter/beta1src/runtime"
+          python -m compileall -q runner-fixtures extracted
+          python -m unittest -v runner-fixtures/test_runtime_recovery.py 2>&1 | tee evidence/runtime-recovery-api-tests.txt
+      - name: Upload API test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ranace-runtime-recovery-api-tests-001
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90
