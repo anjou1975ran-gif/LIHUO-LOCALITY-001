@@ -183,4 +183,46 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
                 expected_nonce=c1["nonce"],expected_subject=self.subject,
                 expected_scope=self.scope,expected_key_id="fixture-key-1")
 
+
+    def test_A08_forward_policy_change_requires_independent_exact_successor_authorization(self):
+        c0,r0=self.challenge_and_attest()
+        trusted=verify_attestation(r0,public_key=self.public,expected_fingerprint=self.fp,
+            expected_challenge_id=c0["challenge_id"],expected_nonce=c0["nonce"],
+            expected_subject=self.subject,expected_scope=self.scope,expected_key_id="fixture-key-1")
+        floor={k:trusted[k] for k in ("epoch","authority_sequence","recovery_digest","root_fingerprint")}
+        # Issuer administrator uses the valid signing key to advance to a different policy digest.
+        with self.authority.connect() as db:
+            db.execute("UPDATE authority_state SET epoch=1,recovery_digest=?,sequence=1 WHERE subject=?",
+                       ("b"*64,self.subject))
+        c1,r1=self.challenge_and_attest()
+        with self.assertRaisesRegex(AuthorityError,"AUTHORITY_TRANSITION_UNAUTHORIZED"):
+            verify_attestation_with_floor(r1,trusted_floor=floor,public_key=self.public,
+                expected_fingerprint=self.fp,expected_challenge_id=c1["challenge_id"],
+                expected_nonce=c1["nonce"],expected_subject=self.subject,
+                expected_scope=self.scope,expected_key_id="fixture-key-1")
+        expected={"epoch":1,"authority_sequence":1,"recovery_digest":"1"*64,
+                  "root_fingerprint":"a"*64}
+        with self.assertRaisesRegex(AuthorityError,"AUTHORITY_TRANSITION_MISMATCH"):
+            verify_attestation_with_floor(r1,trusted_floor=floor,authorized_successor=expected,
+                public_key=self.public,expected_fingerprint=self.fp,
+                expected_challenge_id=c1["challenge_id"],expected_nonce=c1["nonce"],
+                expected_subject=self.subject,expected_scope=self.scope,expected_key_id="fixture-key-1")
+
+    def test_A08_independently_authorized_exact_forward_transition_is_accepted(self):
+        c0,r0=self.challenge_and_attest()
+        trusted=verify_attestation(r0,public_key=self.public,expected_fingerprint=self.fp,
+            expected_challenge_id=c0["challenge_id"],expected_nonce=c0["nonce"],
+            expected_subject=self.subject,expected_scope=self.scope,expected_key_id="fixture-key-1")
+        floor={k:trusted[k] for k in ("epoch","authority_sequence","recovery_digest","root_fingerprint")}
+        self.authority.advance(subject=self.subject,expected_epoch=0,expected_digest="0"*64,
+            expected_root="a"*64,next_digest="1"*64,transition_id="approved-transition")
+        c1,r1=self.challenge_and_attest()
+        expected={"epoch":1,"authority_sequence":1,"recovery_digest":"1"*64,
+                  "root_fingerprint":"a"*64}
+        body=verify_attestation_with_floor(r1,trusted_floor=floor,authorized_successor=expected,
+            public_key=self.public,expected_fingerprint=self.fp,
+            expected_challenge_id=c1["challenge_id"],expected_nonce=c1["nonce"],
+            expected_subject=self.subject,expected_scope=self.scope,expected_key_id="fixture-key-1")
+        self.assertEqual(body["epoch"],1)
+
 if __name__=="__main__":unittest.main()
