@@ -60,6 +60,10 @@ class MemoryIndependentAnchor:
             del self.migration_authorizations[authorization_id]
             self.instances[subject]={"instance_id":instance_id,"epoch":epoch,"checkpoint":checkpoint}
             return dict(self.instances[subject])
+    def current_instance(self,subject):
+        with self.lock:
+            current=self.instances.get(subject)
+            return dict(current) if current else None
     def validate_instance(self,subject,instance_id,epoch):
         with self.lock:
             current=self.instances.get(subject)
@@ -83,13 +87,27 @@ class WitnessCommitModel:
             CREATE TABLE IF NOT EXISTS idem(submitter TEXT NOT NULL, subject TEXT NOT NULL, envelope_id TEXT NOT NULL,
               request_digest TEXT NOT NULL, event_subject TEXT, event_seq INTEGER, PRIMARY KEY(submitter,subject,envelope_id));
             CREATE TABLE IF NOT EXISTS recovery_state(subject TEXT PRIMARY KEY, status TEXT NOT NULL, reason TEXT);
+            CREATE TABLE IF NOT EXISTS witness_identity(subject TEXT PRIMARY KEY, instance_id TEXT NOT NULL,
+              epoch INTEGER NOT NULL, predecessor TEXT, checkpoint_sequence INTEGER, checkpoint_leaf TEXT);
             """)
     def db(self):
         c=sqlite3.connect(self.path,timeout=10,isolation_level=None,check_same_thread=False)
         c.execute("PRAGMA journal_mode=DELETE"); c.execute("PRAGMA synchronous=FULL")
         return c
     def startup_reconcile(self,subject):
-        """Compare local durable head with the independently retained anchor head before accepting work."""
+        """Compare local identity and event head with Anchor before accepting work."""
+        with self.db() as c:
+            identity=c.execute("SELECT instance_id,epoch FROM witness_identity WHERE subject=?",(subject,)).fetchone()
+            state=c.execute("SELECT next_seq FROM subject_state WHERE subject=?",(subject,)).fetchone()
+        if not identity:
+            raise ProtocolHold("RECOVERY_HOLD:LOCAL_WITNESS_IDENTITY_MISSING")
+        try:
+            self.anchor.validate_instance(subject,identity[0],identity[1])
+        except ProtocolHold:
+            with self.db() as c:
+                c.execute("INSERT INTO recovery_state VALUES(?,?,?) ON CONFLICT(subject) DO UPDATE SET status=excluded.status,reason=excluded.reason",
+                          (subject,"RECOVERY_HOLD","WITNESS_INSTANCE_IDENTITY_MISMATCH"))
+            raise ProtocolHold("RECOVERY_HOLD:WITNESS_INSTANCE_IDENTITY_MISMATCH")
         with self.db() as c:
             state=c.execute("SELECT next_seq FROM subject_state WHERE subject=?",(subject,)).fetchone()
             if not state: raise ProtocolHold("LOCAL_SUBJECT_STATE_MISSING")
@@ -116,10 +134,36 @@ class WitnessCommitModel:
         with self.db() as c:
             row=c.execute("SELECT status,reason FROM recovery_state WHERE subject=?",(subject,)).fetchone()
         return {"status":row[0],"reason":row[1]} if row else {"status":"UNRECONCILED","reason":None}
-    def register_subject(self,subject,submitter,scopes):
+    def register_subject(self,subject,submitter,scopes,instance_id="witness-instance-default",epoch=0):
         self.registrations[(submitter,subject)]=set(scopes)
+        current=self.anchor.current_instance(subject)
+        if current is None:
+            self.anchor.register_instance(subject,instance_id,epoch)
+        elif (current["instance_id"],current["epoch"])!=(instance_id,epoch):
+            raise ProtocolHold("WITNESS_INSTANCE_IDENTITY_MISMATCH")
         with self.db() as c:
             c.execute("INSERT OR IGNORE INTO subject_state VALUES(?,1)",(subject,))
+            c.execute("INSERT OR IGNORE INTO witness_identity(subject,instance_id,epoch) VALUES(?,?,?)",
+                      (subject,instance_id,epoch))
+    def migrate_instance(self,subject,new_instance_id,authorization_id):
+        with self.db() as c:
+            row=c.execute("SELECT instance_id,epoch FROM witness_identity WHERE subject=?",(subject,)).fetchone()
+            state=c.execute("SELECT next_seq FROM subject_state WHERE subject=?",(subject,)).fetchone()
+            seq=state[0]-1 if state else 0
+            event=c.execute("SELECT leaf_digest FROM event WHERE subject=? AND seq=?",(subject,seq)).fetchone() if seq else None
+        if not row or not state:
+            raise ProtocolHold("LOCAL_WITNESS_IDENTITY_MISSING")
+        checkpoint={"sequence":seq,"leaf_digest":event[0] if event else None}
+        self.anchor.authorize_instance_migration(subject,row[0],new_instance_id,row[1]+1,
+                                                 checkpoint,authorization_id)
+        migrated=self.anchor.register_instance(subject,new_instance_id,row[1]+1,
+            predecessor=row[0],checkpoint=checkpoint,authorization_id=authorization_id)
+        with self.db() as c:
+            c.execute("BEGIN IMMEDIATE")
+            c.execute("UPDATE witness_identity SET instance_id=?,epoch=?,predecessor=?,checkpoint_sequence=?,checkpoint_leaf=? WHERE subject=?",
+                      (migrated["instance_id"],migrated["epoch"],row[0],seq,checkpoint["leaf_digest"],subject))
+            c.execute("COMMIT")
+        return migrated
     def issue_challenge(self,cid,nonce,submitter,subject,scope,ttl=60):
         if scope not in self.registrations.get((submitter,subject),set()):
             raise ProtocolConflict("SUBMITTER_SCOPE_NOT_REGISTERED")
@@ -129,10 +173,17 @@ class WitnessCommitModel:
                event_type="EVIDENCE",schema_id="ranace.evidence",schema_version="1",
                failpoint=None):
         payload=bytes(payload)
+        with self.db() as identity_db:
+            identity=identity_db.execute("SELECT instance_id,epoch FROM witness_identity WHERE subject=?",(subject,)).fetchone()
+        if not identity:
+            raise ProtocolHold("LOCAL_WITNESS_IDENTITY_MISSING")
+        instance_id,instance_epoch=identity
+        self.anchor.validate_instance(subject,instance_id,instance_epoch)
         payload_digest=hashlib.sha256(payload).hexdigest()
         immutable_request={
             "protocol":"RANACE-EWA-INGEST-REQUEST-V0.1",
             "submitter":submitter,"subject":subject,"scope":scope,
+            "witness_instance_id":instance_id,"witness_epoch":instance_epoch,
             "envelope_id":envelope_id,"challenge_id":cid,
             "challenge_nonce_digest":hashlib.sha256(nonce.encode()).hexdigest(),
             "event_type":event_type,
@@ -161,8 +212,11 @@ class WitnessCommitModel:
             if scope not in self.registrations.get((submitter,subject),set()):
                 raise ProtocolConflict("SUBMITTER_SCOPE_NOT_REGISTERED")
             seq=c.execute("SELECT next_seq FROM subject_state WHERE subject=?",(subject,)).fetchone()[0]
+            # Revalidate immediately before local event commit; identity is part of the leaf commitment.
+            self.anchor.validate_instance(subject,instance_id,instance_epoch)
             leaf=hashlib.sha256(canon({"subject":subject,"sequence":seq,"submitter":submitter,
-                "scope":scope,"envelope_id":envelope_id,"request_digest":request_digest})).hexdigest()
+                "scope":scope,"envelope_id":envelope_id,"request_digest":request_digest,
+                "witness_instance_id":instance_id,"witness_epoch":instance_epoch})).hexdigest()
             c.execute("INSERT INTO idem VALUES(?,?,?,?,?,?)",(submitter,subject,envelope_id,request_digest,subject,seq))
             c.execute("INSERT INTO event VALUES(?,?,?,?,?,?,?,?,NULL,'PENDING_ANCHOR')",
                 (subject,seq,submitter,scope,envelope_id,request_digest,leaf,payload))
@@ -186,5 +240,8 @@ class WitnessCommitModel:
             c.execute("COMMIT")
         return anchor_receipt
     def _receipt(self,subject,seq,leaf,anchor_receipt):
+        with self.db() as c:
+            identity=c.execute("SELECT instance_id,epoch FROM witness_identity WHERE subject=?",(subject,)).fetchone()
         return {"subject":subject,"sequence":seq,"leaf_digest":leaf,
+                "witness_instance_id":identity[0],"witness_epoch":identity[1],
                 "anchor_receipt":anchor_receipt,"status":"EXTERNALLY_ANCHORED"}
