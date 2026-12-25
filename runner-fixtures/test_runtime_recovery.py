@@ -192,8 +192,11 @@ class RuntimeRecoveryTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.pins = make_bundle(self.root, incomplete=True)
-        with self.assertRaisesRegex(RuntimeRecoveryError, "LEDGER_INCOMPLETE_OPERATION"):
+        with self.assertRaisesRegex(RuntimeRecoveryError, "LEDGER_INCOMPLETE_OPERATION") as caught:
             self.restore()
+        self.assertEqual(caught.exception.state, "UNKNOWN")
+        self.assertFalse(caught.exception.dispatch)
+        self.assertFalse(caught.exception.auto_resume)
 
     def test_missing_trust_anchor_is_unknown_fail_closed(self):
         self.pins["expected_manifest_digest"] = ""
