@@ -63,7 +63,7 @@ class MonotonicFloorAnchor:
         challenge_nonce=secrets.token_hex(32) if challenge_nonce is None else challenge_nonce
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            row=db.execute("SELECT anchor_sequence,floor_json,event_hash FROM anchor_state WHERE subject=?",(subject,)).fetchone()
+            row=db.execute("SELECT anchor_sequence,floor_json,previous_hash,event_hash FROM anchor_state WHERE subject=?",(subject,)).fetchone()
             if row:
                 current=TrustedFloorStore.validate_floor(json.loads(row[1]))
                 if expected_previous!=current:
@@ -75,8 +75,8 @@ class MonotonicFloorAnchor:
                 if floor["epoch"]==current["epoch"] and floor!=current:
                     raise AuthorityError("ANCHOR_SAME_EPOCH_REWRITE")
                 if floor==current:
-                    sequence=row[0]; previous="0"*64
-                    event_hash=row[2]
+                    sequence=row[0]; previous=row[2]
+                    event_hash=row[3]
                     db.execute("COMMIT")
                     return self._receipt(subject,sequence,floor,previous,event_hash,challenge_nonce)
                 sequence=row[0]+1; previous=row[2]
