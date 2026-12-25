@@ -85,7 +85,9 @@ class WitnessCommitModel:
               payload BLOB NOT NULL, anchor_receipt TEXT, status TEXT NOT NULL,
               PRIMARY KEY(subject,seq));
             CREATE TABLE IF NOT EXISTS idem(submitter TEXT NOT NULL, subject TEXT NOT NULL, envelope_id TEXT NOT NULL,
-              request_digest TEXT NOT NULL, event_subject TEXT, event_seq INTEGER, PRIMARY KEY(submitter,subject,envelope_id));
+              request_digest TEXT NOT NULL, event_subject TEXT, event_seq INTEGER,
+              witness_instance_id TEXT NOT NULL, witness_epoch INTEGER NOT NULL,
+              PRIMARY KEY(submitter,subject,envelope_id));
             CREATE TABLE IF NOT EXISTS recovery_state(subject TEXT PRIMARY KEY, status TEXT NOT NULL, reason TEXT);
             CREATE TABLE IF NOT EXISTS witness_identity(subject TEXT PRIMARY KEY, instance_id TEXT NOT NULL,
               epoch INTEGER NOT NULL, predecessor TEXT, checkpoint_sequence INTEGER, checkpoint_leaf TEXT);
@@ -191,21 +193,29 @@ class WitnessCommitModel:
             "digest_algorithm":"sha-256","payload_digest":payload_digest,
             "payload_length":len(payload),
         }
-        request_digest=hashlib.sha256(
-            b"RANACE-EWA-REQUEST-DIGEST-V0.1\x00"+canon(immutable_request)
-        ).hexdigest()
+        def digest_for(instance,epoch):
+            request=dict(immutable_request)
+            request["witness_instance_id"]=instance
+            request["witness_epoch"]=epoch
+            return hashlib.sha256(
+                b"RANACE-EWA-REQUEST-DIGEST-V0.1\x00"+canon(request)
+            ).hexdigest()
+        request_digest=digest_for(instance_id,instance_epoch)
         idem_key=(submitter,subject,envelope_id)
         with self.lock, self.db() as c:
             c.execute("BEGIN IMMEDIATE")
-            old=c.execute("SELECT request_digest,event_subject,event_seq FROM idem WHERE submitter=? AND subject=? AND envelope_id=?",idem_key).fetchone()
+            old=c.execute("SELECT request_digest,event_subject,event_seq,witness_instance_id,witness_epoch FROM idem WHERE submitter=? AND subject=? AND envelope_id=?",idem_key).fetchone()
             if old:
-                if old[0] != request_digest: raise ProtocolConflict("IDEMPOTENCY_KEY_REBOUND")
+                # A retry after an authorized epoch migration is checked against the original
+                # identity bound to this idempotency record, never reinterpreted as a new-epoch event.
+                original_request_digest=digest_for(old[3],old[4])
+                if old[0] != original_request_digest: raise ProtocolConflict("IDEMPOTENCY_KEY_REBOUND")
                 row=c.execute("SELECT leaf_digest,anchor_receipt,status FROM event WHERE subject=? AND seq=?",(old[1],old[2])).fetchone()
                 leaf,anchor_receipt,status=row
                 c.execute("COMMIT")
                 if status != "ANCHORED":
                     anchor_receipt=self._anchor_and_mark(subject,old[2],leaf)
-                return self._receipt(subject,old[2],leaf,anchor_receipt)
+                return self._receipt(subject,old[2],leaf,anchor_receipt,old[3],old[4])
             ch=c.execute("SELECT nonce,submitter,subject,scope,expires,consumed FROM challenge WHERE id=?",(cid,)).fetchone()
             if not ch or ch[0]!=nonce or ch[1:4]!=(submitter,subject,scope) or ch[4] < time.time_ns() or ch[5]:
                 raise ProtocolConflict("CHALLENGE_INVALID_OR_CONSUMED")
@@ -217,7 +227,8 @@ class WitnessCommitModel:
             leaf=hashlib.sha256(canon({"subject":subject,"sequence":seq,"submitter":submitter,
                 "scope":scope,"envelope_id":envelope_id,"request_digest":request_digest,
                 "witness_instance_id":instance_id,"witness_epoch":instance_epoch})).hexdigest()
-            c.execute("INSERT INTO idem VALUES(?,?,?,?,?,?)",(submitter,subject,envelope_id,request_digest,subject,seq))
+            c.execute("INSERT INTO idem VALUES(?,?,?,?,?,?,?,?)",
+                      (submitter,subject,envelope_id,request_digest,subject,seq,instance_id,instance_epoch))
             c.execute("INSERT INTO event VALUES(?,?,?,?,?,?,?,?,NULL,'PENDING_ANCHOR')",
                 (subject,seq,submitter,scope,envelope_id,request_digest,leaf,payload))
             c.execute("UPDATE subject_state SET next_seq=? WHERE subject=?",(seq+1,subject))
@@ -239,9 +250,11 @@ class WitnessCommitModel:
                       (anchor_receipt,subject,seq))
             c.execute("COMMIT")
         return anchor_receipt
-    def _receipt(self,subject,seq,leaf,anchor_receipt):
-        with self.db() as c:
-            identity=c.execute("SELECT instance_id,epoch FROM witness_identity WHERE subject=?",(subject,)).fetchone()
+    def _receipt(self,subject,seq,leaf,anchor_receipt,instance_id=None,epoch=None):
+        if instance_id is None or epoch is None:
+            with self.db() as c:
+                identity=c.execute("SELECT instance_id,epoch FROM witness_identity WHERE subject=?",(subject,)).fetchone()
+            instance_id,epoch=identity
         return {"subject":subject,"sequence":seq,"leaf_digest":leaf,
-                "witness_instance_id":identity[0],"witness_epoch":identity[1],
+                "witness_instance_id":instance_id,"witness_epoch":epoch,
                 "anchor_receipt":anchor_receipt,"status":"EXTERNALLY_ANCHORED"}
