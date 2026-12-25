@@ -1,0 +1,107 @@
+import base64, json, os, socket, subprocess, sys, tempfile, time, urllib.request, urllib.error, unittest
+from pathlib import Path
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from witness_authority_service import WitnessAuthority, AuthorityError, verify_attestation, public_fingerprint
+
+class WitnessAuthorityHttpTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name); self.db=self.root/"authority.db"; self.key_path=self.root/"authority.pem"
+        self.private=Ed25519PrivateKey.generate()
+        self.key_path.write_bytes(self.private.private_bytes(serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,serialization.NoEncryption()))
+        self.public=self.private.public_key()
+        self.fp=public_fingerprint(self.public)
+        self.subject="NODE-512"; self.scope="recovery-scope-v1"
+        self.authority=WitnessAuthority.bootstrap(self.db,self.private,subject=self.subject,
+            epoch=0,recovery_digest="0"*64,root_fingerprint="a"*64)
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1",0)); self.port=sock.getsockname()[1]
+        self.proc=subprocess.Popen([sys.executable,"-m","witness_authority_service",
+            "--db",str(self.db),"--key",str(self.key_path),"--port",str(self.port)],
+            stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+        self.addCleanup(self.stop_server)
+        for _ in range(100):
+            if self.proc.poll() is not None: self.fail(self.proc.stderr.read().decode())
+            try:
+                self.post("/v1/challenge",{"subject":self.subject,"scope":self.scope})
+                break
+            except Exception: time.sleep(.03)
+    def stop_server(self):
+        if self.proc.poll() is None:
+            self.proc.terminate()
+            try:self.proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:self.proc.kill()
+    def post(self,path,obj):
+        req=urllib.request.Request(f"http://127.0.0.1:{self.port}{path}",
+            data=json.dumps(obj).encode(),headers={"Content-Type":"application/json"},method="POST")
+        with urllib.request.urlopen(req,timeout=5) as response:return json.loads(response.read())
+    def challenge_and_attest(self):
+        c=self.post("/v1/challenge",{"subject":self.subject,"scope":self.scope})
+        r=self.post("/v1/attest",{"challenge_id":c["challenge_id"],"nonce":c["nonce"]})
+        return c,r
+    def test_http_attestation_signed_and_pinned(self):
+        c,r=self.challenge_and_attest()
+        body=verify_attestation(r,public_key=self.public,expected_fingerprint=self.fp,
+            expected_challenge_id=c["challenge_id"],expected_nonce=c["nonce"],
+            expected_subject=self.subject,expected_scope=self.scope)
+        self.assertEqual(body["epoch"],0);self.assertEqual(body["authority_sequence"],0)
+    def test_client_snapshot_rollback_does_not_rollback_separate_authority_process(self):
+        c0,r0=self.challenge_and_attest()
+        verify_attestation(r0,public_key=self.public,expected_fingerprint=self.fp,
+            expected_challenge_id=c0["challenge_id"],expected_nonce=c0["nonce"],
+            expected_subject=self.subject,expected_scope=self.scope)
+        self.authority.advance(subject=self.subject,expected_epoch=0,expected_digest="0"*64,
+            expected_root="a"*64,next_digest="1"*64,transition_id="transition-1")
+        # Simulate restored client state: old response and old nonce are available locally.
+        c1,r1=self.challenge_and_attest()
+        current=verify_attestation(r1,public_key=self.public,expected_fingerprint=self.fp,
+            expected_challenge_id=c1["challenge_id"],expected_nonce=c1["nonce"],
+            expected_subject=self.subject,expected_scope=self.scope)
+        self.assertEqual(current["epoch"],1);self.assertEqual(current["recovery_digest"],"1"*64)
+        with self.assertRaisesRegex(AuthorityError,"ATTESTATION_INVALID"):
+            verify_attestation(r0,public_key=self.public,expected_fingerprint=self.fp,
+                expected_challenge_id=c1["challenge_id"],expected_nonce=c1["nonce"],
+                expected_subject=self.subject,expected_scope=self.scope)
+    def test_consumed_challenge_redelivery_is_identical_and_bound(self):
+        c=self.post("/v1/challenge",{"subject":self.subject,"scope":self.scope})
+        a=self.post("/v1/attest",{"challenge_id":c["challenge_id"],"nonce":c["nonce"]})
+        b=self.post("/v1/attest",{"challenge_id":c["challenge_id"],"nonce":c["nonce"]})
+        self.assertEqual(a,b)
+        c2=self.post("/v1/challenge",{"subject":self.subject,"scope":self.scope})
+        with self.assertRaisesRegex(AuthorityError,"ATTESTATION_INVALID"):
+            verify_attestation(a,public_key=self.public,expected_fingerprint=self.fp,
+                expected_challenge_id=c2["challenge_id"],expected_nonce=c2["nonce"],
+                expected_subject=self.subject,expected_scope=self.scope)
+    def test_wrong_scope_rejected_by_client_binding(self):
+        c,r=self.challenge_and_attest()
+        with self.assertRaisesRegex(AuthorityError,"ATTESTATION_INVALID"):
+            verify_attestation(r,public_key=self.public,expected_fingerprint=self.fp,
+                expected_challenge_id=c["challenge_id"],expected_nonce=c["nonce"],
+                expected_subject=self.subject,expected_scope="other-scope")
+    def test_wrong_key_pin_rejected(self):
+        c,r=self.challenge_and_attest()
+        with self.assertRaisesRegex(AuthorityError,"ATTESTATION_INVALID"):
+            verify_attestation(r,public_key=self.public,expected_fingerprint="f"*64,
+                expected_challenge_id=c["challenge_id"],expected_nonce=c["nonce"],
+                expected_subject=self.subject,expected_scope=self.scope)
+    def test_same_epoch_fork_cas_rejected(self):
+        with self.assertRaisesRegex(AuthorityError,"AUTHORITY_CAS_CONFLICT"):
+            self.authority.advance(subject=self.subject,expected_epoch=0,expected_digest="f"*64,
+                expected_root="a"*64,next_digest="2"*64,transition_id="fork")
+    def test_authority_restart_preserves_consumed_challenge(self):
+        c=self.post("/v1/challenge",{"subject":self.subject,"scope":self.scope})
+        r=self.post("/v1/attest",{"challenge_id":c["challenge_id"],"nonce":c["nonce"]})
+        self.stop_server()
+        self.proc=subprocess.Popen([sys.executable,"-m","witness_authority_service",
+            "--db",str(self.db),"--key",str(self.key_path),"--port",str(self.port)],
+            stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+        for _ in range(100):
+            try:
+                again=self.post("/v1/attest",{"challenge_id":c["challenge_id"],"nonce":c["nonce"]})
+                break
+            except Exception:time.sleep(.03)
+        self.assertEqual(again,r)
+
+if __name__=="__main__":unittest.main()
