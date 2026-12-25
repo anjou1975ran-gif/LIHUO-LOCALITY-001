@@ -2,7 +2,7 @@ import base64, json, os, socket, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from witness_authority_service import WitnessAuthority, AuthorityError, verify_attestation, verify_attestation_with_floor, public_fingerprint
+from witness_authority_service import WitnessAuthority, AuthorityError, verify_attestation, verify_attestation_with_floor, public_fingerprint, DOMAIN, canonical
 
 class WitnessAuthorityHttpTests(unittest.TestCase):
     def setUp(self):
@@ -224,5 +224,23 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
             expected_challenge_id=c1["challenge_id"],expected_nonce=c1["nonce"],
             expected_subject=self.subject,expected_scope=self.scope,expected_key_id="fixture-key-1")
         self.assertEqual(body["epoch"],1)
+
+
+    def test_A08_replaced_issuer_key_with_reused_key_id_is_rejected_by_original_pin(self):
+        c=self.post("/v1/challenge",{"subject":self.subject,"scope":self.scope})
+        attacker=Ed25519PrivateKey.generate()
+        body={"challenge_id":c["challenge_id"],"nonce":c["nonce"],"subject":self.subject,
+              "scope":self.scope,"epoch":0,"recovery_digest":"0"*64,
+              "root_fingerprint":"a"*64,"issued_ns":time.time_ns(),
+              "expires_ns":time.time_ns()+30*10**9,"authority_sequence":0,
+              "key_id":"fixture-key-1"}
+        forged={"body":body,"signature":base64.b64encode(attacker.sign(DOMAIN+canonical(body))).decode()}
+        floor={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,
+               "root_fingerprint":"a"*64}
+        with self.assertRaisesRegex(AuthorityError,"ATTESTATION_INVALID"):
+            verify_attestation_with_floor(forged,trusted_floor=floor,public_key=self.public,
+                expected_fingerprint=self.fp,expected_challenge_id=c["challenge_id"],
+                expected_nonce=c["nonce"],expected_subject=self.subject,
+                expected_scope=self.scope,expected_key_id="fixture-key-1")
 
 if __name__=="__main__":unittest.main()
