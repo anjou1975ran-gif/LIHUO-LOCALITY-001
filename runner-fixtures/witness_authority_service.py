@@ -208,6 +208,14 @@ class TrustedFloorStore:
             raise AuthorityError("TRUSTED_FLOOR_POINTER_MISMATCH")
         return self.validate_floor(json.loads(state[0]))
 
+    def get_event_index(self,subject):
+        # get() validates the complete chain before exposing its sequence.
+        if self.get(subject) is None:
+            return -1
+        with self.connect() as db:
+            row=db.execute("SELECT MAX(event_index) FROM trusted_floor_events WHERE subject=?",(subject,)).fetchone()
+        return row[0] if row and row[0] is not None else -1
+
     def commit_verified(self,subject,floor,*,expected_previous=None):
         """Persist a floor only after caller has verified the attestation/transition."""
         floor=self.validate_floor(floor)
@@ -478,44 +486,73 @@ def verify_and_persist_with_anchor(response, *, store, anchor, anchor_public_key
                                    successor_authorization=None, successor_public_key=None,
                                    successor_fingerprint=None, successor_key_id=None,
                                    now_ns=None):
-    """Fail closed unless local floor matches a fresh challenge-bound anchor receipt."""
+    """Anchor-first commit; recover a one-step local lag from signed previous-floor binding."""
     if subject!=expected_subject:
         raise AuthorityError("TRUSTED_FLOOR_SUBJECT_MISMATCH")
     current=store.get(subject)
+    local_index=store.get_event_index(subject)
     anchor_nonce=secrets.token_hex(32)
     receipt=anchor.read_receipt(subject,challenge_nonce=anchor_nonce)
-    expected_floor=trusted_genesis if current is None else current
-    if expected_floor is None:
-        raise AuthorityError("TRUSTED_FLOOR_UNINITIALIZED")
-    verify_floor_anchor_receipt(receipt,
+    anchor_body=verify_floor_anchor_receipt(receipt,
         public_key=anchor_public_key,expected_fingerprint=anchor_fingerprint,
         expected_key_id=anchor_key_id,expected_subject=subject,
-        expected_local_floor=expected_floor,expected_challenge_nonce=anchor_nonce,
-        now_ns=now_ns)
-    body=verify_and_persist_attestation(response,store=store,subject=subject,
+        expected_local_floor=None,expected_challenge_nonce=anchor_nonce,now_ns=now_ns)
+    anchor_floor=anchor_body["floor"]
+    if current is None:
+        if trusted_genesis is None or anchor_floor!=TrustedFloorStore.validate_floor(trusted_genesis):
+            raise AuthorityError("TRUSTED_FLOOR_GENESIS_MISMATCH")
+        if anchor_body["anchor_sequence"]!=0 or anchor_body["previous_floor"] is not None:
+            raise AuthorityError("ANCHOR_GENESIS_INVALID")
+        return verify_and_persist_attestation(response,store=store,subject=subject,
+            public_key=public_key,expected_fingerprint=expected_fingerprint,
+            expected_challenge_id=expected_challenge_id,expected_nonce=expected_nonce,
+            expected_subject=expected_subject,expected_scope=expected_scope,
+            expected_key_id=expected_key_id,trusted_genesis=trusted_genesis,now_ns=now_ns)
+
+    if anchor_floor==current:
+        if anchor_body["anchor_sequence"]!=local_index:
+            raise AuthorityError("ANCHOR_LOCAL_SEQUENCE_MISMATCH")
+    elif anchor_body["previous_floor"]==current and anchor_body["anchor_sequence"]==local_index+1:
+        # A prior process may have committed the anchor but died before local persistence.
+        store.commit_verified(subject,anchor_floor,expected_previous=current)
+        current=anchor_floor
+        local_index=store.get_event_index(subject)
+    else:
+        raise AuthorityError("ANCHOR_LOCAL_FLOOR_MISMATCH")
+
+    body=verify_attestation(response,public_key=public_key,
+        expected_fingerprint=expected_fingerprint,
+        expected_challenge_id=expected_challenge_id,expected_nonce=expected_nonce,
+        expected_subject=expected_subject,expected_scope=expected_scope,
+        expected_key_id=expected_key_id,now_ns=now_ns)
+    next_floor={k:body[k] for k in TrustedFloorStore.FIELDS}
+    verify_attestation_with_floor(response,trusted_floor=current,
         public_key=public_key,expected_fingerprint=expected_fingerprint,
         expected_challenge_id=expected_challenge_id,expected_nonce=expected_nonce,
         expected_subject=expected_subject,expected_scope=expected_scope,
-        expected_key_id=expected_key_id,trusted_genesis=trusted_genesis,
-        successor_authorization=successor_authorization,
-        successor_public_key=successor_public_key,
-        successor_fingerprint=successor_fingerprint,
-        successor_key_id=successor_key_id,now_ns=now_ns)
-    updated={k:body[k] for k in TrustedFloorStore.FIELDS}
-    if current is None:
-        # The anchor must already hold the independently pinned genesis.
-        verify_floor_anchor_receipt(receipt,public_key=anchor_public_key,
-            expected_fingerprint=anchor_fingerprint,expected_key_id=anchor_key_id,
-            expected_subject=subject,expected_local_floor=updated,
-            expected_challenge_nonce=anchor_nonce,now_ns=now_ns)
-    elif updated!=current:
+        expected_key_id=expected_key_id,
+        authorized_successor=(next_floor if body["epoch"]>current["epoch"] else None),
+        now_ns=now_ns)
+    if body["epoch"]>current["epoch"]:
+        if successor_authorization is None or successor_public_key is None or not successor_fingerprint or not successor_key_id:
+            raise AuthorityError("SUCCESSOR_AUTH_REQUIRED")
+        verify_successor_authorization(successor_authorization,public_key=successor_public_key,
+            expected_fingerprint=successor_fingerprint,expected_key_id=successor_key_id,
+            expected_subject=subject,expected_from_floor=current,expected_to_floor=next_floor,
+            now_ns=now_ns)
         commit_nonce=secrets.token_hex(32)
-        committed=anchor.commit(subject,updated,expected_previous=current,
+        committed=anchor.commit(subject,next_floor,expected_previous=current,
                                 challenge_nonce=commit_nonce)
-        verify_floor_anchor_receipt(committed,public_key=anchor_public_key,
-            expected_fingerprint=anchor_fingerprint,expected_key_id=anchor_key_id,
-            expected_subject=subject,expected_local_floor=updated,
-            expected_challenge_nonce=commit_nonce,now_ns=now_ns)
+        committed_body=verify_floor_anchor_receipt(committed,
+            public_key=anchor_public_key,expected_fingerprint=anchor_fingerprint,
+            expected_key_id=anchor_key_id,expected_subject=subject,
+            expected_local_floor=next_floor,expected_challenge_nonce=commit_nonce,
+            now_ns=now_ns)
+        if committed_body["previous_floor"]!=current or committed_body["anchor_sequence"]!=local_index+1:
+            raise AuthorityError("ANCHOR_COMMIT_TRANSITION_MISMATCH")
+        # Anchor is authoritative; local commit follows. If this write fails,
+        # the next invocation can safely reconcile exactly one anchored successor.
+        store.commit_verified(subject,next_floor,expected_previous=current)
     return body
 
 
