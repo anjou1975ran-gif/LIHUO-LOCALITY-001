@@ -2,7 +2,7 @@ import base64, json, os, socket, sqlite3, subprocess, sys, tempfile, time, urlli
 from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from witness_authority_service import WitnessAuthority, TrustedFloorStore, AuthorityError, verify_attestation, verify_attestation_with_floor, public_fingerprint, DOMAIN, canonical
+from witness_authority_service import WitnessAuthority, TrustedFloorStore, AuthorityError, verify_attestation, verify_attestation_with_floor, verify_and_persist_attestation, public_fingerprint, DOMAIN, canonical
 
 class WitnessAuthorityHttpTests(unittest.TestCase):
     def setUp(self):
@@ -286,5 +286,38 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
                        (json.dumps({**floor0,"epoch":7}),self.subject))
         with self.assertRaisesRegex(AuthorityError,"TRUSTED_FLOOR_CHAIN_INVALID"):
             TrustedFloorStore(path).get(self.subject)
+
+
+    def test_A08_mandatory_client_path_requires_pinned_genesis_not_trust_on_first_use(self):
+        c,r=self.challenge_and_attest()
+        store=TrustedFloorStore(self.root/"client-floor.db")
+        with self.assertRaisesRegex(AuthorityError,"TRUSTED_FLOOR_UNINITIALIZED"):
+            verify_and_persist_attestation(r,store=store,subject=self.subject,
+                public_key=self.public,expected_fingerprint=self.fp,
+                expected_challenge_id=c["challenge_id"],expected_nonce=c["nonce"],
+                expected_subject=self.subject,expected_scope=self.scope,
+                expected_key_id="fixture-key-1")
+
+    def test_A08_mandatory_client_path_persists_only_pinned_genesis_and_authorized_successor(self):
+        store=TrustedFloorStore(self.root/"client-floor.db")
+        genesis={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        c0,r0=self.challenge_and_attest()
+        first=verify_and_persist_attestation(r0,store=store,subject=self.subject,
+            public_key=self.public,expected_fingerprint=self.fp,
+            expected_challenge_id=c0["challenge_id"],expected_nonce=c0["nonce"],
+            expected_subject=self.subject,expected_scope=self.scope,
+            expected_key_id="fixture-key-1",trusted_genesis=genesis)
+        self.assertEqual(first["epoch"],0)
+        self.authority.advance(subject=self.subject,expected_epoch=0,expected_digest="0"*64,
+            expected_root="a"*64,next_digest="1"*64,transition_id="durable-floor-successor")
+        c1,r1=self.challenge_and_attest()
+        successor={"epoch":1,"authority_sequence":1,"recovery_digest":"1"*64,"root_fingerprint":"a"*64}
+        second=verify_and_persist_attestation(r1,store=store,subject=self.subject,
+            public_key=self.public,expected_fingerprint=self.fp,
+            expected_challenge_id=c1["challenge_id"],expected_nonce=c1["nonce"],
+            expected_subject=self.subject,expected_scope=self.scope,
+            expected_key_id="fixture-key-1",authorized_successor=successor)
+        self.assertEqual(second["epoch"],1)
+        self.assertEqual(TrustedFloorStore(self.root/"client-floor.db").get(self.subject),successor)
 
 if __name__=="__main__":unittest.main()
