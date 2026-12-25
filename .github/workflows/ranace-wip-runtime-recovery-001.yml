@@ -1,0 +1,70 @@
+name: RANACE WIP Runtime Recovery — 001 Runner
+on:
+  push:
+    branches:
+      - ranace-wip-runtime-recovery-001-20261225
+permissions:
+  contents: read
+jobs:
+  adapter-baseline:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout isolated test fixture
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify source identity and archive integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence extracted
+          B64="runner-fixtures/RANACE_WIP_GITHUB_ADAPTER_V0.1.1_TEST_FIXTURE_ONLY.zip.b64"
+          ZIP="evidence/RANACE_WIP_GITHUB_ADAPTER_V0.1.1_TEST_FIXTURE_ONLY.zip"
+          test -s "$B64"
+          base64 --decode "$B64" > "$ZIP"
+          echo "EXPECTED_GIT_BLOB=ec86783ef1015cb93b4aa87552546288e58befee" | tee evidence/identity.txt
+          ACTUAL_GIT_BLOB="$(git hash-object "$ZIP")"
+          echo "ACTUAL_GIT_BLOB=$ACTUAL_GIT_BLOB" | tee -a evidence/identity.txt
+          test "$ACTUAL_GIT_BLOB" = "ec86783ef1015cb93b4aa87552546288e58befee"
+          sha256sum "$ZIP" | tee evidence/archive-sha256.txt
+          wc -c "$ZIP" | tee evidence/archive-bytes.txt
+          unzip -t "$ZIP" | tee evidence/zip-integrity.txt
+          unzip -q "$ZIP" -d extracted
+          find extracted -type f -printf '%P\n' | sort | tee evidence/archive-file-list.txt
+      - name: Record runner and discover runtime entrypoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            python --version
+            uname -a
+            python -c "import sqlite3; print('SQLite', sqlite3.sqlite_version)"
+            echo "=== Python declarations and executable entrypoints ==="
+            grep -RInE '^(class |def |async def )|__main__|argparse|ArgumentParser' extracted --include='*.py' || true
+            echo "=== SAVE / checkpoint / ledger / receipt references ==="
+            grep -RInE 'portable.?save|checkpoint|ledger|receipt|restore|recovery|runtime' extracted --include='*.py' | head -n 500 || true
+          } | tee evidence/runtime-discovery.txt
+      - name: Compile all packaged Python sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m compileall -q extracted
+          echo "COMPILEALL=PASS" | tee evidence/compileall-result.txt
+      - name: Run packaged pytest suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check pytest
+          set -o pipefail
+          python -m pytest -q extracted 2>&1 | tee evidence/pytest-output.txt
+      - name: Upload original and runtime discovery evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ranace-wip-runtime-recovery-001-baseline
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90
