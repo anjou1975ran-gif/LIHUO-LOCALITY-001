@@ -14,7 +14,7 @@ def canon(obj):
 class MemoryIndependentAnchor:
     """Deterministic test double. Not an independently operated trust domain."""
     def __init__(self):
-        self.lock=threading.Lock(); self.records={}; self.instances={}; self.available=True
+        self.lock=threading.RLock(); self.records={}; self.instances={}; self.available=True
     def append_once(self, subject, sequence, leaf_digest):
         with self.lock:
             if not self.available: raise ProtocolHold("ANCHOR_UNAVAILABLE")
