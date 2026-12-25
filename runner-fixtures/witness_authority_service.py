@@ -39,7 +39,17 @@ class WitnessAuthority:
                 challenge_id TEXT PRIMARY KEY, nonce TEXT NOT NULL UNIQUE,
                 subject TEXT NOT NULL, scope TEXT NOT NULL,
                 issued_ns INTEGER NOT NULL, expires_ns INTEGER NOT NULL,
-                response_json TEXT)""")
+                response_json TEXT, issued_epoch INTEGER NOT NULL DEFAULT 0,
+                issued_recovery_digest TEXT NOT NULL DEFAULT '', issued_root_fingerprint TEXT NOT NULL DEFAULT '',
+                issued_authority_sequence INTEGER NOT NULL DEFAULT 0)""")
+            challenge_columns={row[1] for row in db.execute("PRAGMA table_info(challenges)").fetchall()}
+            for name,definition in (
+                ("issued_epoch","INTEGER NOT NULL DEFAULT 0"),
+                ("issued_recovery_digest","TEXT NOT NULL DEFAULT ''"),
+                ("issued_root_fingerprint","TEXT NOT NULL DEFAULT ''"),
+                ("issued_authority_sequence","INTEGER NOT NULL DEFAULT 0")):
+                if name not in challenge_columns:
+                    db.execute(f"ALTER TABLE challenges ADD COLUMN {name} {definition}")
             db.execute("""CREATE TABLE IF NOT EXISTS authority_audit(
                 id INTEGER PRIMARY KEY AUTOINCREMENT, sequence INTEGER NOT NULL,
                 event TEXT NOT NULL, payload TEXT NOT NULL)""")
@@ -98,19 +108,27 @@ class WitnessAuthority:
     def issue_challenge(self, *, subject, scope, ttl=60):
         if not isinstance(scope,str) or not scope or type(ttl) is not int or not 1 <= ttl <= self.ttl_max:
             raise AuthorityError("CHALLENGE_INPUT_INVALID")
-        self.current(subject)
         now = time.time_ns()
         challenge = {"challenge_id":secrets.token_hex(16),"nonce":secrets.token_hex(32),
                      "subject":subject,"scope":scope,"issued_ns":now,"expires_ns":now+ttl*10**9}
         with self.connect() as db:
-            db.execute("INSERT INTO challenges VALUES(?,?,?,?,?,?,NULL)",
-                       (challenge["challenge_id"],challenge["nonce"],subject,scope,now,now+ttl*10**9))
+            db.execute("BEGIN IMMEDIATE")
+            state=db.execute("SELECT epoch,recovery_digest,root_fingerprint,sequence,status FROM authority_state WHERE subject=?",
+                             (subject,)).fetchone()
+            if not state or state[4] != "ACTIVE":
+                raise AuthorityError("SUBJECT_UNAVAILABLE_OR_INACTIVE")
+            db.execute("""INSERT INTO challenges(challenge_id,nonce,subject,scope,issued_ns,expires_ns,response_json,
+                issued_epoch,issued_recovery_digest,issued_root_fingerprint,issued_authority_sequence)
+                VALUES(?,?,?,?,?,?,NULL,?,?,?,?)""",
+                (challenge["challenge_id"],challenge["nonce"],subject,scope,now,now+ttl*10**9,
+                 state[0],state[1],state[2],state[3]))
         return challenge
 
     def attest(self, *, challenge_id, nonce):
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            row = db.execute("""SELECT nonce,subject,scope,issued_ns,expires_ns,response_json
+            row = db.execute("""SELECT nonce,subject,scope,issued_ns,expires_ns,response_json,
+                issued_epoch,issued_recovery_digest,issued_root_fingerprint,issued_authority_sequence
                 FROM challenges WHERE challenge_id=?""", (challenge_id,)).fetchone()
             if not row or row[0] != nonce:
                 raise AuthorityError("CHALLENGE_UNKNOWN_OR_MISMATCH")
@@ -121,6 +139,8 @@ class WitnessAuthority:
             state = db.execute("SELECT epoch,recovery_digest,root_fingerprint,sequence,status FROM authority_state WHERE subject=?", (row[1],)).fetchone()
             if not state or state[4] != "ACTIVE":
                 raise AuthorityError("SUBJECT_UNAVAILABLE_OR_INACTIVE")
+            if (state[0],state[1],state[2],state[3]) != (row[6],row[7],row[8],row[9]):
+                raise AuthorityError("CHALLENGE_POLICY_STATE_CHANGED")
             body = {"challenge_id":challenge_id,"nonce":nonce,"subject":row[1],"scope":row[2],
                     "epoch":state[0],"recovery_digest":state[1],"root_fingerprint":state[2],
                     "issued_ns":time.time_ns(),"expires_ns":min(row[4],time.time_ns()+60*10**9),
