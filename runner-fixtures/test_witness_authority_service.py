@@ -1,8 +1,8 @@
-import base64, json, os, socket, subprocess, sys, tempfile, time, urllib.request, urllib.error, unittest
+import base64, json, os, socket, sqlite3, subprocess, sys, tempfile, time, urllib.request, urllib.error, unittest
 from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from witness_authority_service import WitnessAuthority, AuthorityError, verify_attestation, verify_attestation_with_floor, public_fingerprint, DOMAIN, canonical
+from witness_authority_service import WitnessAuthority, TrustedFloorStore, AuthorityError, verify_attestation, verify_attestation_with_floor, public_fingerprint, DOMAIN, canonical
 
 class WitnessAuthorityHttpTests(unittest.TestCase):
     def setUp(self):
@@ -254,5 +254,37 @@ class WitnessAuthorityHttpTests(unittest.TestCase):
             urllib.request.urlopen(req,timeout=5)
         self.assertEqual(ctx.exception.code,409)
         self.assertIn("CHALLENGE_POLICY_STATE_CHANGED",ctx.exception.read().decode())
+
+
+    def test_A08_trusted_floor_persists_across_client_process_restart(self):
+        floor0={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        floor1={"epoch":1,"authority_sequence":1,"recovery_digest":"1"*64,"root_fingerprint":"a"*64}
+        path=self.root/"client-trusted-floor.db"
+        store=TrustedFloorStore(path)
+        self.assertEqual(store.commit_verified(self.subject,floor0),floor0)
+        self.assertEqual(store.commit_verified(self.subject,floor1,expected_previous=floor0),floor1)
+        reopened=TrustedFloorStore(path)
+        self.assertEqual(reopened.get(self.subject),floor1)
+
+    def test_A08_trusted_floor_rejects_issuer_rollback_after_durable_client_commit(self):
+        floor0={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        floor1={"epoch":1,"authority_sequence":1,"recovery_digest":"1"*64,"root_fingerprint":"a"*64}
+        store=TrustedFloorStore(self.root/"client-trusted-floor.db")
+        store.commit_verified(self.subject,floor0)
+        store.commit_verified(self.subject,floor1,expected_previous=floor0)
+        with self.assertRaisesRegex(AuthorityError,"TRUSTED_FLOOR_ROLLBACK"):
+            store.commit_verified(self.subject,floor0,expected_previous=floor1)
+        self.assertEqual(TrustedFloorStore(self.root/"client-trusted-floor.db").get(self.subject),floor1)
+
+    def test_A08_trusted_floor_hash_chain_detects_local_record_tampering(self):
+        floor0={"epoch":0,"authority_sequence":0,"recovery_digest":"0"*64,"root_fingerprint":"a"*64}
+        path=self.root/"client-trusted-floor.db"
+        store=TrustedFloorStore(path)
+        store.commit_verified(self.subject,floor0)
+        with sqlite3.connect(path) as db:
+            db.execute("UPDATE trusted_floor_events SET floor_json=? WHERE subject=?",
+                       (json.dumps({**floor0,"epoch":7}),self.subject))
+        with self.assertRaisesRegex(AuthorityError,"TRUSTED_FLOOR_CHAIN_INVALID"):
+            TrustedFloorStore(path).get(self.subject)
 
 if __name__=="__main__":unittest.main()
