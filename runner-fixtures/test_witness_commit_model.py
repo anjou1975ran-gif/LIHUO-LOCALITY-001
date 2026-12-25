@@ -229,4 +229,23 @@ class WitnessCommitProtocolModelTests(unittest.TestCase):
             self.anchor.validate_instance("S1","witness-instance-default",0)
 
 
+    def test_A07_pre_migration_idempotent_retry_returns_original_epoch_receipt(self):
+        ch=self.challenge("before-migration-retry")
+        first=self.submit(ch,envelope="retry-across-epoch",payload=b"original-request")
+        self.model.migrate_instance("S1","replacement-instance","migration-retry")
+        recovered=self.submit(ch,envelope="retry-across-epoch",payload=b"original-request")
+        self.assertEqual(recovered,first)
+        self.assertEqual(recovered["witness_instance_id"],"witness-instance-default")
+        self.assertEqual(recovered["witness_epoch"],0)
+        with self.model.db() as c:
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM event").fetchone()[0],1)
+
+    def test_A07_new_challenge_cannot_rebind_old_epoch_idempotency_key(self):
+        first_ch=self.challenge("first-epoch-request")
+        self.submit(first_ch,envelope="same-envelope-after-migration",payload=b"same-payload")
+        self.model.migrate_instance("S1","replacement-instance","migration-rebind")
+        second_ch=self.challenge("second-epoch-request")
+        with self.assertRaisesRegex(ProtocolConflict,"IDEMPOTENCY_KEY_REBOUND"):
+            self.submit(second_ch,envelope="same-envelope-after-migration",payload=b"same-payload")
+
 if __name__=="__main__":unittest.main()
