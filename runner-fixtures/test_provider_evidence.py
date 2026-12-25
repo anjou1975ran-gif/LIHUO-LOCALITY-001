@@ -2,6 +2,8 @@
 import base64
 import hashlib
 import unittest
+from datetime import datetime,timezone
+from provider_key_registry import ProviderKeyRegistry
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives import serialization
 from provider_evidence import ProviderEvidenceVerifier,ProviderEvidenceError
@@ -73,4 +75,32 @@ class ProviderEvidenceTests(unittest.TestCase):
         self.record["outcome"]="OUTCOME_UNKNOWN";self.sign()
         r=self.verify()
         self.assertTrue(r["hold_for_reconciliation"]);self.assertFalse(r["retry_permitted_after_fresh_authorization"]);self.assertFalse(r["dispatch"])
+
+    def registry(self,status="ACTIVE"):
+        return {"schema_version":"0.1","registry_version":"fixture-v1","generated_at":"2026-12-25T16:30:00Z",
+                "keys":[{"provider":"fixture-provider","key_id":"fixture-key-01",
+                "fingerprint_sha256":self.fp,"status":status,
+                "not_before":"2026-12-25T00:00:00Z","not_after":"2027-12-25T00:00:00Z"}]}
+    def verify_with_registry(self,registry=None,**overrides):
+        registry=registry or self.registry()
+        args={"registry":registry,"expected_registry_digest":ProviderKeyRegistry.digest(registry),
+              "trusted_public_key_pem":self.pem,"now":datetime(2026,12,25,17,0,tzinfo=timezone.utc),
+              "expected_record_digest":self.pin(),"expected_provider":"fixture-provider",
+              "expected_provider_key_id":"fixture-key-01","expected_operation_id":"OP-001",
+              "expected_idempotency_key":"IDEMPOTENCY-001","expected_provider_operation_ref":"provider-op-001",
+              "expected_query_nonce":"challenge-nonce-001"}
+        args.update(overrides)
+        return ProviderEvidenceVerifier.verify_with_registry(self.record,**args)
+    def test_registry_to_signature_verification_composes(self):
+        r=self.verify_with_registry()
+        self.assertTrue(r["provider_authenticated"])
+        self.assertTrue(r["provider_key_lifecycle_checked"])
+        self.assertEqual(r["provider_key_registry_version"],"fixture-v1")
+        self.assertFalse(r["dispatch"]);self.assertIsNone(r["grant"])
+    def test_registry_revocation_blocks_signature_acceptance(self):
+        with self.assertRaisesRegex(Exception,"PROVIDER_KEY_REVOKED"):
+            self.verify_with_registry(self.registry(status="REVOKED"))
+    def test_registry_pin_mismatch_blocks_signature_acceptance(self):
+        with self.assertRaisesRegex(Exception,"KEY_REGISTRY_TRUST_PIN_MISMATCH"):
+            self.verify_with_registry(expected_registry_digest="0"*64)
 if __name__=="__main__":unittest.main(verbosity=2)
