@@ -114,4 +114,11 @@ class WitnessCommitProtocolModelTests(unittest.TestCase):
         with self.assertRaisesRegex(ProtocolConflict,"IDEMPOTENCY_KEY_REBOUND"):
             self.submit(ch,envelope="same-key",payload=b"same-bytes",event_type="RECEIPT")
 
+    def test_A05_same_payload_same_key_different_challenge_is_hard_conflict(self):
+        first_ch=self.challenge("c1")
+        self.submit(first_ch,envelope="same-key",payload=b"same-bytes")
+        second_ch=self.challenge("c2")
+        with self.assertRaisesRegex(ProtocolConflict,"IDEMPOTENCY_KEY_REBOUND"):
+            self.submit(second_ch,envelope="same-key",payload=b"same-bytes")
+
 if __name__=="__main__":unittest.main()
