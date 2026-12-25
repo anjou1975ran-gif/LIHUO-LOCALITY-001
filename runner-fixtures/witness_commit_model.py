@@ -14,7 +14,7 @@ def canon(obj):
 class MemoryIndependentAnchor:
     """Deterministic test double. Not an independently operated trust domain."""
     def __init__(self):
-        self.lock=threading.Lock(); self.records={}; self.available=True
+        self.lock=threading.Lock(); self.records={}; self.instances={}; self.available=True
     def append_once(self, subject, sequence, leaf_digest):
         with self.lock:
             if not self.available: raise ProtocolHold("ANCHOR_UNAVAILABLE")
@@ -24,6 +24,32 @@ class MemoryIndependentAnchor:
                 raise ProtocolConflict("ANCHOR_FORK_CONFLICT")
             self.records[key]=leaf_digest
             return hashlib.sha256(canon({"subject":subject,"sequence":sequence,"leaf":leaf_digest})).hexdigest()
+    def subject_head(self,subject):
+        with self.lock:
+            rows=[(seq,digest) for (sub,seq),digest in self.records.items() if sub==subject]
+            return max(rows,key=lambda item:item[0]) if rows else (0,None)
+    def register_instance(self,subject,instance_id,epoch=0,*,predecessor=None,checkpoint=None,authorized=False):
+        with self.lock:
+            current=self.instances.get(subject)
+            if current is None:
+                if epoch!=0 or predecessor is not None or checkpoint is not None:
+                    raise ProtocolConflict("INSTANCE_BOOTSTRAP_INVALID")
+                self.instances[subject]={"instance_id":instance_id,"epoch":0,"checkpoint":None}
+                return dict(self.instances[subject])
+            if not authorized or predecessor!=current["instance_id"] or epoch!=current["epoch"]+1:
+                raise ProtocolHold("INSTANCE_MIGRATION_UNAUTHORIZED")
+            head=self.subject_head(subject)
+            expected_checkpoint={"sequence":head[0],"leaf_digest":head[1]}
+            if checkpoint!=expected_checkpoint:
+                raise ProtocolHold("INSTANCE_MIGRATION_CHECKPOINT_MISMATCH")
+            self.instances[subject]={"instance_id":instance_id,"epoch":epoch,"checkpoint":checkpoint}
+            return dict(self.instances[subject])
+    def validate_instance(self,subject,instance_id,epoch):
+        with self.lock:
+            current=self.instances.get(subject)
+            if not current or (current["instance_id"],current["epoch"])!=(instance_id,epoch):
+                raise ProtocolHold("WITNESS_INSTANCE_IDENTITY_MISMATCH")
+            return True
 
 class WitnessCommitModel:
     def __init__(self,path,anchor,registrations=None):
@@ -40,11 +66,40 @@ class WitnessCommitModel:
               PRIMARY KEY(subject,seq));
             CREATE TABLE IF NOT EXISTS idem(submitter TEXT NOT NULL, subject TEXT NOT NULL, envelope_id TEXT NOT NULL,
               request_digest TEXT NOT NULL, event_subject TEXT, event_seq INTEGER, PRIMARY KEY(submitter,subject,envelope_id));
+            CREATE TABLE IF NOT EXISTS recovery_state(subject TEXT PRIMARY KEY, status TEXT NOT NULL, reason TEXT);
             """)
     def db(self):
         c=sqlite3.connect(self.path,timeout=10,isolation_level=None,check_same_thread=False)
         c.execute("PRAGMA journal_mode=DELETE"); c.execute("PRAGMA synchronous=FULL")
         return c
+    def startup_reconcile(self,subject):
+        """Compare local durable head with the independently retained anchor head before accepting work."""
+        with self.db() as c:
+            state=c.execute("SELECT next_seq FROM subject_state WHERE subject=?",(subject,)).fetchone()
+            if not state: raise ProtocolHold("LOCAL_SUBJECT_STATE_MISSING")
+            local_seq=state[0]-1
+            local=c.execute("SELECT leaf_digest,status FROM event WHERE subject=? AND seq=?",
+                            (subject,local_seq)).fetchone() if local_seq else None
+        anchor_seq,anchor_digest=self.anchor.subject_head(subject)
+        reason=None
+        if anchor_seq>local_seq:
+            reason="ANCHOR_AHEAD_OF_LOCAL"
+        elif anchor_seq==local_seq and anchor_seq>0 and (not local or local[0]!=anchor_digest):
+            reason="LOCAL_ANCHOR_HEAD_MISMATCH"
+        elif local_seq>anchor_seq:
+            reason="LOCAL_AHEAD_PENDING_ANCHOR"
+        with self.db() as c:
+            if reason:
+                c.execute("INSERT INTO recovery_state VALUES(?,?,?) ON CONFLICT(subject) DO UPDATE SET status=excluded.status,reason=excluded.reason",
+                          (subject,"RECOVERY_HOLD",reason))
+                raise ProtocolHold("RECOVERY_HOLD:"+reason)
+            c.execute("INSERT INTO recovery_state VALUES(?,?,NULL) ON CONFLICT(subject) DO UPDATE SET status=excluded.status,reason=NULL",
+                      (subject,"ACTIVE"))
+        return {"subject":subject,"status":"ACTIVE","sequence":local_seq,"anchor_sequence":anchor_seq}
+    def recovery_status(self,subject):
+        with self.db() as c:
+            row=c.execute("SELECT status,reason FROM recovery_state WHERE subject=?",(subject,)).fetchone()
+        return {"status":row[0],"reason":row[1]} if row else {"status":"UNRECONCILED","reason":None}
     def register_subject(self,subject,submitter,scopes):
         self.registrations[(submitter,subject)]=set(scopes)
         with self.db() as c:
