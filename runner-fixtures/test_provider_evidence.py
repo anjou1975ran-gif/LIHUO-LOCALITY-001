@@ -18,7 +18,7 @@ class ProviderEvidenceTests(unittest.TestCase):
         sig=self.private.sign(ProviderEvidenceVerifier.signing_bytes(self.record))
         self.record["signature_b64"]=base64.b64encode(sig).decode("ascii")
     def pin(self):
-        raw=ProviderEvidenceVerifier.signing_bytes(self.record)+b"\\x00"+self.record["signature_b64"].encode("ascii")
+        raw=ProviderEvidenceVerifier.signing_bytes(self.record)+b"\x00"+self.record["signature_b64"].encode("ascii")
         return hashlib.sha256(raw).hexdigest()
     def verify(self,**overrides):
         pins={"expected_record_digest":self.pin(),"expected_provider":"fixture-provider","expected_provider_key_id":"fixture-key-01","expected_public_key_fingerprint":self.fp,"trusted_public_key_pem":self.pem,"expected_operation_id":"OP-001","expected_idempotency_key":"IDEMPOTENCY-001","expected_provider_operation_ref":"provider-op-001","expected_query_nonce":"challenge-nonce-001"}
