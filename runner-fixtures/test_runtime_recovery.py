@@ -23,7 +23,7 @@ NAMESPACE = "LH-N-140/BETA1/WIP-001"
 WORK_ID = "RECOVERY-API-TASK-001"
 
 
-def make_bundle(root):
+def make_bundle(root, *, stopped=False, incomplete=False):
     profile = ActorProfile("writer-profile", ACTOR, "0.1.0", "writer-host")
     grants = FixtureGrantProvider([])
     ledger = EvidenceLedger(root / "ledger.sqlite3")
@@ -39,13 +39,18 @@ def make_bundle(root):
     created = runtime.create_task(task)
     ledger.admit("seed-event", digest({"request": "seed"}), digest({"contract": "seed"}))
     ledger.finish("seed-event", {"state": "CONFIRMED", "effect": "NONE"})
+    if stopped:
+        ledger.stop_task(WORK_ID, ACTOR, "fault-matrix STOP")
+    if incomplete:
+        ledger.admit("ambiguous-external-op", digest({"request": "ambiguous"}),
+                     digest({"contract": "ambiguous"}))
     with sqlite3.connect(root / "ledger.sqlite3") as db:
         db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         rows = db.execute("SELECT event_hash FROM events ORDER BY seq").fetchall()
     tail, count = rows[-1][0], len(rows)
     captured = "2026-12-25T16:00:00+08:00"
     payload = {"tasks": [{
-        "id": WORK_ID, "state": "ACTIVE", "effect": "NONE",
+        "id": WORK_ID, "state": "STOPPED" if stopped else "ACTIVE", "effect": "NONE",
         "task_digest": created["task_digest"],
     }], "constraints": ["TEST_FIXTURE_ONLY", "NO_AUTHORITY_CARRIED"]}
     cp = create_checkpoint(checkpoint_id="RECOVERY-API-CP-001",
@@ -82,6 +87,13 @@ class RuntimeRecoveryTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.pins = make_bundle(self.root)
+
+    def rewrite_manifest_after_fixture_mutation(self):
+        manifest = json.loads((self.root / "manifest.json").read_text())
+        manifest = {name: hashlib.sha256((self.root / name).read_bytes()).hexdigest()
+                    for name in manifest}
+        (self.root / "manifest.json").write_text(json.dumps(manifest, sort_keys=True))
+        self.pins["expected_manifest_digest"] = digest(manifest)
 
     def tearDown(self):
         self.temp.cleanup()
@@ -126,6 +138,66 @@ class RuntimeRecoveryTests(unittest.TestCase):
     def test_actor_owner_mismatch_fails_closed(self):
         self.pins["expected_actor_id"] = "LH-N-501"
         with self.assertRaisesRegex(RuntimeRecoveryError, "TASK_ACTOR_OWNER_MISMATCH"):
+            self.restore()
+
+    def test_interrupted_commit_missing_manifest_fails_closed(self):
+        (self.root / "manifest.json").unlink()
+        with self.assertRaisesRegex(RuntimeRecoveryError, "MANIFEST_UNREADABLE"):
+            self.restore()
+
+    def test_stale_work_index_checkpoint_reference_fails_closed(self):
+        index = json.loads((self.root / "work_index.json").read_text())
+        index["checkpoint_ref"]["checkpoint_id"] = "OLDER-CHECKPOINT-NOT-PRESENT"
+        core = {k: v for k, v in index.items() if k != "entry_digest"}
+        index["entry_digest"] = digest(core)
+        (self.root / "work_index.json").write_text(json.dumps(index, sort_keys=True))
+        self.rewrite_manifest_after_fixture_mutation()
+        with self.assertRaisesRegex(RuntimeRecoveryError, "DANGLING_CHECKPOINT_REF"):
+            self.restore()
+
+    def test_receipt_ledger_tail_mismatch_fails_closed(self):
+        old = json.loads((self.root / "receipt.json").read_text())
+        checkpoint = json.loads((self.root / "checkpoint.json").read_text())
+        with sqlite3.connect(self.root / "ledger.sqlite3") as db:
+            count = db.execute("SELECT COUNT(*) FROM events").fetchone()[0]
+        receipt = create_receipt(
+            receipt_id=old["receipt_id"],
+            request_digest=self.pins["expected_request_digest"],
+            contract_digest=self.pins["expected_contract_digest"],
+            state="CONFIRMED",
+            body={"checkpoint_id": checkpoint["checkpoint_id"],
+                  "ledger_event_count": count, "ledger_tail_event_hash": "f" * 64},
+            evidence_ref=old["evidence_ref"],
+            confirmer_claim=old["confirmer_claim"],
+        )
+        (self.root / "receipt.json").write_text(json.dumps(receipt, sort_keys=True))
+        self.pins["expected_receipt_digest"] = receipt["receipt_digest"]
+        self.rewrite_manifest_after_fixture_mutation()
+        with self.assertRaisesRegex(RuntimeRecoveryError, "RECEIPT_LEDGER_TAIL_MISMATCH"):
+            self.restore()
+
+    def test_stopped_task_is_recovered_as_stopped_not_resumable(self):
+        self.temp.cleanup()
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.pins = make_bundle(self.root, stopped=True)
+        result = self.restore()
+        self.assertEqual(result["state"], "STOPPED")
+        self.assertTrue(result["stopped"])
+        self.assertFalse(result["dispatch"])
+        self.assertFalse(result["auto_resume"])
+
+    def test_admitted_without_finished_is_unknown_and_never_retried(self):
+        self.temp.cleanup()
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.pins = make_bundle(self.root, incomplete=True)
+        with self.assertRaisesRegex(RuntimeRecoveryError, "LEDGER_INCOMPLETE_OPERATION"):
+            self.restore()
+
+    def test_missing_trust_anchor_is_unknown_fail_closed(self):
+        self.pins["expected_manifest_digest"] = ""
+        with self.assertRaisesRegex(RuntimeRecoveryError, "TRUST_ANCHOR_REQUIRED"):
             self.restore()
 
     def test_ledger_tamper_fails_hash_chain(self):
